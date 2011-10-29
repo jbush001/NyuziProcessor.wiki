@@ -291,6 +291,7 @@ Note also that vector forms only support loading full words.  Scalar accesses ca
 * Op – This field encodeds a number of different aspects of the access type.
 
 There are three types of vector accesses:
+
 * A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  
 * A strided load will load starting from a scalar base register and add the immediate value as an offset between each lane.  This is useful for an array of structures. Note that, if the offset is zero, the same memory location will be loaded into all elements of the vector.
 * A scatter gather load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register.  This is useful for indirected pointers in structures.
@@ -314,3 +315,40 @@ There are three types of vector accesses:
 | 1110 | vector | Y | Y | 32 bit | |
 | 1111 | n/a | n/a | n/a | n/a| reserved |
 
+### Other notes
+The load linked/store conditional instructions are used for multi-processor synchronization.  When load linked is called, the address is stashed in a register.  If an interrupt occurs or another processor writes to that address (which we will know because a write invalidate command will be broadcast), the link register will be invalidated.  When store conditional is called, it checks that the address in the link register matches the store address.  If it does not, store conditional will store 0 in the source register.  Otherwise, it will store 1.  The load linked instruction looks like this:
+
+    R0 = mem_linked[R1 + imm] 
+
+And the store conditional instruction looks like this:
+
+    mem_linked[R1] = R3
+
+R3 will be updated as a side effect of this instruction depending on success.
+
+For example, here is an atomic add operation:
+
+    ; r0 is the pointer to the value, r1 and r2 are used as a scratch pads
+    ; r2 will return the value of the variable before the add
+    atomic_add	        r1 = mem_linked[r0]
+			r2 = r1
+			r1 = r1 + 1
+			mem_linked[r0] = r1
+			bzero r2, atomic_add
+
+
+PC relative addressing:
+It is relatively easy to use the PC as the base register for a scalar or block vector load.  The assembler will automatically compute the offset from the current instruction counter using the following form:
+
+    mem_s[label] = Sn			Scalar Store
+    Sa = mem_s[label]			Scalar Load
+    mem_l[label]{Sm} = Vn		Block Vector Store
+    Vn{Sm} = mem_l[label]		Block Vector Load
+
+Load Effective Address:
+
+The address of a label can be loaded into a register as follows:
+  
+    Sn = &label
+
+This generates an add with an immediate and PC operators.
