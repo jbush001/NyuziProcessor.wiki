@@ -1,6 +1,6 @@
 # Using eclipse to symbolically debug programs in the emulator
 
-The eclipse plugin allows symbolically debugging programs in the emulator
+The eclipse plugin allows symbolically debugging programs in the emulator.  It can examine registers and memory, single step, and set breakpoints.
 
 ![Eclipse Workspace](https://github.com/jbush001/VectorProc/wiki/eclipse-emulator.png)
 
