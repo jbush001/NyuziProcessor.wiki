@@ -1,5 +1,7 @@
 # Instruction Set Reference
 
+## Instruction Formats
+
 ![Instruction Ref](instruction-format.png)
 
 ## Format A: Register Arithmetic
