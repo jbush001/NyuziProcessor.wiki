@@ -153,3 +153,74 @@ There are four types of branch instructions:
 # Instruction Reference
 
 ![Instruction Ref](instruction-format.png)
+
+## Format A: Register Arithmetic
+
+### Assembly Forms:
+
+    Sa = Sb op Sc
+    Va{~Sm} = Vb op Vc
+    Va{Sm} = Vc op Sc
+    Sa = op Sb
+    Va{~Sm} = op Vb
+    Va{Sm} = op Sb
+
+### Description of fields
+
+* mask - A scalar register enclosed by brackets, is optional.  When this is specified, a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation will take effect for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain.  The mask register may also be inverted by preceding it with a ~ character.  In that situation, a zero bit will cause the value to be written back and a one will cause it not to be changed.
+* dest - Destination register.  The result of the operation will be stored here. If op1 is a vector register (that is, if the format field is not zero), this will be assumed to be a vector type.  Otherwise, it will be scalar.  Comparison instructions are a bit special in that they always have a scalar destination, regardless of the source operand types.  Comparison instructions do not support a mask register.  When a vector comparison is performed, each bit in the result register will correspond to a lane of the vector registers. 
+* src1 -  First source operand.  A value will be fetched from the register indexed by this field and this will be used as the first source operand.  If the operand only has one source operand, this one will be used.  The fmt field controls whether this is a vector or scalar register.
+* src2 - First source operand.  A value will be fetched from the register indexed by this field and this will be used as the second source operand.  Note that if this is a binary operation (single operand), 'op2' is used to select the parameter register.  This means you can encode a binary op that has a scalar operand and a vector destination.
+* fmt - Describes operand types and mask usage:
+
+|value|op1 type|op2 type|mask|invert mask|
+|-----|-----|-----|-----|-----|
+| 000 | Scalar | Scalar | N | N |
+| 001 | Vector | Scalar | N | N |
+| 010 | Vector | Scalar | Y | N |
+| 011 | Vector | Scalar | Y | Y |
+| 100 | Vector | Vector | N | N |
+| 101 | Vector | Vector | Y | N |
+| 110 | Vector | Vector | Y | Y |
+| 111 | Reserved |
+
+* opcode - Describes which operation to perform
+
+| Opcode | Instruction | Description |
+| ----- | -----| ------------------------------|
+| 000000 | \| | Bitwise Logical Or |
+| 000001 | & | Bitwise logical And |
+| 000010 | &~ | Bitwise logical and with complement |
+| 000011 | ^ | Bitwise logical exclusive or |
+| 000100 | ~ | Complement |
+| 000101 | + (int) | Integer addition |
+| 000110 | - (int) | Integer subtraction |
+| 000111 | * (int) | Integer multiplication |
+| 001000 | / (int) | Integer division |
+| 001001 | >>> | Arithmetic shift right |
+| 001010 | >> | Logical shift right |
+| 001011 | << | Shift left |
+| 001100 | Clz() | Count leading zeroes |
+| 001101 | == | Is equal |
+| 001110 | <> | Not equal |
+| 001111 | > (int) | Integer greater |
+| 010000 | >= (int) | Integer greater or equal |
+| 010001 | < (int) | Integer less than |
+| 010010 | <= (int) | Integer less than or equal |
+| 010011 | sftoi | Ra = int(Rb * Rc)  |
+| 010100 | sitof() | Ra = float(Rb) / (2 ** rC) |
+| 100000 | + (float) | Floating point addition |
+| 100001 | - (float) | Floating point subtraction |
+| 100010 | * (float) | Floating point multiplication |
+| 100011 | / (float) | Floating point division |
+| 100100 | |  |
+| 100101 | |  |
+| 100110 | Floor() | Ra = float(int(rB)) |
+| 100111 | Frac() | Ra = Rb – int(Rb) |
+| 101000 | Reciprocal() | Ra = 1.0 / rB |
+| 101001 | Abs() float |  |
+| 101010 | > (float) |  |
+| 101011 | >= (float) |  |
+| 101100 | < (float) |  |
+| 101101 | <= (float) |  |
+| 101110 | sqrt() |  |
