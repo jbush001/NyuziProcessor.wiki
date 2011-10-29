@@ -10,7 +10,7 @@ This processor is a load-store architecture, meaning arithmetic operations can o
 
 # Addressing Modes
 
-In this documentation, we will use an algebraic assembly language form, similar to that used by the SHARC DSP family.  These are functionally equivalent to the standard ternary forms and are mostly used just to enhance readibility.  Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for integer and 'f' for floating point (note that the f12 and i12 are the same register, the type is just a hint to the assembler which type of operation should be used).  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
+In this documentation, we will use an algebraic assembly language form, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the standard ternary forms and are mostly used just to enhance readibility.  Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for integer and 'f' for floating point (note that the f12 and i12 are the same register, the type is just a hint to the assembler which type of operation should be used).  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
 
 ## Arithmetic
 Standard arithmetic operations have a destination and one or two source operations.  For example, to add two scalar registers:
@@ -69,6 +69,19 @@ Vector comparisons use a similar form, but are slightly different because they h
     s1 = v1 > v2
 
 Scalar compares only set the lowest bit.
+
+These forms can be used to implement parallel execution of kernels.  For example, say we have the following high level construct:
+
+    if (a > b)
+       b = a * 2
+    else
+       a = b * 2 
+
+If we want to run 16 instances of this in parallel (with each lane of the vector register holding a single instance), we can do the following:
+
+    s1 = v1 > v2
+    v3{s1} = v2 * 2
+    v2{~s1} = v3 * 2
 
 ## Memory accesses
 
@@ -149,6 +162,8 @@ There are four types of branch instructions:
  * ball - If all of the low 16 bits in a register are set, branch.  
  * bzero - Branch if a register is zero
  * bnzero - Branch if a register is non-zero
+
+ball/bzero are useful for performing parallel conditional execution.  We can skip clauses that would otherwise execute in parallel with predication.
 
 # Instruction Reference
 
@@ -408,5 +423,5 @@ This generates an add with an immediate and PC operators.
 | 10 | bnzero | Branch if the source register is not zero |
 | 11 | goto | Branch always (ignore source register) |
 
-# Instructions still needed
+## Instructions still needed
 - Move to and from control registers
