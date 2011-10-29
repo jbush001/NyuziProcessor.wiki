@@ -64,7 +64,89 @@ The result in this case (with the original two operands) would be:
     <tr><td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>15
   </table>
 
+Vector comparisons use a similar form, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
+
+    s1 = v1 > v2
+
+Scalar compares only set the lowest bit.
+
 ## Memory accesses
 
+Memory accesses are done using array notation:
+
+   mem_l[s1] = s2
+
+This will store a long into the address pointed to by s1.  the letter after the underscore specifies a width:
+   l - long
+   s - short (16-bits)  
+   sx - short sign extended (will sign extend loads)
+   b - byte (8-bits)
+   bx - byte sign extended
+
+Loads may be performed similarly:
+  
+    s3 = mem_b[s2]
+
+Which will load a byte value.  It is also possible to specify an immediate offset:
+ 
+    s4 = mem_b[s5 + 12]
+
+PC relative addressing can be used by specifying a label address:
+
+            s5 = mem_l[mylabel]
+
+    mylabel .long 0x1234567
+
+The assembler will compute the relative offset from the instruction and the label, then synthesize an instruction:
+
+    s5 = mem_l[s31 + <offset>]
+
+As a side note, it is also possible to load the effective address into a label into a register as follows:
+
+    s5 = &mylabel
+
+In this case, this will generate the following code
+
+    s5 = pc + <offset to mylabel>
+
+Vectors may be loaded similarly, but only allow 32-bit loads.  There are three vector addressing modes.  The first is a block load, which uses a scalar base pointer and will load 16 contiguous 32-bit values from the memory address specified.  An offset may be specified which will be added to the scalar register before load:
+
+    v1 = mem_l[s6 + 4]
+
+Which is equivalent to the following pseudocode:
+
+    for each lane in v1:
+         v1[lane] = mem[s6 + lane * 4 + immediate offset]
+
+Strided loads allow specifying a distance between each element:
+
+    v1 = mem_l[s6, 12]
+
+Which is equivalent to:
+
+    for each lane in v1:
+         v1[lane] = mem[s6 + lane * immediate offset]
+
+Finally, a scatter/gather memory access will use each lane of a source vector as a pointer for the equivalent lane in the src/dest register.  An immediate offset may be added to each one:
+
+    v1 = mem_l[v2 + 12]
+
+Which is equivalent to:
+
+    for each lane in v1:
+         v1[lane] = mem[v2[lane] + immediate offset]
+
+Note that masks may be used for vector loads and stores:
+
+    v1{s1} = mem_l[s2]
+    mem_b[s3]{s4} = v1
+
+## Branching
+
+There are four types of branch instructions:
+  - goto: an unconditional branch using a PC relative address
+  - ball: If all of the low 16 bits in a register are set, branch.  
+  - bzero: Branch if a register is zero
+  - bnzero: Branch if a register is non-zero
 
 
