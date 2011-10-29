@@ -152,3 +152,4 @@ There are four types of branch instructions:
 
 # Instruction Reference
 
+![Instruction Ref](instruction-format.png)
