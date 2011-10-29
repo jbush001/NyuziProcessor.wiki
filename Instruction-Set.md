@@ -144,9 +144,10 @@ Note that masks may be used for vector loads and stores:
 ## Branching
 
 There are four types of branch instructions:
-  * goto: an unconditional branch using a PC relative address
-  * ball: If all of the low 16 bits in a register are set, branch.  
-  * bzero: Branch if a register is zero
-  * bnzero: Branch if a register is non-zero
+
+ * goto an unconditional branch using a PC relative address
+ * ball If all of the low 16 bits in a register are set, branch.  
+ * bzero Branch if a register is zero
+ * bnzero Branch if a register is non-zero
 
 
