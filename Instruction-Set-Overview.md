@@ -64,7 +64,7 @@ The result in this case (with the original two operands) would be:
     <tr><td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>15
   </table>
 
-Vector comparisons use a similar form, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
+It should be noted that the processor does not have a condition codes register, mainly because vector operations have 16 separate conditional results.  Instead, we use the MIPs approach of using scalar registers as a destination for compare results.  Vector comparisons use a similar form as other arithmetic operations, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
 
     s1 = v1 > v2
 
@@ -156,7 +156,7 @@ Note that masks may be used for vector loads and stores:
 
 ## Branching
 
-There are four types of branch instructions:
+There are four types of branch instructions.  As noted earlier, there is no condition codes register, so we behave somewhat like MIPs, using a source scalar register to determine behavior:
 
  * goto - an unconditional branch using a PC relative address
  * ball - If all of the low 16 bits in a register are set, branch.  
