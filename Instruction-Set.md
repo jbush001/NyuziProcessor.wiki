@@ -253,6 +253,7 @@ ball/bzero are useful for performing parallel conditional execution.  We can ski
 * mask, dest, src1 - Same as format A
 * imm -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask (00 or 01), then the mask register field will serve as the high 5 bits of the immediate field.
 * fmt - describes operand types:
+
 | value | operand1 type | masked | invert mask |
 | ---- | ----  | ---- | ---- |
 | 00 | Scalar | N | N |
