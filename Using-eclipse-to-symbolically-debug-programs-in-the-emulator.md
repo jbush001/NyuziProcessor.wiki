@@ -2,7 +2,7 @@
 
 The eclipse plugin allows symbolically debugging programs in the emulator
 
-![Eclipse Workspace](eclipse-emulator.png)
+![Eclipse Workspace](https://github.com/jbush001/VectorProc/wiki/eclipse-emulator.png)
 
 There are a few things that are required to set this up.
  - You must have the project explorer visible and have your project selected.
