@@ -224,3 +224,93 @@ There are four types of branch instructions:
 | 101100 | < (float) |  |
 | 101101 | <= (float) |  |
 | 101110 | sqrt() |  |
+
+## Format B: Immediate Arithmetic
+
+### Assembly Forms
+
+    Sa = Sb op immediate
+    Va{~Sm} = Vb op immediate
+    Va{Sm} = Vc op immediate    
+
+### Description of fields
+
+* mask, dest, src1 - Same as format A
+* imm -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask (00 or 01), then the mask register field will serve as the high 5 bits of the immediate field.
+* fmt - describes operand types:
+| value | operand1 type | masked | invert mask |
+| ---- | ----  | ---- | ---- |
+| 00 | Scalar | N | N |
+| 01 | Vector | N | N |
+| 10 | Vector | Y | N |
+| 11 | Vector | Y | Y |
+
+* opcode - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.  For example:
+    s0 = s1 + s2
+    s0 = s1 + 34
+
+Format B only supports integer immediate values, so all integer operations are in the 5 bit range.  
+
+Note that there is no register-to-register move instruction, but the assembler will emulate this operation by performing an add with a zero immediate value.  The operation looks like:
+
+    Sa = Sb 
+    Va{~Sm} = Vb 
+    Va{Sm} = Vc
+
+## Format C: Memory reference instructions
+
+### Assembly Forms:
+
+	mem_s[Sa + imm] = Sn		Scalar Store
+	Sa = mem_s[Sn + imm]		Scalar Load
+	mem_l[Sn + imm]{Sm} = Vn	Block Vector Store
+	Vn{Sm} = mem_l[Sn + imm]	Block Vector Load
+	mem_l[Sn + i * imm]{Sm} = vN	Strided Vector Store
+	Vn{Sm} = mem_l[Sn + i * imm]	Strided Vector Load
+	mem_l[Vn + imm]{Sm} = Vn	Scatter VectorStore
+
+Where s in this case is a size specifier
+
+ *   b – 8 bits
+ *  bx – 8 bit, sign extend (load only)
+ *  s – 16 bits
+ *  sx – 16 bit, sign extended (load only)
+ *  l – 32 bits
+
+The mask description is optional and acts similar to above.
+Note that memory order is little endian.
+Note also that vector forms only support loading full words.  Scalar accesses can perform accesses that are smaller than a word.
+
+### Description of fields
+
+* L - determines if this is a load.  If it is set, this is a load, otherwise it is a store. 
+* Dest/src – For loads, this is the register into which the fetched value will be stored.  For stores, it is the value that should be stored.  Note that for the store conditional instruction, this field has two meanings: the value that is in this register will be stored in the location.  After the instruction is complete, it will contain 1 if the store was successful or 0 if not.
+* Ptr – Base pointer, as described below.
+* Mask - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
+* Offset – Offset to be added to pointer (depending on addressing mode).  This is sign extended before addition. This is in bytes.  As an optimization, we could make this be words for vector accesses (to extend the range), but we don't do that now for simplicity.
+* Op – This field encodeds a number of different aspects of the access type.
+
+There are three types of vector accesses:
+* A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  
+* A strided load will load starting from a scalar base register and add the immediate value as an offset between each lane.  This is useful for an array of structures. Note that, if the offset is zero, the same memory location will be loaded into all elements of the vector.
+* A scatter gather load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register.  This is useful for indirected pointers in structures.
+
+| value | Scalar/Vector | Masked | Invert Mask | Size | Description |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| 0000 | scalar | n/a | n/a | 8 bit | |
+| 0001 | scalar | n/a | n/a | 8 bit ext |  loads sign extended to 32-bit |
+| 0010 | scalar | n/a | n/a | 16 bit | |
+| 0011 | scalar | n/a | n/a | 16 bit ext |  loads sign extended to 32-bit |
+| 0100 | scalar | n/a | n/a | 32 bit | 
+| 0101 | scalar | n/a | n/a | 32 bit | Load linked/store conditional |
+| 0110 | vector | N | N | 32 bit | Block vector access |
+| 0111 | vector | Y | N | 32 bit | |
+| 1000 | vector | Y | Y | 32 bit | |
+| 1001 | vector | N | N | 32 bit | Strided Access |
+| 1010 | vector | Y | N | 32 bit | |
+| 1011 | vector | Y | Y | 32 bit | |
+| 1100 | vector | N | N | 32 bit |  Scatter Gather Access |
+| 1101 | vector | Y | N | 32 bit | |
+| 1110 | vector | Y | Y | 32 bit | |
+| 1111 | n/a | n/a | n/a | n/a| reserved |
+
