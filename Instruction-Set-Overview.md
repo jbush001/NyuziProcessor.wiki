@@ -1,4 +1,4 @@
-# Instruction Set
+# Instruction Set Overview
 
 This project is an embedded, parallel vector processor, suitable for general purpose parallel processing or visual computing.  It is primarily inspired by Larrabee, although the ISA is substantially different, probably being closer to the Cray-1.  Architecturally, this is inspired by Sun's Niagara architecture, which has many  very simple single issue pipelines, each with multiple threads.
 
