@@ -150,4 +150,5 @@ There are four types of branch instructions:
  * bzero - Branch if a register is zero
  * bnzero - Branch if a register is non-zero
 
+# Instruction Reference
 
