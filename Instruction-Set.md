@@ -292,9 +292,9 @@ Note also that vector forms only support loading full words.  Scalar accesses ca
 
 There are three types of vector accesses:
 
-* A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  
-* A strided load will load starting from a scalar base register and add the immediate value as an offset between each lane.  This is useful for an array of structures. Note that, if the offset is zero, the same memory location will be loaded into all elements of the vector.
-* A scatter gather load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register.  This is useful for indirected pointers in structures.
+- A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  
+- A strided load will load starting from a scalar base register and add the immediate value as an offset between each lane.  This is useful for an array of structures. Note that, if the offset is zero, the same memory location will be loaded into all elements of the vector.
+- A scatter gather load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register.  This is useful for indirected pointers in structures.
 
 | value | Scalar/Vector | Masked | Invert Mask | Size | Description |
 | ---- | ---- | ---- | ---- | ---- | ---- |
@@ -331,10 +331,10 @@ For example, here is an atomic add operation:
     ; r0 is the pointer to the value, r1 and r2 are used as a scratch pads
     ; r2 will return the value of the variable before the add
     atomic_add	        r1 = mem_linked[r0]
-			r2 = r1
-			r1 = r1 + 1
-			mem_linked[r0] = r1
-			bzero r2, atomic_add
+                        r2 = r1
+                        r1 = r1 + 1
+                        mem_linked[r0] = r1
+                        bzero r2, atomic_add
 
 
 PC relative addressing:
@@ -352,3 +352,61 @@ The address of a label can be loaded into a register as follows:
     Sn = &label
 
 This generates an add with an immediate and PC operators.
+
+## Format D: Cache Control
+### Assembly Forms
+    preload(Sa + imm)
+    preload(Sn, imm)
+    preload(Vn + imm)
+    invalidate(Sa + imm)
+    invalidate(Sn, imm)
+    invalidate(Vn + imm)
+    flush(Sa + imm)
+    flush(Sn, imm)
+    flush(Vn + imm)
+
+### Description of Fields
+
+* Mask - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
+* Ptr – Base pointer, as described above
+* V – 1 if this is a vector destination, 0 if it is scalar
+* M – 1 if this is a masked operation, 0 if not (ignored if scalar)
+* I – 1 if the mask should be inverted, 0 if not (ignored if not masked)
+* Type - Access pattern
+| value | meaning |
+| ---- | ---- |
+| 00 | Block |
+| 01 | Strided |
+| 10 | Scatter/Gather |
+| 11 | reserved |
+
+* Op - cache operation
+
+| value | meaning |
+| ---- | ---- |
+| 00 | Preload |
+| 01 | Invalidate |
+| 10 | Flush |
+| 11 | reserved |
+
+## Format E: Conditional Branch Instructions
+### Assembly Forms
+    ball Ra, target
+    bzero Ra, target
+    bnzero Ra, target
+    goto target
+
+### Description of fields
+
+* src – Register that determines if the branch should occur
+* offset - Offset is a twos-complement offset from the address of this instruction + 4.  
+* op – Describes which type of comparison should be performed:
+
+| value | mnemonic | description |
+| 00 | ball | Branch if all low 16 bits are set |
+| 01 | bzero | Branch if the source register is zero |
+| 10 | bnzero | Branch if the source register is not zero |
+| 11 | goto | Branch always (ignore source register) |
+
+# Instructions still needed
+- Move to and from control registers
