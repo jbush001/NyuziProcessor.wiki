@@ -8,9 +8,11 @@ The second set of register are vector registers.  Each vector holds 16 32-bit va
 
 This processor is a load-store architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
-# Addressing Modes
+# Assembly syntax
 
-This documentation uses an algebraic assembly language form, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the standard ternary forms and are mostly used just to enhance readability.  Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for integer and 'f' for floating point (note that the f12 and i12 are the same register, the type is just a hint to the assembler which type of operation should be used).  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
+The assembler uses an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the standard ternary forms and are mostly used just to enhance readability.  
+
+Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for signed integer, 'u' for unsigned integer and 'f' for floating point.  Note that the type specifier just tells the assembler which instruction to use in certain ambiguous instruction types and do not refer to a separate register.  For example, f12 and i12 are the same register.  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
 
 ## Arithmetic
 Standard arithmetic operations have a destination and one or two source operations.  For example, to add two scalar registers:
@@ -101,9 +103,7 @@ Memory accesses are denoted with array notation:
 This will store a long into the address pointed to by s1.  the letter after the underscore specifies a width:
    l - long
    s - short (16-bits)  
-   sx - short sign extended (will sign extend loads)
    b - byte (8-bits)
-   bx - byte sign extended
 
 Loads may be performed similarly:
   
@@ -112,6 +112,10 @@ Loads may be performed similarly:
 Which will load a byte value.  It is also possible to specify an immediate offset:
  
     s4 = mem_b[s5 + 12]
+
+Note that memory values that are less than 32 bits will be sign extended unless the destination register is explicitly specified as unsigned:
+
+    u4 = mem_b[s5 + 12]
 
 PC relative addressing can be used by specifying a label address:
 
