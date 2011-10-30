@@ -53,12 +53,16 @@
 | 001100 | Clz() | Count leading zeroes |
 | 001101 | == | Is equal |
 | 001110 | <> | Not equal |
-| 001111 | > (int) | Integer greater |
-| 010000 | >= (int) | Integer greater or equal |
-| 010001 | < (int) | Integer less than |
-| 010010 | <= (int) | Integer less than or equal |
+| 001111 | > (signed int) | Integer greater (signed) |
+| 010000 | >= (signed int) | Integer greater or equal (signed) |
+| 010001 | < (signed int) | Integer less than (signed) |
+| 010010 | <= (signed int) | Integer less than or equal (signed) |
 | 010011 | sftoi | Ra = int(Rb * Rc)  |
 | 010100 | sitof() | Ra = float(Rb) / (2 ** rC) |
+| 010101 | > (unsigned int) | Integer greater |
+| 010110 | >= (unsigned int) | Integer greater or equal |
+| 010111 | < (unsigned int) | Integer less than |
+| 011000 | <= (unsigned int) | Integer less than or equal |
 | 100000 | + (float) | Floating point addition |
 | 100001 | - (float) | Floating point subtraction |
 | 100010 | * (float) | Floating point multiplication |
@@ -123,14 +127,14 @@ Note that there is no register-to-register move instruction, but the assembler w
 Where s in this case is a size specifier
 
  *  b – 8 bits
- *  bx – 8 bit, sign extend (load only)
  *  s – 16 bits
- *  sx – 16 bit, sign extended (load only)
  *  l – 32 bits
 
 The mask description is optional and acts similar to above.
 Note that memory order is little endian.
 Note also that vector forms only support loading full words.  Scalar accesses can perform accesses that are smaller than a word.
+
+The type of the destination register will be used to decide whether to sign extend loads.  If it is unsigned, sign extension will not take place.
 
 ### Description of fields
 
