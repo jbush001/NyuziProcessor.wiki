@@ -17,11 +17,11 @@
 
 ### Description of fields
 
-* mask - A scalar register enclosed by brackets, is optional.  When this is specified, a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation will take effect for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain.  The mask register may also be inverted by preceding it with a ~ character.  In that situation, a zero bit will cause the value to be written back and a one will cause it not to be changed.
-* dest - Destination register.  The result of the operation will be stored here. If op1 is a vector register (that is, if the format field is not zero), this will be assumed to be a vector type.  Otherwise, it will be scalar.  Comparison instructions are a bit special in that they always have a scalar destination, regardless of the source operand types.  Comparison instructions do not support a mask register.  When a vector comparison is performed, each bit in the result register will correspond to a lane of the vector registers. 
-* src1 -  First source operand.  A value will be fetched from the register indexed by this field and this will be used as the first source operand.  If the operand only has one source operand, this one will be used.  The fmt field controls whether this is a vector or scalar register.
-* src2 - First source operand.  A value will be fetched from the register indexed by this field and this will be used as the second source operand.  Note that if this is a binary operation (single operand), 'op2' is used to select the parameter register.  This means you can encode a binary op that has a scalar operand and a vector destination.
-* fmt - Describes operand types and mask usage:
+* __mask__ - A scalar register enclosed by brackets, is optional.  When this is specified, a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation will take effect for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain.  The mask register may also be inverted by preceding it with a ~ character.  In that situation, a zero bit will cause the value to be written back and a one will cause it not to be changed.
+* __dest__ - Destination register.  The result of the operation will be stored here. If op1 is a vector register (that is, if the format field is not zero), this will be assumed to be a vector type.  Otherwise, it will be scalar.  Comparison instructions are a bit special in that they always have a scalar destination, regardless of the source operand types.  Comparison instructions do not support a mask register.  When a vector comparison is performed, each bit in the result register will correspond to a lane of the vector registers. 
+* __src1__ -  First source operand.  A value will be fetched from the register indexed by this field and this will be used as the first source operand.  If the operand only has one source operand, this one will be used.  The fmt field controls whether this is a vector or scalar register.
+* __src2__ - First source operand.  A value will be fetched from the register indexed by this field and this will be used as the second source operand.  Note that if this is a binary operation (single operand), 'op2' is used to select the parameter register.  This means you can encode a binary op that has a scalar operand and a vector destination.
+* __fmt__ - Describes operand types and mask usage:
 
 |value|op1 type|op2 type|mask|invert mask|
 |-----|-----|-----|-----|-----|
@@ -34,7 +34,7 @@
 | 110 | Vector | Vector | Y | Y |
 | 111 | Reserved |
 
-* opcode - Describes which operation to perform
+* __opcode__ - Describes which operation to perform
 
 | Opcode | Instruction | Description |
 | ----- | -----| ------------------------------|
@@ -85,9 +85,9 @@
 
 ### Description of fields
 
-* mask, dest, src1 - Same as format A
-* imm -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask (00 or 01), then the mask register field will serve as the high 5 bits of the immediate field.
-* fmt - describes operand types:
+* __mask__, __dest__, __src1__ - Same as format A
+* __imm__ -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask (00 or 01), then the mask register field will serve as the high 5 bits of the immediate field.
+* __fmt__ - describes operand types:
 
 | value | operand1 type | masked | invert mask |
 | ---- | ----  | ---- | ---- |
@@ -96,7 +96,7 @@
 | 10 | Vector | Y | N |
 | 11 | Vector | Y | Y |
 
-* opcode - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.  For example:
+* __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.  For example:
     s0 = s1 + s2
     s0 = s1 + 34
 
@@ -122,7 +122,7 @@ Note that there is no register-to-register move instruction, but the assembler w
 
 Where s in this case is a size specifier
 
- *   b – 8 bits
+ *  b – 8 bits
  *  bx – 8 bit, sign extend (load only)
  *  s – 16 bits
  *  sx – 16 bit, sign extended (load only)
@@ -134,12 +134,12 @@ Note also that vector forms only support loading full words.  Scalar accesses ca
 
 ### Description of fields
 
-* L - determines if this is a load.  If it is set, this is a load, otherwise it is a store. 
-* Dest/src – For loads, this is the register into which the fetched value will be stored.  For stores, it is the value that should be stored.  Note that for the store conditional instruction, this field has two meanings: the value that is in this register will be stored in the location.  After the instruction is complete, it will contain 1 if the store was successful or 0 if not.
-* Ptr – Base pointer, as described below.
-* Mask - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
-* Offset – Offset to be added to pointer (depending on addressing mode).  This is sign extended before addition. This is in bytes.  As an optimization, we could make this be words for vector accesses (to extend the range), but we don't do that now for simplicity.
-* Op – This field encodeds a number of different aspects of the access type.
+* __L__ - determines if this is a load.  If it is set, this is a load, otherwise it is a store. 
+* __dest/src__ – For loads, this is the register into which the fetched value will be stored.  For stores, it is the value that should be stored.  Note that for the store conditional instruction, this field has two meanings: the value that is in this register will be stored in the location.  After the instruction is complete, it will contain 1 if the store was successful or 0 if not.
+* __ptr__ – Base pointer, as described below.
+* __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
+* __offset__ – Offset to be added to pointer (depending on addressing mode).  This is sign extended before addition. This is in bytes.  As an optimization, we could make this be words for vector accesses (to extend the range), but we don't do that now for simplicity.
+* __op__ – This field encodeds a number of different aspects of the access type.
 
 There are three types of vector accesses:
 
@@ -218,12 +218,12 @@ This generates an add with an immediate and PC operators.
 
 ### Description of Fields
 
-* Mask - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
-* Ptr – Base pointer, as described above
-* V – 1 if this is a vector destination, 0 if it is scalar
-* M – 1 if this is a masked operation, 0 if not (ignored if scalar)
-* I – 1 if the mask should be inverted, 0 if not (ignored if not masked)
-* Type - Access pattern
+* __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
+* __ptr__ – Base pointer, as described above
+* __V__ – 1 if this is a vector destination, 0 if it is scalar
+* __M__ – 1 if this is a masked operation, 0 if not (ignored if scalar)
+* __I__ – 1 if the mask should be inverted, 0 if not (ignored if not masked)
+* __type__ - Access pattern
 | value | meaning |
 | ---- | ---- |
 | 00 | Block |
@@ -231,7 +231,7 @@ This generates an add with an immediate and PC operators.
 | 10 | Scatter/Gather |
 | 11 | reserved |
 
-* Op - cache operation
+* __op__ - cache operation
 
 | value | meaning |
 | ---- | ---- |
@@ -249,9 +249,9 @@ This generates an add with an immediate and PC operators.
 
 ### Description of fields
 
-* src – Register that determines if the branch should occur
-* offset - Offset is a twos-complement offset from the address of this instruction + 4.  
-* op – Describes which type of comparison should be performed:
+* __src__ – Register that determines if the branch should occur
+* __offset__ - Offset is a twos-complement offset from the address of this instruction + 4.  
+* __op__ – Describes which type of comparison should be performed:
 
 | value | mnemonic | description |
 | 00 | ball | Branch if all low 16 bits are set |
