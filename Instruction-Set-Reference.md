@@ -260,4 +260,5 @@ This generates an add with an immediate and PC operators.
 | 11 | goto | Branch always (ignore source register) |
 
 ## Instructions still needed
-- Move to and from control registers
+- Move to and from control registers (for special functions, like finding out the current processor ID)
+- getfield, which will copy a single lane of a vector register into a scalar register
