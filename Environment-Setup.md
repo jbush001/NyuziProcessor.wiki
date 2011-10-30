@@ -8,6 +8,8 @@ You can clone the repository here:
 
 git clone git://icarus.com/~steve-icarus/verilog
 
+This will probably work under ModelSim, but I haven't tested it.
+
 There is a makefile in the 'core' directory that will compile a .vvp file.  You can then use vvp to launch the simulator:
 
     vvp sim.vvp +bin=../tests/pipeline-tests/vector-mem.hex +trace=vector-mem.vcd
