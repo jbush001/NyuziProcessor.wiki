@@ -1,8 +1,8 @@
 # Instruction Set Overview
 
-This project is an embedded, parallel vector processor, suitable for general purpose parallel processing or visual computing.  It is primarily inspired by Larrabee, although the ISA is substantially different, probably being closer to the Cray-1.  Architecturally, this is inspired by Sun's Niagara architecture, which has many  very simple single issue pipelines, each with multiple threads.
+This project is an embedded vector processor, suitable for general purpose parallel processing or visual computing.  It is primarily inspired by Intel's Larrabee, although the ISA is substantially different, probably being closer to that of the Cray-1.  This is also inspired by Sun's Niagara architecture, which has many  very simple single issue pipelines, each with multiple threads.
 
-This core has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a 32-bit two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to the ARM, and will cause a branch when used as a destination (which allows more complex operations like jumping to an offset in a table).
+The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to the ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table).
 
 The second set of register are vector registers.  Each vector holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  The objective of using the same register file for both floating point and integer values is to avoid duplicating multiplexing logic in the decode stage.  This processor also uses a unified pipeline. Unlike other processor architectures which often have separate vector and scalar pipelines, scalar operations are simply pushed down the lowest lane of the vector pipeline.  This also allows easily combining scalar and vector operands.
 
@@ -10,23 +10,25 @@ This processor is a load-store architecture, meaning arithmetic operations can o
 
 # Addressing Modes
 
-In this documentation, we will use an algebraic assembly language form, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the standard ternary forms and are mostly used just to enhance readibility.  Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for integer and 'f' for floating point (note that the f12 and i12 are the same register, the type is just a hint to the assembler which type of operation should be used).  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
+In this documentation, we will use an algebraic assembly language form, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the standard ternary forms and are mostly used just to enhance readability.  Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for integer and 'f' for floating point (note that the f12 and i12 are the same register, the type is just a hint to the assembler which type of operation should be used).  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
 
 ## Arithmetic
 Standard arithmetic operations have a destination and one or two source operations.  For example, to add two scalar registers:
 
     s1 = s2 + s3
 
-It is possible to add two vectors.  A vector operation may also use a scalar for the second operand:
+It is possible to perform operations on two vectors.  Each of the 16 lanes of the registers will have the operation performed on it.  It is useful to note that the vector and scalar versions of an instruction use the same instruction format and most of the same decoding logic, and so most operations are available for both operand types.  Because of this reuse, A vector operation may also use a scalar for the second operand:
   
     v1 = v2 + v3
     v4 = v5 + s2
+
+In this case, the scalar value will be duplicated across all 16 lanes as if it were a vector register.  This avoids needing a separate instruction to broadcast scalar registers to vectors and also doesn't require allocating another vector register to hold the intermediate result.
 
 Some operations use a functional syntax, for example:
   
     sf1 = floor(sf2)
 
-Like the Cray-1 and Larrabee architectures, it is possible to use a mask to control which lanes of a vector operation will receive results.  This is specified using curly bracket syntax:
+Like the Cray and Larrabee architectures, it is possible to use a mask to control which lanes of a vector operation will receive results.  This is specified using curly bracket syntax:
 
     v1{s2} = v2 + v3
 
@@ -64,7 +66,7 @@ The result in this case (with the original two operands) would be:
     <tr><td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>15
   </table>
 
-It should be noted that the processor does not have a condition codes register, mainly because vector operations have 16 separate conditional results.  Instead, we use the MIPs approach of using scalar registers as a destination for compare results.  Vector comparisons use a similar form as other arithmetic operations, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
+It should be noted that the processor does not have a condition codes register, mainly because vector operations have 16 separate conditional results.  Instead, we use the MIPS approach of using scalar registers as a destination for compare results.  Vector comparisons use a similar form as other arithmetic operations, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
 
     s1 = v1 > v2
 
@@ -83,9 +85,11 @@ If we want to run 16 instances of this in parallel (with each lane of the vector
     v3{s1} = v2 * 2
     v2{~s1} = v3 * 2
 
+We run both clauses of the if construct, using masks to selectively apply the results.  It is possible to use multiple mask registers to nest conditionals.
+
 ## Memory accesses
 
-Memory accesses are done using array notation:
+Memory accesses are denoted with array notation:
 
    mem_l[s1] = s2
 
