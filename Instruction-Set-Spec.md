@@ -47,8 +47,8 @@
 | 000110 | - (int) | Integer subtraction |
 | 000111 | * (int) | Integer multiplication |
 | 001000 | / (int) | Integer division |
-| 001001 | >>> | Arithmetic shift right |
-| 001010 | >> | Logical shift right |
+| 001001 | >> | Shift right (signed) |
+| 001010 | >> | Shift right (unsigned) |
 | 001011 | << | Shift left |
 | 001100 | Clz() | Count leading zeroes |
 | 001101 | == | Is equal |
