@@ -28,6 +28,11 @@ Some operations use a functional syntax, for example:
   
     sf1 = floor(sf2)
 
+An immediate value may be used as the second operand for integer operations:
+
+    s1 = s2 + 27
+    v1 = v2 + 13
+
 Like the Cray and Larrabee architectures, it is possible to use a mask to control which lanes of a vector operation will receive results.  This is specified using curly bracket syntax:
 
     v1{s2} = v2 + v3
