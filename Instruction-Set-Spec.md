@@ -258,6 +258,7 @@ This generates an add with an immediate and PC operators.
 * __op__ – Describes which type of comparison should be performed:
 
 | value | mnemonic | description |
+| ---- | ---- | ---- |
 | 00 | ball | Branch if all low 16 bits are set |
 | 01 | bzero | Branch if the source register is zero |
 | 10 | bnzero | Branch if the source register is not zero |
