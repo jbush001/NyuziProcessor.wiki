@@ -51,33 +51,37 @@
 | 001010 | >> | Shift right (unsigned) |
 | 001011 | << | Shift left |
 | 001100 | Clz() | Count leading zeroes |
-| 001101 | == | Is equal |
-| 001110 | <> | Not equal |
-| 001111 | > (signed int) | Integer greater (signed) |
-| 010000 | >= (signed int) | Integer greater or equal (signed) |
-| 010001 | < (signed int) | Integer less than (signed) |
-| 010010 | <= (signed int) | Integer less than or equal (signed) |
-| 010011 | sftoi | Ra = int(Rb * Rc)  |
-| 010100 | sitof() | Ra = float(Rb) / (2 ** rC) |
-| 010101 | > (unsigned int) | Integer greater |
-| 010110 | >= (unsigned int) | Integer greater or equal |
-| 010111 | < (unsigned int) | Integer less than |
-| 011000 | <= (unsigned int) | Integer less than or equal |
+| 001101 |  |  |
+| 001110 | |  |
+| 001111 |  |  |
+| 010000 | == | Is equal |
+| 010001 | <> | Not equal |
+| 010010 | > (signed int) | Integer greater (signed) |
+| 010011 | >= (signed int) | Integer greater or equal (signed) |
+| 010100 | < (signed int) | Integer less than (signed) |
+| 010101 | <= (signed int) | Integer less than or equal (signed) |
+| 010110 | > (unsigned int) | Integer greater |
+| 010111 | >= (unsigned int) | Integer greater or equal |
+| 011000 | < (unsigned int) | Integer less than |
+| 011001 | <= (unsigned int) | Integer less than or equal |
+| 011001 | <= (unsigned int) | Integer less than or equal |
+|  ...   |  reserved | (unallocated to simplify decoding of conditionals) |
+| 011111 | reserved | |
 | 100000 | + (float) | Floating point addition |
 | 100001 | - (float) | Floating point subtraction |
 | 100010 | * (float) | Floating point multiplication |
 | 100011 | / (float) | Floating point division |
-| 100100 | |  |
-| 100101 | |  |
+| 100100 | sftoi | Ra = int(Rb * Rc)  |
+| 100101 | sitof() | Ra = float(Rb) / (2 ** rC) |
 | 100110 | Floor() | Ra = float(int(rB)) |
 | 100111 | Frac() | Ra = Rb – int(Rb) |
 | 101000 | Reciprocal() | Ra = 1.0 / rB |
 | 101001 | Abs() float |  |
-| 101010 | > (float) |  |
-| 101011 | >= (float) |  |
-| 101100 | < (float) |  |
-| 101101 | <= (float) |  |
-| 101110 | sqrt() |  |
+| 101010 | sqrt() |  |
+| 101100 | > (float) |  |
+| 101101 | >= (float) |  |
+| 101110 | < (float) |  |
+| 101111 | <= (float) |  |
 
 ## Format B: Immediate Arithmetic
 
