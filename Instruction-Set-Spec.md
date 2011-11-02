@@ -51,8 +51,8 @@
 | 001010 | >> | Shift right (unsigned) |
 | 001011 | << | Shift left |
 | 001100 | Clz() | Count leading zeroes |
-| 001101 |  |  |
-| 001110 | |  |
+| 001101 | sftoi | Ra = int(Rb * Rc)  |
+| 001110 | sitof() | Ra = float(Rb) / (2 ** rC) |
 | 001111 |  |  |
 | 010000 | == | Is equal |
 | 010001 | <> | Not equal |
@@ -71,8 +71,6 @@
 | 100001 | - (float) | Floating point subtraction |
 | 100010 | * (float) | Floating point multiplication |
 | 100011 | / (float) | Floating point division |
-| 100100 | sftoi | Ra = int(Rb * Rc)  |
-| 100101 | sitof() | Ra = float(Rb) / (2 ** rC) |
 | 100110 | Floor() | Ra = float(int(rB)) |
 | 100111 | Frac() | Ra = Rb – int(Rb) |
 | 101000 | Reciprocal() | Ra = 1.0 / rB |
