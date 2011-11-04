@@ -191,7 +191,7 @@ For example, here is an atomic add operation:
                         r2 = r1
                         r1 = r1 + 1
                         mem_linked[r0] = r1
-                        bzero r2, atomic_add
+                        bzero r1, atomic_add
 
 
 PC relative addressing:
