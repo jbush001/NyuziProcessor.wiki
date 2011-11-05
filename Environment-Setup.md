@@ -1,4 +1,4 @@
-I've only build stuff under OSX lion, but it should build under any unix compatible system.  Each tool (assembler, emulator, disassembler) has a makefile in its own directory.
+Each tool (assembler, emulator, disassembler) has a makefile in its own directory.
 
 I've been doing verilog simulation using Icarus Verilog:
 
