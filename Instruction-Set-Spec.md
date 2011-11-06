@@ -75,7 +75,7 @@
 | 100111 | Frac() | Ra = Rb – int(Rb) |
 | 101000 | Reciprocal() | Ra = 1.0 / rB |
 | 101001 | Abs() float |  |
-| 101010 | sqrt() |  |
+| 101010 |  |  |
 | 101100 | > (float) |  |
 | 101101 | >= (float) |  |
 | 101110 | < (float) |  |
@@ -149,9 +149,9 @@ The type of the destination register will be used to decide whether to sign exte
 
 There are three types of vector accesses:
 
-- A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  
-- A strided load will load starting from a scalar base register and add the immediate value as an offset between each lane.  This is useful for an array of structures. Note that, if the offset is zero, the same memory location will be loaded into all elements of the vector.
-- A scatter gather load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register.  This is useful for indirected pointers in structures.
+- A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  The pointer must be 64 byte aligned. Given a cache hit, this can perform a load in a single cycle, and thus is the most efficient way to access memory.
+- A strided load will load starting from a scalar base register and add the immediate value as an offset between each lane.  This is useful for an array of structures. Note that, if the offset is zero, the same memory location will be loaded into all elements of the vector.  This will require 16 cycles, regardless of which mask bits are set or whether elements are cache-line adjacent.
+- A scatter gather load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register.  This is useful for indirected pointers in structures. This will require 16 cycles, regardless of which mask bits are set or whether elements are cache-line adjacent.
 
 | value | Scalar/Vector | Masked | Invert Mask | Size | Description |
 | ---- | ---- | ---- | ---- | ---- | ---- |
@@ -213,30 +213,12 @@ This generates an add with an immediate and PC operators.
 ## Format D: Cache Control
 ### Assembly Forms
     preload(Sa + imm)
-    preload(Sn, imm)
-    preload(Vn + imm)
     invalidate(Sa + imm)
-    invalidate(Sn, imm)
-    invalidate(Vn + imm)
     flush(Sa + imm)
-    flush(Sn, imm)
-    flush(Vn + imm)
 
 ### Description of Fields
 
-* __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
 * __ptr__ – Base pointer, as described above
-* __V__ – 1 if this is a vector destination, 0 if it is scalar
-* __M__ – 1 if this is a masked operation, 0 if not (ignored if scalar)
-* __I__ – 1 if the mask should be inverted, 0 if not (ignored if not masked)
-* __type__ - Access pattern
-| value | meaning |
-| ---- | ---- |
-| 00 | Block |
-| 01 | Strided |
-| 10 | Scatter/Gather |
-| 11 | reserved |
-
 * __op__ - cache operation
 
 | value | meaning |
