@@ -52,7 +52,7 @@
 | 001011 | << | Shift left |
 | 001100 | Clz() | Count leading zeroes |
 | 001101 | sftoi | Ra = int(Rb * Rc)  |
-| 001110 | sitof() | Ra = float(Rb) / (2 ** rC) |
+| 001110 |  |  |
 | 001111 |  |  |
 | 010000 | == | Is equal |
 | 010001 | <> | Not equal |
@@ -75,7 +75,7 @@
 | 100111 | Frac() | Ra = Rb – int(Rb) |
 | 101000 | Reciprocal() | Ra = 1.0 / rB |
 | 101001 | Abs() float |  |
-| 101010 |  |  |
+| 101010 | sitof(i, f) | Multiply and convert to int: Ra = float(Rb) / (2 * rC)  |
 | 101100 | > (float) |  |
 | 101101 | >= (float) |  |
 | 101110 | < (float) |  |
