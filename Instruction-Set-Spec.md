@@ -218,7 +218,7 @@ This generates an add with an immediate and PC operators.
 
 ### Description of Fields
 
-* __ptr__ – Base pointer, as described above
+* __ptr__ – Base pointer, scalar register
 * __op__ - cache operation
 
 | value | meaning |
