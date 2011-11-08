@@ -51,7 +51,7 @@
 | 001010 | >> | Shift right (unsigned) |
 | 001011 | << | Shift left |
 | 001100 | Clz() | Count leading zeroes |
-| 001101 | sftoi | Ra = int(Rb * Rc)  |
+| 001101 | |   |
 | 001110 |  |  |
 | 001111 |  |  |
 | 010000 | == | Is equal |
@@ -80,6 +80,7 @@
 | 101101 | >= (float) |  |
 | 101110 | < (float) |  |
 | 101111 | <= (float) |  |
+| 110000 | sftoi | Ra = int(Rb * Rc)  |
 
 ## Format B: Immediate Arithmetic
 
