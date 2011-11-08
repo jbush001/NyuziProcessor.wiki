@@ -75,7 +75,7 @@
 | 100111 | Frac() | Ra = Rb – int(Rb) |
 | 101000 | Reciprocal() | Ra = 1.0 / rB |
 | 101001 | Abs() float |  |
-| 101010 | sitof(i, f) | Multiply and convert to int: Ra = float(Rb) / (2 * rC)  |
+| 101010 | sitof(i, f) | Multiply and convert to int: Ra = float(Rb) * rC  |
 | 101100 | > (float) |  |
 | 101101 | >= (float) |  |
 | 101110 | < (float) |  |
