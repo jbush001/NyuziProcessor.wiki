@@ -169,7 +169,9 @@ There are three types of vector accesses:
 | 1100 | vector | N | N | 32 bit |  Scatter Gather Access |
 | 1101 | vector | Y | N | 32 bit | |
 | 1110 | vector | Y | Y | 32 bit | |
-| 1111 | n/a | n/a | n/a | n/a| reserved |
+| 1111 | n/a | n/a | n/a | n/a| Control register move |
+
+__Should these be renumbered so vector accesses start at 0111?  Might simplify decoding a little bit.__
 
 ### Other notes
 The load linked/store conditional instructions are used for multi-processor synchronization.  When load linked is called, the address is stashed in a register.  If an interrupt occurs or another processor writes to that address (which we will know because a write invalidate command will be broadcast), the link register will be invalidated.  When store conditional is called, it checks that the address in the link register matches the store address.  If it does not, store conditional will store 0 in the source register.  Otherwise, it will store 1.  The load linked instruction looks like this:
@@ -192,6 +194,10 @@ For example, here is an atomic add operation:
                         mem_linked[r0] = r1
                         bzero r1, atomic_add
 
+A control register move behaves somewhat similarly to memory references, except it ignores the offset and uses the src/dest field as a control register index.  There are 32 control registers.
+
+    cr12 = r10
+    r11 = cr13
 
 PC relative addressing:
 It is relatively easy to use the PC as the base register for a scalar or block vector load.  The assembler will automatically compute the offset from the current instruction counter using the following form:
@@ -248,7 +254,6 @@ This generates an add with an immediate and PC operators.
 | 11 | goto | Branch always (ignore source register) |
 
 ## Instructions still needed
-- Move to and from control registers (for special functions, like finding out the current processor ID)
 - getfield, which will copy a single lane of a vector register into a scalar register
 - shuffle vector components
 - combined bit mask/shift operation to pack color values.
