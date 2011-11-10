@@ -169,7 +169,7 @@ There are three types of vector accesses:
 | 1100 | vector | N | N | 32 bit |  Scatter Gather Access |
 | 1101 | vector | Y | N | 32 bit | |
 | 1110 | vector | Y | Y | 32 bit | |
-| 1111 | n/a | n/a | n/a | n/a| Control register move |
+| 1111 | scalar | n/a | n/a | 32 bit | Control register move |
 
 __Should these be renumbered so vector accesses start at 0111?  Might simplify decoding a little bit.__
 
