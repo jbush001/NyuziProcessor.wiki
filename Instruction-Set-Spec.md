@@ -17,10 +17,10 @@
 
 ### Description of fields
 
-* __mask__ - A scalar register enclosed by brackets, is optional.  When this is specified, a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation will take effect for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain.  The mask register may also be inverted by preceding it with a ~ character.  In that situation, a zero bit will cause the value to be written back and a one will cause it not to be changed.
-* __dest__ - Destination register.  The result of the operation will be stored here. If op1 is a vector register (that is, if the format field is not zero), this will be assumed to be a vector type.  Otherwise, it will be scalar.  Comparison instructions are a bit special in that they always have a scalar destination, regardless of the source operand types.  Comparison instructions do not support a mask register.  When a vector comparison is performed, each bit in the result register will correspond to a lane of the vector registers. 
-* __src1__ -  First source operand.  A value will be fetched from the register indexed by this field and this will be used as the first source operand.  If the operand only has one source operand, this one will be used.  The fmt field controls whether this is a vector or scalar register.
-* __src2__ - First source operand.  A value will be fetched from the register indexed by this field and this will be used as the second source operand.  Note that if this is a binary operation (single operand), 'op2' is used to select the parameter register.  This means you can encode a binary op that has a scalar operand and a vector destination.
+* __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation will take effect for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain. If this is inverted (also denoted in the fmt field), a zero bit will cause the value to be written back and a one will cause it not to be changed.
+* __dest__ - Destination register.  The result of the operation will be stored here. The type (vector or scalar) is determined by the fmt field and will be the same as op1 type except for comparison instructions.  Comparisons are a bit special in that they always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register will correspond to a lane of the vector registers. Comparison instructions also do not support a mask register.  
+* __src1__ -  First source register index.  A value will be fetched from the register indexed by this field and this will be used as the first source operand.  The fmt field denotes whether this is a vector or scalar register.
+* __src2__ - Second source register index.  A value will be fetched from the register indexed by this field and this will be used as the second source operand.  Note that if this is a binary operation (single operand), 'src2' is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
 * __fmt__ - Describes operand types and mask usage:
 
 |value|op1 type|op2 type|mask|invert mask|
@@ -93,7 +93,7 @@
 ### Description of fields
 
 * __mask__, __dest__, __src1__ - Same as format A
-* __imm__ -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask (00 or 01), then the mask register field will serve as the high 5 bits of the immediate field.
+* __imm__ -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask (00 or 01).
 * __fmt__ - describes operand types:
 
 | value | operand1 type | masked | invert mask |
@@ -107,7 +107,7 @@
     s0 = s1 + s2
     s0 = s1 + 34
 
-Format B only supports integer immediate values, so all integer operations are in the 5 bit range.  
+In this case, the opcode would be the same for both types.  Format B only supports integer immediate values.
 
 Note that there is no register-to-register move instruction, but the assembler will emulate this operation by performing an add with a zero immediate value.  The operation looks like:
 
@@ -129,13 +129,11 @@ Note that there is no register-to-register move instruction, but the assembler w
 
 Where s in this case is a size specifier
 
- *  b – 8 bits
- *  s – 16 bits
- *  l – 32 bits
+*  b – 8 bits
+*  s – 16 bits
+*  l – 32 bits
 
-The mask description is optional and acts similar to above.
-Note that memory order is little endian.
-Note also that vector forms only support loading full words.  Scalar accesses can perform accesses that are smaller than a word.
+The mask description is optional and acts similar to above.  Note that memory order is little endian.  Also, vector forms only support loading full 32-bit words.  Only scalar accesses can perform accesses that are smaller than a word.
 
 The type of the destination register will be used to decide whether to sign extend loads.  If it is unsigned, sign extension will not take place.
 
@@ -146,7 +144,7 @@ The type of the destination register will be used to decide whether to sign exte
 * __ptr__ – Base pointer, as described below.
 * __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
 * __offset__ – Offset to be added to pointer (depending on addressing mode).  This is sign extended before addition. This is in bytes.  As an optimization, we could make this be words for vector accesses (to extend the range), but we don't do that now for simplicity.
-* __op__ – This field encodeds a number of different aspects of the access type.
+* __op__ – This field encodes a number of different aspects of the access type.
 
 There are three types of vector accesses:
 
@@ -252,3 +250,5 @@ This generates an add with an immediate and PC operators.
 ## Instructions still needed
 - Move to and from control registers (for special functions, like finding out the current processor ID)
 - getfield, which will copy a single lane of a vector register into a scalar register
+- shuffle vector components
+- combined bit mask/shift operation to pack color values.
