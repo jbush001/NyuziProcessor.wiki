@@ -12,6 +12,7 @@
 - pipelined fp reciprocal (newton/raphson?)
 
 - Finish implementing load_linked (change in writeback stage to write 1)
+- Implement control register moves
 
 
  
