@@ -29,6 +29,16 @@ Decodes the destination register type and index, which is propagated down the pi
 
 Performs bypassing of results and selects the appropriate store value, mask, and operand values from the register file results.  It also houses the arithmetic pipelines.  There are 16 pipelines, one for each vector lane.  If a scalar operand is selected, it is duplicated to all of the lanes.
 
+There are two paths through the execute stage.  Single cycle instructions (integer addition, logical operations) run through a single cycle ALU.  More complex floating point instructions and integer multiply run through a 4 stage pipeline.  At the end of these pipelines, a mux selects a result from one of the pipelines to send to the next stage.  This presents a structural hazard.  Imagine the following scenario:
+
+    f0 = f1 + f2    ; 4 cycles of latency
+    s2 = s3 + s4    ; 1 cycle of latency
+    s5 = s6 + s7    ; 1 cycle of latency
+    s8 = s9 + s10   ; 1 cycle of latency
+    s11 = s12 + s13 ; 1 cycle of latency
+
+The result for the last instruction will arrive at the same time the first instruction arrives.  In order to avoid this problem, the strand scheduler will maintain a shift register that has a single bit when a result needs to be committed to the pipeline.  When it sees that a value will conflict, it will avoid issuing that instruction.  In the case above, the strand scheduler will either issue a NOP instruction when the last instruction is available, or it will issue another long latency instruction from another threads that will not conflict.
+
 The execute instruction will also issue the address to the data cache, which will perform a tag memory check in parallel.  Tag memory has one cycle of latency.
 
 ### _Memory Access_
