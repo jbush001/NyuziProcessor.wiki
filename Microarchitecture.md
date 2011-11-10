@@ -5,9 +5,11 @@ The processor uses a six-stage, in-order, single issue pipeline. The pipeline do
 
 The stages are described as follows:
 
-### _Instruction Fetch_ - Maintains program counters for four hardware threads (strands) and issues addresses to the instruction cache.  Each strand has a small FIFO of instructions and the instruction fetch stage works to keep them full.
+### _Instruction Fetch_ 
+Maintains program counters for four hardware threads (strands) and issues addresses to the instruction cache.  Each strand has a small FIFO of instructions and the instruction fetch stage works to keep them full.
 
-### _Strand Select_ - Each cycle, the strand select stage selects a strand to issue an instruction from.  In most cases, it will select a different strand each cycle.  The strand ID is propagated down the pipeline with the instruction.  
+### _Strand Select_ 
+Each cycle, the strand select stage selects a strand to issue an instruction from.  In most cases, it will select a different strand each cycle.  The strand ID is propagated down the pipeline with the instruction.  
 
 The main point of having multiple strands is to keep the pipeline stages utilized for long latency operations.  These may include:
 
