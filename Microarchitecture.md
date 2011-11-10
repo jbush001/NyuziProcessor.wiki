@@ -13,13 +13,10 @@ Each cycle, the strand select stage selects a strand to issue an instruction fro
 
 The main point of having multiple strands is to keep the pipeline stages utilized for long latency operations.  These may include:
 
- - RAW hazards for floating point instructions.  Floating point instructions take four cycles to complete.  If the result is referenced immediately after, it will not be available.  The strand scheduler will mark these instruction unable to run for that number of cycles and will fetch other strands.
+ - RAW hazards for floating point instructions.  Floating point instructions have four cycles of latency.  If the result is referenced immediately after, it will not be available.  The strand scheduler will mark these instruction unable to run for that number of cycles and will fetch other strands.
 
-    f0 = f1 + f2
-    f3 = f0 + f1
-
- - RAW hazards for load instructions.  Load instructions have 2 cycles of latency because the result will not be available until after the memory access stage.
- - Data cache stalls.
+ - RAW hazards for load instructions.  Load instructions have two cycles of latency because the result will not be available until after the memory access stage.
+ - Data cache misses.
 
 ### __Instruction Decode__
 
@@ -27,7 +24,7 @@ Decodes the destination register type and index, which is propagated down the pi
 
 The register file contains a full set of registers for each strand.  The strand ID (0-3) is concatenated with the register index to form the actual register address.
 
-### _Execute_
+### __Execute__
 
 Performs bypassing of results and selects the appropriate store value, mask, and operand values from the register file results.  It also houses the arithmetic pipelines.  There are 16 pipelines, one for each vector lane.  If a scalar operand is selected, it is duplicated to all of the lanes.
 
@@ -43,7 +40,7 @@ The result for the last instruction will arrive at the same time the first instr
 
 The execute instruction will also issue the address to the data cache, which will perform a tag memory check in parallel.  Tag memory has one cycle of latency.
 
-### _Memory Access_
+### __Memory Access__
 
 Memory access issues the actual cache read or write instruction.  It will issue the write value, aligning byte and short reads as necessary.  The data cache memory has one cycle of latency, which will run in parallel with this stage.  The data cache has a 512 bit wide interface (the same size as a cache line), so a block vector load or store can complete in a single cycle, which is very efficient.
 
@@ -51,6 +48,6 @@ Strided and scatter/gather memory transactions present a bit more of a problem. 
 
 The downside with this approach is that the mask and pointer values are not available in the strand select stage (since they don't come out until the execute stage).  As such, these operations will always take exactly 16 cycles, even if some of the lanes are masked out or if multiple values reside on the same cache line. It is expected that this will be relatively rare, and that performance critical inner loops will use block transfers, but empirical data will be necessary to determine if this is a valid assumption.
 
-### _Writeback_
+### __Writeback__
 
 Generates control signals to write values back to the register file.  It also handles aligning results from the data cache, which will arrive in this cycle.
