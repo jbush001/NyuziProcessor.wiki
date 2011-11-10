@@ -5,10 +5,10 @@ The processor uses a six-stage, in-order, single issue pipeline. The pipeline do
 
 The stages are described as follows:
 
-### _Instruction Fetch_ 
+### __Instruction Fetch__
 Maintains program counters for four hardware threads (strands) and issues addresses to the instruction cache.  Each strand has a small FIFO of instructions and the instruction fetch stage works to keep them full.
 
-### _Strand Select_ 
+### __Strand Select__
 Each cycle, the strand select stage selects a strand to issue an instruction from.  In most cases, it will select a different strand each cycle.  The strand ID is propagated down the pipeline with the instruction.  
 
 The main point of having multiple strands is to keep the pipeline stages utilized for long latency operations.  These may include:
@@ -21,9 +21,11 @@ The main point of having multiple strands is to keep the pipeline stages utilize
  - RAW hazards for load instructions.  Load instructions have 2 cycles of latency because the result will not be available until after the memory access stage.
  - Data cache stalls.
 
-### _Instruction Decode_
+### __Instruction Decode__
 
-Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing.  It also decodes the register addresses for two scalar and two vector register ports and issues those to the register file.  The register file has one cycle of latency.
+Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing.  It also decodes the register addresses.  The register file contains a set of vector registers (with two read ports and one write port) and a set of scalar registers (also with two scalar and two vector register ports). The decode stage then issues 4 register addresses to the register file.  The register file has one cycle of latency, and runs in parallel with the instruction decode stage.
+
+The register file contains a full set of registers for each strand.  The strand ID (0-3) is concatenated with the register index to form the actual register address.
 
 ### _Execute_
 
@@ -43,7 +45,11 @@ The execute instruction will also issue the address to the data cache, which wil
 
 ### _Memory Access_
 
-Memory access issues the actual cache read or write instruction.  It will issue the write value, aligning byte and short reads as necessary.  The data cache memory has one cycle of latency, which will run in parallel with this stage.
+Memory access issues the actual cache read or write instruction.  It will issue the write value, aligning byte and short reads as necessary.  The data cache memory has one cycle of latency, which will run in parallel with this stage.  The data cache has a 512 bit wide interface (the same size as a cache line), so a block vector load or store can complete in a single cycle, which is very efficient.
+
+Strided and scatter/gather memory transactions present a bit more of a problem.  As stated earlier, the pipeline does not stall.  However, since either of these transaction types will likely touch multiple cache lines, they cannot execute in one cycle.  The solution that was chosen was to have the strand select stage detect one of these vector transfer types and issue 16 instructions for each one with a separate lane select signal that is pushed down the pipeline.  If a rollback occurs, the lane select signal is latched and the transfer will resume from there.
+
+The downside with this approach is that the mask and pointer values are not available in the strand select stage (since they don't come out until the execute stage).  As such, these operations will always take exactly 16 cycles, even if some of the lanes are masked out or if multiple values reside on the same cache line. It is expected that this will be relatively rare, and that performance critical inner loops will use block transfers, but empirical data will be necessary to determine if this is a valid assumption.
 
 ### _Writeback_
 
