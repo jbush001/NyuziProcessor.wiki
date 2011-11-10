@@ -3,30 +3,29 @@
 
 The processor uses a six-stage, in-order, single issue pipeline. The pipeline does not stall.  Instead, if an instruction is unable to execute in a cycle, it is rolled back.  Any subsequent instructions from that thread will invalidated in the pipeline and the program counter will be reset to that of the offending instruction.  When the instruction can run without stalling, it will be re-issued.
 
-The stages are described as follows:
+The stages are:
 
 ### __Instruction Fetch__
-Maintains program counters for four hardware threads (strands) and issues addresses to the instruction cache.  Each strand has a small FIFO of instructions and the instruction fetch stage works to keep them full.
+Maintains program counters for four hardware threads (strands) and issues addresses to the instruction cache.  Each strand has a small FIFO of instructions, which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issue a program counter from one thread to the instruction cache. 
 
 ### __Strand Select__
 Each cycle, the strand select stage selects a strand to issue an instruction from.  In most cases, it will select a different strand each cycle.  The strand ID is propagated down the pipeline with the instruction.  
 
-The main point of having multiple strands is to keep the pipeline stages utilized for long latency operations.  These may include:
+The main point of having multiple strands is to keep the pipeline stages are utilized in a situation where an instruction cannot be issued, which can occur because of:
 
  - RAW hazards for floating point instructions.  Floating point instructions have four cycles of latency.  If the result is referenced immediately after, it will not be available.  The strand scheduler will mark these instruction unable to run for that number of cycles and will fetch other strands.
-
  - RAW hazards for load instructions.  Load instructions have two cycles of latency because the result will not be available until after the memory access stage.
  - Data cache misses.
 
 ### __Instruction Decode__
 
-Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing.  It also decodes the register addresses.  The register file contains a set of vector registers (with two read ports and one write port) and a set of scalar registers (also with two scalar and two vector register ports). The decode stage then issues 4 register addresses to the register file.  The register file has one cycle of latency, and runs in parallel with the instruction decode stage.
+Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing.  It also decodes the register addresses.  The register file contains a set of vector registers (with two read ports and one write port) and a set of scalar registers (also with two read ports and and one write port). The decode stage then issues these 4 register addresses to the register file.  The register file has one cycle of latency, and runs in parallel with the instruction decode stage.
 
 The register file contains a full set of registers for each strand.  The strand ID (0-3) is concatenated with the register index to form the actual register address.
 
 ### __Execute__
 
-Performs bypassing of results and selects the appropriate store value, mask, and operand values from the register file results.  It also houses the arithmetic pipelines.  There are 16 pipelines, one for each vector lane.  If a scalar operand is selected, it is duplicated to all of the lanes.
+Performs bypassing of results and selects the appropriate store value, mask, and operand values from the register file results.  It also houses the arithmetic pipelines.  There are 16 pipelines that run in parallel, one for each vector lane.  If a scalar operand is selected, it is duplicated to all of the lanes.
 
 There are two paths through the execute stage.  Single cycle instructions (integer addition, logical operations) run through a single cycle ALU.  More complex floating point instructions and integer multiply run through a 4 stage pipeline.  At the end of these pipelines, a mux selects a result from one of the pipelines to send to the next stage.  This presents a structural hazard.  Imagine the following scenario:
 
