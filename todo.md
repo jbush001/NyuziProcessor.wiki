@@ -14,5 +14,7 @@
 - Finish implementing load_linked (change in writeback stage to write 1)
 - Implement control register moves
 
+- Branch on load to PC (need to implement rollback from writeback stage)
+
 
  
