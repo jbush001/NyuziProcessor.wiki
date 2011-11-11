@@ -171,8 +171,6 @@ There are three types of vector accesses:
 | 1110 | vector | Y | N | 32 bit | |
 | 1111 | vector | Y | Y | 32 bit | |
 
-__Should these be renumbered so vector accesses start at 0111?  Might simplify decoding a little bit.__
-
 ### Other notes
 The load linked/store conditional instructions are used for multi-processor synchronization.  When load linked is called, the address is stashed in a register.  If an interrupt occurs or another processor writes to that address (which we will know because a write invalidate command will be broadcast), the link register will be invalidated.  When store conditional is called, it checks that the address in the link register matches the store address.  If it does not, store conditional will store 0 in the source register.  Otherwise, it will store 1.  The load linked instruction looks like this:
 
