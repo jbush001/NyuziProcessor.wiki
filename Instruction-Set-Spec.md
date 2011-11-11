@@ -160,16 +160,16 @@ There are three types of vector accesses:
 | 0011 | scalar | n/a | n/a | 16 bit ext |  loads sign extended to 32-bit |
 | 0100 | scalar | n/a | n/a | 32 bit | 
 | 0101 | scalar | n/a | n/a | 32 bit | Load linked/store conditional |
-| 0110 | vector | N | N | 32 bit | Block vector access |
-| 0111 | vector | Y | N | 32 bit | |
-| 1000 | vector | Y | Y | 32 bit | |
-| 1001 | vector | N | N | 32 bit | Strided Access |
-| 1010 | vector | Y | N | 32 bit | |
-| 1011 | vector | Y | Y | 32 bit | |
-| 1100 | vector | N | N | 32 bit |  Scatter Gather Access |
-| 1101 | vector | Y | N | 32 bit | |
-| 1110 | vector | Y | Y | 32 bit | |
-| 1111 | scalar | n/a | n/a | 32 bit | Control register move |
+| 0110 | scalar | n/a | n/a | 32 bit | load/store control register |
+| 0111 | vector | N | N | 32 bit | Block vector access |
+| 1000 | vector | Y | N | 32 bit | |
+| 1001 | vector | Y | Y | 32 bit | |
+| 1010 | vector | N | N | 32 bit | Strided Access |
+| 1011 | vector | Y | N | 32 bit | |
+| 1100 | vector | Y | Y | 32 bit | |
+| 1101 | vector | N | N | 32 bit |  Scatter Gather Access |
+| 1110 | vector | Y | N | 32 bit | |
+| 1111 | vector | Y | Y | 32 bit | |
 
 __Should these be renumbered so vector accesses start at 0111?  Might simplify decoding a little bit.__
 
