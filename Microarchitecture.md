@@ -1,7 +1,7 @@
 # 
 ![Pipeline Diagram](pipeline-diagram.png)
 
-The processor uses a six-stage, in-order, single issue pipeline. The pipeline does not stall.  Instead, if an instruction is unable to execute in a cycle, it is rolled back.  Any subsequent instructions from that thread will invalidated in the pipeline and the program counter will be reset to that of the offending instruction.  When the instruction can run without stalling, it will be re-issued.
+The processor uses a six-stage, in-order, single issue pipeline. The pipeline does not stall.  Instead, if an instruction is unable to execute in a cycle, it is rolled back. When this occurs, any subsequent instructions from that thread will invalidated in the pipeline and the program counter will be reset to that of the offending instruction.  When the instruction can run without stalling, it will be re-issued.
 
 The stages are:
 
@@ -11,7 +11,7 @@ Maintains program counters for four hardware threads (strands) and issues addres
 ### __Strand Select__
 Each cycle, the strand select stage selects a strand to issue an instruction from.  In most cases, it will select a different strand each cycle.  The strand ID is propagated down the pipeline with the instruction.  
 
-The main point of having multiple strands is to keep the pipeline stages are utilized in a situation where an instruction cannot be issued, which can occur because of:
+The main point of having multiple strands is to keep the pipeline utilized in a situation where an instruction cannot be issued for a strand, which can occur because of:
 
  - RAW hazards for floating point instructions.  Floating point instructions have four cycles of latency.  If the result is referenced immediately after, it will not be available.  The strand scheduler will mark these instruction unable to run for that number of cycles and will fetch other strands.
  - RAW hazards for load instructions.  Load instructions have two cycles of latency because the result will not be available until after the memory access stage.
@@ -43,9 +43,11 @@ The execute instruction will also issue the address to the data cache, which wil
 
 Memory access issues the actual cache read or write instruction.  It will issue the write value, aligning byte and short reads as necessary.  The data cache memory has one cycle of latency, which will run in parallel with this stage.  The data cache has a 512 bit wide interface (the same size as a cache line), so a block vector load or store can complete in a single cycle, which is very efficient.
 
-Strided and scatter/gather memory transactions present a bit more of a problem.  As stated earlier, the pipeline does not stall.  However, since either of these transaction types will likely touch multiple cache lines, they cannot execute in one cycle.  The solution that was chosen was to have the strand select stage detect one of these vector transfer types and issue 16 instructions for each one with a separate lane select signal that is pushed down the pipeline.  If a rollback occurs, the lane select signal is latched and the transfer will resume from there.
+Strided and scatter/gather memory transactions present a bit more of a challenge.  As stated earlier, the pipeline does not stall.  However, since either of these transaction types will likely touch multiple cache lines, they will take an unknown number of cycles to execute.  The mask and pointer values are not available until the execute stage, so we cannot know how many cycles it will take at that point, where there will be other instructions backed up behind it.
 
-The downside with this approach is that the mask and pointer values are not available in the strand select stage (since they don't come out until the execute stage).  As such, these operations will always take exactly 16 cycles, even if some of the lanes are masked out or if multiple values reside on the same cache line. It is expected that this will be relatively rare, and that performance critical inner loops will use block transfers, but empirical data will be necessary to determine if this is a valid assumption.
+ The solution that was chosen was to have the strand select stage detect one of these vector transfer types and issue 16 instructions for each one with a separate lane select signal that is pushed down the pipeline.  If a rollback occurs, the lane select signal is latched and the transfer will resume from there.
+
+The implication of this is that these operations will always take exactly 16 cycles, even if some of the lanes are masked out or if multiple values reside on the same cache line. So, a potential optimization is missed.  It is expected that this will be relatively rare, and that performance critical inner loops will use block transfers, but empirical data will be necessary to determine if this is a valid assumption.
 
 ### __Writeback__
 
