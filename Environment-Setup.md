@@ -23,3 +23,14 @@ Will load a file into RAM in the simulator.  The file must be formatted acceptib
     +trace=<filename>
 
 Will generate a trace file of the given filename.  This will be in VCD (value change dump) format.  This can be viewed with a variety of viewers such as GtkWave (http://gtkwave.sourceforge.net/) or a simple waveform viewer I hacked up: https://github.com/jbush001/WaveView
+
+The test framework is in VectorProc/tests/rtl_verification.  It can be invoked by typing:
+    ./testrunner.py
+
+By default, it will run all tests.  If you put the name of a specific test, it will run that one.  
+
+    ./testrunner.py blockLoad
+
+Specifying the name of a class will run all tests in that group.
+
+    ./testrunner.py FloatingPointTests

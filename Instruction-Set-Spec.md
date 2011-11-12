@@ -160,18 +160,16 @@ There are three types of vector accesses:
 | 0011 | scalar | n/a | n/a | 16 bit ext |  loads sign extended to 32-bit |
 | 0100 | scalar | n/a | n/a | 32 bit | 
 | 0101 | scalar | n/a | n/a | 32 bit | Load linked/store conditional |
-| 0110 | vector | N | N | 32 bit | Block vector access |
-| 0111 | vector | Y | N | 32 bit | |
-| 1000 | vector | Y | Y | 32 bit | |
-| 1001 | vector | N | N | 32 bit | Strided Access |
-| 1010 | vector | Y | N | 32 bit | |
-| 1011 | vector | Y | Y | 32 bit | |
-| 1100 | vector | N | N | 32 bit |  Scatter Gather Access |
-| 1101 | vector | Y | N | 32 bit | |
-| 1110 | vector | Y | Y | 32 bit | |
-| 1111 | scalar | n/a | n/a | 32 bit | Control register move |
-
-__Should these be renumbered so vector accesses start at 0111?  Might simplify decoding a little bit.__
+| 0110 | scalar | n/a | n/a | 32 bit | load/store control register |
+| 0111 | vector | N | N | 32 bit | Block vector access |
+| 1000 | vector | Y | N | 32 bit | |
+| 1001 | vector | Y | Y | 32 bit | |
+| 1010 | vector | N | N | 32 bit | Strided Access |
+| 1011 | vector | Y | N | 32 bit | |
+| 1100 | vector | Y | Y | 32 bit | |
+| 1101 | vector | N | N | 32 bit |  Scatter Gather Access |
+| 1110 | vector | Y | N | 32 bit | |
+| 1111 | vector | Y | Y | 32 bit | |
 
 ### Other notes
 The load linked/store conditional instructions are used for multi-processor synchronization.  When load linked is called, the address is stashed in a register.  If an interrupt occurs or another processor writes to that address (which we will know because a write invalidate command will be broadcast), the link register will be invalidated.  When store conditional is called, it checks that the address in the link register matches the store address.  If it does not, store conditional will store 0 in the source register.  Otherwise, it will store 1.  The load linked instruction looks like this:
