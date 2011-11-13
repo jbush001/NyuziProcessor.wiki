@@ -1,5 +1,4 @@
 # todo
-- Move computation of strided load/store offset into strand select stage with adder and eliminate multiplier.
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - pipelined fp reciprocal (newton/raphson?)
