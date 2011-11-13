@@ -169,6 +169,11 @@ Note that masks may be used for vector loads and stores:
 
 ## Branching
 
+Note that moving any value to the program counter will cause a branch to that address.  However, we also have an explicit branch instruction:
+
+  * It has a larger range than immediate operations
+  * It allows conditional branch types (since the processor does not support predication for scalar operations).  Even with that, things like ball are possible.
+
 There are four types of branch instructions.  As noted earlier, there is no condition codes register, so we behave somewhat like MIPs, using a source scalar register to determine behavior:
 
  * goto - an unconditional branch using a PC relative address
@@ -177,5 +182,3 @@ There are four types of branch instructions.  As noted earlier, there is no cond
  * bnzero - Branch if a register is non-zero
 
 ball/bzero are useful for performing parallel conditional execution.  We can skip clauses that would otherwise execute in parallel with predication.
-
-

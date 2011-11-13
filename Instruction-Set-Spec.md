@@ -231,7 +231,7 @@ This generates an add with an immediate and PC operators.
 | 10 | Flush |
 | 11 | reserved |
 
-## Format E: Conditional Branch Instructions
+## Format E: Branch Instructions
 ### Assembly Forms
     ball Ra, target
     bzero Ra, target
