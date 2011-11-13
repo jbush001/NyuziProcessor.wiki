@@ -180,5 +180,6 @@ There are four types of branch instructions.  As noted earlier, there is no cond
  * ball - If all of the low 16 bits in a register are set, branch.  
  * bzero - Branch if a register is zero
  * bnzero - Branch if a register is non-zero
+ * call - Branch to address unconditionally, but store the return address into r30.
 
 ball/bzero are useful for performing parallel conditional execution.  We can skip clauses that would otherwise execute in parallel with predication.
