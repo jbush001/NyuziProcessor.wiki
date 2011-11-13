@@ -246,10 +246,11 @@ This generates an add with an immediate and PC operators.
 
 | value | mnemonic | description |
 | ---- | ---- | ---- |
-| 00 | ball | Branch if all low 16 bits are set |
-| 01 | bzero | Branch if the source register is zero |
-| 10 | bnzero | Branch if the source register is not zero |
-| 11 | goto | Branch always (ignore source register) |
+| 000 | ball | Branch if all low 16 bits are set |
+| 001 | bzero | Branch if the source register is zero |
+| 010 | bnzero | Branch if the source register is not zero |
+| 011 | goto | Branch always (ignore source register) |
+| 100 | call | Call, saving next PC into r30 |
 
 ## Instructions still needed
 - getfield, which will copy a single lane of a vector register into a scalar register
