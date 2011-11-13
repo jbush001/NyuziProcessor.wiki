@@ -232,17 +232,20 @@ This generates an add with an immediate and PC operators.
 | 11 | reserved |
 
 ## Format E: Branch Instructions
+
 ### Assembly Forms
     ball Ra, target
     bzero Ra, target
     bnzero Ra, target
     goto target
 
+Transfer execution to the specified label.
+
 ### Description of fields
 
-* __src__ – Register that determines if the branch should occur
-* __offset__ - Offset is a twos-complement offset from the address of this instruction + 4.  
-* __op__ – Describes which type of comparison should be performed:
+ * __src__ – Register that determines if the branch should occur
+ * __offset__ - Offset is a twos-complement offset from the address of this instruction + 4.  
+ * __op__ – Describes which type of comparison should be performed:
 
 | value | mnemonic | description |
 | ---- | ---- | ---- |
