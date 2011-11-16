@@ -50,8 +50,8 @@
 | 001001 | >> | Shift right (signed) |
 | 001010 | >> | Shift right (unsigned) |
 | 001011 | << | Shift left |
-| 001100 | Clz() | Count leading zeroes |
-| 001101 | |   |
+| 001100 | clz() | Count leading zeroes |
+| 001101 | shuffle() | Shuffle vector elements  |
 | 001110 |  |  |
 | 001111 |  |  |
 | 010000 | == | Is equal |
