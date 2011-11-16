@@ -257,5 +257,4 @@ Transfer execution to the specified label.
 
 ## Instructions still needed
 - getfield, which will copy a single lane of a vector register into a scalar register
-- shuffle vector components
 - combined bit mask/shift operation to pack color values.
