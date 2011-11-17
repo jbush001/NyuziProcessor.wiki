@@ -171,48 +171,6 @@ There are three types of vector accesses:
 | 1110 | vector | Y | N | 32 bit | |
 | 1111 | vector | Y | Y | 32 bit | |
 
-### Other notes
-The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the address is stashed in a register.  If an interrupt occurs or another processor writes to that address (which we will know because a write invalidate command will be broadcast), that register will be invalidated.  When a synchronized store is performed, it checks that the address in the register matches the store address.  If it does not, store conditional will store 0 in the source register.  Otherwise, it will store 1.  The synchronized load instruction looks like this:
-
-    R0 = mem_sync[R1 + imm] 
-
-And the store conditional instruction looks like this:
-
-    mem_sync[R1] = R3
-
-R3 will be updated as a side effect of this instruction depending on success.
-
-For example, here is an atomic add operation:
-
-    ; r0 is the pointer to the value, r1 and r2 are used as a scratch pads
-    ; r2 will return the value of the variable before the add
-    atomic_add	        r1 = mem_sync[r0]
-                        r2 = r1
-                        r1 = r1 + 1
-                        mem_sync[r0] = r1
-                        bzero r1, atomic_add
-
-A control register move behaves somewhat similarly to memory references, except it ignores the offset and uses the src/dest field as a control register index.  There are 32 control registers.
-
-    cr12 = r10
-    r11 = cr13
-
-PC relative addressing:
-The PC register can be used as the base register for a scalar or block vector load.  The assembler will automatically compute the offset from the current instruction counter using the following form:
-
-    mem_s[label] = Sn			Scalar Store
-    Sa = mem_s[label]			Scalar Load
-    mem_l[label]{Sm} = Vn		Block Vector Store
-    Vn{Sm} = mem_l[label]		Block Vector Load
-
-Load Effective Address:
-
-The address of a label can be loaded into a register as follows:
-  
-    Sn = &label
-
-This generates an add with an immediate and PC operators.
-
 ## Format D: Cache Control
 ### Assembly Forms
     preload(Sa + imm)
