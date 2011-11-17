@@ -1,4 +1,5 @@
 # todo
+- Make rtl test able to target C emulator
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - pipelined fp reciprocal
