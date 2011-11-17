@@ -140,7 +140,7 @@ The type of the destination register will be used to decide whether to sign exte
 ### Description of fields
 
 * __L__ - determines if this is a load.  If it is set, this is a load, otherwise it is a store. 
-* __dest/src__ – For loads, this is the register into which the fetched value will be stored.  For stores, it is the value that should be stored.  Note that for the store conditional instruction, this field has two meanings: the value that is in this register will be stored in the location.  After the instruction is complete, it will contain 1 if the store was successful or 0 if not.
+* __dest/src__ – For loads, this is the register into which the fetched value will be stored.  For stores, it is the value that should be stored.  Note that for the synchronized store instruction, this field has two meanings: the value that is in this register will be stored in the location.  After the instruction is complete, it will contain 1 if the store was successful or 0 if not.
 * __ptr__ – Base pointer, as described below.
 * __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
 * __offset__ – Offset to be added to pointer (depending on addressing mode).  This is sign extended before addition. This is in bytes.  As an optimization, we could make this be words for vector accesses (to extend the range), but we don't do that now for simplicity.
