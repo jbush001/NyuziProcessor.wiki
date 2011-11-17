@@ -5,7 +5,9 @@
    http://ce.et.tudelft.nl/publicationfiles/883_12_0200905.pdf
 - Finish implementing load_linked (change in writeback stage to write 1)
 - Implement count leading zeroes
-
+- Saturation arithmetic?
+- Implement multiple strands
+- Implement caches
 
 
  
