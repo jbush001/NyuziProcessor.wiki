@@ -125,7 +125,7 @@ PC relative addressing can be used by specifying a label address:
 
 The assembler will compute the relative offset from the instruction and the label, then synthesize an instruction:
 
-    s5 = mem_l[s31 + <offset>]
+    s5 = mem_l[pc + <offset>]
 
 As a side note, it is also possible to load the effective address into a label into a register as follows:
 
@@ -166,6 +166,34 @@ Note that masks may be used for vector loads and stores:
 
     v1{s1} = mem_l[s2]
     mem_b[s3]{s4} = v1
+
+
+The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the address is stashed in a register.  If an interrupt occurs or another processor writes to that address (which we will know because a write invalidate command will be broadcast), that register will be invalidated.  When a synchronized store is performed, it checks that the address in the register matches the store address.  If it does not, store conditional will store 0 in the source register.  Otherwise, it will store 1.  The synchronized load instruction looks like this:
+
+    R0 = mem_sync[R1 + imm] 
+
+And the store conditional instruction looks like this:
+
+    mem_sync[R1] = R3
+
+R3 will be updated as a side effect of this instruction depending on success.
+
+For example, here is an atomic add operation:
+
+    ; r0 is the pointer to the value, r1 and r2 are used as a scratch pads
+    ; r2 will return the value of the variable before the add
+    atomic_add	        r1 = mem_sync[r0]
+                        r2 = r1
+                        r1 = r1 + 1
+                        mem_sync[r0] = r1
+                        bzero r1, atomic_add
+
+A control register move behaves somewhat similarly to memory references, except it ignores the offset and uses the src/dest field as a control register index.  There are 32 control registers.
+
+    cr12 = r10
+    r11 = cr13
+
+
 
 ## Branching
 
