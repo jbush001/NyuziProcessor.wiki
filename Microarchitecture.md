@@ -59,9 +59,12 @@ Generates control signals to write values back to the register file.  It also ha
 
 ## Cache 
 
-The data cache is 4-way set associative, write back, and virtually indexed/virtually tagged.  Since the cores will all be working on the same task at a time, and there is a single address space controlled by a protected mode driver on the host system, we can simplify the system and reduce area by putting address translation in a bridge between the L2 cache and main memory and avoid having TLBs in the L1/L2 caches.
+Since the cores will all be working on the same task at a time, and there is a single address space controlled by a protected mode driver on the host system, we can simplify the system and reduce area by putting address translation in a bridge between the L2 cache and main memory and avoid having TLBs in the L1/L2 caches.
 
-The cache is pipelined and has two cycles of latency overall. In the first stage, the line index is issued to tag ram (which in this case includes both a valid bit for each line and the upper bits of the address).  Since there are four ways, there are also four separate tag RAM blocks, which the address is issued to in parallel.  Tag ram has one cycle of latency.  The address is issued by the execute stage, but is not registered, so the results from tag ram will arrive at the beginning of the memory access cycle.
+![Pipeline Diagram](memory-architecture.png)
+
+
+The L1 data cache is 4-way set associative, write back, and virtually indexed/virtually tagged. The cache is pipelined and has two cycles of latency overall. In the first stage, the line index is issued to tag ram (which in this case includes both a valid bit for each line and the upper bits of the address).  Since there are four ways, there are also four separate tag RAM blocks, which the address is issued to in parallel.  Tag ram has one cycle of latency.  The address is issued by the execute stage, but is not registered, so the results from tag ram will arrive at the beginning of the memory access cycle.
 
 This stage also updates the pseudo-LRU, which has three bits per line.
 
@@ -72,3 +75,4 @@ If there is a cache miss, the memory access stage will issue a rollback signal f
 For a memory write, the write data and address will be issued in the memory access cycle.  The cache data RAM has one cycle of latency, so, for a memory read, the address will be issued and the data will be returned in the writeback cycle.
 
 The cache interface is 512 bits wide (the same size as a cache line).  There are 64 write enable lines for each byte.
+
