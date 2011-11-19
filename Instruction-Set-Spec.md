@@ -71,10 +71,10 @@
 | 100001 | - (float) | Floating point subtraction |
 | 100010 | * (float) | Floating point multiplication |
 | 100011 | / (float) | Floating point division |
-| 100110 | Floor() | Ra = float(int(rB)) |
-| 100111 | Frac() | Ra = Rb – int(Rb) |
-| 101000 | Reciprocal() | Ra = 1.0 / rB |
-| 101001 | Abs() float |  |
+| 100110 | floor() | Ra = float(int(rB)) |
+| 100111 | frac() | Ra = Rb – int(Rb) |
+| 101000 | reciprocal() | Ra = 1.0 / rB |
+| 101001 | abs() float |  |
 | 101010 | sitof(i, f) | Multiply and convert to int: Ra = float(Rb) * rC  |
 | 101100 | > (float) |  |
 | 101101 | >= (float) |  |
