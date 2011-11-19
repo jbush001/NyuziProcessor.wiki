@@ -3,7 +3,7 @@
 
 The processor uses a six-stage, in-order, single issue pipeline. The pipeline does not stall.  Instead, if an instruction is unable to execute in a cycle, it is rolled back. When this occurs, any subsequent instructions from that thread will invalidated in the pipeline and the program counter will be reset to that of the offending instruction.  When the instruction can run without stalling, it will be re-issued.
 
-The stages are:
+## Pipeline Stages
 
 ### __Instruction Fetch__
 Maintains program counters for four hardware threads (strands) and issues addresses to the instruction cache.  Each strand has a small FIFO of instructions, which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issue a program counter from one thread to the instruction cache. 
@@ -56,3 +56,19 @@ The implication of this is that these operations will always take exactly 16 cyc
 ### __Writeback__
 
 Generates control signals to write values back to the register file.  It also handles aligning results from the data cache, which will arrive in this cycle.
+
+## Cache 
+
+The data cache is 4-way set associative, write back, and virtually indexed/virtually tagged.  Since the cores will all be working on the same task at a time, and there is a single address space controlled by a protected mode driver on the host system, we can simplify the system and reduce area by putting address translation in a bridge between the L2 cache and main memory and avoid having TLBs in the L1/L2 caches.
+
+The cache is pipelined and has two cycles of latency overall. In the first stage, the line index is issued to tag ram (which in this case includes both a valid bit for each line and the upper bits of the address).  Since there are four ways, there are also four separate tag RAM blocks, which the address is issued to in parallel.  Tag ram has one cycle of latency.  The address is issued by the execute stage, but is not registered, so the results from tag ram will arrive at the beginning of the memory access cycle.
+
+This stage also updates the pseudo-LRU, which has three bits per line.
+
+In the second stage, the results from tag RAM are checked to see if any of the ways have the data. A hit/miss signal will be delivered to the memory access stage.
+
+If there is a cache miss, the memory access stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as unrunnable.  If there is a cache hit, the address will be issued to the appropriate cache data bank (of four, one for each way).  
+
+For a memory write, the write data and address will be issued in the memory access cycle.  The cache data RAM has one cycle of latency, so, for a memory read, the address will be issued and the data will be returned in the writeback cycle.
+
+The cache interface is 512 bits wide (the same size as a cache line).  There are 64 write enable lines for each byte.
