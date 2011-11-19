@@ -27,7 +27,11 @@ The register file contains a full set of registers for each strand.  The strand 
 
 Performs bypassing of results and selects the appropriate store value, mask, and operand values from the register file results.  It also houses the arithmetic pipelines.  There are 16 pipelines that run in parallel, one for each vector lane.  If a scalar operand is selected, it is duplicated to all of the lanes.
 
-There are two paths through the execute stage.  Single cycle instructions (integer addition, logical operations) run through a single cycle ALU.  More complex floating point instructions and integer multiply run through a 4 stage pipeline.  At the end of these pipelines, a mux selects a result from one of the pipelines to send to the next stage.  This presents a structural hazard.  Imagine the following scenario:
+There are two paths through the execute stage.  Single cycle instructions (integer addition, logical operations) run through a single cycle ALU.  More complex floating point instructions and integer multiply run through a 4 stage pipeline.  At the end of these pipelines, a mux selects a result from one of the pipelines to send to the next stage.  
+
+![Pipeline Diagram](ex-stage.png)
+
+This presents a structural hazard.  Imagine the following scenario:
 
     f0 = f1 + f2    ; 4 cycles of latency
     s2 = s3 + s4    ; 1 cycle of latency
