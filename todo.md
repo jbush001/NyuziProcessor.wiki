@@ -7,6 +7,7 @@
 - Finish implementing store conditional (change in writeback stage to write 1)
 - Implement count leading zeroes
 - Saturation arithmetic?
+- Interrupts/Traps
 - Implement multiple strands
 - Implement caches
 
