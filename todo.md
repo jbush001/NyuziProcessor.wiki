@@ -4,10 +4,16 @@
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - pipelined fp reciprocal/division
    http://ee.istanbul.edu.tr/eng/jeee/main/pages/issues/is21/21011.pdf
-- Finish implementing store conditional (change in writeback stage to write 1)
+- Finish implementing store conditional 
+  * Change writeback stage to write success value into register
+  * Modify decode stage to mark this as a writeback
+  * This has a RAW conflict like a load.  Treat the same as a load in the strand select stage and stall strand.
 - Implement count leading zeroes
+  * Need to restructure the single_cycle_alu so it's easy to instantiate modules for each lane.  Everything is kind of mixed together now.
 - Saturation arithmetic?
+  * SHARC uses a global bit to enable/disable this.  Could be done using control register.  Should this only clamp to 32 bits or smaller types?
 - Interrupts/Traps
+  * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
 - Implement multiple strands
 
 ### Caches
@@ -20,7 +26,3 @@
  * Find a way to fix tests that check memory, perhaps by putting explicit flushes in code.
  * Add assertion if a cache request is queued when the FIFO is full
 
-
-
-
- 
