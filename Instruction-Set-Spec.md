@@ -192,10 +192,11 @@ There are three types of vector accesses:
 ## Format E: Branch Instructions
 
 ### Assembly Forms
-    ball Ra, target
-    bzero Ra, target
-    bnzero Ra, target
+    if Ra goto target
+    if !Ra goto target
+    if all(rA) goto target
     goto target
+    call target
 
 Transfer execution to the specified label.
 
@@ -205,13 +206,13 @@ Transfer execution to the specified label.
  * __offset__ - Offset is a twos-complement offset from the address of this instruction + 4.  
  * __op__ – Describes which type of comparison should be performed:
 
-| value | mnemonic | description |
-| ---- | ---- | ---- |
-| 000 | ball | Branch if all low 16 bits are set |
-| 001 | bzero | Branch if the source register is zero |
-| 010 | bnzero | Branch if the source register is not zero |
-| 011 | goto | Branch always (ignore source register) |
-| 100 | call | Call, saving next PC into r30 |
+| value | description |
+| ---- |  ---- |
+| 000 | Branch if all low 16 bits are set |
+| 001 | Branch if the source register is zero |
+| 010 | Branch if the source register is not zero |
+| 011 | goto (ignores source register) |
+| 100 | call, saving next PC into r30 |
 
 ## Instructions still needed
 - getfield, which will copy a single lane of a vector register into a scalar register
