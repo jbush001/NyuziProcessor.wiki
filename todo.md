@@ -15,6 +15,7 @@
 - Interrupts/Traps
   * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
 - Implement multiple strands
+- Update branch syntax, which is inconsistent with other instructions.  Something 'if s1 goto label1' or 'if !s1 goto label1'.  Need syntax for ball
 
 ### Caches
  * If a multi-cycle load/store instruction is rolled back (strided or scatter gather), it doesn't resume from the appropriate byte lane.  Need to stash these values.
