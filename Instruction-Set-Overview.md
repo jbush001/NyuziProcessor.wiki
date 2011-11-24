@@ -204,10 +204,10 @@ Note that moving any value to the program counter will cause a branch to that ad
 
 There are four types of branch instructions.  As noted earlier, there is no condition codes register, so we behave somewhat like MIPs, using a source scalar register to determine behavior:
 
- * goto - an unconditional branch using a PC relative address
- * ball - If all of the low 16 bits in a register are set, branch.  
- * bzero - Branch if a register is zero
- * bnzero - Branch if a register is non-zero
+ * goto dest- an unconditional branch using a PC relative address
+ * if all(reg) goto dest - If all of the low 16 bits in a register are set, branch.  
+ * if !reg goto dest - Branch if a register is zero
+ * if reg goto dest - Branch if a register is non-zero
  * call - Branch to address unconditionally, but store the return address into r30.
 
-ball/bzero are useful for performing parallel conditional execution.  We can skip clauses that would otherwise execute in parallel with predication.
+all() is useful for performing parallel conditional execution.  We can skip clauses that would otherwise execute in parallel with predication.
