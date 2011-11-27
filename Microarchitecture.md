@@ -83,9 +83,11 @@ The cache interface is 512 bits wide (the same size as a cache line).  There are
 
 ### Cache Coherency
 
-A central directory keeps track of which lines are in which caches. The L2 cache implicitly knows what is loaded into all of the L1 caches, since all loads necessarily go through the former.  Each time a read request is made to the L2 cache from an L1 cache, the directory is updated with core ID of the L1 cache, and the way and set index.  The structure of the directory reflects that of L1 cache tag memory (Note that L2 is neither inclusive or exclusive.  Cache lines in L1 may or may not be in L2 memory).
+Since the L1 data cache is write-through, it never has dirty data, which simplifies cache coherency.  All that is necessary is to invalidate any cached copies of a line when a write is made.
 
-When a write request is made of L2, it consults the directory.  If there are caches that contain the line in question, it will issue a 'write invalidate' command.  Each L1 cache has a single invalidate port (it only needs one, since writes are serialized at the L2 cache by the arbiter).  When a write invalidate is received, it simply clears the valid bit for that line.  If that memory is accessed, the L1 cache will re-fetch the updated copy from the L2 cache.
+A central directory keeps track of which lines are in which L1 caches. The L2 cache implicitly knows what is loaded into all of the L1 caches, since all loads necessarily go through the former.  Each time a read request is made to the L2 cache from an L1 cache, the directory is updated with core ID of the L1 cache, the way and set index.  The structure of the directory reflects that of L1 cache tag memory (Note that L2 is neither inclusive or exclusive.  Cache lines in L1 may or may not be in L2 memory).
+
+When a write request is made to L2, it consults the directory.  If there are L1 caches that contain the line that is being written to, it will issue a 'write invalidate' command to them.  Each L1 cache has a single invalidate port (it only needs one, since writes are serialized at the L2 cache by the arbiter).  When a write invalidate is received, it clears the valid bit for that line.  If that memory is accessed subsequently, the L1 cache will re-fetch the updated copy from the L2 cache.
 
 When a synchronized load memory command is performed, an internal register latches the address of the load.  If a write invalidate occurs for a cache line that covers that address, the internal register is invalidated so the subsequent synchronized store will fail.
 
