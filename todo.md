@@ -22,3 +22,4 @@
  * Memory access stage should not assert a read or write to data cache if a rollback is in progress.
  * Need to implement flush/invalidate/preload.  Perhaps add a command field to the request FIFO.
  * Add assertion if a cache request is queued when the FIFO is full
+ * If there is a cache read miss, the instruction will continue down the pipeline and end up storing a zero in the destination register.  Not sure if this is a problem or not.
