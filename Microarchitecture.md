@@ -75,11 +75,11 @@ This stage also updates the pseudo-LRU, which has three bits per line.
 
 In the second stage, the results from tag RAM are checked to see if any of the ways have the data. A hit/miss signal will be delivered to the memory access stage.
 
-If there is a cache miss, the memory access stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as unrunnable.  If there is a cache hit, the address will be issued to the appropriate cache data bank (of four, one for each way).  The cache data RAM has one cycle of latency, so, for a memory read, the address will be issued and the data will be returned in the writeback cycle.
+If there is a cache read miss, the memory access stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as unrunnable.  If there is a cache hit, the address will be issued to the appropriate cache data bank (of four, one for each way).  The cache data RAM has one cycle of latency, so, for a memory read, the address will be issued and the data will be returned in the writeback cycle.
 
-For a memory write, the write data and address will be issued to a store buffer in the memory access cycle. If the store buffer is full in this cycle, the strand will be rolled back.
+For a memory write, the write data and address will be issued to a store buffer in the memory access cycle. If the store buffer is full, the strand will be rolled back.
 
-The cache interface is 512 bits wide (the same size as a cache line).  There are 64 write enable lines for each byte.
+The cache interface is 512 bits wide (the same size as a cache line).  There are 64 write enable lines, one for each byte.
 
 ### Cache Coherency
 
