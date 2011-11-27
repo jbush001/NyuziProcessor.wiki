@@ -91,4 +91,13 @@ When a write request is made to L2, it consults the directory.  If there are L1 
 
 When a synchronized load memory command is performed, an internal register latches the address of the load.  If a write invalidate occurs for a cache line that covers that address, the internal register is invalidated so the subsequent synchronized store will fail.
 
-The advantage of this is that a spinlock utilizing synchronized load/store will for the most port not generate additional traffic on the L2 interface.  The core will load the cache line repeatedly from its own L1 cache.  When another processor clears the lock, the write invalidate will effectively cause a single load transaction to the L2 cache from that processor, at which time the processor will see that the lock is now available.
+The advantage of this is that a spinlock utilizing synchronized load/store will for the most port not generate additional traffic on the L2 interface.  
+
+    ; r0 is the pointer to the location to lock
+    spinlock	        r1 = mem_sync[r0]
+                        if r1 goto spinlock
+                        r1 = r1 | 1
+                        mem_sync[r0] = r1
+                        if !r1 goto spinlock
+
+The core will load the cache line repeatedly from its own L1 cache in the top loop.  When another processor clears the lock, the write invalidate will effectively cause a single load transaction to the L2 cache from that processor, at which time the processor will see that the lock is now available and can attempt to grab it.
