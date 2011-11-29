@@ -63,13 +63,20 @@ Since the cores will all be working on the same task at a time, and there is a s
 
 ![Pipeline Diagram](memory-architecture.png)
 
+### L1 instruction cache
+
+  * 4-way set associative
+  * virtually indexed/virtually tagged
+
+The L1 cache has one cycle of latency.  Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  One cycle later, the tags are compared to the latched address and the appropriate fetched data element is returned, if there is a cache hit.  The cache is non-blocking.
+
 ### L1 data cache
 
   * 4-way set associative
   * write through/no-write-allocate
   * virtually indexed/virtually tagged
   
-The cache is pipelined and has two cycles of latency overall. In the first stage, the line index is issued to tag ram (which in this case includes both a valid bit for each line and the upper bits of the address).  Since there are four ways, there are also four separate tag RAM blocks, which the address is issued to in parallel.  Tag ram has one cycle of latency.  The address is issued by the execute stage, but is not registered, so the results from tag ram will arrive at the beginning of the memory access cycle.
+The cache is pipelined and has two cycles of latency overall. In the first cycle, the line index is issued to tag ram (which in this case includes both a valid bit for each line and the upper bits of the address).  Since there are four ways, there are also four separate tag RAM blocks, which the address is issued to in parallel.  Tag ram has one cycle of latency.  The address is issued by the execute stage, but is not registered, so the results from tag ram will arrive at the beginning of the memory access cycle.
 
 This stage also updates the pseudo-LRU, which has three bits per line.
 
@@ -81,9 +88,9 @@ For a memory write, the write data and address will be issued to a store buffer 
 
 The cache interface is 512 bits wide (the same size as a cache line).  There are 64 write enable lines, one for each byte.
 
-### Cache Coherency
+### Cache Coherence
 
-Since the L1 data cache is write-through, it never has dirty data, which simplifies cache coherency.  All that is necessary is to invalidate any cached copies of a line when a write is made.
+This system uses a directory based coherence protocol.  Since the L1 data cache is write-through, it never has dirty data, which simplifies coherency.  All that is necessary is to invalidate all cached copies of a line when a write is made by any core.
 
 A central directory keeps track of which lines are in which L1 caches. The L2 cache implicitly knows what is loaded into all of the L1 caches, since all loads necessarily go through the former.  Each time a read request is made to the L2 cache from an L1 cache, the directory is updated with core ID of the L1 cache, the way and set index.  The structure of the directory reflects that of L1 cache tag memory (Note that L2 is neither inclusive or exclusive.  Cache lines in L1 may or may not be in L2 memory).
 
