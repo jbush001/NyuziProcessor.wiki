@@ -16,6 +16,7 @@
 - Interrupts/Traps
   * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
 - Implement multiple strands
+- Add a control register that will halt the processor to signal the end of a test.
 
 ### Caches
  * Currently memory access stage directly resumes/suspends the thread in the strand select stage in the event of a cache miss.  This could cause problems if the writeback stage does a rollback in the same cycle (because of a PC load). These signals should be arbitrated through rollback control unit.
