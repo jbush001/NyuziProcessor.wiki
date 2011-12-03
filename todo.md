@@ -18,6 +18,7 @@
 - Implement multiple strands
 - Add a control register that will halt the processor to signal the end of a test.
 - Strided and scatter stores end up being rolled back for each lane because of the store buffer.  
+- Implement copy operation that just uses op2 as result.  Can be used for small immediate loads or register transfer.
 
 ### Caches
  * Currently memory access stage directly resumes/suspends the thread in the strand select stage in the event of a cache miss.  This could cause problems if the writeback stage does a rollback in the same cycle (because of a PC load). These signals should be arbitrated through rollback control unit.
