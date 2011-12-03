@@ -52,8 +52,8 @@
 | 001011 | << | Shift left |
 | 001100 | clz() | Count leading zeroes |
 | 001101 | shuffle() | Shuffle vector elements  |
-| 001110 |  |  |
-| 001111 |  |  |
+| 001110 | ctz() | Count trailing zeroes  |
+| 001111 | _n/a_ | Copy.  Uses op2 as the result.  Can be used for immediate or register transfers. |
 | 010000 | == | Is equal |
 | 010001 | <> | Not equal |
 | 010010 | > (signed int) | Integer greater (signed) |
