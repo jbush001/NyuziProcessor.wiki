@@ -8,6 +8,8 @@ The processor uses a six-stage, in-order, single issue pipeline. The pipeline do
 ### __Instruction Fetch__
 Maintains program counters for four hardware threads (strands) and issues addresses to the instruction cache.  Each strand has a small FIFO of instructions, which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issue a program counter from one thread to the instruction cache. 
 
+Each strand logically looks like a separate processor to software.  Code can find out which strand it is running on by reading from control register 0.
+
 ### __Strand Select__
 Each cycle, the strand select stage selects a strand to issue an instruction from.  In most cases, it will select a different strand each cycle.  The strand ID is propagated down the pipeline with the instruction.  
 
