@@ -175,7 +175,7 @@ The following control registers are defined:
 
 | Index | Read/Write | Description |
 | ---- | ---- | ---- |
-| cr0 | r | Processor ID.  Bits 31-2 are the core index, bits 0-1 are the strand. |
+| cr0 | r | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the strand ID (four per core). |
 
 ## Format D: Cache Control
 ### Assembly Forms
