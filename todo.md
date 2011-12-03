@@ -16,7 +16,6 @@
 - Interrupts/Traps
   * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
 - Implement multiple strands
-- Add a control register that will halt the processor to signal the end of a test.
 - Strided and scatter stores end up being rolled back for each lane because of the store buffer.  
 - Implement copy operation that just uses op2 as result.  Can be used for small immediate loads or register transfer.
 
