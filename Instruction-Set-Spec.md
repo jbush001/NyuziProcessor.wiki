@@ -171,6 +171,11 @@ There are three types of vector accesses:
 | 1110 | vector | Y | N | 32 bit | |
 | 1111 | vector | Y | Y | 32 bit | |
 
+The following control registers are defined:
+| Index | Read/Write | Description |
+| ---- | ---- | ---- |
+| cr0 | r | Processor ID.  Bits 31-2 are the core index, bits 0-1 are the strand. |
+
 ## Format D: Cache Control
 ### Assembly Forms
     preload(Sa + imm)
