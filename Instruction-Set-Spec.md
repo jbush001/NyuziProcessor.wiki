@@ -82,6 +82,11 @@
 | 101111 | <= (float) |  |
 | 110000 | sftoi | Ra = int(Rb * Rc)  |
 
+A few notes about floating point operations:
+
+* Subnormal numbers are not supported
+* Only round-toward-zero mode (truncation) is supported
+
 ## Format B: Immediate Arithmetic
 
 ### Assembly Forms
