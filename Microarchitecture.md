@@ -98,9 +98,9 @@ A central directory keeps track of which lines are in which L1 caches. The L2 ca
 
 When a write request is made to L2, it consults the directory.  If there are L1 caches that contain the line that is being written to, it will issue a 'write invalidate' command to them.  Each L1 cache has a single invalidate port (it only needs one, since writes are serialized at the L2 cache by the arbiter).  When a write invalidate is received, it clears the valid bit for that line.  If that memory is accessed subsequently, the L1 cache will re-fetch the updated copy from the L2 cache.
 
-When a synchronized load memory command is performed, an internal register latches the address of the load.  If a write invalidate occurs for a cache line that covers that address, the internal register is invalidated so the subsequent synchronized store will fail.
+When a synchronized load memory command is performed, an internal register latches the address of the load.  If another processor wriets to that address, the internal register is invalidated so the subsequent synchronized store will fail.  The cores implement a relaxed memory consistency model, meaning writes can be committed out of order, and can be delayed, so the write needs to have an implicit write barrier that waits for all stores to complete.
 
-The advantage of this is that a spinlock utilizing synchronized load/store will for the most port not generate additional traffic on the L2 interface.  
+The advantage of this is that a spinlock utilizing synchronized load/store will for the most port not generate additional traffic on the L2 interface while the lock is held.
 
     ; r0 is the pointer to the location to lock
     spinlock	        r1 = mem_sync[r0]
