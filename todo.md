@@ -9,8 +9,6 @@
   * Modify decode stage to mark this as a writeback
   * This has a RAW conflict like a load.  Treat the same as a load in the strand select stage and stall strand.
   * Taking an interrupt should probably clear the address register
-- Implement count leading zeroes
-  * Need to restructure the single_cycle_alu so it's easy to instantiate modules for each lane.  Everything is kind of mixed together now.
 - Saturation arithmetic?
   * SHARC uses a global bit to enable/disable this.  Could be done using control register.  Should this only clamp to 32 bits or smaller types?
 - Interrupts/Traps
