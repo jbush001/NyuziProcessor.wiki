@@ -23,3 +23,4 @@
  * Add assertion if a cache request is queued when the FIFO is full
  * If there is a cache read miss, the instruction will continue down the pipeline and end up storing a zero in the destination register.  Not sure if this is a problem or not.
  * There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  Create a test to reproduce the issue and resolve.
+ * Uncached stores/loads.  Need a bypass path.
