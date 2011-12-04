@@ -183,18 +183,19 @@ The following control registers are defined:
     preload(Sa + imm)
     invalidate(Sa + imm)
     flush(Sa + imm)
+    barrier
 
 ### Description of Fields
 
 * __ptr__ – Base pointer, scalar register
 * __op__ - cache operation
 
-| value | meaning |
-| ---- | ---- |
-| 00 | Preload |
-| 01 | Invalidate |
-| 10 | Flush |
-| 11 | reserved |
+| value | opcode | Description  |
+| ---- | ---- | ---- |
+| 00 | preload | If a line is currently not in the cache, it will be loaded from memory |
+| 01 | invalidate | If a line is in the cache, it will be removed from the cache without being written back |
+| 10 | flush | A line will be written back to memory |
+| 11 | barrier | Waits for all outstanding stores for the current strand to be committed to the L2 cache before continuing execution |
 
 ## Format E: Branch Instructions
 
