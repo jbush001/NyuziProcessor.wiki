@@ -38,7 +38,7 @@
 
 | Opcode | Instruction | Description |
 | ----- | -----| ------------------------------|
-| 000000 | \| | Bitwise Logical Or |
+| 000000 | &#124; | Bitwise Logical Or |
 | 000001 | & | Bitwise logical And |
 | 000010 | &~ | Bitwise logical and with complement |
 | 000011 | ^ | Bitwise logical exclusive or |
