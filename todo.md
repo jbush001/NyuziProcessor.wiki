@@ -24,3 +24,51 @@
  * If there is a cache read miss, the instruction will continue down the pipeline and end up storing a zero in the destination register.  Not sure if this is a problem or not.
  * There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  Create a test to reproduce the issue and resolve.
  * Uncached stores/loads.  Need a bypass path.
+
+### Instruction Implementation Status
+
+| Opcode | Instruction | Satus |
+| ----- | -----| ------------------------------|
+| 000000 | \| | done |
+| 000001 | & | done |
+| 000010 | &~ | done |
+| 000011 | ^ | done |
+| 000100 | ~ | done |
+| 000101 | + (int) | done |
+| 000110 | - (int) | done |
+| 000111 | * (int) | done |
+| 001000 | / (int) | done |
+| 001001 | >> | done |
+| 001010 | >> | done |
+| 001011 | << | done |
+| 001100 | clz() | done |
+| 001101 | shuffle() | done  |
+| 001110 | ctz() | done  |
+| 001111 | _(copy)_ | done |
+| 010000 | == | done |
+| 010001 | <> | done |
+| 010010 | > (signed int) | done |
+| 010011 | >= (signed int) | done |
+| 010100 | < (signed int) | done |
+| 010101 | <= (signed int) | done |
+| 010110 | > (unsigned int) | done |
+| 010111 | >= (unsigned int) | done |
+| 011000 | < (unsigned int) | done |
+| 011001 | <= (unsigned int) | done |
+| 011001 | <= (unsigned int) | done |
+|  ...   |  reserved |  |
+| 011111 | reserved | |
+| 100000 | + (float) | done |
+| 100001 | - (float) | done |
+| 100010 | * (float) | done |
+| 100011 | / (float) |  |
+| 100110 | floor() |   |
+| 100111 | frac() |  |
+| 101000 | reciprocal() | partial |
+| 101001 | abs() float |  |
+| 101010 | sitof(i, f) | done  |
+| 101100 | > (float) | done |
+| 101101 | >= (float) | done |
+| 101110 | < (float) | done |
+| 101111 | <= (float) | done |
+| 110000 | sftoi | done  |
