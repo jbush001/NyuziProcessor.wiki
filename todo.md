@@ -38,13 +38,19 @@ SSU
   * Bypass units should use larger ID
   * Dispatch extended register index from instruction decode stage.
 
-MAU
+MAU/DCache
 
 - Memory access unit needs 4 store buffer entries and 4 latches for read misses.
+- When dcache signals a load is complete, it needs to also flag a strand ID so we
+  only wake up the appropriate thread.
 - Create a new L2 arbiter that handles requests from new sources (9 total)
   * Store Buffers (4)
   * Load request buffers (4)
   * Instruction cache request buffer (1)
+
+Rollback Control Unit
+
+- Need separate paths for each thread when doing rollbacks (can have multiple rollbacks in the same cycle).
 
 ### Caches
  * Currently memory access stage directly resumes/suspends the thread in the strand select stage in the event of a cache miss.  This could cause problems if the writeback stage does a rollback in the same cycle (because of a PC load). These signals should be arbitrated through rollback control unit.
