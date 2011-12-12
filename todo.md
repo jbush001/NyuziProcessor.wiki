@@ -61,3 +61,4 @@ Rollback Control Unit
  * There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  Create a test to reproduce the issue and resolve (this is already fixed in the instruction cache with an extra register.  Could probably just copy/paste rtl).
  * Uncached stores/loads.  Need a bypass path.
  * Create a new L2 interface that is packet based (rather than an ACK signal and single outstanding request).
+ * Implement L2 cache with writeback logic (need to resolve L2/main memory interconnect first)
