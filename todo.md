@@ -2,7 +2,7 @@
 - Make rtl test able to target C emulator
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
-- pipelined fp reciprocal/division
+- Pipelined fp reciprocal/division
    http://ee.istanbul.edu.tr/eng/jeee/main/pages/issues/is21/21011.pdf
 - Finish implementing store conditional 
   * Change writeback stage to write success value into register
@@ -63,7 +63,11 @@ Simulation test harness
 
 - Need to handle extra registers both when initializing simulation and reading back results
 - Need a way of specifying which strands register specs refer to in the tests
-- Need to adjust at least the memory tests to work properly with multiple strands (non memory tests could potentially just all run in parallel).  Perhaps a way to force tests to be single threaded.
+- Create some glue code in the test harness that branches to a separate entry point for each strand: strand0, strand1, strand2, strand3.
+- Modify all arithmetic tests to run all four threads in the same code
+- Need forwarding tests to stop other threads somehow?
+- Existing memory tests need to park other threads
+- Add new class of memory tests that have interactions between threads (for example, producer/consumer)
 
 ### Caches
  * Currently memory access stage directly resumes/suspends the thread in the strand select stage in the event of a cache miss.  This could cause problems if the writeback stage does a rollback in the same cycle (because of a PC load). These signals should be arbitrated through rollback control unit.
