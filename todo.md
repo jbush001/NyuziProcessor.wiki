@@ -19,6 +19,7 @@
 
 ### Implement multiple strands
 IFU
+
 - Currently IFU delivers instruction directly from cache.  Need a FIFO.  Since there will be two cycles of latency between the strand select's instruction request signal and an instruction (one in the cache and one for the flop in the FIFO), the FIFO needs at least two entries.  More could be added to prefetch speculatively.
 - Clone the FIFO to create four instruction outputs from the IFU.
 - Modify icache interface to be able to service multiple FIFOs.  Each cycle, we issue the address for one strand, and latch the result for the previous fetch into the appropriate FIFO.
@@ -26,6 +27,7 @@ IFU
 - When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again (could this be pushed to strand select stage in that state machine?)
 
 SSU
+
 - Duplicate strand state logic in strand select stage.
 - Strand select needs a shift register to track structural hazard between single and multi-cycle instructions at end of execute stage.
 - Add strand scheduling, using arbiter from above and a mux in the strand select stage.
@@ -37,6 +39,7 @@ SSU
   * Dispatch extended register index from instruction decode stage.
 
 MAU
+
 - Memory access unit needs 4 store buffer entries and 4 latches for read misses.
 - Create a new L2 arbiter that handles requests from new sources (9 total)
   * Store Buffers (4)
