@@ -20,37 +20,50 @@
 ### Implement multiple strands
 IFU
 
-- Currently IFU delivers instruction directly from cache.  Need a FIFO.  Since there will be two cycles of latency between the strand select's instruction request signal and an instruction (one in the cache and one for the flop in the FIFO), the FIFO needs at least two entries.  More could be added to prefetch speculatively.
+- Currently IFU delivers instruction directly from cache.  Need a FIFO.  Since there will be two cycles of latency between the strand select's instruction request signal and an instruction arriving from the cache (one cycle in the cache and one for the flop in the FIFO), the FIFO needs at least two entries. More than this are probably not required, since the cache is non-blocking.
 - Clone the FIFO to create four instruction outputs from the IFU.
 - Modify icache interface to be able to service multiple FIFOs.  Each cycle, we issue the address for one strand, and latch the result for the previous fetch into the appropriate FIFO.
 - Need an arbiter that determines which thread to fetch (this will be used in at least two other places).  Basically, it takes 4 signals indicating something is ready to do work and should use the least recently selected one.
-- When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again (could this be pushed to strand select stage in that state machine?)
+- When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again.  This will require some thought.
 
 SSU
 
-- Duplicate strand state logic in strand select stage.
-- Strand select needs a shift register to track structural hazard between single and multi-cycle instructions at end of execute stage.
+- Create four copies of strand state logic in strand select stage (one for each strand).  Probably move this into a separate module.
+- Strand select needs a shift register to track structural hazard between single and multi-cycle instructions at end of execute stage and stall specific threads that would conflict (requires decoding latency of the four incoming instructions).
 - Add strand scheduling, using arbiter from above and a mux in the strand select stage.
 - Thread ID should be propagated down pipeline along with instruction.
+
+DU
+
 - Create an extended register ID which has two bits for the strand and 5 bits for the selected thread ID.
-  * Writeback register index needs to be larger
+  * Writeback register index needs to be include new bits
   * Increase size of register files
-  * Bypass units should use larger ID
-  * Dispatch extended register index from instruction decode stage.
+  * Dispatch extended register index to register file for selection.
+
+EXU
+
+- Bypass units should use wider register ID.
+- Make cr0 return the strand ID (parameterize core ID while in here).
 
 MAU/DCache
 
 - Memory access unit needs 4 store buffer entries and 4 latches for read misses.
 - When dcache signals a load is complete, it needs to also flag a strand ID so we only wake up the appropriate thread.
 - Need a way to handle collided page misses. Since the L2 will eventually trigger load completion based on a strand ID, perhaps a set of ancillary bits in each entry that tag other threads that are waiting for a specific line.
-- Create a new L2 arbiter that handles requests from new sources (9 total)
+- Create a new L2 arbiter that handles requests from new sources (9 or 12)
   * Store Buffers (4)
   * Load request buffers (4)
-  * Instruction cache request buffer (1)
+  * Instruction cache request buffer (1 or 4) 
 
 Rollback Control Unit
 
 - Need separate paths for each thread when doing rollbacks (can have multiple rollbacks in the same cycle).
+
+Simulation test harness
+
+- Need to handle extra registers both when initializing simulation and reading back results
+- Need a way of specifying which strands register specs refer to in the tests
+- Need to adjust at least the memory tests to work properly with multiple strands (non memory tests could potentially just all run in parallel).  Perhaps a way to force tests to be single threaded.
 
 ### Caches
  * Currently memory access stage directly resumes/suspends the thread in the strand select stage in the event of a cache miss.  This could cause problems if the writeback stage does a rollback in the same cycle (because of a PC load). These signals should be arbitrated through rollback control unit.
