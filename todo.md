@@ -41,8 +41,8 @@ SSU
 MAU/DCache
 
 - Memory access unit needs 4 store buffer entries and 4 latches for read misses.
-- When dcache signals a load is complete, it needs to also flag a strand ID so we
-  only wake up the appropriate thread.
+- When dcache signals a load is complete, it needs to also flag a strand ID so we only wake up the appropriate thread.
+- Need a way to handle collided page misses. Since the L2 will eventually trigger load completion based on a strand ID, perhaps a set of ancillary bits in each entry that tag other threads that are waiting for a specific line.
 - Create a new L2 arbiter that handles requests from new sources (9 total)
   * Store Buffers (4)
   * Load request buffers (4)
