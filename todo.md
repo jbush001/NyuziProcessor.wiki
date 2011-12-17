@@ -23,7 +23,7 @@ IFU
 - Currently IFU delivers instruction directly from cache.  Need a FIFO.  Since there will be two cycles of latency between the strand select's instruction request signal and an instruction arriving from the cache (one cycle in the cache and one for the flop in the FIFO), the FIFO needs at least two entries. More than this are probably not required, since the cache is non-blocking.<font color="green"><b>DONE</b></font>
 - Clone the FIFO to create four instruction outputs from the IFU.<font color="green"><b>DONE</b></font>
 - Modify icache interface to be able to service multiple FIFOs.  Each cycle, we issue the address for one strand, and latch the result for the previous fetch into the appropriate FIFO.<font color="green"><b>DONE</b></font>
-- Need an arbiter that determines which thread to fetch (this will be used in at least two other places).  Basically, it takes 4 signals indicating something is ready to do work and should use the least recently selected one.
+- Need an arbiter that determines which thread to fetch (this will be used in at least two other places).  Basically, it takes 4 signals indicating something is ready to do work and should use the least recently selected one.<font color="green"><b>DONE</b></font>
 - When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again.  This will require some thought.
 
 SSU
