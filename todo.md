@@ -55,6 +55,7 @@ MAU/DCache
   * Store Buffers (4)
   * Load request buffers (4)
   * Instruction cache request buffer (4) 
+- There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  This will be exposed with multiple strands. Create a test to reproduce the issue and resolve (this is already fixed in the instruction cache with an extra register.  Could probably just copy/paste rtl).
 
 Rollback Control Unit
 
@@ -76,7 +77,6 @@ Simulation test harness
  * Need to implement flush/invalidate/preload.  Perhaps add a command field to the request FIFO.
  * Add assertion if a cache request is queued when the FIFO is full
  * If there is a cache read miss, the instruction will continue down the pipeline and end up storing a zero in the destination register.  Not sure if this is a problem or not.
- * There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  Create a test to reproduce the issue and resolve (this is already fixed in the instruction cache with an extra register.  Could probably just copy/paste rtl).
  * Uncached stores/loads.  Need a bypass path.
  * Create a new L2 interface that is packet based (rather than an ACK signal and single outstanding request).
  * Implement L2 cache with writeback logic (need to resolve L2/main memory interconnect first)
