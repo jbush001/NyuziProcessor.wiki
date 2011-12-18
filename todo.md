@@ -28,7 +28,8 @@ IFU
 
 SSU
 
-- Create four copies of strand state logic in strand select stage (one for each strand).  Probably move instance into a separate module.
+- Create four copies of strand state logic in strand select stage (one for each strand).  Probably move instance into a separate module.<font color="green"><b>DONE</b></font>
+- Modify FSM logic in strand select modules so that it has a grant signal that indicates if it will issue an instruction.  If it does not issue, it should not update its state.
 - Strand select needs a shift register to track structural hazard between single and multi-cycle instructions at end of execute stage and stall specific threads that would conflict (requires decoding latency of the four incoming instructions).
 - Add strand scheduling, using arbiter from above and a mux in the strand select stage.
 - Thread ID should be propagated down pipeline along with instruction.
