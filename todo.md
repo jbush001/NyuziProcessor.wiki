@@ -14,20 +14,20 @@ SSU
 - Create four copies of strand state logic in strand select stage (one for each strand).  Probably move instance into a separate module.<font color="green"><b>DONE</b></font>
 - Modify FSM logic in strand select modules so that it has a grant/request signals that arbitrate to issue an instruction.  If it does not issue, it should not update its state.<font color="green"><b>DONE</b></font>
 - Strand select needs a shift register to track structural hazard between single and multi-cycle instructions at end of execute stage and stall specific threads that would conflict (requires decoding latency of the four incoming instructions).
-- Add strand scheduling, using arbiter from above and a mux in the strand select stage.
-- Thread ID should be propagated down pipeline along with instruction.
+- Add strand scheduling, using arbiter from above and a mux in the strand select stage.<font color="green"><b>DONE</b></font>
+- Thread ID should be propagated down pipeline along with instruction.<font color="green"><b>DONE</b></font>
 
 DU
 
 - Create an extended register ID which has two bits for the strand and 5 bits for the selected thread ID.
-  * Writeback register index needs to be include new bits
-  * Increase size of register files
-  * Dispatch extended register index to register file for selection.
+  * Writeback register index needs to be include new bits<font color="green"><b>DONE</b></font>
+  * Increase size of register files<font color="green"><b>DONE</b></font>
+  * Dispatch extended register index to register file for selection.<font color="green"><b>DONE</b></font>
 
 EXU
 
-- Bypass units should use wider register ID.
-- Make cr0 return the strand ID (parameterize core ID while in here).
+- Bypass units should use wider register ID.<font color="green"><b>DONE</b></font>
+- Make cr0 return the strand ID (parameterize core ID while in here).<font color="green"><b>DONE</b></font>
 
 MAU/DCache
 
