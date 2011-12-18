@@ -1,21 +1,4 @@
 # todo
-- Make rtl test able to target C emulator
-- Handle nan and inf for multiplies
-- Handle (exponent) overflow and underflow for floating point multiplies and adds
-- Pipelined fp reciprocal/division
-   http://ee.istanbul.edu.tr/eng/jeee/main/pages/issues/is21/21011.pdf
-- Finish implementing store conditional 
-  * Change writeback stage to write success value into register
-  * Modify decode stage to mark this as a writeback
-  * This has a RAW conflict like a load.  Treat the same as a load in the strand select stage and stall strand.
-  * Taking an interrupt should probably clear the address register
-- Saturation arithmetic?
-  * SHARC uses a global bit to enable/disable this.  Could be done using control register.  Should this only clamp to 32 bits or smaller types?
-- Interrupts/Traps
-  * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
-- FP absolute value
-- FP floor/frac
-- Strided and scatter stores end up being rolled back for each lane because of the store buffer.  
 
 ### Implement multiple strands
 IFU
@@ -81,3 +64,22 @@ Simulation test harness
  * Uncached stores/loads.  Need a bypass path.
  * Create a new L2 interface that is packet based (rather than an ACK signal and single outstanding request).
  * Implement L2 cache with writeback logic (need to resolve L2/main memory interconnect first)
+
+### Other
+- Make rtl test able to target C emulator
+- Handle nan and inf for multiplies
+- Handle (exponent) overflow and underflow for floating point multiplies and adds
+- Pipelined fp reciprocal/division
+   http://ee.istanbul.edu.tr/eng/jeee/main/pages/issues/is21/21011.pdf
+- Finish implementing store conditional 
+  * Change writeback stage to write success value into register
+  * Modify decode stage to mark this as a writeback
+  * This has a RAW conflict like a load.  Treat the same as a load in the strand select stage and stall strand.
+  * Taking an interrupt should probably clear the address register
+- Saturation arithmetic?
+  * SHARC uses a global bit to enable/disable this.  Could be done using control register.  Should this only clamp to 32 bits or smaller types?
+- Interrupts/Traps
+  * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
+- FP absolute value
+- FP floor/frac
+- Strided and scatter stores end up being rolled back for each lane because of the store buffer.  
