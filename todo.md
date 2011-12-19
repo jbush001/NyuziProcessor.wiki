@@ -47,11 +47,11 @@ Rollback Control Unit
 
 Simulation test harness
 
-- Need to handle extra registers both when initializing simulation and reading back results
-- Need a way of specifying which strands register specs refer to in the tests
+- Need to handle extra registers both when initializing simulation and reading back results<font color="green"><b>DONE</b></font>
+- Need a way of specifying which strands register specs refer to in the tests<font color="green"><b>DONE</b></font>
 - Create some glue code in the test harness that branches to a separate entry point for each strand: strand0, strand1, strand2, strand3.
 - Modify all arithmetic tests to run all four threads in the same code
-- Need forwarding tests to stop other threads somehow?
+- Need forwarding tests to stop other threads somehow? <font color="green">_n/a_</font>
 - Existing memory tests need to park other threads
 - Add new class of memory tests that have interactions between threads (for example, producer/consumer)
 
