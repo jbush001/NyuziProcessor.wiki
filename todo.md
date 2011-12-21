@@ -19,7 +19,7 @@ SSU
 
 DU
 
-- Create an extended register ID which has two bits for the strand and 5 bits for the selected thread ID.
+- Create an extended register ID which has two bits for the strand and 5 bits for the selected thread ID.<font color="green"><b>DONE</b></font>
   * Writeback register index needs to be include new bits<font color="green"><b>DONE</b></font>
   * Increase size of register files<font color="green"><b>DONE</b></font>
   * Dispatch extended register index to register file for selection.<font color="green"><b>DONE</b></font>
@@ -43,7 +43,7 @@ MAU/DCache
 
 Rollback Control Unit
 
-- Need separate paths for each thread when doing rollbacks (can have multiple rollbacks in the same cycle).
+- Need separate paths for each thread when doing rollbacks (can have multiple rollbacks in the same cycle).<font color="green"><b>DONE</b></font>
 
 Simulation test harness
 
