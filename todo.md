@@ -1,14 +1,15 @@
 # todo
 
 ### Implement multiple strands
-IFU
+**IFU**
+
 - When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again.  This will require some thought.
 
-SSU
+**SSU**
 
 - Strand select needs a shift register to track structural hazard between single and multi-cycle instructions at end of execute stage and stall specific threads that would conflict (requires decoding latency of the four incoming instructions).
 
-MAU/DCache
+**MAU/DCache**
 
 - Need extra store buffer entries
   * Need a CAM to look up pending stores
@@ -23,7 +24,7 @@ MAU/DCache
   * Instruction cache request buffer (4) 
 - There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  This will be exposed with multiple strands. Create a test to reproduce the issue and resolve (this is already fixed in the instruction cache with an extra register.  Could probably just copy/paste rtl).
 
-Simulation test harness
+**Simulation test harness**
 
 - Create some glue code in the test harness that branches to a separate entry point for each strand: strand0, strand1, strand2, strand3.
 - Modify all arithmetic tests to run all four threads in the same code
