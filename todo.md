@@ -4,6 +4,7 @@
 **IFU**
 
 - When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again.  This will require some thought.
+- Handle collided icache loads.  This will probably obviate the naeed for the hack that is currently in to detect when a load finishes the same cycle the same line is requested.
 
 **SSU**
 
@@ -22,7 +23,9 @@
   * Store Buffers (4)
   * Load request buffers (4)
   * Instruction cache request buffer (4) 
-- There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  This will be exposed with multiple strands. Create a test to reproduce the issue and resolve (this is already fixed in the instruction cache with an extra register.  Could probably just copy/paste rtl).
+- ~~There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  This will be exposed with multiple strands. Create a test to reproduce the issue and resolve (this is already fixed in the instruction cache with an extra register.  Could probably just copy/paste rtl).~~ _Actually, this will be handled by the collided load logic.  We just need to be careful about the timing of removing a strand from the load miss queue_
+
+
 
 **Simulation test harness**
 
