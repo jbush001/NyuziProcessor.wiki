@@ -1,11 +1,10 @@
 # New Cache Design
 
 A l2 cache arbiter chooses between three sources that may want to access the cache:
+
   - Instruction cache load miss queue
   - Data cache load miss queue
   - Store buffer
-
-_notes_
 
 ### Load Miss Queue
 Data and instruction caches work similarly.  The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
@@ -52,13 +51,12 @@ Data and instruction caches work similarly.  The load miss queue stores missed L
 
 <table>
   <tr><th>Name<th>Size<th>Description
-  <tr><td>Operation<td>3<td>Operation code:
+  <tr><td>Operation<td>2<td>Operation code:
     <ul>
-      <li>000 - Load
-      <li>001 - Store
-      <li>010 - Flush
-      <li>011 - Invalidate
-      <li>100 - Preload
+      <li>00 - Load
+      <li>01 - Store
+      <li>10 - Flush
+      <li>11 - Invalidate
     </ul>
   <tr><td>Way<td>2<td>Way that data should be stored in (valid only for load)
   <tr><td>Address<td>26<td>Address of data to access (line + tag)
