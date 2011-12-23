@@ -4,15 +4,19 @@
 
 [[New Cache Design]]
 
-**IFU**
+### IFU
 
 - When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again.  This will require some thought.
 
-**SSU**
+### SSU
 
 - Strand select needs a shift register to track structural hazard between single and multi-cycle instructions at end of execute stage and stall specific threads that would conflict (requires decoding latency of the four incoming instructions).
 
-**Simulation test harness**
+### MAU
+
+- If a strand that is waiting for a memory request is rolled back, may need to remove entries from request buffer.
+
+### Simulation test harness
 
 - Create some glue code in the test harness that branches to a separate entry point for each strand: strand0, strand1, strand2, strand3.
 - Modify all arithmetic tests to run all four threads in the same code
