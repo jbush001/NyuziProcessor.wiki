@@ -1,10 +1,14 @@
 # New Cache Design
 
+A l2 cache arbiter chooses between three sources that may want to access the cache:
+  - Instruction cache load miss queue
+  - Data cache load miss queue
+  - Store buffer
+
 _notes_
 
 ### Load Miss Queue
-Data and instruction caches work similarly.
-The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
+Data and instruction caches work similarly.  The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
 <table>
   <tr><th>Name<th>Size<th>Description
   <tr><td>Valid<td>1<td>
@@ -55,7 +59,6 @@ The load miss queue stores missed L1 cache loads that are waiting to be filled b
       <li>010 - Flush
       <li>011 - Invalidate
       <li>100 - Preload
-      <li>101 - Barrier
     </ul>
   <tr><td>Way<td>2<td>Way that data should be stored in (valid only for load)
   <tr><td>Address<td>26<td>Address of data to access (line + tag)
@@ -63,11 +66,15 @@ The load miss queue stores missed L1 cache loads that are waiting to be filled b
   <tr><td>Mask<td>64<td>Mask of which data bits are valid
   <tr><td>ID<td>4<td>ID of the requestor (0-11)
 </table>
-* _Need a way to determine whether the load is for the dcache or icache_
+* _barrier operations presuambly don't need to interface with the L2 cache, since they can check the store buffer._
 
 The recipient ID refers to:
   - A slot in the load miss queue for the instruction or data caches
   - A store buffer entry.
+
+0-3 are for instruction cache load entries
+4-7 are for data cache load entries
+8-11 are for store buffer entries
 
 ### Cache->Processor Interface (CPI)
 
@@ -109,25 +116,3 @@ When a CPI message comes in for an entry:
   - Check if the allocate bit is set in the message.  If so, latch the contents of the data field into cache memory.
   - Set the store buffer entry as invalid.
   - If there are suspended threads, wake one of them up.
-
-### Misc Requirements
-
-
-**IFU**
-
-- Handle collided icache loads.  This will probably obviate the naeed for the hack that is currently in to detect when a load finishes the same cycle the same line is requested.
-
-**MAU/DCache**
-
-- Need extra store buffer entries
-  * Need to keep track if whether a strand is blocked on the store buffer vs. just has a write queued.
-- Need four entries for load misses.
-- If a load miss occurs while an entry is in the store buffer, then the line will be stale once the store buffer entry is flushed.  Need a mechanism for resolving this.  One idea would be to have the L2 cache update the L1 cache line when a write occurs instead of doing it directly in the L1 cache.  This would use the same mechanism as a normal cache line fill.  The directory would determine if it needed to update the line or not.
-- When dcache signals a load is complete, it needs to also flag a strand ID so we only wake up the appropriate strand.
-- Need a way to handle collided cache line misses. Since the L2 will eventually trigger load completion based on a strand ID, perhaps a set of ancillary bits in each entry that tag other strands that are waiting for a specific line.
-- If a strand that is waiting for a memory request is rolled back, may need to remove entries from request buffer.
-- Create a new L2 arbiter that handles requests from new sources (12)
-  * Store Buffers (4)
-  * Load request buffers (4)
-  * Instruction cache request buffer (4) 
-- ~~There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  This will be exposed with multiple strands. Create a test to reproduce the issue and resolve (this is already fixed in the instruction cache with an extra register.  Could probably just copy/paste rtl).~~ _Actually, this will be handled by the collided load logic.  We just need to be careful about the timing of removing a strand from the load miss queue_
