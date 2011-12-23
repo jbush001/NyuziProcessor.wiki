@@ -84,6 +84,10 @@ The recipient ID refers to:
   <tr><td>Data<td>512<td>Return data or invalidate address (low 5 bits) 
 </table>
 
+### Directory
+
+The directory is organized into sets, with the number of sets matching those in the L1 caches.  There are ways for each of the L1 ways/cores.  So, if there are 2 cores, for example, there would be 8 ways in the directory.  A directory lookup is performed by fetching all ways for a line and comparing to the incoming address in parallel.
+
 ### Use cases
 
 #### Load Miss/Instruction Miss:
