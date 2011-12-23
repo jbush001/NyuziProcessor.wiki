@@ -1,6 +1,6 @@
 # todo
 
-### Implement multiple strands
+## Implement multiple strands
 **IFU**
 
 - When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again.  This will require some thought.
