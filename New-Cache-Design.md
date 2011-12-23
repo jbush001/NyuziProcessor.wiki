@@ -111,6 +111,7 @@ _Need to handle case where a request comes in the same cycle we receive a cache 
 Find an unused value in the store buffer queue.  If there are none available, block the current stand and stash the ID in a register (with one bit per strand)
 
 When a CPI message comes in for an entry:
+
   - Check if the allocate bit is set in the message.  If so, latch the contents of the data field into cache memory.
   - Set the store buffer entry as invalid.
   - If there are suspended threads, wake one of them up.
