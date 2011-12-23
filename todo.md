@@ -15,7 +15,7 @@
 - Need extra store buffer entries
   * Need to keep track if whether a strand is blocked on the store buffer vs. just has a write queued.
 - Need four entries for load misses.
-- If a load miss occurs while an entry is in the store buffer, then the line will be stale once the store buffer entry is flushed.  Need a mechanism for resolving this.
+- If a load miss occurs while an entry is in the store buffer, then the line will be stale once the store buffer entry is flushed.  Need a mechanism for resolving this.  One idea would be to have the L2 cache update the L1 cache line when a write occurs instead of doing it directly in the L1 cache.  This would use the same mechanism as a normal cache line fill.  The directory would determine if it needed to update the line or not.
 - When dcache signals a load is complete, it needs to also flag a strand ID so we only wake up the appropriate thread.
 - Need a way to handle collided cache line misses. Since the L2 will eventually trigger load completion based on a strand ID, perhaps a set of ancillary bits in each entry that tag other threads that are waiting for a specific line.
 - If a thread that is waiting for a memory request is rolled back, may need to remove entries from request buffer.
