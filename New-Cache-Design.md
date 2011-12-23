@@ -10,20 +10,12 @@ A l2 cache arbiter chooses between three sources that may want to access the cac
 Data and instruction caches work similarly.  The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
 <table>
   <tr><th>Name<th>Size<th>Description
-  <tr><td>Valid<td>1<td>
-    <ul>
-      <li>0 - Unused
-      <li>1 - Entry is allocated an in-use
-    </ul>
-  <tr><td>Issued<td>1<td>
-    <ul>
-      <li>0 - Not issued to L2 cache yet
-      <li>1 - Issued to L2 cache, waiting for response
-    </ul>
+  <tr><td>Valid<td>1<td>1 if entry is inuse
+  <tr><td>Issued<td>1<td>1 if entry has been issued to L2 cache
+  <tr><td>Strand Mask<td>4<td>One bit per strand for strands that are waiting
   <tr><td>Tag<td>21<td>Tag (top address bits)
   <tr><td>Line<td>5<td>Index of line
   <tr><td>Way<td>2<td>Which way to store data in
-  <tr><td>Strand Mask<td>4<td>One bit per strand for strands that are waiting
 </table>
 
 ### Store Buffer
@@ -47,10 +39,13 @@ Data and instruction caches work similarly.  The load miss queue stores missed L
   <tr><td>Mask<td>64<td>Which bytes are valid in store data.
 </table>
 
+For simplicity, does not do write combining right now
+
 ### Processor->Cache Interface (PCI)
 
 <table>
   <tr><th>Name<th>Size<th>Description
+  <tr><td>ID<td>4<td>ID of the requestor (0-11)
   <tr><td>Operation<td>2<td>Operation code:
     <ul>
       <li>00 - Load
@@ -62,9 +57,8 @@ Data and instruction caches work similarly.  The load miss queue stores missed L
   <tr><td>Address<td>26<td>Address of data to access (line + tag)
   <tr><td>Data<td>512<td>Data to be stored
   <tr><td>Mask<td>64<td>Mask of which data bits are valid
-  <tr><td>ID<td>4<td>ID of the requestor (0-11)
 </table>
-* _barrier operations presuambly don't need to interface with the L2 cache, since they can check the store buffer._
+* _barrier operations presumably don't need to interface with the L2 cache, since they can check the store buffer._
 
 The recipient ID refers to:
   - A slot in the load miss queue for the instruction or data caches
@@ -78,17 +72,16 @@ The recipient ID refers to:
 
 <table>
   <tr><th>Name<th>Size<th>Description
-  <tr><td>Operation<td>3<td>Operation code:
+  <tr><td>ID<td>4<td>ID of recipient (0-11).  Will be copied from ID of request.
+  <tr><td>Operation<td>2<td>Operation code:
     <ul>
-      <li>000 - Load Ack
-      <li>001 - Store Ack
-      <li>010 - Barrier Ack
-      <li>011 - Write Invalidate
+      <li>00 - Load Ack
+      <li>01 - Store Ack
+      <li>10 - Write Invalidate
     </ul>
-  <tr><td>Way<td>2<td>Way that data shoudl be stored in
-  <tr><td>Data<td>512<td>Return data
   <tr><td>Allocate<td>1<td>True if a store ack should update the L1 cache line (store RAW)
-  <tr><td>ID<td>4<td>ID of recipient (0-11)
+  <tr><td>Way<td>2<td>Way that data shoudl be stored in
+  <tr><td>Data<td>512<td>Return data or invalidate address (low 5 bits) 
 </table>
 
 ### Use cases
