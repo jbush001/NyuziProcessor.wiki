@@ -1,31 +1,16 @@
 # todo
 
 ## Implement multiple strands
+
+[[New Cache Design]]
+
 **IFU**
 
 - When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again.  This will require some thought.
-- Handle collided icache loads.  This will probably obviate the naeed for the hack that is currently in to detect when a load finishes the same cycle the same line is requested.
 
 **SSU**
 
 - Strand select needs a shift register to track structural hazard between single and multi-cycle instructions at end of execute stage and stall specific threads that would conflict (requires decoding latency of the four incoming instructions).
-
-**MAU/DCache**
-
-- Need extra store buffer entries
-  * Need to keep track if whether a strand is blocked on the store buffer vs. just has a write queued.
-- Need four entries for load misses.
-- If a load miss occurs while an entry is in the store buffer, then the line will be stale once the store buffer entry is flushed.  Need a mechanism for resolving this.  One idea would be to have the L2 cache update the L1 cache line when a write occurs instead of doing it directly in the L1 cache.  This would use the same mechanism as a normal cache line fill.  The directory would determine if it needed to update the line or not.
-- When dcache signals a load is complete, it needs to also flag a strand ID so we only wake up the appropriate thread.
-- Need a way to handle collided cache line misses. Since the L2 will eventually trigger load completion based on a strand ID, perhaps a set of ancillary bits in each entry that tag other threads that are waiting for a specific line.
-- If a thread that is waiting for a memory request is rolled back, may need to remove entries from request buffer.
-- Create a new L2 arbiter that handles requests from new sources (12)
-  * Store Buffers (4)
-  * Load request buffers (4)
-  * Instruction cache request buffer (4) 
-- ~~There is a race condition in the data cache where, if a request is made in the cycle that L2 acks a load to the same address, the data will be reloaded into a different way.  This will be exposed with multiple strands. Create a test to reproduce the issue and resolve (this is already fixed in the instruction cache with an extra register.  Could probably just copy/paste rtl).~~ _Actually, this will be handled by the collided load logic.  We just need to be careful about the timing of removing a strand from the load miss queue_
-
-
 
 **Simulation test harness**
 
