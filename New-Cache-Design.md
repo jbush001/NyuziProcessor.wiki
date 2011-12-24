@@ -10,8 +10,8 @@ A l2 cache arbiter chooses between three sources that may want to access the cac
 Data and instruction caches work similarly.  The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
 <table>
   <tr><th>Name<th>Size<th>Description
-  <tr><td>Valid<td>1<td>1 if entry is inuse
-  <tr><td>Issued<td>1<td>1 if entry has been issued to L2 cache
+  <tr><td>Valid<td>1<td>Entry is in use
+  <tr><td>Issued<td>1<td>Entry has been issued to L2 cache
   <tr><td>Strand Mask<td>4<td>One bit per strand for strands that are waiting
   <tr><td>Tag<td>21<td>Tag (top address bits)
   <tr><td>Line<td>5<td>Index of line
@@ -22,16 +22,8 @@ Data and instruction caches work similarly.  The load miss queue stores missed L
 
 <table>
   <tr><th>Name<th>Size<th>Description
-  <tr><td>Valid<td>1<td>
-    <ul>
-      <li>0 - Unused
-      <li>1 - Entry is allocated an in-use
-    </ul>
-  <tr><td>Issued<td>1<td>
-    <ul>
-      <li>0 - Not issued to L2 cache yet
-      <li>1 - Issued to L2 cache, waiting for response
-    </ul>
+  <tr><td>Valid<td>1<td>Entry is in use
+  <tr><td>Issued<td>1<td>Entry has been issued to L2 cache
   <tr><td>Tag<td>21<td>Tag (top address bits)
   <tr><td>Line<td>5<td>Index of line
   <tr><td>Way<td>2<td>Which way to store data in
@@ -86,7 +78,21 @@ The recipient ID refers to:
 
 ### Directory
 
-The directory is organized into sets, with the number of sets matching those in the L1 caches.  There are ways for each of the L1 ways/cores.  So, if there are 2 cores, for example, there would be 8 ways in the directory.  A directory lookup is performed by fetching all ways for a line and comparing to the incoming address in parallel.
+The L2 cache is inclusive, meaning every line in an L1 cache always exists in the L2 cache.  The keeps track of where lines in the L2 cache are mapped.
+
+For each line in the L2 cache, there are _n_ directory entries, where _n_ is the number of processor cores.  Each entry in the directory has a valid bit (indicating if this line exists in the given core's L1 data cache), and a way index.
+
+So, the index consists of { core_id, l2_set, l2_way }, and each entry is { valid, l1_way }.
+
+Directory lookups occur in a few circumstances:
+
+ - Whenever an L2 cache line is evicted to load a new line, any L1 lines that contain this line must be evicted to maintain the inclusion property.  The L2 cache state machine has an additional state to handle this.
+ - Whenever a store is performed to a line, there are two cases:
+
+   * Any cores that have this line mapped should receive a new copy of the line.  This would traditionally be a write invalidate that would remove the line, but actually pushing a new value is actually no more expensive and prevents a subsequent strand rollback.
+   * The core that did the store should have its own L1 line updated to reflect the store.  This seems a bit strange, since the L1 cache could presumably update its own line, but it prevents a subtle race condition where the core does a non-allocating store, and another strand performs a load miss.  While the entry is in the store buffer, the proper value would be returned, but once the store completes, the cache entry would be stale.  This also eliminates one write port for the L1 data cache memory, and removes the need to masking to the same.
+
+_given that the L2 cache is non-blocking, this implies it needs two read ports, since stores will occur from the cores, but loads will occur independently_
 
 ### Use cases
 
