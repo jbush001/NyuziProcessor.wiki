@@ -118,3 +118,17 @@ When a CPI message comes in for an entry:
   - Check if the allocate bit is set in the message.  If so, latch the contents of the data field into cache memory.
   - Set the store buffer entry as invalid.
   - If there are suspended threads, wake one of them up.
+
+## Cache Interconnect
+
+All of the cores must connect to the L2 interface.  To reduce area and power usage, a simple ring bus is used.  The bus works as follows:
+
+The ring consists of a series of stations, each of which is connected to two adjacent stations.  Each station is associated with a unit that communicates on the bus.  The station consists of a multiplexer, which can select from either the associated unit or the previous station, and a flip flop, which latches the bus signals (collectively termed a 'packet').  Each packet contains an entire PCI or CPI message, as documented above.  Packets proceed around the ring in one direction in this fashion.  When a packet reaches its destination, it is removed from the ring.
+
+A central arbiter controls traffic on the ring by setting the state of each of the station multiplexers each cycle.  It receives a 'request' signal from each associated unit.  If a unit asserts a request signal and there is a message in the previous station, then the unit will not be able to insert a packet into the ring (since the ring cannot block, the previous message would be lost).  If a unit requests access and the previous station is empty, it is allowed to insert a packet.  The tricky part is making sure a station cannot be starved by upstream stations.  The arbiter has a priority scheme which will prevent a station from inserting a packet into an empty slot if there are downstream units that should have priority.
+
+
+
+
+
+
