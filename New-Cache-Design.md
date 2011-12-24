@@ -113,7 +113,7 @@ _Need to handle case where a request comes in the same cycle we receive a cache 
 
 Find an unused value in the store buffer queue.  If there are none available, block the current stand and stash the ID in a register (with one bit per strand)
 
-When a CPI message comes in for an entry:
+When a CPI message comes into the L2 cache for an entry:
 
   - Check if the allocate bit is set in the message.  If so, latch the contents of the data field into cache memory.
   - Set the store buffer entry as invalid.
@@ -127,6 +127,7 @@ The ring consists of a series of stations, each of which is connected to two adj
 
 A central arbiter controls traffic on the ring by setting the state of each of the station multiplexers each cycle.  It receives a 'request' signal from each associated unit.  If a unit asserts a request signal and there is a message in the previous station, then the unit will not be able to insert a packet into the ring (since the ring cannot block, the previous message would be lost).  If a unit requests access and the previous station is empty, it is allowed to insert a packet.  The tricky part is making sure a station cannot be starved by upstream stations.  The arbiter has a priority scheme which will prevent a station from inserting a packet into an empty slot if there are downstream units that should have priority.
 
+_there also needs to be a flow control mechanism.  Each station will have an incoming message FIFO.  When this is about to fill up, the arbiter should prevent new packets from being queued for that destination._
 
 
 
