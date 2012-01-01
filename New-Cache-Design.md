@@ -37,6 +37,7 @@ For simplicity, does not do write combining right now
 
 <table>
   <tr><th>Name<th>Size<th>Description
+  <tr><td>Valid<td>1<td>There is valid data on this interface
   <tr><td>ID<td>4<td>ID of the requestor (0-11)
   <tr><td>Operation<td>2<td>Operation code:
     <ul>
@@ -64,6 +65,7 @@ The recipient ID refers to:
 
 <table>
   <tr><th>Name<th>Size<th>Description
+  <tr><td>Valid<td>1<td>There is valid data on this interface
   <tr><td>ID<td>4<td>ID of recipient (0-11).  Will be copied from ID of request.
   <tr><td>Operation<td>2<td>Operation code:
     <ul>
