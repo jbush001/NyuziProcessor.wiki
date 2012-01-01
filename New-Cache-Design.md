@@ -35,9 +35,12 @@ For simplicity, does not do write combining right now
 
 ### Processor->Cache Interface (PCI)
 
+(all items are outputs from processor except for ack)
+
 <table>
   <tr><th>Name<th>Size<th>Description
   <tr><td>Valid<td>1<td>There is valid data on this interface
+  <tr><td>Ack<td>1<td>Acknowledgement from cache
   <tr><td>ID<td>4<td>ID of the requestor (0-11)
   <tr><td>Operation<td>2<td>Operation code:
     <ul>
