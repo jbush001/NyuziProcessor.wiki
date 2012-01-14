@@ -95,7 +95,9 @@ The cache interface is 512 bits wide (the same size as a cache line).  There are
 
 ### L2 Cache
 
-The L1 caches communicate with the L2 cache with a transaction based protocol.  Each message placed on the bus is referred to as a packet and has fields as described below:
+The L1 caches communicate with the L2 cache with a transaction based protocol.  Each message placed on the bus is referred to as a packet.  When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the PCI interface (processor-cache-interface).  It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect.
+
+At this point, it will update its state machine to signify that it is waiting for response and continue.  Multiple transactions may be pending.  When the cache has finished processing the request, it will put a packet on the CPI interface and asserts the valid signals.  All units that communicate with the cache listen on the CPI bus, and the appropriate unit will handle the signal.  The ID field is used to indicate which unit should be serviced.
 
 #### Processor->Cache Interface (PCI)
 
