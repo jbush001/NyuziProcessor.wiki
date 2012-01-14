@@ -95,6 +95,8 @@ The cache interface is 512 bits wide (the same size as a cache line).  There are
 
 ### L2 Cache
 
+The L1 caches communicate with the L2 cache with a transaction based protocol.  Each message placed on the bus is referred to as a packet and has fields as described below:
+
 #### Processor->Cache Interface (PCI)
 
 (all items are outputs from processor except for ack)
