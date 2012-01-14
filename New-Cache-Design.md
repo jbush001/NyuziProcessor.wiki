@@ -33,53 +33,7 @@ Data and instruction caches work similarly.  The load miss queue stores missed L
 
 For simplicity, does not do write combining right now
 
-### Processor->Cache Interface (PCI)
 
-(all items are outputs from processor except for ack)
-
-<table>
-  <tr><th>Name<th>Size<th>Description
-  <tr><td>Valid<td>1<td>There is valid data on this interface
-  <tr><td>Ack<td>1<td>Acknowledgement from cache
-  <tr><td>ID<td>4<td>ID of the requestor (0-11)
-  <tr><td>Operation<td>2<td>Operation code:
-    <ul>
-      <li>00 - Load
-      <li>01 - Store
-      <li>10 - Flush
-      <li>11 - Invalidate
-    </ul>
-  <tr><td>Way<td>2<td>Way that data should be stored in (valid only for load)
-  <tr><td>Address<td>26<td>Address of data to access (line + tag)
-  <tr><td>Data<td>512<td>Data to be stored
-  <tr><td>Mask<td>64<td>Mask of which data bits are valid
-</table>
-* _barrier operations presumably don't need to interface with the L2 cache, since they can check the store buffer._
-
-The recipient ID refers to:
-  - A slot in the load miss queue for the instruction or data caches
-  - A store buffer entry.
-
-0-3 are for instruction cache load entries
-4-7 are for data cache load entries
-8-11 are for store buffer entries
-
-### Cache->Processor Interface (CPI)
-
-<table>
-  <tr><th>Name<th>Size<th>Description
-  <tr><td>Valid<td>1<td>There is valid data on this interface
-  <tr><td>ID<td>4<td>ID of recipient (0-11).  Will be copied from ID of request.
-  <tr><td>Operation<td>2<td>Operation code:
-    <ul>
-      <li>00 - Load Ack
-      <li>01 - Store Ack
-      <li>10 - Write Invalidate
-    </ul>
-  <tr><td>Allocate<td>1<td>True if a store ack should update the L1 cache line (store RAW)
-  <tr><td>Way<td>2<td>Way that data shoudl be stored in
-  <tr><td>Data<td>512<td>Return data or invalidate address (low 5 bits) 
-</table>
 
 ### Directory
 
@@ -134,7 +88,26 @@ A central arbiter controls traffic on the ring by setting the state of each of t
 
 _there also needs to be a flow control mechanism.  Each station will have an incoming message FIFO.  When this is about to fill up, the arbiter should prevent new packets from being queued for that destination._
 
+### Cache Coherence
 
+This system will use a directory based coherence protocol.  Since the L1 data cache is write-through, it never has dirty lines.  All that is necessary is to invalidate all other cached copies of a line when a write is made by a core.
+
+A central directory keeps track of which lines are in which L1 caches. The L2 cache interface implicitly knows what is loaded into all of the L1 caches, since all loads necessarily go through the former.  Each time a read request is made to the L2 cache from an L1 cache, the directory is updated with core ID of the L1 cache, the way and set index.  The structure of the directory reflects that of L1 cache tag memory (Note that L2 is neither inclusive or exclusive.  Cache lines in L1 may or may not be in L2 memory).
+
+When a write request is made to L2, it consults the directory.  If there are L1 caches that contain the line that is being written to, it will issue a 'write invalidate' command to them.  Each L1 cache has a single invalidate port (it only needs one, since writes are serialized at the L2 cache by the arbiter).  When a write invalidate is received, it clears the valid bit for that line.  If that memory is accessed subsequently, the L1 cache will re-fetch the updated copy from the L2 cache.
+
+When a synchronized load memory instruction is performed, an internal register latches the address of the load.  If another processor writes to that address, the internal register is invalidated so the subsequent synchronized store will fail.  The cores implement a relaxed memory consistency model, meaning writes can be committed out of order, and can be delayed, so the synchronized store instruction will need to wait for an acknowledgement from the L2 cache that the write has completed before being retired (since this cannot happen in a cycle, it means the thread will most likely need to be rolled back.  This needs some thought).
+
+The advantage of this is that a spinlock utilizing synchronized load/store will for the most port not generate additional traffic on the L2 interface while the lock is held.
+
+    ; r0 is the pointer to the location to lock
+    spinlock	        r1 = mem_sync[r0]
+                        if r1 goto spinlock
+                        r1 = r1 | 1
+                        mem_sync[r0] = r1
+                        if !r1 goto spinlock
+
+The core will load the cache line repeatedly from its own L1 cache in the top loop.  When another processor clears the lock, the write invalidate will effectively cause a single load transaction to the L2 cache from that processor, at which time the processor will see that the lock is now available and can attempt to grab it.
 
 
 
