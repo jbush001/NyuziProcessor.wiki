@@ -31,8 +31,8 @@
  * Add assertion if a cache request is queued when the FIFO is full
  * If there is a cache read miss, the instruction will continue down the pipeline and end up storing a zero in the destination register.  Not sure if this is a problem or not.
  * Uncached stores/loads.  Need a bypass path.
- * Create a new L2 interface that is packet based (rather than an ACK signal and single outstanding request).
  * Implement L2 cache with writeback logic (need to resolve L2/main memory interconnect first)
+ * Make L1 data cache be single cycle, with parallel tag and data lookup.  Put it after the memory access stage.
 
 ### Other
 - Make rtl test able to target C emulator
