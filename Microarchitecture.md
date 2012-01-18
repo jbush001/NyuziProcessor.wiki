@@ -15,9 +15,12 @@ Each cycle, the strand select stage selects a strand to issue an instruction fro
 
 The main point of having multiple strands is to keep the pipeline utilized in a situation where an instruction cannot be issued for a strand, which can occur because of:
 
+ - Data cache misses.
+ - Instruction cache misses.
  - RAW hazards for floating point instructions.  Floating point instructions have four cycles of latency.  If the result is referenced immediately after, it will not be available.  The strand scheduler will mark these instruction unable to run for that number of cycles and will fetch other strands.
  - RAW hazards for load instructions.  Load instructions have two cycles of latency because the result will not be available until after the memory access stage.
- - Data cache misses.
+
+Note that the system doesn't explictly detect RAW hazards by looking at operands, but rather always inserts an appropriate number of clocks of delay after an instruction that could have a RAW hazard.  This simplifies the strand select stage, but could potentially be a future optimization. 
 
 ### __Instruction Decode__
 
@@ -78,35 +81,71 @@ The L1 cache has one cycle of latency.  Each cycle, an address is presented to f
   * write through/no-write-allocate
   * virtually indexed/virtually tagged
   
-The cache is pipelined and has two cycles of latency overall. In the first cycle, the line index is issued to tag ram (which in this case includes both a valid bit for each line and the upper bits of the address).  Since there are four ways, there are also four separate tag RAM blocks, which the address is issued to in parallel.  Tag ram has one cycle of latency.  The address is issued by the execute stage, but is not registered, so the results from tag ram will arrive at the beginning of the memory access cycle.
-
-This stage also updates the pseudo-LRU, which has three bits per line.
+The cache is pipelined and has two cycles of latency overall. In the first cycle, the line index is issued to tag ram (which in this case includes both a valid bit for each line and the upper bits of the address).  Since there are four ways, there are also four separate tag RAM blocks, which the address is issued to in parallel.  Tag ram has one cycle of latency.  The address is issued by the execute stage, but is not registered, so the results from tag ram will arrive at the beginning of the memory access cycle. 
 
 In the second stage, the results from tag RAM are checked to see if any of the ways have the data. A hit/miss signal will be delivered to the memory access stage.
 
-If there is a cache read miss, the memory access stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as unrunnable.  If there is a cache hit, the address will be issued to the cache data RAM.  The cache data RAM has one cycle of latency, so, for a memory read, the address will be issued and the data will be returned in the writeback cycle.
+In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
+
+If there is a cache read miss, the memory access stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  If there is a cache hit, the address will be issued to the cache data RAM.  The cache data RAM has one cycle of latency, so, for a memory read, the address will be issued and the data will be returned in the writeback cycle.
 
 For a memory write, the write data and address will be issued to a store buffer in the memory access cycle. If the store buffer is full, the strand will be rolled back.
 
 The cache interface is 512 bits wide (the same size as a cache line).  There are 64 write enable lines, one for each byte.
 
-### Cache Coherence
+### L2 Cache
 
-This system uses a directory based coherence protocol.  Since the L1 data cache is write-through, it never has dirty lines.  All that is necessary is to invalidate all other cached copies of a line when a write is made by a core.
+The L1 caches communicate with the L2 cache with a transaction based protocol.  Each message placed on the bus is referred to as a packet.  When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the PCI interface (processor-cache-interface).  It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect.
 
-A central directory keeps track of which lines are in which L1 caches. The L2 cache interface implicitly knows what is loaded into all of the L1 caches, since all loads necessarily go through the former.  Each time a read request is made to the L2 cache from an L1 cache, the directory is updated with core ID of the L1 cache, the way and set index.  The structure of the directory reflects that of L1 cache tag memory (Note that L2 is neither inclusive or exclusive.  Cache lines in L1 may or may not be in L2 memory).
+At this point, it will update its state machine to signify that it is waiting for response and continue.  Multiple transactions may be pending.  When the cache has finished processing the request, it will put a packet on the CPI interface and asserts the valid signals.  All units that communicate with the cache listen on the CPI bus, and the appropriate unit will handle the signal.  The ID field is used to indicate which unit should be serviced.
 
-When a write request is made to L2, it consults the directory.  If there are L1 caches that contain the line that is being written to, it will issue a 'write invalidate' command to them.  Each L1 cache has a single invalidate port (it only needs one, since writes are serialized at the L2 cache by the arbiter).  When a write invalidate is received, it clears the valid bit for that line.  If that memory is accessed subsequently, the L1 cache will re-fetch the updated copy from the L2 cache.
+#### Processor->Cache Interface (PCI)
 
-When a synchronized load memory command is performed, an internal register latches the address of the load.  If another processor wriets to that address, the internal register is invalidated so the subsequent synchronized store will fail.  The cores implement a relaxed memory consistency model, meaning writes can be committed out of order, and can be delayed, so the write needs to have an implicit write barrier that waits for all stores to complete.
+(all items are outputs from processor except for ack)
 
-The advantage of this is that a spinlock utilizing synchronized load/store will for the most port not generate additional traffic on the L2 interface while the lock is held.
+<table>
+  <tr><th>Name<th>Size<th>Description
+  <tr><td>Valid<td>1<td>There is valid data on this interface
+  <tr><td>Ack<td>1<td>Acknowledgement from cache
+  <tr><td>ID<td>4<td>ID of the requestor (0-11)
+  <tr><td>Operation<td>2<td>Operation code:
+    <ul>
+      <li>00 - Load
+      <li>01 - Store
+      <li>10 - Flush
+      <li>11 - Invalidate
+    </ul>
+  <tr><td>Way<td>2<td>Way that data should be stored in (valid only for load)
+  <tr><td>Address<td>26<td>Address of data to access (line + tag)
+  <tr><td>Data<td>512<td>Data to be stored
+  <tr><td>Mask<td>64<td>Mask of which data bits are valid
+</table>
+* _barrier operations presumably don't need to interface with the L2 cache, since they can check the store buffer._
 
-    ; r0 is the pointer to the location to lock
-    spinlock	        r1 = mem_sync[r0]
-                        if r1 goto spinlock
-                        r1 = r1 | 1
-                        mem_sync[r0] = r1
-                        if !r1 goto spinlock
+The recipient ID refers to:
+  - A slot in the load miss queue for the instruction or data caches
+  - A store buffer entry.
 
-The core will load the cache line repeatedly from its own L1 cache in the top loop.  When another processor clears the lock, the write invalidate will effectively cause a single load transaction to the L2 cache from that processor, at which time the processor will see that the lock is now available and can attempt to grab it.
+0-3 are for instruction cache load entries
+4-7 are for data cache load entries
+8-11 are for store buffer entries
+
+#### Cache->Processor Interface (CPI)
+
+<table>
+  <tr><th>Name<th>Size<th>Description
+  <tr><td>Valid<td>1<td>There is valid data on this interface
+  <tr><td>ID<td>4<td>ID of recipient (0-11).  Will be copied from ID of request.
+  <tr><td>Operation<td>2<td>Operation code:
+    <ul>
+      <li>00 - Load Ack
+      <li>01 - Store Ack
+      <li>10 - Write Invalidate
+    </ul>
+  <tr><td>Allocate<td>1<td>True if a store ack should update the L1 cache line (store RAW)
+  <tr><td>Way<td>2<td>Way that data shoudl be stored in
+  <tr><td>Data<td>512<td>Return data or invalidate address (low 5 bits) 
+</table>
+
+
+
