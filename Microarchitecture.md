@@ -1,5 +1,5 @@
 # 
-![Pipeline Diagram](pipeline-diagram.png)
+<center>![Pipeline Diagram](pipeline-diagram.png)</center>
 
 The processor uses a six-stage, in-order, single issue pipeline. The pipeline does not stall.  Instead, if an instruction is unable to execute in a cycle, it is rolled back. When this occurs, any subsequent instructions from that thread will invalidated in the pipeline and the program counter will be reset to that of the offending instruction.  When the instruction can run without stalling, it will be re-issued.
 
