@@ -10,12 +10,14 @@ A l2 cache arbiter chooses between three sources that may want to access the cac
 Data and instruction caches work similarly.  The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
 <table>
   <tr><th>Name<th>Size<th>Description
-  <tr><td>State<td>2<td>State of this entry:<ul><li>00 Not Used<li>01 Queued, wait L2 ack<li>10 L2 issued</ul>
+  <tr><td>State<td>2<td>State of this entry:<li>00 Not Used<li>01 Queued, wait L2 ack<li>10 L2 issued</ul>
   <tr><td>Strand Mask<td>4<td>One bit per strand for strands that are waiting for this line
   <tr><td>Tag<td>21<td>Tag (top address bits)
   <tr><td>Line<td>5<td>Index of line
   <tr><td>Way<td>2<td>Which way to store data in
 </table>
+
+When a load miss occurs, do a parallel CAM lookup on all valid entries in the load miss queue (keying on Tag/Line).  If there is a match, set the appropriate bit in the strand mask and suspend the current thread.  If there is not a hit, allocate a new load miss queue entry.
 
 ### Store Buffer
 
