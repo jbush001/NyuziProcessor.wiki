@@ -52,7 +52,7 @@ Memory access issues the actual cache read or write instruction. It will issue t
 
 Strided and scatter/gather memory transactions present a bit more of a challenge. As stated earlier, the pipeline does not stall. However, since either of these transaction types will likely touch multiple cache lines, they will take an unknown number of cycles to execute. The mask and pointer values are not available until the execute stage, so we cannot know how many cycles it will take at that point, where there will be other instructions backed up behind it.
 
-The solution that was chosen was to have the strand select stage detect one of these vector transfer types and issue 16 instructions for each one with a separate lane select signal that is pushed down the pipeline. If a rollback occurs, the lane select signal is latched and the transfer will resume from there.
+The solution that was chosen was to have the strand select stage detect one of these vector transfer types and issue 16 instructions for each one with a separate lane select signal that is pushed down the pipeline.  If a rollback occurs, the lane select signal is latched and the transfer will resume from there.
 
 The implication of this is that these operations will always take exactly 16 cycles, even if some of the lanes are masked out or if multiple values reside on the same cache line. So, a potential optimization is missed. It is expected that this will be relatively rare, and that performance critical inner loops will use block transfers, but empirical data will be necessary to determine if this is a valid assumption.
 
@@ -66,30 +66,18 @@ Since the cores will all be working on the same task at a time, and there is a s
 
 ![Pipeline Diagram](memory-architecture.png)
 
-### L1 instruction cache
+### L1 instruction/data cache
+
+The L1 instruction and data cache are similar in structure.
 
   * 4-way set associative
   * virtually indexed/virtually tagged
 
-The L1 cache has one cycle of latency. Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel. One cycle later, the tags are compared to the latched address and the appropriate fetched data element is returned, if there is a cache hit. The cache is non-blocking.
+The L1 caches have one cycle of latency.  Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and the appropriate fetched data element is returned, if there is a cache hit.  The cache is non-blocking.  In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
 
-### L1 data cache
+The data cache is write through/no-write-allocate.  This is a bit misleading, as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (automatically performing necessary masking).  While a write is pending in the store buffer, it will be checked for a load hit.  If there is a hit, the appropriate masked lanes in the store buffer will be used (this is not shown in the diagram for simplicity).
 
-  * 4-way set associative
-  * write through/no-write-allocate
-  * virtually indexed/virtually tagged
-  
-The cache is pipelined and has two cycles of latency overall. In the first cycle, the line index is issued to tag ram (which in this case includes both a valid bit for each line and the upper bits of the address). Since there are four ways, there are also four separate tag RAM blocks, which the address is issued to in parallel. Tag ram has one cycle of latency. The address is issued by the execute stage, but is not registered, so the results from tag ram will arrive at the beginning of the memory access cycle. 
-
-In the second stage, the results from tag RAM are checked to see if any of the ways have the data. A hit/miss signal will be delivered to the memory access stage.
-
-In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line). The result arrives in the second cycle, where the new LRU is computed and written back.
-
-If there is a cache read miss, the memory access stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable. If there is a cache hit, the address will be issued to the cache data RAM. The cache data RAM has one cycle of latency, so, for a memory read, the address will be issued and the data will be returned in the writeback cycle.
-
-For a memory write, the write data and address will be issued to a store buffer in the memory access cycle. If the store buffer is full, the strand will be rolled back.
-
-The cache interface is 512 bits wide (the same size as a cache line). There are 64 write enable lines, one for each byte.
+If there is a data cache read miss, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  Likewise, if a write is requested when the store buffer is full, the memory access stage will roll back the current thread.
 
 ### L2 Cache
 

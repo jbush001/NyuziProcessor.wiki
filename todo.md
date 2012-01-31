@@ -25,14 +25,11 @@
 - Add new class of memory tests that have interactions between threads (for example, producer/consumer)
 
 ### Caches
- * Currently memory access stage directly resumes/suspends the thread in the strand select stage in the event of a cache miss.  This could cause problems if the writeback stage does a rollback in the same cycle (because of a PC load). These signals should be arbitrated through rollback control unit.
- * Memory access stage should not assert a read or write to data cache if a rollback is in progress.
  * Need to implement flush/invalidate/preload.  Perhaps add a command field to the request FIFO.
  * Add assertion if a cache request is queued when the FIFO is full
  * If there is a cache read miss, the instruction will continue down the pipeline and end up storing a zero in the destination register.  Not sure if this is a problem or not.
  * Uncached stores/loads.  Need a bypass path.
  * Implement L2 cache with writeback logic (need to resolve L2/main memory interconnect first)
- * Make L1 data cache be single cycle, with parallel tag and data lookup.  Put it after the memory access stage.
 
 ### Other
 - Make rtl test able to target C emulator
