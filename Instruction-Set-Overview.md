@@ -1,12 +1,12 @@
 # Instruction Set Overview
 
-This project is an embedded vector processor, suitable for general purpose parallel processing or visual computing.  It is primarily inspired by Intel's Larrabee, although the ISA is substantially different.  The micro-architecture is similar to Sun's Niagara architecture, which has many  very simple single issue pipelines, each with multiple hardware threads.
+This project is an embedded vector processor, suitable for general purpose parallel processing or visual computing.  It is primarily inspired by Intel's Larrabee, although the ISA is substantially different.  The micro-architecture is similar to Sun's Niagara architecture, which has many very simple single issue pipelines, each with multiple hardware threads.
 
 The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to the ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table).
 
-The second set of register are vector registers.  Each vector holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  The objective of using the same register file for both floating point and integer values is to avoid duplicating multiplexing logic in the decode stage.  This processor also uses a unified pipeline. Unlike other processor architectures which often have separate vector and scalar pipelines, scalar operations are simply pushed down the lowest lane of the vector pipeline.  This also allows easily combining scalar and vector operands.
+The second set of register are vector registers.  Each vector holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  The objective of using the same register file for both floating point and integer values is to avoid duplicating multiplexing logic in the decode stage.  This processor also uses a unified pipeline. Unlike other processor architectures which often have separate vector and scalar pipelines, scalar results are simply taken from the lowest lane of the vector pipeline.  This also allows easily combining scalar and vector operands.
 
-This processor is a load-store architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
+This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
 # Assembly syntax
 
@@ -19,12 +19,12 @@ Standard arithmetic operations have a destination and one or two source operatio
 
     s1 = s2 + s3
 
-It is possible to perform operations on two vectors.  Each of the 16 lanes of the registers will have the operation performed on it.  It is useful to note that the vector and scalar versions of an instruction use the same instruction format and most of the same decoding logic, and so most operations are available for both operand types.  Because of this reuse, A vector operation may also use a scalar for the second operand:
+It is possible to perform operations on two vectors.  The operation will be applied independently to eEach of the 16 lanes of the registers. It is useful to note that the vector and scalar versions of an instruction use the same instruction format and most of the same decoding logic, and so most operations are available for both operand types.  Because of this reuse, A vector operation may also use a scalar for the second operand:
   
     v1 = v2 + v3
     v4 = v5 + s2
 
-In this case, the scalar value will be duplicated across all 16 lanes as if it were a vector register.  This avoids needing a separate instruction to broadcast scalar registers to vectors and also doesn't require allocating another vector register to hold the intermediate result.
+In this case, the scalar value will be duplicated across all 16 lanes as if it were a vector register.  This avoids requiring a separate instruction to broadcast scalar registers to vectors and also doesn't require allocating another vector register to hold the intermediate result.
 
 Some operations use a functional syntax, for example:
   
@@ -172,7 +172,7 @@ The synchronized load/store instructions are used for multi-processor synchroniz
 
     R0 = mem_sync[R1 + imm] 
 
-And the store conditional instruction looks like this:
+And the synchronized store instruction looks like this:
 
     mem_sync[R1] = R3
 
@@ -194,7 +194,6 @@ A control register move behaves somewhat similarly to memory references, except 
     r11 = cr13
 
 
-
 ## Branching
 
 Note that moving any value to the program counter will cause a branch to that address.  However, we also have an explicit branch instruction:
@@ -205,9 +204,9 @@ Note that moving any value to the program counter will cause a branch to that ad
 There are four types of branch instructions.  As noted earlier, there is no condition codes register, so we behave somewhat like MIPs, using a source scalar register to determine behavior:
 
  * goto dest- an unconditional branch using a PC relative address
- * if all(reg) goto dest - If all of the low 16 bits in a register are set, branch.  
- * if !reg goto dest - Branch if a register is zero
  * if reg goto dest - Branch if a register is non-zero
+ * if !reg goto dest - Branch if a register is zero
+ * if all(reg) goto dest - If all of the low 16 bits in a register are set, branch.  
  * call - Branch to address unconditionally, but store the return address into r30.
 
 all() is useful for performing parallel conditional execution.  We can skip clauses that would otherwise execute in parallel with predication.
