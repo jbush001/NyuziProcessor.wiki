@@ -34,8 +34,6 @@ When a load miss occurs, do a parallel CAM lookup on all valid entries in the lo
 
 For simplicity, does not do write combining right now
 
-
-
 ### Directory
 
 The L2 cache is inclusive, meaning every line in an L1 cache always exists in the L2 cache.  The keeps track of where lines in the L2 cache are mapped.
@@ -47,12 +45,7 @@ So, the index consists of { core_id, l2_set, l2_way }, and each entry is { valid
 Directory lookups occur in a few circumstances:
 
  - Whenever an L2 cache line is evicted to load a new line, any L1 lines that contain this line must be evicted to maintain the inclusion property.  The L2 cache state machine has an additional state to handle this.
- - Whenever a store is performed to a line, there are two cases:
-
-   * Any cores that have this line mapped should receive a new copy of the line.  This would traditionally be a write invalidate that would remove the line, but actually pushing a new value is actually no more expensive and prevents a subsequent strand rollback.
-   * The core that did the store should have its own L1 line updated to reflect the store.  This seems a bit strange, since the L1 cache could presumably update its own line, but it prevents a subtle race condition where the core does a non-allocating store, and another strand performs a load miss.  While the entry is in the store buffer, the proper value would be returned, but once the store completes, the cache entry would be stale.  This also eliminates one write port for the L1 data cache memory, and removes the need to masking to the same.
-
-_given that the L2 cache is non-blocking, this implies it needs two read ports, since stores will occur from the cores, but loads will occur independently_
+ - Whenever a store is performed to a line in the L2 cache, any lines that contain the data in L1 caches should be updated. This would traditionally be a write invalidate that would remove the line, but actually pushing a new value is actually no more expensive and prevents a subsequent strand rollback.  Note that this includes the core that did the store.  This seems a bit strange, since the L1 cache could presumably update its own line, but it prevents a subtle race condition where the core does a non-allocating store, and another strand performs a load miss.  While the entry is in the store buffer, the proper value would be returned, but once the store completes, the cache entry would be stale.  This also eliminates one write port for the L1 data cache memory, and removes the need to masking to the same.
 
 ### Use cases
 
