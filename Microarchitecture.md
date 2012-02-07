@@ -79,11 +79,31 @@ The data cache is write through/no-write-allocate.  This is a bit misleading, as
 
 If there is a data cache read miss, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  Likewise, if a write is requested when the store buffer is full, the memory access stage will roll back the current thread.
 
+#### Load Miss Queue
+The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
+<table>
+  <tr><th>Name<th>Size<th>Description
+  <tr><td>Queued<td>1<td>Set to one if this entry contains valid data
+  <tr><td>Acked<td>1<td>Set to one if the L2 cache has acknowledged the request and we are waiting for a response
+  <tr><td>Strand Mask<td>4<td>One bit per strand for strands that are waiting for this line
+  <tr><td>Tag<td>21<td>Tag (top address bits)
+  <tr><td>Line<td>5<td>Index of line
+  <tr><td>Way<td>2<td>Which way to store data in
+</table>
+
+When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on Tag/Line).  If there is a match, the appropriate bit in the strand mask are set.  If there is not a hit, a new load miss queue entry is allocated.
+
 ### L2 Cache
 
 The L1 caches communicate with the L2 cache with a transaction based protocol. Each message placed on the bus is referred to as a packet. When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the PCI interface (processor-cache-interface). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect.
 
 At this point, it will update its state machine to signify that it is waiting for response and continue. Multiple transactions may be pending. When the cache has finished processing the request, it will put a packet on the CPI interface and asserts the valid signals. All units that communicate with the cache listen on the CPI bus, and the appropriate unit will handle the signal. The ID field is used to indicate which unit should be serviced.
+
+A l2 cache arbiter chooses between three sources that may want to access the cache:
+
+  - Instruction cache load miss queue
+  - Data cache load miss queue
+  - Store buffer
 
 #### Processor->Cache Interface (PCI)
 
