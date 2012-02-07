@@ -1,24 +1,5 @@
 # New Cache Design
 
-A l2 cache arbiter chooses between three sources that may want to access the cache:
-
-  - Instruction cache load miss queue
-  - Data cache load miss queue
-  - Store buffer
-
-### Load Miss Queue
-Data and instruction caches work similarly.  The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
-<table>
-  <tr><th>Name<th>Size<th>Description
-  <tr><td>State<td>2<td>State of this entry:<li>00 Not Used<li>01 Queued, wait L2 ack<li>10 L2 issued</ul>
-  <tr><td>Strand Mask<td>4<td>One bit per strand for strands that are waiting for this line
-  <tr><td>Tag<td>21<td>Tag (top address bits)
-  <tr><td>Line<td>5<td>Index of line
-  <tr><td>Way<td>2<td>Which way to store data in
-</table>
-
-When a load miss occurs, do a parallel CAM lookup on all valid entries in the load miss queue (keying on Tag/Line).  If there is a match, set the appropriate bit in the strand mask and suspend the current thread.  If there is not a hit, allocate a new load miss queue entry.
-
 ### Store Buffer
 
 <table>
@@ -48,19 +29,6 @@ Directory lookups occur in a few circumstances:
  - Whenever a store is performed to a line in the L2 cache, any lines that contain the data in L1 caches should be updated. This would traditionally be a write invalidate that would remove the line, but actually pushing a new value is actually no more expensive and prevents a subsequent strand rollback.  Note that this includes the core that did the store.  This seems a bit strange, since the L1 cache could presumably update its own line, but it prevents a subtle race condition where the core does a non-allocating store, and another strand performs a load miss.  While the entry is in the store buffer, the proper value would be returned, but once the store completes, the cache entry would be stale.  This also eliminates one write port for the L1 data cache memory, and removes the need to masking to the same.
 
 ### Use cases
-
-#### Load Miss/Instruction Miss:
-
-When a cache miss occurs, we first do a CAM lookup against the tag and line for all valid entries in the load miss queue.  If there is a match, we update the strand mask with our strand ID.  If there is not a match, allocate an unused entry, setting its valid bit to 1 and updating remaining fields.
-
-When there is a valid entry in the load miss cache that has not been issued to the L2 cache, arbitrate for the L2 interface.  When access is granted, update the issued flag.
-
-When a CPI message arrives with an ID that references the load miss queue:
-  - Latch the data into data cache memory
-  - Set the entry to be invalid.
-  - Issue a wakeup signal with the strand mask from this strand.
-
-_Need to handle case where a request comes in the same cycle we receive a cache ack_
 
 #### Store 
 
@@ -102,6 +70,3 @@ The advantage of this is that a spinlock utilizing synchronized load/store will 
                         if !r1 goto spinlock
 
 The core will load the cache line repeatedly from its own L1 cache in the top loop.  When another processor clears the lock, the write invalidate will effectively cause a single load transaction to the L2 cache from that processor, at which time the processor will see that the lock is now available and can attempt to grab it.
-
-
-
