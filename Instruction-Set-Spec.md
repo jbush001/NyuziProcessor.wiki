@@ -181,6 +181,7 @@ The following control registers are defined:
 | Index | Read/Write | Description |
 | ---- | ---- | ---- |
 | cr0 | r | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the strand ID (four per core). |
+| cr30 | rw | Strand enable.  A one bit enables issuing from a strand. |
 | cr31 | w | Halt.  In the simulator, this will cause the current run to end. |
 
 ## Format D: Cache Control
