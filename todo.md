@@ -14,14 +14,11 @@
 
 ### MAU
 
-- If a strand that is waiting for a memory request is rolled back, may need to remove entries from request buffer.
+- If a strand that is waiting for a memory request is rolled back, may need to remove entries from request buffer (can this happen?)
 
 ### Simulation test harness
 
-- Create some glue code in the test harness that branches to a separate entry point for each strand: strand0, strand1, strand2, strand3.
 - Modify all arithmetic tests to run all four threads in the same code
-- Forwarding tests don't cover all cases with multiple threads enabled. Need a way to get other threads out of the way to simulate differing number of cycles of latency.
-- Existing memory tests need to park other threads
 - Add new class of memory tests that have interactions between threads (for example, producer/consumer)
 
 ### Caches
@@ -32,6 +29,7 @@
  * Implement L2 cache with writeback logic (need to resolve L2/main memory interconnect first)
 
 ### Other
+- Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Make rtl test able to target C emulator
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
@@ -43,7 +41,7 @@
   * This has a RAW conflict like a load.  Treat the same as a load in the strand select stage and stall strand.
   * Taking an interrupt should probably clear the address register
 - Saturation arithmetic?
-  * SHARC uses a global bit to enable/disable this.  Could be done using control register.  Should this only clamp to 32 bits or smaller types?
+  * SHARC uses a global bit to enable/disable this.  Could be done using control register.  
 - Interrupts/Traps
   * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
 - FP absolute value
