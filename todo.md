@@ -8,10 +8,6 @@
 
 - When there is an icache miss, need to track that a thread is blocked and not issue address to icache.  When icache signals load complete, make the thread runnable again.  This will require some thought.
 
-### SSU
-
-- Strand select needs a shift register to track structural hazard between single and multi-cycle instructions at end of execute stage and stall specific threads that would conflict (requires decoding latency of the four incoming instructions).
-
 ### MAU
 
 - If a strand that is waiting for a memory request is rolled back, may need to remove entries from request buffer (can this happen?)
