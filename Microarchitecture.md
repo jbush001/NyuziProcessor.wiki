@@ -22,6 +22,8 @@ The main point of having multiple strands is to keep the pipeline utilized in a 
 
 Note that the system doesn't explictly detect RAW hazards by looking at operands, but instead always inserts an appropriate number of clocks of delay after an instruction that could have a RAW hazard. This simplifies the strand select stage, but could potentially be a future optimization. 
 
+The strand select stage is also responsible for handling of strided and scatter/gather memory operations.  When one of these instructions is issued, the strand select stage will stop fetching new instructions for that strand, and will issue the same instruction 16 times (one for each lane).  It also generates extra signals that indicate which register lane the instruction is for.
+
 ### __Instruction Decode__
 
 Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing. The register file contains a set of vector registers (with two read ports and one write port) and a set of scalar registers (also with two read ports and and one write port). The decode stage issues these 4 register addresses to the register file. The register file has one cycle of latency, and runs in parallel with the instruction decode stage.
@@ -30,7 +32,9 @@ The register file contains a full set of registers for each strand. The strand I
 
 ### __Execute__
 
-Performs bypassing of results and selects the appropriate store value, mask, and operand values from the register file results. It also houses the arithmetic pipelines. There are 16 pipelines that run in parallel, one for each vector lane. If a scalar operand is selected, it is duplicated to all of the lanes.
+Performs bypassing of results and selects the appropriate store value, mask, and operand values from the register file results. Because the processor supports masking, each vector lane has a separate bypassing multiplexer.  It is possible for a single result to have values bypassed from every pipeline stage.
+
+The execute unit also houses the arithmetic pipelines. The processor uses a unified pipeline, so there isn't a separate scalar and vector computation unit.There are 16 pipelines that run in parallel, one for each vector lane. If a scalar operand is selected, it is duplicated to all of the lanes.
 
 There are two paths through the execute stage. Simple instructions (integer addition, logical operations) run through a single stage ALU. More complex floating point instructions and integer multiply run through a 4 stage pipeline. At the end of these pipelines, a mux selects a result from one of the pipelines to send to the next stage. 
 
@@ -58,7 +62,7 @@ The implication of this is that these operations will always take exactly 16 cyc
 
 ### __Writeback__
 
-Generates control signals to write values back to the register file. It also handles aligning results from the data cache, which will arrive in this cycle.
+Generates control signals to write values back to the register file. It also handles aligning results from the data cache, which will arrive in this cycle.  If the destination is a scalar register, the lowest lane of the result is used as the writeback value.
 
 ## Cache 
 
