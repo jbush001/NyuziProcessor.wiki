@@ -97,6 +97,23 @@ The load miss queue stores missed L1 cache loads that are waiting to be filled b
 
 When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on Tag/Line).  If there is a match, the appropriate bit in the strand mask are set.  If there is not a hit, a new load miss queue entry is allocated.
 
+#### Store Buffer
+
+### Store Buffer
+
+<table>
+  <tr><th>Name<th>Size<th>Description
+  <tr><td>Valid<td>1<td>Entry is in use
+  <tr><td>Issued<td>1<td>Entry has been issued to L2 cache
+  <tr><td>Tag<td>21<td>Tag (top address bits)
+  <tr><td>Line<td>5<td>Index of line
+  <tr><td>Data<td>512<td>Data to be stored
+  <tr><td>Mask<td>64<td>Which bytes are valid in store data.
+</table>
+
+For simplicity, does not do write combining right now
+
+
 ### L2 Cache
 
 The L1 caches communicate with the L2 cache with a transaction based protocol. Each message placed on the bus is referred to as a packet. When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the PCI interface (processor-cache-interface). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect.
