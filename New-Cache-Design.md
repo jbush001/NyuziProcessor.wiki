@@ -1,20 +1,5 @@
 # New Cache Design
 
-### Store Buffer
-
-<table>
-  <tr><th>Name<th>Size<th>Description
-  <tr><td>Valid<td>1<td>Entry is in use
-  <tr><td>Issued<td>1<td>Entry has been issued to L2 cache
-  <tr><td>Tag<td>21<td>Tag (top address bits)
-  <tr><td>Line<td>5<td>Index of line
-  <tr><td>Way<td>2<td>Which way to store data in
-  <tr><td>Data<td>512<td>Data to be stored
-  <tr><td>Mask<td>64<td>Which bytes are valid in store data.
-</table>
-
-For simplicity, does not do write combining right now
-
 ### Directory
 
 The L2 cache is inclusive, meaning every line in an L1 cache always exists in the L2 cache.  The keeps track of where lines in the L2 cache are mapped.
