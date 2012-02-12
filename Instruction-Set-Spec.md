@@ -23,16 +23,16 @@
 * __src2__ - Second source register index.  A value will be fetched from the register indexed by this field and this will be used as the second source operand.  Note that if this is a binary operation (single operand), 'src2' is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
 * __fmt__ - Describes operand types and mask usage:
 
-|value|op1 type|op2 type|mask|invert mask|
-|-----|-----|-----|-----|-----|
-| 000 | Scalar | Scalar | N | N |
-| 001 | Vector | Scalar | N | N |
-| 010 | Vector | Scalar | Y | N |
-| 011 | Vector | Scalar | Y | Y |
-| 100 | Vector | Vector | N | N |
-| 101 | Vector | Vector | Y | N |
-| 110 | Vector | Vector | Y | Y |
-| 111 | Reserved |
+|value|dest type|op1 type|op2 type|mask|invert mask|
+|-----|-----|-----|-----|-----|-----|
+| 000 | Scalar | Scalar | Scalar | N | N |
+| 001 | Vector | Vector | Scalar | N | N |
+| 010 | Vector | Vector | Scalar | Y | N |
+| 011 | Vector | Vector | Scalar | Y | Y |
+| 100 | Vector | Vector | Vector | N | N |
+| 101 | Vector | Vector | Vector | Y | N |
+| 110 | Vector | Vector | Vector | Y | Y |
+| 111 | Vector | Reserved |
 
 * __opcode__ - Describes which operation to perform
 
@@ -101,12 +101,12 @@ A few notes about floating point operations:
 * __imm__ -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask (00 or 01).
 * __fmt__ - describes operand types:
 
-| value | operand1 type | masked | invert mask |
-| ---- | ----  | ---- | ---- |
-| 00 | Scalar | N | N |
-| 01 | Vector | N | N |
-| 10 | Vector | Y | N |
-| 11 | Vector | Y | Y |
+| value | dest type | operand1 type | masked | invert mask |
+| ---- | ---- | ---- | ---- | ---- |
+| 00 | Scalar | Scalar | N | N |
+| 01 | Vector | Vector | N | N |
+| 10 | Vector | Vector | Y | N |
+| 11 | Vector | Vector | Y | Y |
 
 * __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.  For example:
     s0 = s1 + s2
