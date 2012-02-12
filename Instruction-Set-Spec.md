@@ -103,10 +103,13 @@ A few notes about floating point operations:
 
 | value | dest type | operand1 type | masked | invert mask |
 | ---- | ---- | ---- | ---- | ---- |
-| 00 | Scalar | Scalar | N | N |
-| 01 | Vector | Vector | N | N |
-| 10 | Vector | Vector | Y | N |
-| 11 | Vector | Vector | Y | Y |
+| 000 | Scalar | Scalar | N | N |
+| 001 | Vector | Vector | N | N |
+| 010 | Vector | Vector | Y | N |
+| 011 | Vector | Vector | Y | Y |
+| 100 | Vector | Scalar | N | N |
+| 101 | Vector | Scalar | Y | N |
+| 110 | Vector | Scalar | Y | Y |
 
 * __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.  For example:
     s0 = s1 + s2
