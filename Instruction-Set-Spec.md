@@ -98,7 +98,7 @@ A few notes about floating point operations:
 ### Description of fields
 
 * __mask__, __dest__, __src1__ - Same as format A
-* __imm__ -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask (00 or 01).
+* __imm__ -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask, format b' is used, which has a larger immediate field.
 * __fmt__ - describes operand types:
 
 | value | dest type | operand1 type | masked | invert mask |
