@@ -32,7 +32,7 @@
 | 100 | Vector | Vector | Vector | N | N |
 | 101 | Vector | Vector | Vector | Y | N |
 | 110 | Vector | Vector | Vector | Y | Y |
-| 111 | Vector | Reserved |
+| 111 |  Reserved |
 
 * __opcode__ - Describes which operation to perform
 
