@@ -25,8 +25,6 @@
  * Implement L2 cache with writeback logic (need to resolve L2/main memory interconnect first)
 
 ### Other
-- Unary minus, not
-- Easy way to copy from scalar to vector (vn = sn).
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Make rtl test able to target C emulator
 - Handle nan and inf for multiplies
