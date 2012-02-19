@@ -4,7 +4,11 @@ This project is an embedded vector processor, suitable for general purpose paral
 
 The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to the ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table).
 
-The second set of register are vector registers.  Each vector holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  The objective of using the same register file for both floating point and integer values is to avoid duplicating multiplexing logic in the decode stage.  This processor also uses a unified pipeline. Unlike other processor architectures which often have separate vector and scalar pipelines, scalar results are simply taken from the lowest lane of the vector pipeline.  This also allows easily combining scalar and vector operands.
+The second set of register are vector registers.  Each vector holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
+
+The objective of using the same register file for both floating point and integer values is to avoid duplicating multiplexing logic in the decode stage.  
+
+This processor also uses a unified pipeline. Unlike other processor architectures which often have separate vector and scalar pipelines, scalar results are simply taken from the lowest lane of the vector pipeline.  This also allows easily combining scalar and vector operands.
 
 This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
@@ -12,14 +16,14 @@ This processor is a load-store (aka RISC) architecture, meaning arithmetic opera
 
 The assembler uses an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the standard ternary forms and are mostly used just to enhance readability.  
 
-Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for signed integer, 'u' for unsigned integer and 'f' for floating point.  Note that the type specifier just tells the assembler which instruction to use in certain ambiguous instruction types and do not refer to a separate register.  For example, f12 and i12 are the same register.  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
+Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for signed integer, 'u' for unsigned integer and 'f' for floating point.  The type specifier just tells the assembler which instruction to use in certain ambiguous instruction types and do not refer to a separate register.  For example, f12 and i12 are the same register.  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
 
 ## Arithmetic
 Standard arithmetic operations have a destination and one or two source operations.  For example, to add two scalar registers:
 
     s1 = s2 + s3
 
-It is possible to perform operations on two vectors.  The operation will be applied independently to eEach of the 16 lanes of the registers. It is useful to note that the vector and scalar versions of an instruction use the same instruction format and most of the same decoding logic, and so most operations are available for both operand types.  Because of this reuse, A vector operation may also use a scalar for the second operand:
+It is possible to perform operations on two vectors.  The operation will be applied independently to each of the 16 lanes of the registers. The vector and scalar versions of an instruction use the same instruction format and most of the same decoding logic, and so most operations are available for both operand types.  Because of this reuse, a vector operation may also use a scalar for the second operand:
   
     v1 = v2 + v3
     v4 = v5 + s2
@@ -35,13 +39,13 @@ An immediate value may be used as the second operand for integer operations:
     s1 = s2 + 27
     v1 = v2 + 13
 
-Like many other vector architectures, it is possible to use a mask to control which lanes of a vector operation will receive results.  This is specified using curly bracket syntax:
+Like many other vector architectures, it is possible to use a mask register to control which lanes of a vector operation will receive results.  This is specified using curly bracket syntax:
 
     v1{s2} = v2 + v3
 
-However, unlike most other vector architectures, which have a separate set of mask registers, we simply use normal scalar registers as mask sources.  Because of this, we don't need a separate set of operations to perform logical operations on mask registers or move them back and forth between normal scalar registers or memory.
+Each bit in the mask register corresponds to one lane in the vector register.  A 1 bit in the mask will cause the value to be written to that lane.  A 0 bit will cause it not to be written.  Unlike most other vector architectures, which have a separate set of mask registers, we simply use normal scalar registers as mask sources.  Because of this, we don't need a separate set of operations to perform logical operations on mask registers or move them back and forth between normal scalar registers or memory.
 
-Each bit in the mask register corresponds to one lane in the vector register.  A 1 bit in the mask will cause the value to be written to that lane.  A 0 bit will cause it not to be written.  For example, if the v1 contains:
+For example, if the v1 contains:
 
   <table>
     <tr><td>0<td>1<td>2<td>3<td>4<td>5<td>6<td>7<td>8<td>9<td>10<td>11<td>12<td>13<td>14<td>15
@@ -73,7 +77,7 @@ The result in this case (with the original two operands) would be:
     <tr><td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>15
   </table>
 
-It should be noted that the processor does not have a condition codes register, mainly because vector operations have 16 separate conditional results.  Instead, we use the MIPS approach of using scalar registers as a destination for compare results.  Vector comparisons use a similar form as other arithmetic operations, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
+The processor does not have a condition codes register, mainly because vector operations have 16 separate conditional results.  Instead, it uses the MIPS approach of using scalar registers as a destination for compare results.  Vector comparisons use a similar form as other arithmetic operations, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
 
     s1 = v1 > v2
 
@@ -101,9 +105,10 @@ Memory accesses are denoted with array notation:
    mem_l[s1] = s2
 
 This will store a long into the address pointed to by s1.  the letter after the underscore specifies a width:
-   l - long
-   s - short (16-bits)  
-   b - byte (8-bits)
+
+   * l - long
+   * s - short (16-bits)  
+   * b - byte (8-bits)
 
 Loads may be performed similarly:
   
@@ -113,7 +118,7 @@ Which will load a byte value.  It is also possible to specify an immediate offse
  
     s4 = mem_b[s5 + 12]
 
-Note that memory values that are less than 32 bits will be sign extended unless the destination register is explicitly specified as unsigned:
+Memory values that are less than 32 bits will be sign extended unless the destination register is explicitly specified as unsigned:
 
     u4 = mem_b[s5 + 12]
 
@@ -127,7 +132,7 @@ The assembler will compute the relative offset from the instruction and the labe
 
     s5 = mem_l[pc + <offset>]
 
-As a side note, it is also possible to load the effective address into a label into a register as follows:
+It is also possible to load the effective address into a label into a register as follows:
 
     s5 = &mylabel
 
@@ -162,11 +167,10 @@ Which is equivalent to:
     for each lane in v1:
          v1[lane] = mem[v2[lane] + immediate offset]
 
-Note that masks may be used for vector loads and stores:
+Masks may be used for vector loads and stores:
 
     v1{s1} = mem_l[s2]
     mem_b[s3]{s4} = v1
-
 
 The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the address is stashed in a special internal register.  If an interrupt occurs or another processor writes to that address, that register will be invalidated.  When a synchronized store is performed, it checks that the address in the register matches the store address.  If it does not, synchronized store will store 0 in the source register.  Otherwise, it will store 1.  The synchronized load instruction looks like this:
 
@@ -196,7 +200,7 @@ A control register move behaves somewhat similarly to memory references, except 
 
 ## Branching
 
-Note that moving any value to the program counter will cause a branch to that address.  However, we also have an explicit branch instruction:
+Moving any value to the program counter will cause a branch to that address.  However, there is also an explicit branch instruction for the following reasons:
 
   * It has a larger range than immediate operations
   * It allows conditional branch types (since the processor does not support predication for scalar operations).  Even with that, things like ball are possible.
