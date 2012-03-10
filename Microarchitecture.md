@@ -137,12 +137,13 @@ A l2 cache arbiter chooses between three sources that may want to access the cac
   <tr><td>Ack<td>1<td>Acknowledgement from cache
   <tr><td>Unit<td>2<td>Unit ID of the requestor (0-2)
   <tr><td>Strand<td>2<td>Strand ID of the requestor (0-3)
-  <tr><td>Operation<td>2<td>Operation code:
+  <tr><td>Operation<td>3<td>Operation code:
     <ul>
-      <li>00 - Load
-      <li>01 - Store
-      <li>10 - Flush
-      <li>11 - Invalidate
+      <li>000 - Load
+      <li>001 - Store
+      <li>010 - Flush
+      <li>011 - Invalidate
+      <li>100 - Load synchronized
     </ul>
   <tr><td>Way<td>2<td>Way that data should be stored in (valid only for load)
   <tr><td>Address<td>26<td>Address of data to access (line + tag)
