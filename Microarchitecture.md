@@ -101,8 +101,6 @@ The load miss queue stores missed L1 cache loads that are waiting to be filled b
 
 When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on Tag/Line).  If there is a match, the appropriate bit in the strand mask are set.  If there is not a hit, a new load miss queue entry is allocated.
 
-#### Store Buffer
-
 ### Store Buffer
 
 <table>
