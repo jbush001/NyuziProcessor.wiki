@@ -137,7 +137,8 @@ A l2 cache arbiter chooses between three sources that may want to access the cac
   <tr><th>Name<th>Size<th>Description
   <tr><td>Valid<td>1<td>There is valid data on this interface
   <tr><td>Ack<td>1<td>Acknowledgement from cache
-  <tr><td>ID<td>4<td>ID of the requestor (0-11)
+  <tr><td>Unit<td>2<td>Unit ID of the requestor (0-2)
+  <tr><td>Strand<td>2<td>Strand ID of the requestor (0-3)
   <tr><td>Operation<td>2<td>Operation code:
     <ul>
       <li>00 - Load
@@ -165,7 +166,8 @@ The recipient ID refers to:
 <table>
   <tr><th>Name<th>Size<th>Description
   <tr><td>Valid<td>1<td>There is valid data on this interface
-  <tr><td>ID<td>4<td>ID of recipient (0-11). Will be copied from ID of request.
+  <tr><td>Unit<td>2<td>Unit ID of the original requestor (0-2)
+  <tr><td>Strand<td>2<td>Strand ID of the original requestor (0-3)
   <tr><td>Operation<td>2<td>Operation code:
     <ul>
       <li>00 - Load Ack
