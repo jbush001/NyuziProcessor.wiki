@@ -172,7 +172,6 @@ The recipient ID refers to:
       <li>00 - Load Ack
       <li>01 - Store Ack
       <li>10 - Write Invalidate
-      <li>11 - Sync store ack
     </ul>
   <tr><td>Allocate<td>1<td>True if a store ack should update the L1 cache line (store RAW)
   <tr><td>Way<td>2<td>Way that data should be stored in
