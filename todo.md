@@ -1,11 +1,5 @@
 # todo
 
-## Implement multiple strands
-
-### Simulation test harness
-
-- Add new class of memory tests that have interactions between threads (for example, producer/consumer)
-
 ### Caches
  * Need to implement flush/invalidate/preload.  Perhaps add a command field to the request FIFO.
  * If there is a cache read miss, the instruction will continue down the pipeline and end up storing a zero in the destination register.  Not sure if this is a problem or not.
@@ -13,13 +7,13 @@
 
 ### Other
 
+- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Make rtl test able to target emulator
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - Pipelined fp reciprocal/division
    http://ee.istanbul.edu.tr/eng/jeee/main/pages/issues/is21/21011.pdf
-- Finish implementing store conditional/load locked
 - Saturation arithmetic
 - Interrupts/Traps
   * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
@@ -60,4 +54,3 @@ A central directory keeps track of which lines are in which L1 caches. The L2 ca
 
 When a write request is made to L2, it consults the directory.  If there are L1 caches that contain the line that is being written to, it will issue a 'write invalidate' command to them.  Each L1 cache has a single invalidate port (it only needs one, since writes are serialized at the L2 cache by the arbiter).  When a write invalidate is received, it clears the valid bit for that line.  If that memory is accessed subsequently, the L1 cache will re-fetch the updated copy from the L2 cache.
 
-When a synchronized load memory instruction is performed, an internal register latches the address of the load.  If another processor writes to that address, the internal register is invalidated so the subsequent synchronized store will fail.  The cores implement a relaxed memory consistency model, meaning writes can be committed out of order, and can be delayed, so the synchronized store instruction will need to wait for an acknowledgement from the L2 cache that the write has completed before being retired (since this cannot happen in a cycle, it means the thread will most likely need to be rolled back.  This needs some thought).
