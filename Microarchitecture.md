@@ -127,6 +127,12 @@ A l2 cache arbiter chooses between three sources that may want to access the cac
   - Data cache load miss queue
   - Store buffer
 
+### Synchronized load/stores
+
+When a synchronized load memory instruction is performed, an internal register in the L2 cache latches the address of the load (one register is reserved per strand).  If another writes occurs to that cache line, the internal register is invalidated.  When a synchronized load is performed, the value is checked.  If it does not match or is not valid, the store will fail and zero will be stored in the source register.  If it does match, the store proceeds and a one is stored in the source register.
+
+When a synchronized load is performed, it will always be treated as a cache miss.  If the data is in the cache, it will be reloaded from the L2 cache.  A synchronized store will likewise always roll back the thread and wait for an L2 acknowledgement of success/failure.
+
 #### Processor->Cache Interface (PCI)
 
 (all items are outputs from processor except for ack)
@@ -166,6 +172,7 @@ The recipient ID refers to:
 <table>
   <tr><th>Name<th>Size<th>Description
   <tr><td>Valid<td>1<td>There is valid data on this interface
+  <tr><td>Status<td>1<td>1 if successful.  Currently will return 0 for synchronized stores if the data has been updated.
   <tr><td>Unit<td>2<td>Unit ID of the original requestor (0-2)
   <tr><td>Strand<td>2<td>Strand ID of the original requestor (0-3)
   <tr><td>Operation<td>2<td>Operation code:
