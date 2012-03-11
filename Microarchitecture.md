@@ -144,6 +144,7 @@ A l2 cache arbiter chooses between three sources that may want to access the cac
       <li>010 - Flush
       <li>011 - Invalidate
       <li>100 - Load synchronized
+      <li>101 - Store synchronized
     </ul>
   <tr><td>Way<td>2<td>Way that data should be stored in (valid only for load)
   <tr><td>Address<td>26<td>Address of data to access (line + tag)
