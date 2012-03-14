@@ -1,15 +1,11 @@
 # todo
 
 ### Caches
- * Need to implement flush/invalidate/preload.  Perhaps add a command field to the request FIFO.
- * If there is a cache read miss, the instruction will continue down the pipeline and end up storing a zero in the destination register.  Not sure if this is a problem or not.
+ * Need to implement flush/invalidate/preload.
  * Uncached stores/loads.  Need a bypass path.
 
 ### Other
 
-- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
-- Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
-- Make rtl test able to target emulator
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - Pipelined fp reciprocal/division
@@ -20,6 +16,9 @@
 - FP absolute value
 - FP floor/frac
 - Strided and scatter stores end up being rolled back for each lane because of the store buffer.  
+- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
+- Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
+- Make rtl test able to target emulator
 
 ## L2 cache
 
