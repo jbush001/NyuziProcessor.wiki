@@ -172,15 +172,17 @@ Masks may be used for vector loads and stores:
     v1{s1} = mem_l[s2]
     mem_b[s3]{s4} = v1
 
-The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the address is stashed in a special internal register.  If an interrupt occurs or another processor writes to that address, that register will be invalidated.  When a synchronized store is performed, it checks that the address in the register matches the store address.  If it does not, synchronized store will store 0 in the source register.  Otherwise, it will store 1.  The synchronized load instruction looks like this:
+### Atomic operations
 
-    R0 = mem_sync[R1 + imm] 
+The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the address is tracked in a special internal register.  If another processor writes to that address, that register will be invalidated.  When a synchronized store is performed, it checks that the cache line has not been modified since the load occurred.  If it has been modified, synchronized store will not perform the store and will write 0 into the 'source' register field.  Otherwise, it will store to the cache and store a 1 into the source register.  The synchronized load instruction looks like this:
+
+    s0 = mem_sync[s1 + imm] 
 
 And the synchronized store instruction looks like this:
 
-    mem_sync[R1] = R3
+    mem_sync[s1] = s3
 
-R3 will be updated as a side effect of this instruction depending on success.
+s3 will be updated as a side effect of this instruction depending on success.
 
 For example, here is an atomic add operation:
 
@@ -190,7 +192,9 @@ For example, here is an atomic add operation:
                         r2 = r1
                         r1 = r1 + 1
                         mem_sync[r0] = r1
-                        bzero r1, atomic_add
+                        if !r1 goto atomic_add
+
+### Control Registers
 
 A control register move behaves somewhat similarly to memory references, except it ignores the offset and uses the src/dest field as a control register index.  There are 32 control registers.
 
@@ -211,6 +215,7 @@ There are four types of branch instructions.  As noted earlier, there is no cond
  * if reg goto dest - Branch if a register is non-zero
  * if !reg goto dest - Branch if a register is zero
  * if all(reg) goto dest - If all of the low 16 bits in a register are set, branch.  
+ * if !all(reg) goto dest - If all of the low 16 bits in a register are not set, branch.  
  * call - Branch to address unconditionally, but store the return address into r30.
 
 all() is useful for performing parallel conditional execution.  We can skip clauses that would otherwise execute in parallel with predication.
