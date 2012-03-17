@@ -20,6 +20,11 @@
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Make rtl test able to target emulator
 
+### Performance optimizations
+- Make instruction fetch stage automatically fetch from target address for unconditional branches (note that call instructions must still have a rollback because link is not forwarded properly)
+- Predict conditional branches
+- Automatically suspend threads that will take compulsory rollbacks 
+
 ## L2 cache
 
 ### Directory
