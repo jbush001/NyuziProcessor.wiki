@@ -1,5 +1,7 @@
 # todo
 
+- Random verification test
+
 ### Caches
  * Need to implement flush/invalidate/preload.
  * Uncached stores/loads.  Need a bypass path.
