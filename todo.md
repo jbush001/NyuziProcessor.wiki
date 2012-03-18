@@ -1,6 +1,6 @@
 # todo
 
-- Random verification test
+- Random instruction verification test
 
 ### Caches
  * Need to implement flush/invalidate/preload.
