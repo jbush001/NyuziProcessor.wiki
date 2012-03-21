@@ -83,7 +83,7 @@ The L1 instruction and data cache are similar in structure.
 
 The L1 caches have one cycle of latency.  Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and the appropriate fetched data element is returned, if there is a cache hit.  The cache is non-blocking.  In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
 
-The data cache is write through/no-write-allocate.  Although the term "write through" a bit misleading, as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (automatically performing necessary masking).  While a write is pending in the store buffer, it will be checked for a load hit.  If there is a hit, the appropriate masked lanes in the store buffer will be used (this is not shown in the diagram for simplicity).
+The data cache is write through/no-write-allocate.  Although the term "write through" a bit misleading, as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (automatically performing necessary masking).  While a write is pending in the store buffer, it will be checked for a load hit.  If there is a hit, the appropriate masked lanes in the store buffer will be used (this is not shown in the diagram for simplicity).  This design simplifies the case where a L1 cache read miss occurs while a store is pending.  
 
 If there is a data cache read miss, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  Likewise, if a write is requested when the store buffer is full, the memory access stage will roll back the current thread.
 
@@ -185,6 +185,5 @@ The recipient ID refers to:
   <tr><td>Way<td>2<td>Way that data should be stored in
   <tr><td>Data<td>512<td>Return data 
 </table>
-
 
 
