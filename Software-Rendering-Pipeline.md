@@ -51,4 +51,4 @@ There are a number of independent cores and strands that can execute the tasks. 
 * Between any two tasks is a memory buffer that contains the results from the previous computation. The finer the granularity, the more memory traffic may be generated.
 * Having too fine a granularity can result in excess synchronization overhead, since locking is required for each hand-off.  
 * Having too coarse a granularity can end up with resources that are underutilized.  
-* Since strands share an L1 cache, it is desirable to have strands work on data that has some memory locality.  
+* Since strands share an L1 cache, it is desirable to have strands on the same core work on the same task so there is some memory locality.
