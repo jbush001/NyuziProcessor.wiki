@@ -28,7 +28,7 @@ Compute the pixels that are inside the triangle.
 
 ## Interpolate
 
-The vertex shader only computes parameters at the vertices, but the pixel shader requires the value at each pixel.  The interpolator computes the intermediate values by scaling them across the triangle.  Although this is a linear interpolation, it must take perspective into account.  The easiest way to do this is to divide the parameter value by the Z coordinate at each of the three vertices.  This value is then linearly interpolated over the surface of the triangle.  In order to compute the actual value at a pixel, the value from the previous step is divided by 1/z at the pixel location.
+The vertex shader only computes parameters at the vertices, but the pixel shader requires the value at each pixel.  The interpolator computes the intermediate values by scaling them across the triangle.  Although this is a linear interpolation, the previous stage delivered coordinates in screen space, so we must do a little extra work to make this perspective correct.  The easiest way to do this is to divide the parameter value by the Z coordinate at each of the three vertices.  This value is then linearly interpolated over the surface of the triangle.  In order to compute the actual value at a pixel, the value from the previous step is divided by 1/z at the pixel location.
 
 ## Pixel shade
 
