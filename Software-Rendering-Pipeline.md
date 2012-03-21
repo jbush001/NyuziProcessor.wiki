@@ -5,7 +5,7 @@ This is a very high level diagram of the software 3D rendering pipeline.  Optimi
 # Stages in the Pipeline
 ## Vertex Shade
 
-Each vertex has a number of attributes attached to it by higher level software.  These are stored in vertex buffers.  During rendering, a small program runs that translates these into parameters.  Examples of attributes are normal vectors, colors, or texture coordinates. For the most part, the pipeline doesn't actually care what these actually represent.  They will be transparently interpolated and passed to the pixel shader later in the pipeline.  The exception is the vertex coordinate.  The vertex shader will return a 4 element homogenous coordinate vector (in screen coordinate space) which contains [ x y z w ]  These are used explicitly by other elements in the pipeline to render triangles.
+Each vertex has a number of attributes attached to it by client software.  These are stored in vertex buffers.  During rendering, a small program runs that translates these into parameters.  Examples of parameters are normal vectors, colors, or texture coordinates. For the most part, the pipeline doesn't actually care what these actually represent.  They will be transparently interpolated and passed to the pixel shader later in the pipeline.  The exception is the vertex coordinate.  The vertex shader will return a 4 element homogenous coordinate vector (in screen coordinate space) which contains [ x y z w ]  These are used explicitly by other elements in the pipeline to render triangles.
 
 ## Perspective Divide
 
@@ -28,7 +28,7 @@ Compute the pixels that are inside the triangle.
 
 ## Interpolate
 
-The vertex shader only computes parameters at the vertices, but they need to be computed at each pixel.  The interpolator computes the intermediate values by scaling them across the triangle.  Although this is a linear interpolation, it must take perspective into account.  The easiest way to do this is to divide the parameter value by the Z coordinate at each of the three vertices.  This value is then linearly interpolated over the surface of the triangle.  In order to compute the actual value at a pixel, the value from the previous step is divided by 1/z at the pixel location.
+The vertex shader only computes parameters at the vertices, but the pixel shader requires the value at each pixel.  The interpolator computes the intermediate values by scaling them across the triangle.  Although this is a linear interpolation, it must take perspective into account.  The easiest way to do this is to divide the parameter value by the Z coordinate at each of the three vertices.  This value is then linearly interpolated over the surface of the triangle.  In order to compute the actual value at a pixel, the value from the previous step is divided by 1/z at the pixel location.
 
 ## Pixel shade
 
