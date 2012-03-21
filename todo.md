@@ -18,14 +18,13 @@
 - FP absolute value
 - FP floor/frac
 - Strided and scatter stores end up being rolled back for each lane because of the store buffer.  
-- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Make rtl test able to target emulator
 
 ### Performance optimizations
 - Make instruction fetch stage automatically fetch from target address for unconditional branches (note that call instructions must still have a rollback because link is not forwarded properly)
 - Predict conditional branches
-- Automatically suspend threads that will take compulsory rollbacks 
+- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
 
 ## L2 cache
 
@@ -40,7 +39,7 @@ So, the index consists of { core_id, l2_set, l2_way }, and each entry is { valid
 Directory lookups occur in a few circumstances:
 
  - Whenever an L2 cache line is evicted to load a new line, any L1 lines that contain this line must be evicted to maintain the inclusion property.  The L2 cache state machine has an additional state to handle this.
- - Whenever a store is performed to a line in the L2 cache, any lines that contain the data in L1 caches should be updated. This would traditionally be a write invalidate that would remove the line, but actually pushing a new value is actually no more expensive and prevents a subsequent strand rollback.  Note that this includes the core that did the store.  This seems a bit strange, since the L1 cache could presumably update its own line, but it prevents a subtle race condition where the core does a non-allocating store, and another strand performs a load miss.  While the entry is in the store buffer, the proper value would be returned, but once the store completes, the cache entry would be stale.  This also eliminates one write port for the L1 data cache memory, and removes the need to masking to the same.
+ - Whenever a store is performed to a line in the L2 cache, any lines that contain the data in L1 caches should be updated. This would traditionally be a write invalidate that would remove the line, but actually pushing a new value is actually no more expensive and prevents a subsequent strand rollback.  Note that this includes the core that did the store.  This seems a bit strange, since the L1 cache could presumably update its own line, but it prevents a subtle race condition where the core does a non-allocating store, and another strand performs a load miss.  
 
 ## Cache Interconnect
 
