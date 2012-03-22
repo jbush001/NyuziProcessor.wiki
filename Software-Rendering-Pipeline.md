@@ -36,7 +36,9 @@ The vertex shader only computes parameters at the vertices, but the pixel shader
 requires the value at each pixel.  The interpolator computes the intermediate 
 values by scaling them across the triangle.  Although this is a linear 
 interpolation, the previous stage delivered coordinates in screen space, so we 
-must do a little extra work to make this perspective correct.  
+must do a little extra work to make this perspective correct.  The easiest way 
+to do this is to linearly interpolate the the value over z at each point, then
+divide it by the interpolated value of z again to get the actual value.  As follows:
 
 #### Divide the parameter (we'll call it c) by Z at each of the vertices:
 
@@ -44,36 +46,38 @@ must do a little extra work to make this perspective correct.
     c'1 = c1 / z1
     c'2 = c2 / z2
    
-#### Compute the delta X and delta Y of these parameters across the triangle.  
-First, create horizontal and vertical lines from a point in the triangle and extend
-the opposite edge to intersect them:
+#### Set up equations
 
-![extended triangle](extended-triangle.png)
+The value of c' at any point is:
+  
+    c'x,y = c'0 + (x - x0) * gx + (y - y0) * gy
 
-    edge_slope = (x2 - x1) / (y1 - y2)
+We can then set up a system of equations using the two other points in the
+triangle ot determine gx and gy:
 
-    x3 = x1 + (y3 - y1) * edge_slope
-    y3 = y0
+    | c'1 |   | (x1 - x0) (y1 - y0) |  | gx |
+    | c'2 | = | (x2 - x0) (y2 - y0) |  | gy |
+    
+Using Cramer's rule:
 
-	x4 = x0
-	y4 = y1 + (x1 - x0) *  1/edge_slope 
+    gx = det(A0) / det(A)
+    gy = det(A1) / det(A)
+    
+or:
 
-#### Now compute the value of the parameters at these two points
-by linearly projecting them:
+    a = (x1 - x0) 
+    b = (y1 - y0)
+    c = (x2 - x0)
+    d = (y2 - y0)
+    
+    detA = ad - bc
+    gx = (c'1 * d - b * c'2) / detA
+    gy = (a * c'2 - c'1 * d) / detA
 
-    distance_i,j = sqrt((x_j - x_i)^2 + (y_j - y_i)^2)
-    dC = (c_2 - c_1) / distance_1,2
-    c'3 = c2 + distance_2,3 * dC
-    c'4 = c1 - distance_1,4 * dC
- 
-#### Then compute the X and Y gradients (which are constant across the entire triangle):
+#### Once these are computed, we can compute c'x,y for any point in the triangle
+using the formula above:
 
-    dC/dX = (c'3 - c'0) / (x_3 - x_0)
-    dC/dY = (c'4 - c'0) / (y_4 - y_0)
-
-#### Once these are computed, we can compute c'x,y for any point in the triangle:
-
-    c'x,y = (x - x_0) * dC/dX + (y - y_0) * dC/dY + c_0 
+    c'x,y = c'0 + (x - x0) * gx + (y - y0) * gy
    
 Also compute Z at that point (z_x,y) using the same procedure to above
 
