@@ -38,9 +38,9 @@ must do a little extra work to make this perspective correct.
 
 1. Divide the parameter (we'll call it c) by Z at each of the vertices:
 
-   c'0 = c0 / z0
-   c'1 = c1 / z1
-   c'2 = c2 / z2
+    c'0 = c0 / z0
+    c'1 = c1 / z1
+    c'2 = c2 / z2
    
 2. Compute the delta X and delta Y of these parameters across the triangle.  First,
 run a horizontal line from the highest point in the triangle and extend the other
@@ -48,9 +48,9 @@ edge to intersect it:
 
 ![extended triangle](extended-triangle.png)
 
-   y3 = y0
-   edge_slope = (x2 - x1) / (y1 - y2)
-   x3 = x1 + (y3 - y1) * edge_slope
+    y3 = y0
+    edge_slope = (x2 - x1) / (y1 - y2)
+    x3 = x1 + (y3 - y1) * edge_slope
 
 Now compute the value of the parameter at the new point by linearly projecting it
 from the value at the other two points:
@@ -68,13 +68,13 @@ Repeat the steps above to compute the dY (projecting to a vertical line)
 
 3. Once these are computed, we can compute c'x,y for any point in the triangle:
 
-   c'x,y = (x - x0) * dX + (y - y0) * dY + c0 
+    c'x,y = (x - x0) * dX + (y - y0) * dY + c0 
    
 Also compute Z at that point (z_x,y) using a similar procedure to above
 
 4. Use the reciprocal to find the parameter value.
 
-    cx,y = c'x,y / zx,y
+     cx,y = c'x,y / zx,y
 
 ## Pixel shade
 
