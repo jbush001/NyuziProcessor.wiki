@@ -46,23 +46,23 @@ must do a little extra work to make this perspective correct.
 run a horizontal line from the highest point in the triangle and extend the other
 edge to intersect it:
 
-!(extended-triangle.png)
+![extended triangle](extended-triangle.png)
 
-  y3 = y0
-  edge_slope = (x2 - x1) / (y1 - y2)
-  x3 = x1 + (y3 - y1) * edge_slope
+   y3 = y0
+   edge_slope = (x2 - x1) / (y1 - y2)
+   x3 = x1 + (y3 - y1) * edge_slope
 
 Now compute the value of the parameter at the new point by linearly projecting it
 from the value at the other two points:
 
-   distance1,2 = sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
-   linearDelta = (c2 - c1) / distance1,2
-   distance1,3 = sqrt((x3 - x1) ** 2 + (y3 - y1) ** 2)
-   c'3 = (distance1,3 / distance1,2) * linearDelta + c1
+    distance1,2 = sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
+    linearDelta = (c2 - c1) / distance1,2
+    distance1,3 = sqrt((x3 - x1) ** 2 + (y3 - y1) ** 2)
+    c'3 = (distance1,3 / distance1,2) * linearDelta + c1
  
 Then compute the X gradient (which is constant across the entire triangle):
 
-   dX = (c'3 - c'0) / (x3 - x0)
+    dX = (c'3 - c'0) / (x3 - x0)
    
 Repeat the steps above to compute the dY (projecting to a vertical line)
 
