@@ -78,7 +78,7 @@ or:
     gx = (e * d - b * f) / detA
     gy = (a * f - e * d) / detA
 
-#### We then use the formula above to compute the value of c' and z at x,y. 
+#### We can use the formula above to compute the value of c' and z at x,y. 
 Then use the reciprocal to find the actual parameter value:
 
      c_x,y = c'x,y / z_x,y
