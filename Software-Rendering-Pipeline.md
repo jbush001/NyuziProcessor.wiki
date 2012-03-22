@@ -55,26 +55,25 @@ edge to intersect it:
 #### Now compute the value of the parameter at the new point
 by linearly projecting it from the value at the other two points:
 
-    distance1,2 = sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
-    linearDelta = (c2 - c1) / distance1,2
-    distance1,3 = sqrt((x3 - x1) ** 2 + (y3 - y1) ** 2)
-    c'3 = (distance1,3 / distance1,2) * linearDelta + c1
+    distance_i,j = sqrt((x_j - x_i)^2 + (y_j - y_i)^2)
+    dC = (c_2 - c_1) / distance_1,2
+    c'3 = (distance_1,3 / distance_1,2) * dC + c1
  
 #### Then compute the X gradient (which is constant across the entire triangle):
 
-    dX = (c'3 - c'0) / (x3 - x0)
+    dX = (c'3 - c'0) / (x_3 - x_0)
    
 Repeat the steps above to compute the dY (projecting to a vertical line)
 
 #### Once these are computed, we can compute c'x,y for any point in the triangle:
 
-    c'x,y = (x - x0) * dX + (y - y0) * dY + c0 
+    c'x,y = (x - x_0) * dX + (y - y_0) * dY + c_0 
    
 Also compute Z at that point (z_x,y) using a similar procedure to above
 
 #### Use the reciprocal to find the actual parameter value.
 
-     cx,y = c'x,y / zx,y
+     c_x,y = c'x,y / z_x,y
 
 ## Pixel shade
 
