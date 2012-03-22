@@ -52,8 +52,8 @@ edge to intersect it:
     edge_slope = (x2 - x1) / (y1 - y2)
     x3 = x1 + (y3 - y1) * edge_slope
 
-#### Now compute the value of the parameter at the new point by linearly projecting it
-from the value at the other two points:
+#### Now compute the value of the parameter at the new point
+by linearly projecting it from the value at the other two points:
 
     distance1,2 = sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
     linearDelta = (c2 - c1) / distance1,2
@@ -72,7 +72,7 @@ Repeat the steps above to compute the dY (projecting to a vertical line)
    
 Also compute Z at that point (z_x,y) using a similar procedure to above
 
-#### Use the reciprocal to find the parameter value.
+#### Use the reciprocal to find the actual parameter value.
 
      cx,y = c'x,y / zx,y
 
