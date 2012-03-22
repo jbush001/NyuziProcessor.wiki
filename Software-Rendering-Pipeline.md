@@ -63,17 +63,17 @@ by linearly projecting them:
 
     distance_i,j = sqrt((x_j - x_i)^2 + (y_j - y_i)^2)
     dC = (c_2 - c_1) / distance_1,2
-    c'3 = c1 + distance_2,3 * dC
+    c'3 = c2 + distance_2,3 * dC
     c'4 = c1 - distance_1,4 * dC
  
 #### Then compute the X and Y gradients (which are constant across the entire triangle):
 
-    dX = (c'3 - c'0) / (x_3 - x_0)
-    dY = (c'4 - c'0) / (y_4 - y_0)
+    dC/dX = (c'3 - c'0) / (x_3 - x_0)
+    dC/dY = (c'4 - c'0) / (y_4 - y_0)
 
 #### Once these are computed, we can compute c'x,y for any point in the triangle:
 
-    c'x,y = (x - x_0) * dX + (y - y_0) * dY + c_0 
+    c'x,y = (x - x_0) * dC/dX + (y - y_0) * dC/dY + c_0 
    
 Also compute Z at that point (z_x,y) using the same procedure to above
 
