@@ -24,11 +24,19 @@ w will be set equal to z, effectively scaling them for distance.  An identity ma
 
 ## Triangle Setup
 
-This just grabs the computed vertex parameters in groups of 3, using indices in the index buffer and passes them to the next stage.
+This grabs the computed vertex parameters in groups of 3, using indices in the index buffer and passes them to the next stage.  We'll also compute some of the constants for rasterization and interpolation here (these are described in the next section).
 
 ## Rasterize
 
-Compute the pixels that are inside the triangle.
+Compute which pixels that are inside the triangle.  This is parallelized using the vector unit by computing edge equations at each pixel.  If we define an edge from x0,y0 to x1, y1, our edge equations is:
+
+dX = (x1 - x0) 
+dY = (y1 - y0)
+e_x,y = (x - x0) dY - (y - y0) dX
+
+The value is positive on the "right" side of the edge and negative on the "left" side. We can create 
+three equations (one for each edge of the equation).  Where all three edge equations are positive (assume
+clockwise winding), we know we are inside the triangle.  
 
 ## Interpolate
 
