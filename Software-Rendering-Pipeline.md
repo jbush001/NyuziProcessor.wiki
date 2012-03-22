@@ -46,17 +46,19 @@ divide it by the interpolated value of z again to get the actual value.  As foll
     c'1 = c1 / z1
     c'2 = c2 / z2
    
-#### Set up equations
+#### Linear Interpolation
 
-The value of c' at any point is:
+We can define a linear function c that is valid for any point in the triangle.  Given the value
+at one vertex c0, we can determine it at any other point in the triangle as follows, assuming
+we know gx and gy, which are the slope on the x and y axes:
   
-    c'x,y = c'0 + (x - x0) * gx + (y - y0) * gy
+    c_x,y = c_0 + (x - x_0) * gx + (y - y0) * gy
 
-We can then set up a system of equations using the two other points in the
-triangle ot determine gx and gy:
+We need to solve for gx and gy, which we can do by setting up a system of equations using the two other 
+points in the triangle:
 
-    | c'1 |   | (x1 - x0) (y1 - y0) |  | gx |
-    | c'2 | = | (x2 - x0) (y2 - y0) |  | gy |
+    | c1 - c0 |   | (x1 - x0) (y1 - y0) |  | gx |
+    | c2 - c0 | = | (x2 - x0) (y2 - y0) |  | gy |
     
 Using Cramer's rule:
 
@@ -69,19 +71,15 @@ or:
     b = (y1 - y0)
     c = (x2 - x0)
     d = (y2 - y0)
+    e = (c1 - c0)
+    f = (c2 - c0)
     
-    detA = ad - bc
-    gx = (c'1 * d - b * c'2) / detA
-    gy = (a * c'2 - c'1 * d) / detA
+    detA = a * d - b * c
+    gx = (e * d - b * f) / detA
+    gy = (a * f - e * d) / detA
 
-#### Once these are computed, we can compute c'x,y for any point in the triangle
-using the formula above:
-
-    c'x,y = c'0 + (x - x0) * gx + (y - y0) * gy
-   
-Also compute Z at that point (z_x,y) using the same procedure to above
-
-#### Use the reciprocal to find the actual parameter value.
+#### We then use the formula above to compute the value of c' and z at x,y. 
+Then use the reciprocal to find the actual parameter value:
 
      c_x,y = c'x,y / z_x,y
 
