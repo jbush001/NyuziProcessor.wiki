@@ -26,6 +26,10 @@ w will be set equal to z, effectively scaling them for distance.  An identity ma
 
 This grabs the computed vertex parameters in groups of 3, using indices in the index buffer and passes them to the next stage.  We'll also compute some of the constants for rasterization and interpolation here (these are described in the next section).
 
+Backface culling can be done at this stage as well. This is simply a check that the triangle is wound clockwise (if it is not, you are looking at the back of it):
+
+    (x2 - x0)(x1 - x0)  - (y2 - y0)(y1 - y0) > 0
+
 ## Rasterize
 
 Compute which pixels that are inside the triangle.  This is parallelized using the vector unit by computing edge equations at each pixel.  If we define an edge from x0,y0 to x1, y1, our edge equations is:
