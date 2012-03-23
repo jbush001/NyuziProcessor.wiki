@@ -62,7 +62,7 @@ We can define a linear function c that is valid for any point in the triangle.  
 at one vertex c0, we can determine it at any other point in the triangle as follows, assuming
 we know gx and gy, which are the slope on the x and y axes:
   
-    c(x,y) = c0 + (x - x0) * gx + (y - y0) * gy
+![Linear Formula](linear-formula.png)
 
 We need to solve for gx and gy, which we can do by setting up a system of equations using the two other 
 points in the triangle:
