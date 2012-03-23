@@ -46,7 +46,9 @@ values by scaling them across the triangle.  Although this is a linear
 interpolation, the previous stage delivered coordinates in screen space, so we 
 must do a little extra work to make this perspective correct.  The easiest way 
 to do this is to linearly interpolate the the value over z at each point, then
-divide it by the interpolated value of z again to get the actual value.  As follows:
+divide it by the interpolated value of z again to get the actual value (note
+that we use 'z' to refer to the depth, but it should actually be 'w' from
+the coordinate above).
 
 #### Divide the parameter (we'll call it c) by Z at each of the vertices:
 
@@ -60,36 +62,34 @@ We can define a linear function c that is valid for any point in the triangle.  
 at one vertex c0, we can determine it at any other point in the triangle as follows, assuming
 we know gx and gy, which are the slope on the x and y axes:
   
-    c_x,y = c_0 + (x - x_0) * gx + (y - y0) * gy
+    c(x,y) = c0 + (x - x0) * gx + (y - y0) * gy
 
 We need to solve for gx and gy, which we can do by setting up a system of equations using the two other 
 points in the triangle:
 
-    | c1 - c0 |   | (x1 - x0) (y1 - y0) |  | gx |
-    | c2 - c0 | = | (x2 - x0) (y2 - y0) |  | gy |
+	![Matrix](interp-matrix.png)
     
 Using Cramer's rule:
 
-    gx = det(A0) / det(A)
-    gy = det(A1) / det(A)
+	![Cramer](gradient-cramer.png)
     
-or:
+substituting:
 
-    a = (x1 - x0) 
-    b = (y1 - y0)
-    c = (x2 - x0)
-    d = (y2 - y0)
-    e = (c1 - c0)
-    f = (c2 - c0)
-    
-    detA = a * d - b * c
-    gx = (e * d - b * f) / detA
-    gy = (a * f - e * d) / detA
+	![Solve](solve-for-gradients.png)
 
-#### We can use the formula above to compute the value of c' and z at x,y. 
+Then compute the value of c at 0, 0:
+
+	![ZeroZero](solve-at-00.png)
+
+#### Computation
+
+We can now compute the value of any value c at a point x,y using this formula:
+
+	![ZeroZero](value-at-coord.png)
+
 Then use the reciprocal to find the actual parameter value:
 
-     c_x,y = c'x,y / z_x,y
+	![ZeroZero](perspective-convert.png)
 
 ## Pixel shade
 
