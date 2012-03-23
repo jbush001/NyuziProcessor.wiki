@@ -34,9 +34,7 @@ Backface culling can be done at this stage as well. This is simply a check that 
 
 Compute which pixels that are inside the triangle.  This is parallelized using the vector unit by computing edge equations at each pixel.  If we define an edge from x0,y0 to x1, y1, our edge equations is:
 
-    dX = (x1 - x0) 
-    dY = (y1 - y0)
-    e_x,y = (x - x0) dY - (y - y0) dX
+![Edge Equation](edge-equation.png)
 
 The value is positive on the "right" side of the edge and negative on the "left" side. We can create 
 three equations (one for each edge of the equation).  Where all three edge equations are positive (assume
