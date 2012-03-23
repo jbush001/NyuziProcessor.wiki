@@ -67,29 +67,29 @@ we know gx and gy, which are the slope on the x and y axes:
 We need to solve for gx and gy, which we can do by setting up a system of equations using the two other 
 points in the triangle:
 
-	![Matrix](interp-matrix.png)
+![Matrix](interp-matrix.png)
     
 Using Cramer's rule:
 
-	![Cramer](gradient-cramer.png)
+![Cramer](gradient-cramer.png)
     
 substituting:
 
-	![Solve](solve-for-gradients.png)
+![Solve](solve-for-gradients.png)
 
 Then compute the value of c at 0, 0:
 
-	![ZeroZero](solve-at-00.png)
+![ZeroZero](solve-at-00.png)
 
 #### Computation
 
 We can now compute the value of any value c at a point x,y using this formula:
 
-	![ZeroZero](value-at-coord.png)
+![ZeroZero](value-at-coord.png)
 
 Then use the reciprocal to find the actual parameter value:
 
-	![ZeroZero](perspective-convert.png)
+![ZeroZero](perspective-convert.png)
 
 ## Pixel shade
 
