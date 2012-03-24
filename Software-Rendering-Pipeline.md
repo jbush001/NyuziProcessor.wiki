@@ -6,9 +6,11 @@ This is a very high level diagram of the software 3D rendering pipeline.  Optimi
 
 Each vertex has a number of attributes attached to it by client software.  These are stored in vertex buffers.  During rendering, a small program runs that translates these into parameters.  Examples of parameters are normal vectors, colors, or texture coordinates. For the most part, the pipeline doesn't actually care what these actually represent.  They will be transparently interpolated and passed to the pixel shader later in the pipeline.  The exception is the vertex coordinate.  The vertex shader will return a 4 element homogenous coordinate vector (in screen coordinate space) which contains [ x y z w ]  These are used explicitly by other elements in the pipeline to render triangles.
 
-The vertex shader in modern pipelines is typically provided by the client software.  
+The vertex shader in modern pipelines is typically provided by the client software.  The vertex shader runs 16 instances in parallel, once in each vector lane.  The shader compiler is responsible for enabling this.
 
-The vertex shader runs 16 instances in parallel, once in each vector lane.  
+
+
+
 
 ## Perspective Divide
 
@@ -88,7 +90,7 @@ We can now compute the value of any value c at a point x,y using this formula:
 
 ![ZeroZero](value-at-coord.png)
 
-Then use the reciprocal to find the actual parameter value:
+Then use the reciprocal to find the actual parameter value (note, c in the previous examples was used to denote any generic variable that was interpolated over a triangle.  In this example, c and c' represent the parameter and its inverse, respectively):
 
 ![ZeroZero](perspective-convert.png)
 
