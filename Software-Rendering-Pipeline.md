@@ -8,9 +8,10 @@ Each vertex has a number of attributes attached to it by client software.  These
 
 The vertex shader in modern pipelines is typically provided by the client software.  The vertex shader runs 16 instances in parallel, once in each vector lane.  The shader compiler is responsible for enabling this.
 
+There are a few sub-stages:
 
-
-
+### Vertex unpack
+...
 
 ## Perspective Divide
 
