@@ -21,20 +21,22 @@ Vertex attributes are located in arrays in system memory.  These need to be load
 Here is an example.  Say we have a vertex array that contains a 3-element vector as follows:
 
     +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+----
-    |  x  |  y  |  z  |  x  |  y  |  z  |  x  |  y  |  z  |  x  |  y  |  z  | ...
+    |  x0 |  y0 |  z0 |  x1 |  y1 |  z1 |  x2 |  y2 |  z2 |  x3 |  y3 |  z3 | ...
     +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+----
 
 This must be expanded into vector registers as follows:
 
         +-----+-----+-----+-----+--
-    v0  |  x  |  x  |  x  |  x  | ...
+    v0  |  x0 |  x1 |  x2 |  x3 | ...
         +-----+-----+-----+-----+--
         +-----+-----+-----+-----+--
-    v1  |  y  |  y  |  y  |  y  | ...
+    v1  |  y0 |  y1 |  y2 |  y3 | ...
         +-----+-----+-----+-----+--
         +-----+-----+-----+-----+--
-    v2  |  z  |  z  |  z  |  z  | ...
+    v2  |  z0 |  z1 |  z2 |  z3 | ...
         +-----+-----+-----+-----+--
+
+Most likely, an intermediate memory buffer will be used, which will simply be a vector-aligned array of values.  The shader code will load attributes from the array.  Scalar code will handle copying the values into the proper format.
 
 ### Execute: 
 
