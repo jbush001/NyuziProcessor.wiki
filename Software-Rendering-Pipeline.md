@@ -11,7 +11,38 @@ The vertex shader in modern pipelines is typically provided by the client softwa
 There are a few sub-stages:
 
 ### Vertex unpack
-...
+Vertex attributes are located in arrays in system memory.  These need to be loaded into machine registers for the shader to utilize them.  There are a few considerations:
+
+* Each core executes the shader program on 16 vertices in parallel, using one lane of the vector register for each instance. We need to load all lanes.
+* The shader supports vector types with various sizes, but internally each element is a separate register and is essentially a scalar value.
+* It is possible to have a stride between elements in an array and pack multiple attributes into the same array using this mechanism.
+* It is possible that a vertex array contains only a few fields on a vector type and the other ones can be initialized to zero.
+
+Here is an example.  Say we have a vertex array that contains a 3-element vector as follows:
+
+    +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+----
+    |  x  |  y  |  z  |  x  |  y  |  z  |  x  |  y  |  z  |  x  |  y  |  z  | ...
+    +-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+-----+----
+
+This must be expanded into vector registers as follows:
+
+        +-----+-----+-----+-----+--
+    v0  |  x  |  x  |  x  |  x  | ...
+        +-----+-----+-----+-----+--
+        +-----+-----+-----+-----+--
+    v1  |  y  |  y  |  y  |  y  | ...
+        +-----+-----+-----+-----+--
+        +-----+-----+-----+-----+--
+    v2  |  z  |  z  |  z  |  z  | ...
+        +-----+-----+-----+-----+--
+
+### Execute: 
+
+Jump to the shader program and let it work on the program.  It will stash its results in registers
+
+### Pack:
+
+The results must be saved into a FIFO where they can be retrieved later by the pixel shader program.
 
 ## Perspective Divide
 
@@ -42,17 +73,12 @@ The value is positive on the "right" side of the edge and negative on the "left"
 three equations (one for each edge of the equation).  Where all three edge equations are positive (assume
 clockwise winding), we know we are inside the triangle.  
 
+We can perform hierarchical subdivision of the space with various sized tiles.  The covered pixels need to be written back to memory in a FIFO.
+
 ## Interpolate
 
-The vertex shader only computes parameters at the vertices, but the pixel shader 
-requires the value at each pixel.  The interpolator computes the intermediate 
-values by scaling them across the triangle.  Although this is a linear 
-interpolation, the previous stage delivered coordinates in screen space, so we 
-must do a little extra work to make this perspective correct.  The easiest way 
-to do this is to linearly interpolate the the value over z at each point, then
-divide it by the interpolated value of z again to get the actual value (note
-that we use 'z' to refer to the depth, but it should actually be 'w' from
-the coordinate above).
+The vertex shader only computes parameters at the vertices, but the pixel shader requires the value at each pixel.  The interpolator computes the intermediate values by scaling them across the triangle.  Although this is a linear interpolation, the previous stage delivered coordinates in screen space, so we must do a little extra work to make this perspective correct.  The easiest way to do this is to linearly interpolate the the value over z at each point, then divide it by the interpolated value of z again to get the actual value (note
+that we use 'z' to refer to the depth, but it should actually be 'w' from the coordinate above).
 
 #### Divide the parameter (we'll call it c) by Z at each of the vertices:
 
@@ -99,9 +125,9 @@ Then use the reciprocal to find the actual parameter value (note, c in the previ
 
 The pixel shader takes interpolated parameters from the last step and produces a color value.  It may do texture fetches as part of this process.
 
-The pixel shader in modern pipelines is typically provided by the client software.
+The pixel shader in modern pipelines is typically provided by the client software. The pixel shader runs 16 instances in parallel, once in each vector lane.  It is similar to the vertex shader, but has a few additional constraints.  When the pixel shader requests texels from the texture mapping unit, it may need to wait a while for the results to come back.  During this time, we'd like to execute other pixel shader programs.  
 
-The pixel shader runs 16 instances in parallel, once in each vector lane.  
+This can be achieved by software context switching and a continuation mechanism.  The shader compiler must structure the code in a continuation passing style.  When it makes a call to fetch a texel, it will save its state into a data structure, which is placed on a queue.  It will pass a pointer to a code address to jump to when the function is complete.
 
 ## Framebuffer Operations
 
