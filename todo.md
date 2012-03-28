@@ -1,5 +1,6 @@
 # todo
 
+- Add literal pool support to assembler
 - Random instruction verification test
 
 ### Caches
