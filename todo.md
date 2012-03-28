@@ -26,6 +26,7 @@
 - Make instruction fetch stage automatically fetch from target address for unconditional branches (note that call instructions must still have a rollback because link is not forwarded properly)
 - Predict conditional branches
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
+- Make memory address offsets be a multiple of the access size to increase range
 
 ## L2 cache
 
