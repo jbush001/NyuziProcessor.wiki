@@ -1,0 +1,17 @@
+Directives:
+<table>
+<tr><td>.word <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves 4 byte value(s) with given value(s)
+<tr><td>.short <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves 2 byte value(s) with given value(s)
+<tr><td>.byte <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves 1 byte value(s) with given values(s)
+<tr><td>.float <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves floating point values
+<tr><td>.string "<i>xxx</i>"<td>Reserves an ASCII string
+<tr><td>.align <i>xxx</i><td>Aligns to a value
+<tr><td>.reserve <i>xxx</i><td>Reserves _xxx_ bytes of storage
+<tr><td>.regalias <i>name</i> <i>register</i><td>Creates a symbol _name_ that represents _register_
+<tr><td>.enterscope<td>Enters a new scope. 
+<tr><td>.exitscope<td>Exits Scope
+</table>
+
+Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be
+global.
+
