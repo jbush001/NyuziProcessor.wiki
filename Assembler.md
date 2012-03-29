@@ -7,7 +7,7 @@ Directives:
 <tr><td>.string "<i>xxx</i>"<td>Reserves an ASCII string
 <tr><td>.align <i>xxx</i><td>Aligns to a value
 <tr><td>.reserve <i>xxx</i><td>Reserves _xxx_ bytes of storage
-<tr><td>.regalias <i>name</i> <i>register</i><td>Creates a symbol _name_ that represents _register_
+<tr><td>.regalias <i>name</i> <i>register</i><td>Creates a symbol <i>name</i> that represents <i>register</i>
 <tr><td>.enterscope<td>Enters a new scope. 
 <tr><td>.exitscope<td>Exits Scope
 </table>
