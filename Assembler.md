@@ -24,3 +24,5 @@ global.
   <tr><td>u<td>Unsigned Integer
   <tr><td>f<td>Floating Point
 </table>
+
+Note that there aren't separate integer and floating point registers.  The types are just flags that instruct the assembler which instructions to choose.  Using unsigned register types will inhibit sign extension. 
