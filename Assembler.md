@@ -25,4 +25,13 @@ global.
   <tr><td>f<td>Floating Point
 </table>
 
-Note that there aren't separate integer and floating point registers.  The types are just flags that instruct the assembler which instructions to choose.  Using unsigned register types will inhibit sign extension. 
+Note that there aren't separate integer and floating point registers.  The types are just flags that instruct the assembler which instructions to choose.  Using unsigned register types will inhibit sign extension.  For example:
+
+    u3 = u3 >> 3
+    s3 = s3 >> 3
+
+u3 and s3 are the same register.  Assuming it contains 0x80000000, the first instruction will produce the result 0x10000000 and the second will produce 0xf0000000.
+
+Constants can be defined by assigning directly to an unused symbol:
+
+    MY_SYMBOL = 12 
