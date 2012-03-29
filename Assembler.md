@@ -13,5 +13,17 @@ Directives:
 </table>
 
 Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be
-global.
+global.<br>
+Comments begin with ; character<br>
+Registers can have one or more type specifiers:
+
+<table>
+  <tr><td>v<td>Vector
+  <tr><td>s<td>Scalar
+  <tr><td>i<td>Signed Integer
+  <tr><td>u<td>Unsigned Integer
+  <tr><td>f<td>Floating Point
+</table>
+
+
 
