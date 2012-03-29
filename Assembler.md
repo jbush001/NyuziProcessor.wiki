@@ -12,10 +12,10 @@ Directives:
 <tr><td>.exitscope<td>Exits Scope
 </table>
 
-Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be
-global.<br>
-Comments begin with ; character<br>
-Registers can have one or more type specifiers:
+* Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be
+global.
+* Comments begin with ; character
+* Registers can have one or more type specifiers
 
 <table>
   <tr><td>v<td>Vector
@@ -24,6 +24,3 @@ Registers can have one or more type specifiers:
   <tr><td>u<td>Unsigned Integer
   <tr><td>f<td>Floating Point
 </table>
-
-
-
