@@ -1,6 +1,5 @@
 # todo
 
-- Register alias support in assembler
 - Add literal pool support to assembler
 - Random instruction verification test
 
