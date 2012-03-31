@@ -1,4 +1,4 @@
-# Instruction Set Spec
+# Instruction Reference
 
 ## Instruction Formats
 
