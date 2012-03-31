@@ -1,4 +1,6 @@
-Directives:
+The assembler uses an algebraic syntax for instructions to enhance readability.  The supported instruction forms are documented in [Instruction Set Reference](Instruction Set Reference).
+
+Assembler directives begin with a dot character and have special meanings as follows:
 <table>
 <tr><td>.word <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves 4 byte value(s) with given value(s)
 <tr><td>.short <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves 2 byte value(s) with given value(s)
