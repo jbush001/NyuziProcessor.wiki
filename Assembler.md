@@ -1,4 +1,4 @@
-The assembler uses an algebraic syntax for instructions to enhance readability.  The supported instruction forms are documented in [Instruction Set Reference](Instruction Set Reference).
+The assembler uses an algebraic syntax for instructions to enhance readability.  The supported instruction forms are documented in [Instruction Set Spec](Instruction Set Spec).
 
 Assembler directives begin with a dot character and have special meanings as follows:
 <table>
