@@ -1,3 +1,7 @@
+The assembler is invoked as follows:
+
+    assembler -o <output file name> <src name> [<src name ... ]
+
 The assembler uses an algebraic syntax for instructions to enhance readability.  The supported instruction forms are documented in [Instruction Set Spec](Instruction Set Spec).
 
 Assembler directives begin with a dot character and have special meanings as follows:
