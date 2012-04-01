@@ -30,6 +30,8 @@
 
 ## L2 cache
 
+Notes below:
+
 ### Directory
 
 The L2 cache is inclusive, meaning every line in an L1 cache always exists in the L2 cache.  The keeps track of where lines in the L2 cache are mapped.
