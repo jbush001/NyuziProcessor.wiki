@@ -1,6 +1,6 @@
 ![Pipeline Diagram](graphics-pipeline.png)
 
-This is a very high level diagram of the software 3D rendering pipeline.  Optimizations like early-Z are ignored for now.  The stages are:
+This is a very high level diagram a possible software 3D rendering pipeline.  Optimizations like early-Z are ignored for now.  The stages are:
 
 ## Vertex Shade
 
