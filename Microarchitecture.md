@@ -11,7 +11,7 @@ Maintains program counters for four hardware threads (strands). Each strand has 
 Each strand logically looks like a separate processor to software. Code can find out which strand it is running on by reading from control register 0.
 
 ### __Strand Select__
-Each cycle, this stage selects a strand to issue an instruction from (that is, to send to the decode stage). In most cases, it will select a different strand each cycle. The strand ID is propagated down the pipeline with the instruction. 
+Each cycle, this stage selects a strand to issue an instruction from (that is, to send to the decode stage). The strand select stage uses a pseudo-LRU algorithm to select the next strand each cycle. The strand ID is propagated down the pipeline with the instruction. 
 
 The main point of having multiple strands is to keep the pipeline utilized in a situation where an instruction cannot be issued for a strand, which can occur because of:
 
@@ -64,7 +64,7 @@ The implication of this is that these operations will always take exactly 16 cyc
 
 ### __Writeback__
 
-Generates control signals to write values back to the register file. It also handles aligning results from the data cache, which will arrive in this cycle.  If the destination is a scalar register, the lowest lane of the result is used as the writeback value.
+Generates control signals to write values back to the register file. It also handles aligning results from the data cache, which will arrive at this stage.  If the destination is a scalar register, the lowest lane of the result is used as the writeback value.
 
 The writeback stage detects data cache misses and store buffer full conditions.
 
@@ -83,7 +83,7 @@ The L1 instruction and data cache are similar in structure.
 
 The L1 caches have one cycle of latency.  Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and the appropriate fetched data element is returned, if there is a cache hit.  The cache is non-blocking.  In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
 
-The data cache is write through/no-write-allocate.  Although the term "write through" a bit misleading, as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (automatically performing necessary masking).  While a write is pending in the store buffer, it will be checked for a load hit.  If there is a hit, the appropriate masked lanes in the store buffer will be used (this is not shown in the diagram for simplicity).  This design simplifies the case where a L1 cache read miss occurs while a store is pending.  
+The data cache is write through/no-write-allocate, although the term "write through" a bit misleading as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (automatically performing necessary masking).  Each time a read is performed,  the store buffer will be checked to see if the requested word is still pending.  If there is a hit, the appropriate masked lanes in the store buffer will be used (this is not shown in the diagram for simplicity).  This design simplifies the case where a L1 cache read miss occurs while a store is pending.  
 
 If there is a data cache read miss, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  Likewise, if a write is requested when the store buffer is full, the memory access stage will roll back the current thread.
 
@@ -113,7 +113,7 @@ When a load miss occurs, a parallel CAM lookup occurs on all valid entries in th
   <tr><td>Mask<td>64<td>Which bytes are valid in store data.
 </table>
 
-For simplicity, does not do write combining right now
+For simplicity, does not do write combining right now.
 
 ### L2 Cache
 
