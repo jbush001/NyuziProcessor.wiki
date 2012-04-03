@@ -11,7 +11,7 @@
 
 - getfield, which will copy a single lane of a vector register into a scalar register
 - combined bit mask/shift operation to (un)pack color values.
-- Call to a register (will save cr30 as a side effect)
+- Call to a register (will save link register as a side effect)
 
 ### Other
 
