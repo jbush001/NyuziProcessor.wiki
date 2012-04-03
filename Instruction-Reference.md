@@ -184,8 +184,8 @@ The following control registers are defined:
 | Index | Read/Write | Description |
 | ---- | ---- | ---- |
 | cr0 | r | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the strand ID (four per core). |
-| cr30 | rw | Strand enable.  A one bit enables issuing from a strand. |
-| cr31 | w | Halt.  In the simulator, this will cause the current run to end. |
+| cr30 | rw | Strand enable.  There is one bit per strand on this core.  A one bit enables issuing instructions from a strand. |
+| cr31 | w | Halt.  In the simulator, a write of any value to this register will cause the current run to end. |
 
 ## Format D: Cache Control
 ### Assembly Forms
@@ -202,8 +202,8 @@ The following control registers are defined:
 | value | opcode | Description  |
 | ---- | ---- | ---- |
 | 00 | preload | If a line is currently not in the cache, it will be loaded from memory |
-| 01 | invalidate | If a line is in the cache, it will be removed from the cache without being written back |
-| 10 | flush | A line will be written back to memory |
+| 01 | invalidate | If a line is in the cache, it will be removed from the cache without being written back.  Any data in the line will be lost. |
+| 10 | flush | A line will be written back to memory, but not purged from the cache |
 | 11 | barrier | Waits for all outstanding stores for the current strand to be committed to the L2 cache before continuing execution |
 
 ## Format E: Branch Instructions
@@ -233,6 +233,3 @@ Transfer execution to the specified label.
 | 100 | call, saving next PC into r30 |
 | 101 | Branch if all low 16 bits are not set |
 
-## Instructions still needed
-- getfield, which will copy a single lane of a vector register into a scalar register
-- combined bit mask/shift operation to pack color values.

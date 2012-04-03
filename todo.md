@@ -7,6 +7,12 @@
  * Need to implement flush/invalidate/preload.
  * Uncached stores/loads.  Need a bypass path.
 
+### Additional Instructions
+
+- getfield, which will copy a single lane of a vector register into a scalar register
+- combined bit mask/shift operation to (un)pack color values.
+- Call to a register (will save cr30 as a side effect)
+
 ### Other
 
 - Handle nan and inf for multiplies

@@ -6,7 +6,7 @@ The test harness allows basic functional verification.  It runs a chunk of assem
 
 ## Running 
 
-The test harness is located in tests/rtl_verification. The test harness uses Icarus Verilog for simulation (http://iverilog.icarus.com/). In order to run the tests, the verilog module must be compiled by switching to the verilog/ directory and typing 'make'.  
+The test harness is located in tests/rtl_verification. The test harness uses Icarus Verilog for simulation (http://iverilog.icarus.com/). In order to run the tests, the verilog module must be compiled by switching to the verilog/ directory and typing 'make' (the top level makefile will also do this).
 
 The main python module that executes test cases is called 'testrunner.py.'  This can be invoked directly:
 
@@ -49,9 +49,9 @@ If a test doesn't care about any registers, it can pass the entire dictionary as
 
 There are two parameters: a memory address and an array (of byte values).  After the test runs, it will read those values from memory and compare them.  If they do not match, it will return an error.  If these fields are None, the memory check will be skipped.
 
-### Debugging Test Failures
+## Debugging Test Failures
 
 When a test failures, a diagnostic trace will be printed identifying the source of the failure.  A few other environment variables can be used:
 
-*  VVPTRACE=1  If this is set, a trace file will be written in the working directory called 'trace.vcd'.  This is in 'value change dump' format and can be read with a waveform reader such as [GTKWave](http://gtkwave.sourceforge.net/).
+* VVPTRACE=1  If this is set, a trace file will be written in the working directory called 'trace.vcd'.  This is in 'value change dump' format and can be read with a waveform reader such as [GTKWave](http://gtkwave.sourceforge.net/).
 * SIMCYCLES=num cycles  This will cause the simulation to terminate after a certain number of cycles, which is useful if the simulation gets stuck to reduce the size of the trace file or the time needed to wait for the test cases to return an error.

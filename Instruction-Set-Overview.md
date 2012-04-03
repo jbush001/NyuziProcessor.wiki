@@ -4,7 +4,7 @@ This project is an embedded vector processor, suitable for general purpose paral
 
 The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to the ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table).
 
-The second set of register are vector registers.  Each vector holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
+The second set of register are vector registers.  Each vector register holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 
 The objective of using the same register file for both floating point and integer values is to avoid duplicating multiplexing logic in the decode stage.  
 
@@ -104,7 +104,7 @@ Memory accesses are denoted with array notation:
 
    mem_l[s1] = s2
 
-This will store a long into the address pointed to by s1.  the letter after the underscore specifies a width:
+This will store the value in register s2 to the address pointed to by s1.  the letter after the underscore specifies a width:
 
    * l - long
    * s - short (16-bits)  
@@ -140,7 +140,7 @@ In this case, this will generate the following code
 
     s5 = pc + <offset to mylabel>
 
-Vectors may be loaded similarly, but only allow 32-bit loads.  There are three vector addressing modes.  The first is a block load, which uses a scalar base pointer and will load 16 contiguous 32-bit values from the memory address specified.  An offset may be specified which will be added to the scalar register before load:
+Vectors may be loaded with a similar syntax, but do not allow loading 8 or 16 values into lanes.  There are three vector addressing modes.  The first is a block load, which uses a scalar base pointer and will load 16 contiguous 32-bit values from the memory address specified.  An offset may be specified which will be added to the scalar register before load:
 
     v1 = mem_l[s6 + 4]
 
@@ -167,7 +167,7 @@ Which is equivalent to:
     for each lane in v1:
          v1[lane] = mem[v2[lane] + immediate offset]
 
-Masks may be used for vector loads and stores:
+Masks may also be used for vector loads and stores:
 
     v1{s1} = mem_l[s2]
     mem_b[s3]{s4} = v1
@@ -192,7 +192,7 @@ For example, here is an atomic add operation:
                         r2 = r1
                         r1 = r1 + 1
                         mem_sync[r0] = r1
-                        if !r1 goto atomic_add
+                        if !r1 goto atomic_add  ; if someone else updated it after we read it, try again...
 
 ### Control Registers
 
@@ -207,7 +207,8 @@ A control register move behaves somewhat similarly to memory references, except 
 Moving any value to the program counter will cause a branch to that address.  However, there is also an explicit branch instruction for the following reasons:
 
   * It has a larger range than immediate operations
-  * It allows conditional branch types (since the processor does not support predication for scalar operations).  Even with that, things like ball are possible.
+  * It allows conditional branch types (since the processor does not support predication for scalar operations).  
+  * It allows operations like branching if the low 16 bits are set.
 
 There are four types of branch instructions.  As noted earlier, there is no condition codes register, so we behave somewhat like MIPs, using a source scalar register to determine behavior:
 

@@ -1,7 +1,7 @@
 # 
 <center>![Pipeline Diagram](pipeline-diagram.png)</center>
 
-The processor uses a six-stage, in-order, single issue pipeline. The pipeline does not stall, but instead, rolls back instructions that are unable to execute (for example, because of a data cache miss). Any subsequent instructions for that strand will turned into NOPs in the pipeline and the program counter will be reset to that of the offending instruction. When the instruction can run without stalling, it will be restarted.
+The processor uses a six-stage, in-order, single issue pipeline. The pipeline does not stall, but instead rolls back instructions that are unable to execute (for example, because of a data cache miss). Any subsequent instructions for that strand will turned into NOPs in the pipeline and the program counter will be reset to that of the offending instruction. When the instruction can run without stalling, it will be restarted.
 
 ## Pipeline Stages
 
@@ -11,7 +11,7 @@ Maintains program counters for four hardware threads (strands). Each strand has 
 Each strand logically looks like a separate processor to software. Code can find out which strand it is running on by reading from control register 0.
 
 ### __Strand Select__
-Each cycle, this stage selects a strand to issue an instruction from (that is, to send to the decode stage). The strand select stage uses a pseudo-LRU algorithm to select the next strand each cycle. The strand ID is propagated down the pipeline with the instruction. 
+Each cycle, this stage selects a strand to issue an instruction from (i.e. to send to the decode stage). The strand select stage uses a pseudo-LRU algorithm to select the next strand. The strand ID is propagated down the pipeline with the instruction. 
 
 The main point of having multiple strands is to keep the pipeline utilized in a situation where an instruction cannot be issued for a strand, which can occur because of:
 
@@ -28,7 +28,7 @@ The strand select stage is also responsible for handling of strided and scatter/
 
 Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing. The register file contains a set of vector registers (with two read ports and one write port) and a set of scalar registers (also with two read ports and and one write port). The decode stage issues these 4 register addresses to the register file. The register file has one cycle of latency, and runs in parallel with the instruction decode stage.
 
-The register file contains a full set of registers for each strand. The strand ID (0-3) is concatenated with the register index to form the actual register address.
+The register file contains a full set of registers for each strand. The strand ID (0-3) is concatenated with the register index to form the full register address.
 
 ### __Execute__
 
@@ -48,7 +48,7 @@ This presents a structural hazard. Imagine the following scenario:
     s8 = s9 + s10   ; 1 cycle of latency
     s11 = s12 + s13 ; 1 cycle of latency
 
-The result for the last instruction will arrive at the multiplexer at the same time the first instruction arrives. In order to avoid this problem, the strand scheduler will maintain a shift register that has a single bit for each stage in the execute pipeline. A bit is set each time an instruction is queued. When a conflict is detected, the strand scheduler will avoid issuing that instruction. Instead, the strand scheduler will either issue a NOP or it will issue another long latency instruction from another thread that will not conflict.
+The result for the last instruction will arrive at the multiplexer at the same time the first instruction arrives. In order to avoid this problem, the strand scheduler maintains a shift register that has a single bit for each stage in the execute pipeline. A bit is set each time an instruction is queued. When a conflict is detected, the strand scheduler will avoid issuing that instruction. Instead, the strand scheduler will either issue a NOP or it will issue another long latency instruction from another thread that will not conflict.
 
 The execute stage also detects branches and dispatches them (by rolling back a strand to the new address).
 
@@ -81,9 +81,9 @@ The L1 instruction and data cache are similar in structure.
   * 4-way set associative
   * virtually indexed/virtually tagged
 
-The L1 caches have one cycle of latency.  Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and the appropriate fetched data element is returned, if there is a cache hit.  The cache is non-blocking.  In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
+The L1 caches have one cycle of latency.  Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and a multiplexer selects the appropriate data element if there is a cache hit.  The cache is non-blocking and supports hit-under-miss behavior.  A pseudo-LRU is used for cache line replacement.  In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
 
-The data cache is write through/no-write-allocate, although the term "write through" a bit misleading as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (automatically performing necessary masking).  Each time a read is performed,  the store buffer will be checked to see if the requested word is still pending.  If there is a hit, the appropriate masked lanes in the store buffer will be used (this is not shown in the diagram for simplicity).  This design simplifies the case where a L1 cache read miss occurs while a store is pending.  
+The data cache is write through/no-write-allocate, although the term "write through" a bit misleading as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (automatically performing necessary masking).  Each time a read is performed,  the store buffer will be checked to see if a store is still pending.  If there is, the appropriate masked lanes in the store buffer will be substituted (this is not shown in the diagram for simplicity).  This design simplifies the case where a L1 cache read miss occurs while a store is pending.  
 
 If there is a data cache read miss, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  Likewise, if a write is requested when the store buffer is full, the memory access stage will roll back the current thread.
 
@@ -99,7 +99,7 @@ The load miss queue stores missed L1 cache loads that are waiting to be filled b
   <tr><td>Way<td>2<td>Which way to store data in
 </table>
 
-When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on Tag/Line).  If there is a match, the appropriate bit in the strand mask are set.  If there is not a hit, a new load miss queue entry is allocated.
+When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on tag/line).  If there is a match, the appropriate bit in the strand mask are set.  If there is not a hit, a new load miss queue entry is allocated.
 
 ### Store Buffer
 
@@ -113,7 +113,7 @@ When a load miss occurs, a parallel CAM lookup occurs on all valid entries in th
   <tr><td>Mask<td>64<td>Which bytes are valid in store data.
 </table>
 
-For simplicity, does not do write combining right now.
+For simplicity, this does not do write combining now.
 
 ### L2 Cache
 
