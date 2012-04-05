@@ -1,6 +1,6 @@
 # Instruction Set Overview
 
-This project is an embedded vector processor, suitable for general purpose parallel processing or visual computing.  It is primarily inspired by Intel's Larrabee, although the ISA is substantially different.  The micro-architecture is similar to Sun's Niagara architecture, which has many very simple single issue pipelines, each with multiple hardware threads.
+This project is an embedded vector processor, suitable for general purpose parallel processing or visual computing.  It is primarily inspired by Intel's Larrabee, although the ISA is substantially different.
 
 The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to the ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table).
 
