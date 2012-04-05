@@ -1,9 +1,10 @@
 # 
 <center>![Pipeline Diagram](pipeline-diagram.png)</center>
 
-The processor uses a six-stage, in-order, single issue pipeline. The pipeline does not stall, but instead rolls back instructions that are unable to execute (for example, because of a data cache miss). Any subsequent instructions for that strand will turned into NOPs in the pipeline and the program counter will be reset to that of the offending instruction. When the instruction can run without stalling, it will be restarted.
+The micro-architecture is similar to Sun's Niagara architecture, which has many very simple single issue, in-order pipelines, each with multiple hardware threads. The pipeline does not stall, but instead rolls back instructions that are unable to execute (for example, because of a data cache miss). Any subsequent instructions for that strand will turned into NOPs in the pipeline and the program counter will be reset to that of the offending instruction. When the instruction can run without stalling, it will be restarted.
 
 ## Pipeline Stages
+The pipeline has six stages:
 
 ### __Instruction Fetch__
 Maintains program counters for four hardware threads (strands). Each strand has a small FIFO of instructions which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issues a program counter from one strand to the instruction cache. 
@@ -185,5 +186,4 @@ The recipient ID refers to:
   <tr><td>Way<td>2<td>Way that data should be stored in
   <tr><td>Data<td>512<td>Return data 
 </table>
-
 
