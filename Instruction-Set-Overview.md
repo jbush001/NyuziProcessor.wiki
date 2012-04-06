@@ -2,13 +2,11 @@
 
 This project is an embedded vector processor, suitable for general purpose parallel processing or visual computing.  It is primarily inspired by Intel's Larrabee, although the ISA is substantially different.
 
-The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to the ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table).
+The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to the ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
 
-The second set of register are vector registers.  Each vector register holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
+The second set of registers are 32 vector registers.  Each vector register holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 
-The objective of using the same register file for both floating point and integer values is to avoid duplicating multiplexing logic in the decode stage.  
-
-This processor also uses a unified pipeline. Unlike other processor architectures which often have separate vector and scalar pipelines, scalar results are simply taken from the lowest lane of the vector pipeline.  This also allows easily combining scalar and vector operands.
+This processor has a unified pipeline. Vector and scalar operations use the same datapath.  There are 16 independent scalar pipelines.  When a vector operand is processed, its values are distributed to all pipelines.  Scalar operands are duplicated to all pipelines.  When there is a scalar result, the value from the lowest pipeline is used. This architecture allows combining scalar and vector operands.
 
 This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
@@ -16,9 +14,10 @@ This processor is a load-store (aka RISC) architecture, meaning arithmetic opera
 
 The assembler uses an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the standard ternary forms and are mostly used just to enhance readability.  
 
-Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for signed integer, 'u' for unsigned integer and 'f' for floating point.  The type specifier just tells the assembler which instruction to use in certain ambiguous instruction types and do not refer to a separate register.  For example, f12 and i12 are the same register.  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
+Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for signed integer, 'u' for unsigned integer and 'f' for floating point.  The type specifier just tells the assembler which instruction to use in certain cases and do not refer to a separate register.  For example, f12 and i12 are the same register.  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
 
 ## Arithmetic
+
 Standard arithmetic operations have a destination and one or two source operations.  For example, to add two scalar registers:
 
     s1 = s2 + s3
