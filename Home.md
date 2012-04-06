@@ -1,10 +1,19 @@
 # Home
 
-* [[Assembler]]
-* [[Assembler]]
-* [[Instruction Reference]]
+This project is a vector co-processor, suitable for general purpose parallel processing or visual computing. It is primarily inspired by Intel's Larrabee, although the ISA is substantially different.
+
+## Documentation 
+
 * [[Instruction Set Overview]]
 * [[Microarchitecture]]
-* [[RTL Verification Test Harness]]
+* [[Instruction Reference]]
 * [[Software Rendering Pipeline]]
-* [[To do list]]
+
+## Tools
+
+* [[Assembler]]
+* [[RTL Verification Test Harness]]
+
+## Misc
+
+* [[todo]]
