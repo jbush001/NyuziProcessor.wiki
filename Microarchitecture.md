@@ -71,7 +71,11 @@ The writeback stage detects data cache misses and store buffer full conditions.
 
 ## Cache 
 
-Since the cores will all be working on the same task at a time, and there is a single address space controlled by a protected mode driver on the host system, we can simplify the system and reduce area by putting address translation in a bridge between the L2 cache and main memory and avoid having TLBs in the L1/L2 caches. This will introduce a problem with cache homonyms if the same physical page frame is mapped into multiple virtual addresses, but it is expected that a single host side driver will control virtual address space allocation and mapping and will explicitly prevent this from happening by reusing existing mappings.
+The intended use case is as a co-processor.  It is expected that a host processor will dispatch tasks to this processor, and that this will act as another bus master, sharing memory with the host processor.  A kernel mode driver on the host will control all access to the hardware.
+
+Since the cores will all be working on the same task at a time, and there is a single address space controlled by a protected mode driver on the host system, we can simplify the system and reduce area by putting address translation in a bridge between the L2 cache and main memory and avoid having TLBs in the L1/L2 caches. 
+
+This will introduce a problem with cache homonyms if the same physical page frame is mapped into multiple virtual addresses, but it is expected that a single host side driver will control virtual address space allocation and mapping and will explicitly prevent this from happening by reusing existing mappings.
 
 ![Pipeline Diagram](memory-architecture.png)
 
