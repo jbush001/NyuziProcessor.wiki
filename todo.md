@@ -56,7 +56,41 @@ L1 lines that contain this line must be evicted to maintain the inclusion proper
 
 When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that 
 also contain the line that is being written to, it will issue a command to update them.
- 
+
+## cache
+
+The L2 cache will be pipelined with 4 stages.  All memories (directory, tag, cache data) have one cycle of latency.
+
+### Stages
+
+If any of the queues are full, the pipeline will stall.  When responses come back from system memory, the pipeline will stall at the appropriate stage and a mix will allow this responses to be injected into the pipeline.
+
+#### Tag issue
+The address is issued to tag ram to determine if the address is resident.  The LRU is also consulted for the set.  All ways are checked in parallel (one bank per)
+
+#### Directory issue
+
+* Cache Hit: the directory entry for the cache line is fetched.  
+* Cache Miss: The directory entry for the replacement way (LRU) is used.
+
+#### Memory check
+
+* Write Hit: Issue a write to cache memory with the value
+* Write Miss: store missed write into write miss queue.  If the replacement line is dirty, issue address of that line to cache memory.
+* Read Hit: issue read address to cache memory
+* Read miss: If the replacement line is dirty, issue address of that line to cache memory.
+
+#### Response
+
+* Write Hit: Issue acknowledgement on CPI interface
+* Write/Read miss: if the replacement line was dirty, we now have the data in the old line.  Store that in the memory writeback queue.
+* Read Hit: Send data back on CPI interface
+
+### Queues
+- Writeback queue: dirty data destined for system memory.  When a writeback completes, we will queue an entry in read miss queue, so this needs to keep track of that.
+- Read miss queue: list of addresses that need to be fetched from system memory
+- Write miss queue: entries that need to be written to cache lines after they are fetched.
+
 ## Cache Interconnect
 
 All of the cores must connect to the L2 interface.  To reduce area and power usage, a simple ring bus will be used.  The bus works as follows:
@@ -66,4 +100,3 @@ The ring consists of a series of stations, each of which is connected to two adj
 A central arbiter controls traffic on the ring by setting the state of each of the station multiplexers each cycle.  It receives a 'request' signal from each associated unit.  If a unit asserts a request signal and there is a message in the previous station, then the unit will not be able to insert a packet into the ring (since the ring cannot block, the previous message would be lost).  If a unit requests access and the previous station is empty, it is allowed to insert a packet.  The tricky part is making sure a station cannot be starved by upstream stations.  The arbiter has a priority scheme which will prevent a station from inserting a packet into an empty slot if there are downstream units that should have priority.
 
 _there also needs to be a flow control mechanism.  Each station will have an incoming message FIFO.  When this is about to fill up, the arbiter should prevent new packets from being queued for that destination._
-
