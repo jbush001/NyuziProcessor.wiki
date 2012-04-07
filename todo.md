@@ -75,14 +75,14 @@ The address is issued to tag ram to determine if the address is resident.  The L
 
 #### 3. Memory check
 
-* Write Hit: Issue a write to cache memory with the value
+* Write Hit: Issue a write to cache memory with the value.  If the directory shows aliases for this line, forward core IDs to next stage.
 * Write Miss: store missed write into write miss queue.  If the replacement line is dirty, issue address of that line to cache memory.
 * Read Hit: issue read address to cache memory
 * Read miss: If the replacement line is dirty, issue address of that line to cache memory.
 
 #### 4. Response
 
-* Write Hit: Issue acknowledgement on CPI interface
+* Write Hit: Issue acknowledgement on CPI interface. If there are other cores that have this line, stall pipeline and issue write invalidate commands on CPI interface to those cores.
 * Write/Read miss: if the replacement line was dirty, we now have the data in the old line.  Store that in the memory writeback queue.
 * Read Hit: Send data back on CPI interface
 
