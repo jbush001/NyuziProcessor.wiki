@@ -1,6 +1,8 @@
 # Instruction Set Overview
 
-The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
+The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The system does not track what type of value is in the register.  Rather, various instructions assume specific operand types.
+
+Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
 
 The second set of registers are 32 vector registers.  Each vector register holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 
