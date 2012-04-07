@@ -65,22 +65,22 @@ The L2 cache will be pipelined with 4 stages.  All memories (directory, tag, cac
 
 If any of the queues are full, the pipeline will stall.  When responses come back from system memory, the pipeline will stall at the appropriate stage and a mix will allow this responses to be injected into the pipeline.
 
-#### Tag issue
+#### 1. Tag issue
 The address is issued to tag ram to determine if the address is resident.  The LRU is also consulted for the set.  All ways are checked in parallel (one bank per)
 
-#### Directory issue
+#### 2. Directory issue
 
 * Cache Hit: the directory entry for the cache line is fetched.  
 * Cache Miss: The directory entry for the replacement way (LRU) is used.
 
-#### Memory check
+#### 3. Memory check
 
 * Write Hit: Issue a write to cache memory with the value
 * Write Miss: store missed write into write miss queue.  If the replacement line is dirty, issue address of that line to cache memory.
 * Read Hit: issue read address to cache memory
 * Read miss: If the replacement line is dirty, issue address of that line to cache memory.
 
-#### Response
+#### 4. Response
 
 * Write Hit: Issue acknowledgement on CPI interface
 * Write/Read miss: if the replacement line was dirty, we now have the data in the old line.  Store that in the memory writeback queue.
