@@ -52,11 +52,9 @@ So, the index consists of { core_id, l2_set, l2_way }, and each entry is { valid
 
 A consequence of this structure is that the L2 cache must be inclusive, meaning every line in an L1 
 cache always exists in the L2 cache.  Whenever an L2 cache line is evicted to load a new line, any 
-L1 lines that contain this line must be evicted to maintain the inclusion property.  On any
-L1 cache line fill, the directory must be checked and lines must be invalidated to maintain the 
-inclusion propety.
+L1 lines that contain this line must be evicted to maintain the inclusion property.
 
-When a write request is made to L2, it consults the directory.  If there are L1 caches in any cores that 
+When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that 
 also contain the line that is being written to, it will issue a command to update them.
  
 ## Cache Interconnect
