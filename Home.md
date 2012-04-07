@@ -11,7 +11,6 @@ This project is a vector co-processor, suitable for general purpose parallel pro
 
 ## Tools
 
-* [[Assembler]]
 * [[RTL Verification Test Harness]]
 
 ## Misc

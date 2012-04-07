@@ -38,19 +38,27 @@
 
 Notes below:
 
-### Directory
+### Directory/Cache Coherence
 
-The L2 cache is inclusive, meaning every line in an L1 cache always exists in the L2 cache.  The keeps track of where lines in the L2 cache are mapped.
+This system will use a directory based coherence protocol.  Since the L1 data cache is write-through, 
+it never has dirty lines.  All that is necessary is to update all other cached copies of a line when 
+a write is made by a core.
 
-For each line in the L2 cache, there are _n_ directory entries, where _n_ is the number of processor cores.  Each entry in the directory has a valid bit (indicating if this line exists in the given core's L1 data cache), and a way index.
+For each line in the L2 cache there is one directory entry for each processor core.  Each entry in 
+the directory has a valid bit (indicating if this line exists in the given core's L1 data cache), 
+and a way index.
 
 So, the index consists of { core_id, l2_set, l2_way }, and each entry is { valid, l1_way }.
 
-Directory lookups occur in a few circumstances:
+A consequence of this structure is that the L2 cache must be inclusive, meaning every line in an L1 
+cache always exists in the L2 cache.  Whenever an L2 cache line is evicted to load a new line, any 
+L1 lines that contain this line must be evicted to maintain the inclusion property.  On any
+L1 cache line fill, the directory must be checked and lines must be invalidated to maintain the 
+inclusion propety.
 
- - Whenever an L2 cache line is evicted to load a new line, any L1 lines that contain this line must be evicted to maintain the inclusion property.  The L2 cache state machine has an additional state to handle this.
- - Whenever a store is performed to a line in the L2 cache, any lines that contain the data in L1 caches should be updated. This would traditionally be a write invalidate that would remove the line, but actually pushing a new value is actually no more expensive and prevents a subsequent strand rollback.  Note that this includes the core that did the store.  This seems a bit strange, since the L1 cache could presumably update its own line, but it prevents a subtle race condition where the core does a non-allocating store, and another strand performs a load miss.  
-
+When a write request is made to L2, it consults the directory.  If there are L1 caches in any cores that 
+also contain the line that is being written to, it will issue a command to update them.
+ 
 ## Cache Interconnect
 
 All of the cores must connect to the L2 interface.  To reduce area and power usage, a simple ring bus will be used.  The bus works as follows:
@@ -61,10 +69,3 @@ A central arbiter controls traffic on the ring by setting the state of each of t
 
 _there also needs to be a flow control mechanism.  Each station will have an incoming message FIFO.  When this is about to fill up, the arbiter should prevent new packets from being queued for that destination._
 
-### Cache Coherence
-
-This system will use a directory based coherence protocol.  Since the L1 data cache is write-through, it never has dirty lines.  All that is necessary is to invalidate all other cached copies of a line when a write is made by a core.
-
-A central directory keeps track of which lines are in which L1 caches. The L2 cache interface expliclty knows what is loaded into all of the L1 caches because it is responsible for loading data into them.  Each time a read request is made to the L2 cache from an L1 cache, the directory is updated with core ID of the L1 cache, the way and set index.  The structure of the directory reflects that of L1 cache tag memory (Note that L2 is neither inclusive or exclusive.  Cache lines in L1 may or may not be in L2 memory).
-
-When a write request is made to L2, it consults the directory.  If there are L1 caches that contain the line that is being written to, it will issue a 'write invalidate' command to them.  Each L1 cache has a single invalidate port (it only needs one, since writes are serialized at the L2 cache by the arbiter).  When a write invalidate is received, it clears the valid bit for that line.  If that memory is accessed subsequently, the L1 cache will re-fetch the updated copy from the L2 cache.

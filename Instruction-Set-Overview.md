@@ -1,6 +1,6 @@
 # Instruction Set Overview
 
-The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to the ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
+The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The format is implicitly determined by the instruction types. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
 
 The second set of registers are 32 vector registers.  Each vector register holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 
@@ -10,9 +10,40 @@ This processor is a load-store (aka RISC) architecture, meaning arithmetic opera
 
 # Assembly syntax
 
-The assembler uses an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the standard ternary forms and are mostly used just to enhance readability.  
+The assembler (and the examples below) use an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the traditional mnemonic/operand forms and are mostly used just to enhance readability.  
 
-Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  The type specifier is 'i' for signed integer, 'u' for unsigned integer and 'f' for floating point.  The type specifier just tells the assembler which instruction to use in certain cases and do not refer to a separate register.  For example, f12 and i12 are the same register.  's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
+Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  
+
+The type specifier can be 'i' for signed integer, 'u' for unsigned integer and 'f' for floating point.  The type specifier just tells the assembler which instruction to use in certain cases and do not refer to a separate register.  For example, f12 and i12 are the same register, but an operation that uses f12
+as an operand will treat it as floating point, where an one that use i12 will
+treat it as an integer.  Likewise, using the 'u' flag will inhibit sign extension for instructions that would normally do that.
+
+'s' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
+
+The assembler directives .enterscope and .exitscope allow creating and exiting 
+a scope, respectively.  Symbols inside a scope are not visible outside it
+and may also shadow symbols from the external scope.  This is useful for 
+creating labels inside functions or macros.  Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be global.
+
+Comments begin with ; character
+
+Constants can be defined by assigning directly to an unused symbol:
+
+    MY_SYMBOL = 12 
+
+Assembler directives begin with a dot character.  The following directives are supported:
+<table>
+<tr><td>.word <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves 4 byte value(s) with given value(s)
+<tr><td>.short <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves 2 byte value(s) with given value(s)
+<tr><td>.byte <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves 1 byte value(s) with given values(s)
+<tr><td>.float <i>xxx</i> [, <i>xxx</i> ... ]<td>Reserves floating point values
+<tr><td>.string "<i>xxx</i>"<td>Reserves an ASCII string
+<tr><td>.align <i>xxx</i><td>Aligns to a value
+<tr><td>.reserve <i>xxx</i><td>Reserves _xxx_ bytes of storage
+<tr><td>.regalias <i>name</i> <i>register</i><td>Creates a symbol <i>name</i> that represents <i>register</i>
+<tr><td>.enterscope<td>Enters a new scope. 
+<tr><td>.exitscope<td>Exits Scope
+</table>
 
 ## Arithmetic
 
