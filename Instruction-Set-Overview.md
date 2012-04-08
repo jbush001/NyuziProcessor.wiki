@@ -136,9 +136,9 @@ Memory accesses are denoted with array notation:
 
 This will store the value in register s2 to the address pointed to by s1.  the letter after the underscore specifies a width:
 
-   * l - long
-   * s - short (16-bits)  
-   * b - byte (8-bits)
+   * l - long (32 bits)
+   * s - short (16 bits)  
+   * b - byte (8 bits)
 
 Loads may be performed similarly:
   
@@ -170,7 +170,7 @@ In this case, this will generate the following code
 
     s5 = pc + <offset to mylabel>
 
-Vectors may be loaded with a similar syntax, but do not allow loading 8 or 16 values into lanes.  There are three vector addressing modes.  The first is a block load, which uses a scalar base pointer and will load 16 contiguous 32-bit values from the memory address specified.  An offset may be specified which will be added to the scalar register before load:
+Vectors may be loaded with a similar syntax, but do not allow loading 8 or 16 bit values into lanes.  There are three vector addressing modes.  The first is a block load, which uses a scalar base pointer and will load 16 contiguous 32-bit values from the memory address specified.  An offset may be specified which will be added to the scalar register before load.  The memory address must be aligned on a multiple of the vector size (64 bytes), but the access will complete in a single cycle. For example:
 
     v1 = mem_l[s6 + 4]
 
@@ -197,10 +197,14 @@ Which is equivalent to:
     for each lane in v1:
          v1[lane] = mem[v2[lane] + immediate offset]
 
+Strided and scatter/gather accesses require multiple machine cycles to complete.
+
 Masks may also be used for vector loads and stores:
 
     v1{s1} = mem_l[s2]
     mem_b[s3]{s4} = v1
+
+These work similar to arithmetic instructions above.  
 
 ### Atomic operations
 
@@ -231,6 +235,7 @@ A control register move behaves somewhat similarly to memory references, except 
     cr12 = r10
     r11 = cr13
 
+Control registers have special, system specific functions like getting the currently running strand ID.
 
 ## Branching
 
@@ -240,7 +245,7 @@ Moving any value to the program counter will cause a branch to that address.  Ho
   * It allows conditional branch types (since the processor does not support predication for scalar operations).  
   * It allows operations like branching if the low 16 bits are set.
 
-There are four types of branch instructions.  As noted earlier, there is no condition codes register, so we behave somewhat like MIPs, using a source scalar register to determine behavior:
+There are four types of branch instructions.  As noted earlier, there is no condition codes register, so we use a source scalar register to determine behavior:
 
  * goto dest- an unconditional branch using a PC relative address
  * if reg goto dest - Branch if a register is non-zero
