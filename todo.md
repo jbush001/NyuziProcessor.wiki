@@ -63,9 +63,10 @@ The L2 cache will be pipelined with 4 stages.  All memories (directory, tag, cac
 
 ### Stages
 
-If any of the queues are full, the pipeline will stall.  When responses come back from system memory, the pipeline will stall at the appropriate stage and a mix will allow this responses to be injected into the pipeline.
+If any of the queues are full, the pipeline will stall.  When any queued transactions complete, an arbiter at the beginning of the pipeline will allow the commands to be reissued in the beginning of the pipeline.
 
 #### 1. Tag issue
+
 The address is issued to tag ram to determine if the address is resident.  The LRU is also consulted for the set.  All ways are checked in parallel (one bank per)
 
 #### 2. Directory issue
@@ -73,18 +74,25 @@ The address is issued to tag ram to determine if the address is resident.  The L
 * Cache Hit: the directory entry for the cache line is fetched.  
 * Cache Miss: The directory entry for the replacement way (LRU) is used.
 
-#### 3. Memory check
+#### 3. Memory read
 
-* Write Hit: Issue a write to cache memory with the value.  If the directory shows aliases for this line, forward core IDs to next stage.
-* Write Miss: store missed write into write miss queue.  If the replacement line is dirty, issue address of that line to cache memory.
-* Read Hit: issue read address to cache memory
-* Read miss: If the replacement line is dirty, issue address of that line to cache memory.
+Read cache memory. 
 
-#### 4. Response
+* Cache Miss: read the data from the dirty line that is about to be evicted (if any) and enqueue it in the store queue. Need to enqueue a read request, but must come after the eviction.
+* Read cache hit: read data from the requested line
+* Write cache hit: read data from the requested line.  Since the incoming line may not touch the entire line, this will need to be masked with the new data for the next stage...
 
-* Write Hit: Issue acknowledgement on CPI interface. If there are other cores that have this line, stall pipeline and issue write invalidate commands on CPI interface to those cores.
-* Write/Read miss: if the replacement line was dirty, we now have the data in the old line.  Store that in the memory writeback queue.
-* Read Hit: Send data back on CPI interface
+#### 4. Memory write
+
+* Write Hit: combine the requested write data with the previous data in the line and write to cache memory.  
+* Cache fill complete: Update cache line from system memory.
+
+#### 5. Response
+
+* Cache Read Hit: send an acknowledgement.
+* Cache Write Hit: send an acknowledgement and the new contents of the line.  If there are lines in other cores that match, need to send write updates for those.  Stall the pipeline in this case for as many cycles as units that need responses.
+* Cache miss: don't send anything.
+* Cache fill complete: send acknowledgement.
 
 ### Queues
 - Writeback queue: dirty data destined for system memory.  When a writeback completes, we will queue an entry in read miss queue, so this needs to keep track of that.
