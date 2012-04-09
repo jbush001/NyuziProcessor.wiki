@@ -59,7 +59,7 @@ also contain the line that is being written to, it will issue a command to updat
 
 ## cache
 
-The L2 cache will be pipelined with 4 stages.  All memories (directory, tag, cache data) have one cycle of latency.
+The L2 cache will be pipelined with five stages.  All memories (directory, tag, cache data) have one cycle of latency.
 
 ### Stages
 
