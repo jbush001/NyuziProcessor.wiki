@@ -7,6 +7,13 @@
  * Need to implement flush/invalidate/preload.
  * Uncached stores/loads.  Need a bypass path.
 
+### L2 cache
+ * If the system memory queue fills up, the L2 pipeline will deadlock (since it needs to be able to reissue a request to finish a transaction). 
+ * System memory queue does not check for duplicate requests (will only be a problem with >1 core).  Need to set a bit so the PCI request will be reissued, but will not perform a memory transaction.
+ * synchronized loads/stores not supported
+ * write invalidate/update not supported
+ * When flushing a cache line, perform check in directory stage to maintain inclusion (also only an issue with multi-core).
+
 ### Additional Instructions
 
 - getfield, which will copy a single lane of a vector register into a scalar register
@@ -33,68 +40,9 @@
 - Predict conditional branches
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
 - Make memory address offsets be a multiple of the access size to increase range
-
-## L2 cache
-
-Notes below:
-
-### Directory/Cache Coherence
-
-This system will use a directory based coherence protocol.  Since the L1 data cache is write-through, 
-it never has dirty lines.  All that is necessary is to update all other cached copies of a line when 
-a write is made by a core.
-
-For each line in the L2 cache there is one directory entry for each processor core.  Each entry in 
-the directory has a valid bit (indicating if this line exists in the given core's L1 data cache), 
-and a way index.
-
-So, the index consists of { core_id, l2_set, l2_way }, and each entry is { valid, l1_way }.
-
-A consequence of this structure is that the L2 cache must be inclusive, meaning every line in an L1 
-cache always exists in the L2 cache.  Whenever an L2 cache line is evicted to load a new line, any 
-L1 lines that contain this line must be evicted to maintain the inclusion property.
-
-When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that 
-also contain the line that is being written to, it will issue a command to update them.
-
-## cache
-
-The L2 cache will be pipelined with five stages.  All memories (directory, tag, cache data) have one cycle of latency.
-
-### Stages
-
-If any of the queues are full, the pipeline will stall.  When any queued transactions complete, an arbiter at the beginning of the pipeline will allow the commands to be reissued in the beginning of the pipeline.
-
-#### 1. Tag issue
-
-The address is issued to tag ram to determine if the address is resident.  The LRU is also consulted for the set.  All ways are checked in parallel (one bank per)
-
-#### 2. Directory issue
-
-* Cache Hit: the directory entry for the cache line is fetched.  
-* Cache Miss: The directory entry for the replacement way (LRU) is used.
-
-#### 3. Memory read
-
-Read cache memory. 
-
-* Cache Miss: read the data from the dirty line that is about to be evicted (if any) and enqueue it in the store queue. Need to enqueue a read request, but must come after the eviction.
-* Read cache hit: read data from the requested line
-* Write cache hit: read data from the requested line.  Since the incoming line may not touch the entire line, this will need to be masked with the new data for the next stage...
-
-#### 4. Memory write
-
-* Write Hit: combine the requested write data with the previous data in the line and write to cache memory.  
-* Cache fill complete: Update cache line from system memory.
-
-#### 5. Response
-
-* Cache Read Hit: send an acknowledgement.
-* Cache Write Hit: send an acknowledgement and the new contents of the line.  If there are lines in other cores that match, need to send write updates for those.  Stall the pipeline in this case for as many cycles as units that need responses.
-* Cache miss: don't send anything.
-* Cache fill complete: send acknowledgement.
-
-### Queues
-- Writeback queue: dirty data destined for system memory.  When a writeback completes, we will queue an entry in read miss queue, so this needs to keep track of that.
-- Read miss queue: list of addresses that need to be fetched from system memory
-- Write miss queue: entries that need to be written to cache lines after they are fetched.
+- Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
+   mux selects from multiplier/adder pipeline
+   priority encoder finds leading bit in unnormalized significand
+   barrel shifter/adder to adjust exponent and significand
+   another mux to select result of multi-cycle pipeline
+   another mux to select between single and multi-cycle pipelines
