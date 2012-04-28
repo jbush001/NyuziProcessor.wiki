@@ -126,11 +126,28 @@ The L1 caches communicate with the L2 cache with a transaction based protocol. E
 
 At this point, it will update its state machine to signify that it is waiting for response and continue. Multiple transactions may be pending. When the L2 cache has finished processing the request, it will put a packet on the CPI interface and asserts the valid signals. All units that communicate with the L2 cache listen on the CPI bus, and the appropriate unit will handle the signal. The ID field is used to indicate which unit should be serviced.
 
-A l2 cache arbiter chooses between three sources that may want to access the cache:
+Each core contains an arbiter chooses between three sources that may want to issue a request to a cache:
 
   - Instruction cache load miss queue
   - Data cache load miss queue
   - Store buffer
+
+This L2 cache uses a directory based coherence protocol.  Since the L1 data cache is write-through, 
+it never has dirty lines.  All that is necessary is to update all other cached copies of a line when 
+a write is made by a core.
+
+For each line in the L2 cache there is one directory entry for each processor core.  Each entry in 
+the directory has a valid bit (indicating if this line exists in the given core's L1 data cache), 
+and a way index.
+
+So, the index consists of { core_id, l2_set, l2_way }, and each entry is { valid, l1_way }.
+
+A consequence of this structure is that the L2 cache must be inclusive, meaning every line in an L1 
+cache always exists in the L2 cache.  Whenever an L2 cache line is evicted to load a new line, any 
+L1 lines that contain this line must be evicted to maintain the inclusion property.
+
+When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that 
+also contain the line that is being written to, it will issue a command to update them.
 
 ### Synchronized load/stores
 
