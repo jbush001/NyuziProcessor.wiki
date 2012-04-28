@@ -34,7 +34,7 @@ A dictionary of initial register values. Each key is a register name, which must
     }
    
 ### Code
-A snippet of code that will be assembled and executed.  The label _start may be defined as an entry point, but, if it is not, execution will start at the first instruction.  Likewise, execution will terminate after the last instruction in the list, but programs may explicitly branch to the label ___done to terminate.
+A snippet of code that will be assembled and executed.  The label &#95;start may be defined as an entry point, but, if it is not, execution will start at the first instruction.  Likewise, execution will terminate after the last instruction in the list, but programs may explicitly branch to the label &#95;&#95;&#95;done to terminate.
 
 ### Expected Register Values
 Values of registers after the test has run.  These follow the same formatting conventions as the initial registers.  Note that this only needs to specify register values that have changed.  If a register is set in the initial registers list and doesn't change, the test harness will expect it to have the same value.
