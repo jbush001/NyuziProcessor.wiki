@@ -146,7 +146,7 @@ Each core contains an arbiter chooses between three sources that may want to iss
   - Data cache load miss queue
   - Store buffer
 
-This L2 cache uses a directory based coherence protocol.  Since the L1 data cache is write-through, 
+The L2 cache uses a directory based coherence protocol.  Since the L1 data cache is write-through, 
 it never has dirty lines.  All that is necessary is to update all other cached copies of a line when 
 a write is made by a core.
 
@@ -162,6 +162,40 @@ L1 lines that contain this line must be evicted to maintain the inclusion proper
 
 When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that 
 also contain the line that is being written to, it will issue a command to update them.
+
+The L2 cache has six stages:
+
+<ul>
+<li><b>Arbitrate</b><br>
+Selects which packet to send to the next L2 stage: either a request from the PCI interface or a restarted command from the system memory queue.
+<li><b>Tag</b><ul>
+<li>If this is a restarted command, updates tag memory and valid bits.
+<li>If this is not a restarted command, queries tag memory and valid bits to determine if the requested data is currently present in the cache.  This stage also queries the set LRU.
+</ul>
+<li><b>Directory</b><ul>
+<li>If this is a cache hit, update L2 cache directory to reflect line that will be pushed to L1 cache.
+<li>Query directory if a line has been evited to determine if it needs to be flushed
+<li>On a store, check if any L1 lines map the data and need to be updated.
+<li>Fetch dirty bits
+<li>Perform flushes to maintain inclusion.
+</ul>
+<li><b>Read</b><ul>
+<li>Check/Update dirty bits
+<li>Cache hit: read data from L2 cache line
+<li>Cache miss, dirty line: read line to write back
+</ul>
+<li><b>Write</b><br>Write to cache data memory<ul>
+<li>If this is a store, combine the requested write data with the previous data in the line.  Otherwise just pass data through.
+<li>For restarted requests, write the new data back to memory 
+</ul>
+<li><b>Response</b><ul>
+<li>Cache Read Hit: send an acknowledgement.
+<li>Cache Write Hit: send an acknowledgement and the new contents of the line.  If there are lines in other cores that match, need to send write updates for those.  
+<li>Cache miss: don't send anything.
+</ul>
+</ul>
+
+There is a system memory request queue.  Cache misses are enqueued after the read stage. Completed responses will be reissued to arbitrate stage.
 
 ### Synchronized load/stores
 
@@ -221,4 +255,3 @@ The recipient ID refers to:
   <tr><td>Way<td>2<td>Way that data should be stored in
   <tr><td>Data<td>512<td>Return data 
 </table>
-
