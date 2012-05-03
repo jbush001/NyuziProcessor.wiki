@@ -60,7 +60,7 @@ Note that there are two other potential hazards:
 f0 = f1 * f2
 f2 = f0 + f3
 </pre>
-- A WAW hazard exists if a long and short latency instruction access the same destination.  The delay mechanism above will handle this.  For example, the following code sequence would normally write to the f0 register after the s0 register.
+- A WAW hazard exists if a long and short latency instruction access the same destination.  The delay mechanism above will handle this.  For example, the following code sequence would normally write to the f0 register after the s0 register (note that f0 and s0 are the same register).
 <pre>
 f0 = f1 * f2
 s0 = s1 + s2
