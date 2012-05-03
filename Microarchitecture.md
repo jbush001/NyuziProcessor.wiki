@@ -53,6 +53,20 @@ The result for the last instruction will arrive at the multiplexer at the same t
 
 The execute stage also detects branches and dispatches them (by rolling back a strand to the new address).
 
+Note that there are two other potential hazards:
+ 
+- A RAW hazard exists if the result register is used within 4 cycles of the instruction.  This is handled around by suspending the strand for three cycles after a long latency instruction is issued (note that it doesn't explicitly detect the dependency, but always suspends)
+<pre>
+f0 = f1 * f2
+f2 = f0 + f3
+</pre>
+- A WAW hazard exists if a long and short latency instruction access the same destination.  The delay mechanism above will handle this.  For example, the following code sequence would normally write to the f0 register after the s0 register.
+<pre>
+f0 = f1 * f2
+s0 = s1 + s2
+</pre>
+
+
 ### __Memory Access__
 
 The memory access stage issues the read or write command to the data cache. It will issue the write value, aligning byte and short reads as necessary. The data cache memory has one cycle of latency, which will run in parallel with this stage. The data cache has a 512 bit wide interface (the same size as a cache line), so a block vector load or store can complete in a single cycle.
