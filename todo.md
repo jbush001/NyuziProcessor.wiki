@@ -9,7 +9,6 @@
 
 ### L2 cache
  * If the system memory queue fills up, the L2 pipeline will deadlock (since it needs to be able to reissue a request to finish a transaction). 
- * System memory queue does not check for duplicate requests (will only be a problem with >1 core).  Need to set a bit so the PCI request will be reissued, but will not perform a memory transaction.
  * synchronized loads/stores not supported
  * write invalidate/update not supported
  * When flushing a cache line, perform check in directory stage to maintain inclusion (also only an issue with multi-core).
