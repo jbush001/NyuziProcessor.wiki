@@ -1,5 +1,6 @@
 # todo
 
+- Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Add literal pool support to assembler
 - Random instruction verification test
   * Break emulator out into a library that does emulation and a Eclipse front-end
