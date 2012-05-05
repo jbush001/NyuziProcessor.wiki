@@ -43,10 +43,11 @@
 - Make rtl test able to target emulator
 
 ### Performance optimizations
+- Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache to reduce contention. 
 - Make instruction fetch stage automatically fetch from target address for unconditional branches (note that call instructions must still have a rollback because link is not forwarded properly)
 - Predict conditional branches
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
-- Make memory address offsets be a multiple of the access size to increase range
+- Make memory address offsets be a multiple of the access size to increase range (reduces need to separately loading address literals)
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
    mux selects from multiplier/adder pipeline
    priority encoder finds leading bit in unnormalized significand
