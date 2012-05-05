@@ -2,6 +2,7 @@
 
 - Add literal pool support to assembler
 - Random instruction verification test
+- Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
 
 ### Caches
  * Need to implement flush/invalidate/preload.
@@ -9,11 +10,11 @@
 
 ### L2 cache
  * If the system memory queue fills up, the L2 pipeline will deadlock (since it needs to be able to reissue a request to finish a transaction). 
- * synchronized loads/stores not supported
  * write invalidate/update not supported
  * When flushing a cache line, perform check in directory stage to maintain inclusion (also only an issue with multi-core).
+ * Record hit/miss statistics similar to L1 caches
 
-### Additional Instructions
+### Additional Potential Instructions
 
 - getfield, which will copy a single lane of a vector register into a scalar register
 - combined bit mask/shift operation to (un)pack color values.
