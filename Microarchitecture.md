@@ -136,6 +136,7 @@ For simplicity, this does not do write combining now.
 
 ### L2 Cache
 
+#### Basic Operation
 The L1 caches communicate with the L2 cache with a transaction based protocol. Each message placed on the bus is referred to as a packet. When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the PCI interface (processor-cache-interface). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect.
 
 At this point, it will update its state machine to signify that it is waiting for response and continue. Multiple transactions may be pending. When the L2 cache has finished processing the request, it will put a packet on the CPI interface and asserts the valid signals. All units that communicate with the L2 cache listen on the CPI bus, and the appropriate unit will handle the signal. The ID field is used to indicate which unit should be serviced.
@@ -197,15 +198,35 @@ Selects which packet to send to the next L2 stage: either a request from the PCI
 
 There is a system memory request queue.  Cache misses are enqueued after the read stage. Completed responses will be reissued to arbitrate stage.
 
+#### Duplicate Requests
+
+One scenario that needs to be handled is having two requests queued for the same missed L2 cache line.  In the best case, this would be inefficient, since the same data would be fetched twice from system memory.  However, this will also cause consistency issues. Imagine the following scenario:
+
+1. Processor issues a store.  This misses the L2 cache and is put in the system memory interface queue.
+2. L1 cache issues a load for the same line.  This is also a miss and is put in the system memory interface queue.
+3. The first entry is processed.  It is reissued to the pipeline.  The data fetches from system memory mixed with the written data from L1 is written to the L2 cache data.
+4. The second entry is processed. It fetches the old data from system memory and overwrites the changes the processor is made.
+
+We still need to restart request 2 in the L2 cache pipeline after request 1 has completed.  For simplicity, we reuse the system memory queue, but we add an additional bit that signals that the command should only be reissued and no memory transaction should occur.
+
+We then need a mechanism when duplicated requests are in the pipeline.  At first blush, it seems like just having a CAM check for the presence of a duplicate request in the system memory queue should be sufficient, but imagine the case that the store has just been reissued the pipeline when the load enters the system memory queue.  It would not find the duplicated request.
+
+The solution is to have a unit that tracks requests as they pass out of the memory read stage.  Each time it sees a cache miss, it will mark the address in internal memory.  Each time it sees a restarted command, it will clear that entry. For each cycle, it will also perform a CAM lookup and set a bit to indicate if a cache miss is currently in its marked address list.  This bit is passed into the system memory queue to indicate that the request should not perform a memory transfer.
+
 ### Synchronized load/stores
 
 When a synchronized load memory instruction is performed, an internal register in the L2 cache latches the address of the load (one register is reserved per strand).  If another writes occurs to that cache line, the internal register is invalidated.  When a synchronized load is performed, the value is checked.  If it does not match or is not valid, the store will fail and zero will be stored in the source register.  If it does match, the store proceeds and a one is stored in the source register.
 
-When a synchronized load is performed, it will always be treated as a cache miss.  If the data is in the cache, it will be reloaded from the L2 cache.  A synchronized store will likewise always roll back the thread and wait for an L2 acknowledgement of success/failure.
+In order to guarantee proper operation, a synchronized load must atomically set the internal register in the L2 and return the current data in that line.  If it did not, the following scenario could occur:
+  1. Strand A performs a store and issues a PCI request to the cache.  This is queued but not processed yet.
+  2. Strand B performs a synchronized load and sends a PCI request to the cache.  Since this is a cache hit, the cached contents of that location (which do not reflect the update made by strand A) are returned to the program.
+  3. Strand B performs a synchronized store. It would be successful since B would complete second, but would have used a stale value.
+
+In order to remedy this, we perform a round trip, blocking the strand until a response has been received from the L2 cache.  To reuse logic, the cache load miss hardware is used to perform this operation.  However, there are a few complications.  There are certain side effects of a cache miss that we don't want to occur in the case where there is a cache hit.  For example, a cache miss will allocate a new way to put data into.  If we did this in the synchronized load case, we would end up with the same data into multiple ways.  There is logic in the L2 load miss hardware that explicitly disables these side effects for the cache-hit case.  Because the code is distributed, it is not always clear in context why it is there, so this is a potential source of subtle bugs.
 
 #### Processor->Cache Interface (PCI)
 
-(all items are outputs from processor except for ack)
+This is the interface for request from the L1 cache to the L2 cache (we are using the term 'processor' to refer to the L1 cache in this case). All items are outputs from L1 cache except for ack.
 
 <table>
   <tr><th>Name<th>Size<th>Description
@@ -238,6 +259,8 @@ The recipient ID refers to:
 8-11 are for store buffer entries
 
 #### Cache->Processor Interface (CPI)
+
+This is the interface for responses/requests from the L2 cache to the L1 cache (once again, the L1 cache is referred to as processor here).
 
 <table>
   <tr><th>Name<th>Size<th>Description
