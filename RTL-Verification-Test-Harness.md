@@ -55,3 +55,17 @@ When a test failures, a diagnostic trace will be printed identifying the source 
 
 * VVPTRACE=1  If this is set, a trace file will be written in the working directory called 'trace.vcd'.  This is in 'value change dump' format and can be read with a waveform reader such as [GTKWave](http://gtkwave.sourceforge.net/).
 * SIMCYCLES=num cycles  This will cause the simulation to terminate after a certain number of cycles, which is useful if the simulation gets stuck to reduce the size of the trace file or the time needed to wait for the test cases to return an error.
+
+It can be useful to see the context of the program being debugged.  The 'make-listing' utility will print a listing file
+
+    python ../../tools/misc/make_listing.py WORK/test.hex
+
+The output looks like this:
+
+    0000000c 1401301f                            s0 = &lock
+    00000010 aa000020                    loop0    s1 = mem_sync[s0]
+    00000014 f5ffff01                            if s1 goto loop0        ; Lock is already held, wait
+
+The first column is the program counter address.
+The second column is the raw instruction
+The remainder shows the original source assembly.
