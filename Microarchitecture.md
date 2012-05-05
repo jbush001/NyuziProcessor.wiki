@@ -150,7 +150,7 @@ For simplicity, this does not do write combining now.
 #### Basic Operation
 The L1 caches communicate with the L2 cache with a transaction based protocol. Each message placed on the bus is referred to as a packet. When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the PCI interface (processor-cache-interface). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect.
 
-At this point, it will update its state machine to signify that it is waiting for response and continue. Multiple transactions may be pending. When the L2 cache has finished processing the request, it will put a packet on the CPI interface and asserts the valid signals. All units that communicate with the L2 cache listen on the CPI bus, and the appropriate unit will handle the signal. The ID field is used to indicate which unit should be serviced.
+Multiple transactions may be pending. When the L2 cache has finished processing the request, it will put a packet on the CPI interface and asserts the valid signals. All units that communicate with the L2 cache listen on the CPI bus, and the appropriate unit will handle the signal. The ID field is used to indicate which unit should be serviced.
 
 Each core contains an arbiter chooses between three sources that may want to issue a request to a cache:
 
@@ -193,6 +193,7 @@ Selects which packet to send to the next L2 stage: either a request from the PCI
 </ul>
 <li><b>Read</b><ul>
 <li>Check/Update dirty bits
+<li>Handle synchronized loads/stores
 <li>Cache hit: read data from L2 cache line
 <li>Cache miss, dirty line: read line to write back
 </ul>
@@ -234,6 +235,8 @@ In order to guarantee proper operation, a synchronized load must atomically set 
   3. Strand B performs a synchronized store. It would be successful since B would complete second, but would have used a stale value.
 
 In order to remedy this, we perform a round trip, blocking the strand until a response has been received from the L2 cache.  To reuse logic, the cache load miss hardware is used to perform this operation.  However, there are a few complications.  There are certain side effects of a cache miss that we don't want to occur in the case where there is a cache hit.  For example, a cache miss will allocate a new way to put data into.  If we did this in the synchronized load case, we would end up with the same data into multiple ways.  There is logic in the L2 load miss hardware that explicitly disables these side effects for the cache-hit case.  Because the code is distributed, it is not always clear in context why it is there, so this is a potential source of subtle bugs.
+
+### Interface 
 
 #### Processor->Cache Interface (PCI)
 
