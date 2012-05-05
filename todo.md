@@ -15,10 +15,11 @@
 ### Caches
  * Need to implement flush/invalidate/preload.
  * Uncached stores/loads.  Need a bypass path.
+ * Barrier instruction.  This just waits until all stores have been acknowledged by the L2 cache. An easy approach would be to enqueue a dummy store in the store buffer.  It won't create a memory access, but will suspend and wake the strand if there is already an entry in the store buffer.
 
 ### L2 cache
  * If the system memory queue fills up, the L2 pipeline will deadlock (since it needs to be able to reissue a request to finish a transaction). 
- * write invalidate/update not supported
+ * write invalidate/update not supported (for SMP)
  * When flushing a cache line, perform check in directory stage to maintain inclusion (also only an issue with multi-core).
  * Record hit/miss statistics similar to L1 caches
 
