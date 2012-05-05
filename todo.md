@@ -2,6 +2,13 @@
 
 - Add literal pool support to assembler
 - Random instruction verification test
+  * Break emulator out into a library that does emulation and a Eclipse front-end
+  * Create a new executable using emulator library that prints a trace of memory transactions and register
+    stores
+  * Update pipeline sim to also dump a trace of memory transactions and register stores to a file
+  * Create a python script that will verify the verilog simulation output matches that from the C emulator
+  * The script should also be able to generate random instruction sequences and invoke the assembler
+  * The tricky part is generating valid instruction sequences that don't just jump into the weeds.  There is a lot of published research in this area.
 - Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
 
 ### Caches
