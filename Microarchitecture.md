@@ -147,7 +147,7 @@ For simplicity, this does not do write combining now.
 ### L2 Cache
 
 #### Basic Operation
-The L1 caches communicate with the L2 cache with a transaction based protocol. Each message placed on the bus is referred to as a packet. When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the PCI interface (processor-cache-interface). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect.
+The L1 caches communicate with the L2 cache with a transaction based protocol. Each message placed on the bus is referred to as a packet. When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the PCI interface (processor-cache-interface). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect (the ack only indicates that the message has been transmitted to the L2 cache, not that it has been processed).
 
 Multiple transactions may be pending. When the L2 cache has finished processing the request, it will put a packet on the CPI interface and asserts the valid signals. All units that communicate with the L2 cache listen on the CPI bus, and the appropriate unit will handle the signal. The ID field is used to indicate which unit should be serviced.
 
@@ -163,9 +163,9 @@ a write is made by a core.
 
 For each line in the L2 cache there is one directory entry for each processor core.  Each entry in 
 the directory has a valid bit (indicating if this line exists in the given core's L1 data cache), 
-and a way index.
+and a way index. The index consists of { core_id, l2_set, l2_way }, and each entry is { valid, l1_way }.
 
-So, the index consists of { core_id, l2_set, l2_way }, and each entry is { valid, l1_way }.
+_Currently, this only record entries in the data cache.  Need to decide if there should also be an icache directory, or if there should be explicit instructions to flush the icache_
 
 A consequence of this structure is that the L2 cache must be inclusive, meaning every line in an L1 
 cache always exists in the L2 cache.  Whenever an L2 cache line is evicted to load a new line, any 
@@ -178,7 +178,7 @@ The L2 cache has six stages:
 
 <ul>
 <li><b>Arbitrate</b><br>
-Selects which packet to send to the next L2 stage: either a request from the PCI interface or a restarted command from the system memory queue.
+Selects which packet to send to the next L2 stage: either a request from the PCI interface or a restarted command from the system memory interface.
 <li><b>Tag</b><ul>
 <li>If this is a restarted command, updates tag memory and valid bits.
 <li>If this is not a restarted command, queries tag memory and valid bits to determine if the requested data is currently present in the cache.  This stage also queries the set LRU.
@@ -207,7 +207,7 @@ Selects which packet to send to the next L2 stage: either a request from the PCI
 </ul>
 </ul>
 
-There is a system memory request queue.  Cache misses are enqueued after the read stage. Completed responses will be reissued to arbitrate stage.
+There is a system memory request queue.  Cache misses are enqueued after the read stage. The system memory queue contains the complete PCI packet. Completed responses will be reissued to arbitrate stage.
 
 #### Duplicate Requests
 
