@@ -27,7 +27,7 @@ The strand select stage is also responsible for handling of strided and scatter/
 
 ### __Instruction Decode__
 
-Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing. The register file contains a set of vector registers (with two read ports and one write port) and a set of scalar registers (also with two read ports and and one write port). The decode stage issues these 4 register addresses to the register file. The register file has one cycle of latency, and runs in parallel with the instruction decode stage.
+Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing. The register file contains a set of vector registers (with two read ports and one write port) and a set of scalar registers (also with two read ports and and one write port). The decode stage issues these 4 register addresses to the register file. The register file has one cycle of latency, and runs in parallel with the instruction decode stage (the latter sends unregistered control signals to the register files)
 
 The register file contains a full set of registers for each strand. The strand ID (0-3) is concatenated with the register index to form the full register address.
 
@@ -53,7 +53,7 @@ The result for the last instruction will arrive at the multiplexer at the same t
 
 The execute stage also detects branches and dispatches them (by rolling back a strand to the new address).
 
-Note that there are two other potential hazards:
+Note that there are two other potential hazards, which are also resolved by the schedule as described above:
  
 - A RAW hazard exists if the result register is used within 4 cycles of the instruction.  This is handled around by suspending the strand for three cycles after a long latency instruction is issued (note that it doesn't explicitly detect the dependency, but always suspends)
 <pre>
@@ -65,7 +65,6 @@ f2 = f0 + f3
 f0 = f1 * f2
 s0 = s1 + s2
 </pre>
-
 
 ### __Memory Access__
 
