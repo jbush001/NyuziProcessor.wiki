@@ -165,7 +165,10 @@ For each line in the L2 cache there is one directory entry for each processor co
 the directory has a valid bit (indicating if this line exists in the given core's L1 data cache), 
 and a way index. The index consists of { core_id, l2_set, l2_way }, and each entry is { valid, l1_way }.
 
-_Currently, this only record entries in the data cache.  Need to decide if there should also be an icache directory, or if there should be explicit instructions to flush the icache_
+The directory only records entries in the data cache.  The instruction cache does not
+participate in coherency and will need to be manually synchronized using invalidate
+instructions (since it changes so much less frequently, it didn't make as much sense
+to burn area adding a directory for it).
 
 A consequence of this structure is that the L2 cache must be inclusive, meaning every line in an L1 
 cache always exists in the L2 cache.  Whenever an L2 cache line is evicted to load a new line, any 
