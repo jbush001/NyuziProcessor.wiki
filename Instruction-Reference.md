@@ -133,7 +133,9 @@ Note that there is no register-to-register move instruction, but the assembler w
 	Vn{Sm} = mem_l[Sn + imm]	Block Vector Load
 	mem_l[Sn + i * imm]{Sm} = vN	Strided Vector Store
 	Vn{Sm} = mem_l[Sn + i * imm]	Strided Vector Load
-	mem_l[Vn + imm]{Sm} = Vn	Scatter VectorStore
+	mem_l[Vn + imm]{Sm} = Vn	Scatter Vector Store
+	CRn = Sn			Control Register Store
+	Sn = CRn			Control Register Load
 
 Where s in this case is a size specifier
 
@@ -147,9 +149,9 @@ The type of the destination register will be used to decide whether to sign exte
 
 ### Description of fields
 
-* __L__ - determines if this is a load.  If it is set, this is a load, otherwise it is a store. 
+* __L__ - determines if this is a load.  If it is set, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a normal register.
 * __dest/src__ – For loads, this is the register into which the fetched value will be stored.  For stores, it is the value that should be stored.  Note that for the synchronized store instruction, this field has two meanings: the value that is in this register will be stored in the location.  After the instruction is complete, it will contain 1 if the store was successful or 0 if not.
-* __ptr__ – Base pointer, as described below.
+* __ptr__ – Base pointer.  For control register accesses, this is the index of the control register.  For normal memory transfers, this is used to compute addresses based on the access type (more about this below).
 * __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
 * __offset__ – Offset to be added to pointer (depending on addressing mode).  This is sign extended before addition. This is in bytes.  As an optimization, we could make this be words for vector accesses (to extend the range), but we don't do that now for simplicity.
 * __op__ – This field encodes a number of different aspects of the access type.
@@ -234,4 +236,3 @@ Transfer execution to the specified label.
 | 011 | goto (ignores source register) |
 | 100 | call, saving next PC into r30 |
 | 101 | Branch if all low 16 bits are not set (not equal to 0xffff) |
-
