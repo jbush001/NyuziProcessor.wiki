@@ -4,6 +4,7 @@
 - Add literal pool support to assembler
 - Random instruction verification test
 - Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
+- Migrate existing rtl test harness to sit on top of emulator comparison harness.
 
 ### Caches
  * Need to implement flush/invalidate/preload.
