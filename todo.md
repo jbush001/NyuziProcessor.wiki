@@ -1,5 +1,6 @@
 # todo
 
+- Mask bit ordering seems to be backwards for some modes.  Make consistent and document.
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Add literal pool support to assembler
 - Random instruction verification test
