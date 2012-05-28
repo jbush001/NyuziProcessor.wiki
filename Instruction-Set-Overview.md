@@ -150,7 +150,7 @@ If we want to run 16 instances of this in parallel (with each lane of the vector
 
 We run both clauses of the if construct, using masks to selectively apply the results.  It is possible to use multiple mask registers to nest conditionals.
 
-## Memory accesses
+## Memory access
 
 Memory accesses are denoted with array notation:
 
@@ -259,7 +259,7 @@ A control register move behaves somewhat similarly to memory references, except 
 
 Control registers have special, system specific functions like getting the currently running strand ID.
 
-## Branching
+## Control Flow
 
 Moving any value to the program counter will cause a branch to that address.  However, there is also an explicit branch instruction for the following reasons:
 
