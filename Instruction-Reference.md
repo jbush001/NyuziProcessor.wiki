@@ -162,7 +162,7 @@ There are three types of vector accesses:
 - A strided load will load starting from a scalar base register and add the immediate value as an offset between each lane.  This is useful for an array of structures. Note that, if the offset is zero, the same memory location will be loaded into all elements of the vector.  This will require 16 cycles, regardless of which mask bits are set or whether elements are cache-line adjacent.
 - A scatter gather load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register.  This is useful for indirected pointers in structures. This will require 16 cycles, regardless of which mask bits are set or whether elements are cache-line adjacent.
 
-We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane (with the LSB of the mask being lane 0).  Strided and block memory references access the register starting at lane 15 to lane 0.
+We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane (with the LSB of the mask being lane 0).  Strided and block memory references access the register starting at lane 0 to lane 15.
 
 | value | Scalar/Vector | Masked | Invert Mask | Size | Description |
 | ---- | ---- | ---- | ---- | ---- | ---- |
