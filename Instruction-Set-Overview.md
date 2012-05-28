@@ -10,6 +10,28 @@ This processor has a unified pipeline. Vector and scalar operations use the same
 
 This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
+# Bit/Byte ordering
+
+<pre>
+MSB                              LSB
+31                                 0
++--------+--------+--------+--------+
+| byte 3 | byte 2 | byte 1 | byte 0 |
++--------+--------+--------+--------+
+</pre>
+
+Bits are numbered 0-31, with 0 being the least significant bit and 31 being the most significant.  The machine is little endian, so byte 0 is the most significant byte and byte 3 is the least significant byte.
+
+Vector registers don't have the concept of a most significant or least significant lane, as the lanes are independent.  However, lanes are numbered because some instructions refer specifically to lanes by number and memory access instructions reference lanes in a specific order.
+
+Lanes are numbered 0-15.  These are usually drawn with lane 15 on the left side.  Memory reference operations typically perform access ordered from lane 15 down to 0.
+
+<pre>
++----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+
+| 15 | 14 | 13 | 12 | 11 | 10 |  9 |  8 |  7 |  6 |  5 |  4 |  3 |  2 |  1 |  0 |
++----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+
+</pre>
+
 # Assembly syntax
 
 The assembler (and the examples below) use an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the traditional mnemonic/operand forms and are mostly used just to enhance readability.  
