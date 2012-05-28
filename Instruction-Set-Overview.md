@@ -24,7 +24,7 @@ Bits are numbered 0-31, with 0 being the least significant bit and 31 being the 
 
 Vector registers don't have the concept of a most significant or least significant lane, as the lanes are independent.  However, lanes are numbered because some instructions refer specifically to lanes by number and memory access instructions reference lanes in a specific order.
 
-Lanes are numbered 0-15.  These are usually drawn with lane 15 on the left side.  Memory reference operations typically perform access ordered from lane 0 to 15.
+Lanes are numbered 0-15.  These are usually drawn with lane 15 on the left side.  
 
 <pre>
 +----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+
