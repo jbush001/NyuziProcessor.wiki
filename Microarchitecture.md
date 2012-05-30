@@ -179,6 +179,8 @@ also contain the line that is being written to, it will issue a command to updat
 
 The L2 cache has six stages:
 
+<center>![L2 cache pipeline](l2-cache-pipeline.png)</center>
+
 <ul>
 <li><b>Arbitrate</b><br>
 Selects which packet to send to the next L2 stage: either a request from the PCI interface or a restarted command from the system memory interface.
