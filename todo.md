@@ -48,3 +48,5 @@
    barrel shifter/adder to adjust exponent and significand
    another mux to select result of multi-cycle pipeline
    another mux to select between single and multi-cycle pipelines
+- A rollback occurs for each lane for strided and scatter stores.  Should improve somehow.
+- Write combining in store buffer (may help with above).
