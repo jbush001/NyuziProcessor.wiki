@@ -1,9 +1,7 @@
 # todo
 
-- Mask bit ordering seems to be backwards for some modes.  Make consistent and document.
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Add literal pool support to assembler
-- Random instruction verification test
 - Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
 - Migrate existing rtl test harness to sit on top of emulator comparison harness.
 
@@ -37,7 +35,6 @@
 - FP floor/frac
 - Strided and scatter stores end up being rolled back for each lane because of the store buffer.  
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
-- Make rtl test able to target emulator
 
 ### Performance optimizations
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache to reduce contention. 
