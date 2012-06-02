@@ -199,11 +199,11 @@ Selects which packet to send to the next L2 stage: either a request from the PCI
 <li>Check/Update dirty bits
 <li>Handle synchronized loads/stores
 <li>Cache hit: read data from L2 cache line
-<li>Cache miss, dirty line: read line to write back
+<li>Restarted request, replacing dirty line: read line to write back
 </ul>
 <li><b>Write</b><br>Write to cache data memory<ul>
 <li>If this is a store, combine the requested write data with the previous data in the line.  Otherwise just pass data through.
-<li>For restarted requests, write the new data back to memory 
+<li>For restarted requests, write the new data back to cache data memory 
 </ul>
 <li><b>Response</b><ul>
 <li>Cache Read Hit: send an acknowledgement.
@@ -212,7 +212,7 @@ Selects which packet to send to the next L2 stage: either a request from the PCI
 </ul>
 </ul>
 
-There is a system memory request queue.  Cache misses are enqueued after the read stage. The system memory queue contains the complete PCI packet. Completed responses will be reissued to arbitrate stage.
+There is a system memory request queue.  Cache misses and writebacks are enqueued after the read stage. The system memory queue contains the complete PCI packet. Completed responses will be reissued to arbitrate stage.
 
 #### Duplicate Requests
 
@@ -239,6 +239,31 @@ In order to guarantee proper operation, a synchronized load must atomically set 
   3. Strand B performs a synchronized store. It would be successful since B would complete second, but would have used a stale value.
 
 In order to remedy this, we perform a round trip, blocking the strand until a response has been received from the L2 cache.  To reuse logic, the cache load miss hardware is used to perform this operation.  However, there are a few complications.  There are certain side effects of a cache miss that we don't want to occur in the case where there is a cache hit.  For example, a cache miss will allocate a new way to put data into.  If we did this in the synchronized load case, we would end up with the same data into multiple ways.  There is logic in the L2 load miss hardware that explicitly disables these side effects for the cache-hit case.  Because the code is distributed, it is not always clear in context why it is there, so this is a potential source of subtle bugs.
+
+#### Example scenarios:
+
+##### Cache Hit:
+1. PCI request enters arbitrate stage and is selected
+2. Tag stage: selects 4 tags and valid bits for the set
+3. Directory stage: checks that this is a cache miss and which way it hit.  Selects directory entry for this line to determine which L1 caches contain the line.
+4. Read stage: read the data for this line.
+5. Write stage: If this is a write, update the cache data, masking and combining with old line data if necessary
+6. Response stage: send a CPI response.  May also send updates to other L1 caches if this is a write.
+
+##### Cache Miss:
+1. PCI request enters arbitrate stage and is selected
+2. Tag stage: selects 4 tags and valid bits for the set.  Also determines LRU way, which is passed down the pipeline.
+3. Directory stage: Finds that this is a miss.
+4. Read stage: no effect.
+5. System memory interface: enqueues request, then satisfies load from system memory
+6. PCI command is reissued to arbitrate stage.
+7. restarted request enters arbitrate stage and is selected
+8. Tag stage: update tag ram to reflect new contents of line.
+9. Directory stage: Update directory to reflect this line is now in L1 cache.  Also, should fetch old L1 lines to determine which L1 caches need invalidates to maintain inclusion (not done yet).
+10. Read stage: no effect
+11. If the old line was dirty, queue a request in writeback queue.
+12. Write stage: Update cache data with new information
+13. Response stage: send a CPI response.  May also send updates to other L1 caches if this is a write.
 
 ### Interface 
 
