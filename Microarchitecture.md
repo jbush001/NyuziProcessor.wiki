@@ -161,21 +161,9 @@ The L2 cache uses a directory based coherence protocol.  Since the L1 data cache
 it never has dirty lines.  All that is necessary is to update all other cached copies of a line when 
 a write is made by a core.
 
-For each line in the L2 cache there is one directory entry for each processor core.  Each entry in 
-the directory has a valid bit (indicating if this line exists in the given core's L1 data cache), 
-and a way index. The index consists of { core_id, l2_set, l2_way }, and each entry is { valid, l1_way }.
+The L2 directory is essentially a copy of the tags from all of the L1 data caches. The instruction cache does not participate in coherency and will need to be manually synchronized using invalidate instructions (since it changes so much less frequently, it didn't make as much sense to burn area adding a directory for it).
 
-The directory only records entries in the data cache.  The instruction cache does not
-participate in coherency and will need to be manually synchronized using invalidate
-instructions (since it changes so much less frequently, it didn't make as much sense
-to burn area adding a directory for it).
-
-A consequence of this structure is that the L2 cache must be inclusive, meaning every line in an L1 
-cache always exists in the L2 cache.  Whenever an L2 cache line is evicted to load a new line, any 
-L1 lines that contain this line must be evicted to maintain the inclusion property.
-
-When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that 
-also contain the line that is being written to, it will issue a command to update them.
+The L2 cache is non-inclusive/non-exclusive (NINE).  This means lines in the L1 cache may or may not have corresponding lines in the L2 cache (and vice versa).  When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that also contain the line that is being written to, it will issue a command to update them.
 
 The L2 cache has six stages:
 
@@ -190,10 +178,9 @@ Selects which packet to send to the next L2 stage: either a request from the PCI
 </ul>
 <li><b>Directory</b><ul>
 <li>If this is a cache hit, update L2 cache directory to reflect line that will be pushed to L1 cache.
-<li>Query directory if a line has been evited to determine if it needs to be flushed
 <li>On a store, check if any L1 lines map the data and need to be updated.
 <li>Fetch dirty bits
-<li>Perform flushes to maintain inclusion.
+<li><i>The Directory was made a separate stage when the L2 cache was inclusive, since we needed to find the appropriate L2 line to locate the directory entry.  Now that the L2 cache is NINE, this could probably be merged with the tag stage.</i>
 </ul>
 <li><b>Read</b><ul>
 <li>Check/Update dirty bits
