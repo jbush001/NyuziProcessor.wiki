@@ -1,9 +1,7 @@
 # todo
 
-- Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
-- Add literal pool support to assembler
-- Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
-- Migrate existing rtl test harness to sit on top of emulator comparison harness.
+### Bugs
+ - Hazard in l2_cache_dir: if a line is dirtied the cycle before, it won't get flushed.  Add test case and fix.
 
 ### Caches
  * Need to implement flush/invalidate/preload.
@@ -24,6 +22,10 @@
 
 ### Other
 
+- Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
+- Add literal pool support to assembler
+- Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
+- Migrate existing rtl test harness to sit on top of emulator comparison harness.
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - Pipelined fp reciprocal/division
