@@ -20,6 +20,14 @@
 
 ### Other
 
+- Use a common SRAM block module instead of implicitly instantiating:
+  * cache_lru
+  * l1_cache_tag
+  * l1_cache
+  * l2_cache_dir
+  * l2_cache_read
+  * sync_fifo
+  * scalar_register_file/vector_register_file
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Add literal pool support to assembler
 - Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
