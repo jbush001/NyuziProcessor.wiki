@@ -9,7 +9,6 @@
  * Hazard in l2_cache_dir: if a line is dirtied the cycle before, it won't get flushed.  Add test case and fix.
  * If the system memory queue fills up, the L2 pipeline will deadlock (since it needs to be able to reissue a request to finish a transaction). 
  * write invalidate/update not supported (for SMP)
- * When flushing a cache line, perform check in directory stage to maintain inclusion (also only an issue with multi-core).
  * Record hit/miss statistics similar to L1 caches
 
 ### Additional Potential Instructions
@@ -21,17 +20,12 @@
 ### Other
 
 - Use a common SRAM block module instead of implicitly instantiating:
-  * cache_lru
-  * l1_cache_tag
-  * l1_cache
   * l2_cache_dir
-  * l2_cache_read
   * sync_fifo
   * scalar_register_file/vector_register_file
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Add literal pool support to assembler
 - Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
-- Migrate existing rtl test harness to sit on top of emulator comparison harness.
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - Pipelined fp reciprocal/division
