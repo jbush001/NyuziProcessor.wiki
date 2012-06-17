@@ -3,10 +3,10 @@
 ### Caches
  * Need to implement flush/invalidate/preload.
  * Uncached stores/loads.  Need a bypass path.
- * Barrier instruction.  This just waits until all stores have been acknowledged by the L2 cache. An easy approach would be to enqueue a dummy store in the store buffer.  It won't create a memory access, but will suspend and wake the strand if there is already an entry in the store buffer.
+ * Barrier instruction.  This just waits until all stores have been acknowledged by the L2 cache. An easy approach would be to emulate enqueuing a dummy store in the store buffer.  It won't create a memory access, but will suspend and wake the strand if there is already an entry in the store buffer.
 
 ### L2 cache
- * Hazard in l2_cache_dir: if a line is dirtied the cycle before, it won't get flushed.  Add test case and fix.
+ * Hazard in l2_cache_dir: if a line is dirtied the cycle before, it won't get flushed.  Add test case and fix (switching to SRAM module should address this)
  * If the system memory queue fills up, the L2 pipeline will deadlock (since it needs to be able to reissue a request to finish a transaction). 
  * write invalidate/update not supported (for SMP)
  * Record hit/miss statistics similar to L1 caches
@@ -35,11 +35,10 @@
   * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
 - FP absolute value
 - FP floor/frac
-- Strided and scatter stores end up being rolled back for each lane because of the store buffer.  
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 
 ### Performance optimizations
-- Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache to reduce contention. 
+- Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
 - Make instruction fetch stage automatically fetch from target address for unconditional branches (note that call instructions must still have a rollback because link is not forwarded properly)
 - Predict conditional branches
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
