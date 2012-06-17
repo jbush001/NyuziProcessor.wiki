@@ -6,7 +6,6 @@
  * Barrier instruction.  This just waits until all stores have been acknowledged by the L2 cache. An easy approach would be to emulate enqueuing a dummy store in the store buffer.  It won't create a memory access, but will suspend and wake the strand if there is already an entry in the store buffer.
 
 ### L2 cache
- * Hazard in l2_cache_dir: if a line is dirtied the cycle before, it won't get flushed.  Add test case and fix (switching to SRAM module should address this)
  * If the system memory queue fills up, the L2 pipeline will deadlock (since it needs to be able to reissue a request to finish a transaction). 
  * write invalidate/update not supported (for SMP)
  * Record hit/miss statistics similar to L1 caches
@@ -20,7 +19,6 @@
 ### Other
 
 - Use a common SRAM block module instead of implicitly instantiating:
-  * l2_cache_dir
   * sync_fifo
   * scalar_register_file/vector_register_file
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
