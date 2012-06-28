@@ -193,10 +193,10 @@ The following control registers are defined:
 
 ## Format D: Cache Control
 ### Assembly Forms
-    preloadd(Sa + imm)
-    invalidated(Sa + imm)
-    flushd(Sa + imm)
-    invalidatei(Sa + imm)
+    dpreload(Sa + imm)
+    dinvalidate(Sa + imm)
+    dflush(Sa + imm)
+    iinvalidate(Sa + imm)
     barrier
 
 ### Description of Fields
@@ -206,10 +206,10 @@ The following control registers are defined:
 
 | value | opcode | Description  |
 | ---- | ---- | ---- |
-| 000 | preloadd | If a line is currently not in the data cache, it will be loaded from memory |
-| 001 | invalidated | If a line is in the data cache, it will be removed from the cache without being written back.  Any data in the line will be lost. |
-| 010 | flushd | A line in the data cache will be written back to memory, but not purged from the cache |
-| 011 | invalidatei | A line in the instruction cache will be removed |
+| 000 | dpreload | If a line is currently not in the data cache, it will be loaded from memory |
+| 001 | dinvalidate | If a line is in the data cache, it will be removed from the cache without being written back.  Any data in the line will be lost. |
+| 010 | dflush | A line in the data cache will be written back to memory, but not purged from the cache |
+| 011 | iinvalidate | A line in the instruction cache will be removed |
 | 100 | barrier | Waits for all outstanding stores for the current strand to be committed to the L2 cache before continuing execution |
 
 ## Format E: Branch Instructions
