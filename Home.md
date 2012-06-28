@@ -12,6 +12,7 @@ This project is a vector co-processor, suitable for general purpose parallel pro
 ## Tools
 
 * [[RTL Verification Test Harness]]
+* [[Randomizer]]
 
 ## Misc
 
