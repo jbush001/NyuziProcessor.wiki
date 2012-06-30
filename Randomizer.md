@@ -2,7 +2,15 @@
 
 The randomizer is a test for validating the RTL design in simulation.  It works by generating randomized instruction sequences, then running it through the verilog simulator and a C based emulator.  The state of the two models are compared to see that they are consistent.  This is done in two ways: the models log all transfers into registers and the final configuration of system memory is checked at the end of simulation.  The intent of the test is to expose pipeline hazards.
 
-A small, hard-coded prolog configures the test, loading arbitrary values into the working registers, starting the strands, and branching to the entry points for each strand.  Each strand executes a separate sequence of instructions.
+The test can be invoked directly like this:
+
+    ./runtest.py
+
+This will randomly generate a code sequence (which is put in WORK/test.hex) and validate it.  The test harness can also be run on an existing test by specifying the hex filename:
+
+    ./runtest.py regression/test0001.hex
+
+A small, hard-coded set of instructions initializes the test, loading arbitrary values into the working registers, starting the strands, and branching to the entry points for each strand.  Each strand executes a separate sequence of instructions.
 
 There are a few subtleties worth noting:
 
