@@ -1,7 +1,7 @@
 # todo
 
 ### Caches
- * Need to implement flush/invalidate/preload.
+ * Need to implement invalidate/preload.
  * Uncached stores/loads.  Need a bypass path.
  * Barrier instruction.  This just waits until all stores have been acknowledged by the L2 cache. An easy approach would be to emulate enqueuing a dummy store in the store buffer.  It won't create a memory access, but will suspend and wake the strand if there is already an entry in the store buffer.
 
