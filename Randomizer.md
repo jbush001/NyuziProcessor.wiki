@@ -1,0 +1,27 @@
+# Randomizer
+
+The randomizer is a test for validating the RTL design in simulation.  It works by generating randomized instruction sequences, then running it through the verilog simulator and a C based emulator.  The results are checked to see that they are consistent.  This is done in two ways: the models log all transfers into registers and the final configuration of system memory is checked at the end of simulation.  The intent of the test is to expose pipeline hazards.
+
+A small, hard-coded prolog configures the test, loading arbitrary values into the working registers, starting the strands, and branching to the entry points for each strand.  Each strand executes a separate sequence of instructions.
+
+There are a few subtleties worth noting:
+
+## Sequencing
+
+The C emulator does not faithfully simulate the pipeline or caches and is not cycle accurate.  It only guarantees that it will represent all register transfers and the final configuration of memory accurately.  The test programs exercise all hardware strands.  As such, the order in which strands are issued will generally not match between the models.
+
+The test harness works around this by collecting the sequence of register transfers per thread and validating the threads independently.  This means there must be no interdependencies between threads.
+
+## Memory accesses
+
+The sequencing issue also affects memory accesses, as having one strand read from memory after another one writes to it will most likely result in a mismatch, even when the threads are run independently.  Also, simply  selecting a random pointer register (with its random contents) will most likely access an invalid address.
+
+This situation is handled by reserving two registers to act as memory pointers.  r0 points to a shared region, which all strands may read from.  It is important to have strands read from a strand region to exercise causing a cache miss when a miss is already pending for the same line and similar situations.  r1 points to a region that is exclusive for each thread and can be both read and written.  This allows exercising reads and writes while avoiding dependencies.
+
+The alignment of these 5 regions is chosen to be the L2 cache size so that aliasing of the lines occurs.  This allows verifying L2 cache writebacks.
+
+It should also be noted that there is code in the Verilog testbench to automatically copy all dirty L2 cache lines back to memory so it can be compared, even though the randomly generated test program will not explicitly flush them.
+
+## Instruction generation
+
+It is desirable to represent different random distributions of instructions.  For example, branches flush the pipeline, which may mask some hazards. There are a number of profiles of instruction probabilities hard coded into the test program.  One of the profiles is chosen randomly at the start of simulation.
