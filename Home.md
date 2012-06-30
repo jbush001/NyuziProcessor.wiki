@@ -9,9 +9,9 @@ This project is a vector co-processor, suitable for general purpose parallel pro
 * [[Microarchitecture]]
 * [[Software Rendering Pipeline]]
 
-## Tools
+## Verification Tools
 
-* [[RTL Verification Test Harness]]
+* [[Directed Test Harness]]
 * [[Randomizer]]
 
 ## Misc
