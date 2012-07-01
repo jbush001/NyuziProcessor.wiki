@@ -208,9 +208,9 @@ The following control registers are defined:
 | ---- | ---- | ---- |
 | 000 | dpreload | If a line is currently not in the data cache, it will be loaded from memory |
 | 001 | dinvalidate | If a line is in the data cache, it will be removed from the cache without being written back.  Any data in the line will be lost. |
-| 010 | dflush | A line in the data cache will be written back to memory, but not purged from the cache |
+| 010 | dflush | A line in the data cache will be written back to memory if resident and dirty, but will not evicted from the cache |
 | 011 | iinvalidate | A line in the instruction cache will be removed |
-| 100 | barrier | Waits for all outstanding stores for the current strand to be committed to the L2 cache before continuing execution |
+| 100 | barrier | Waits for outstanding stores for the current strand to be committed to the L2 cache and pushed to L1 caches of all cores before continuing execution. |
 
 ## Format E: Branch Instructions
 
