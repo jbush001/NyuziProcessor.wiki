@@ -204,7 +204,7 @@ The following control registers are defined:
 * __ptr__ – Base pointer, scalar register
 * __op__ - cache operation
 
-| value | opcode | Description  |
+| Opcode | Instruction | Description  |
 | ---- | ---- | ---- |
 | 000 | dpreload | If a line is currently not in the data cache, it will be loaded from memory |
 | 001 | dinvalidate | If a line is in the data cache, it will be removed from the cache without being written back.  Any data in the line will be lost. |
