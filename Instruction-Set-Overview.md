@@ -12,7 +12,7 @@ This processor is a load-store (aka RISC) architecture, meaning arithmetic opera
 
 # Bit/Byte ordering
 
-The following nomenclature is used in this document to describe data:
+The following convention is used in this document to describe data:
 
 <pre>
 MSB                              LSB
