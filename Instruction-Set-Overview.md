@@ -1,16 +1,18 @@
 # Instruction Set Overview
 
-The processor has two sets of registers. The first are 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The system does not track what type of value is in the register.  Rather, various instructions assume specific operand types.
+The processor has two sets of registers. The first contains 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The system does not track what type of value is in the register.  Rather, various instructions assume specific operand types.
 
 Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
 
-The second set of registers are 32 vector registers.  Each vector register holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
+The second set of registers contains 32 vector registers.  Each vector register holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 
-This processor has a unified pipeline. Vector and scalar operations use the same datapath.  There are 16 independent scalar pipelines.  When a vector operand is processed, its values are distributed to all pipelines.  Scalar operands are duplicated to all pipelines.  When there is a scalar result, the value from the lowest pipeline is used. This architecture allows combining scalar and vector operands.
+This processor has a unified pipeline. Vector and scalar operations use the same datapath, with 16 independent scalar lanes.  When a vector operand is processed, its values are split to each lane.  Scalar operands are duplicated across all pipelines.  When there is a scalar result, the value from the lowest pipeline is used. This architecture allows combining scalar and vector operands.
 
 This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
 # Bit/Byte ordering
+
+The following nomenclature is used in this document to describe data:
 
 <pre>
 MSB                              LSB
@@ -44,16 +46,14 @@ treat it as an integer.  Likewise, using the 'u' flag will inhibit sign extensio
 
 's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
 
-The assembler directives .enterscope and .exitscope allow creating and exiting 
-a scope, respectively.  Symbols inside a scope are not visible outside it
-and may also shadow symbols from the external scope.  This is useful for 
-creating labels inside functions or macros.  Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be global.
+The assembler directives .enterscope and .exitscope allow creating a private symbol namespace.  Symbols inside a scope are not visible outside it and may also shadow symbols from the external scope.  Scopes may be nested multiple-levels deep.  Scopes are useful for creating labels inside functions or macros.  Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be global.
 
 Comments begin with ; character
 
 Constants can be defined by assigning directly to an unused symbol:
 
-    MY_SYMBOL = 12 
+    NUM_ITERATIONS = 12 
+    DATA_SIZE = NUM_ITERATIONS * 15 + 1
 
 Assembler directives begin with a dot character.  The following directives are supported:
 <table>
@@ -198,8 +198,8 @@ Vectors may be loaded with a similar syntax, but do not allow loading 8 or 16 bi
 
 Which is equivalent to the following pseudocode:
 
-    for each lane in v1:
-         v1[lane] = mem[s6 + lane * 4 + immediate offset]
+    for lane = 15 to 0
+         v1[lane] = mem[s6 + (15 - lane) * 4 + immediate offset]
 
 Strided loads allow specifying a distance between each element:
 
@@ -207,8 +207,8 @@ Strided loads allow specifying a distance between each element:
 
 Which is equivalent to:
 
-    for each lane in v1:
-         v1[lane] = mem[s6 + lane * immediate offset]
+    for lane = 15 to 0
+         v1[lane] = mem[s6 + (15 - lane) * immediate offset]
 
 Finally, a scatter/gather memory access will use each lane of a source vector as a pointer for the equivalent lane in the src/dest register.  An immediate offset may be added to each one:
 
@@ -216,7 +216,7 @@ Finally, a scatter/gather memory access will use each lane of a source vector as
 
 Which is equivalent to:
 
-    for each lane in v1:
+    for lane = 15 to 0
          v1[lane] = mem[v2[lane] + immediate offset]
 
 Strided and scatter/gather accesses require multiple machine cycles to complete.
@@ -230,7 +230,7 @@ These work similar to arithmetic instructions above.
 
 ### Atomic operations
 
-The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the address is tracked in a special internal register.  If another processor writes to that address, that register will be invalidated.  When a synchronized store is performed, it checks that the cache line has not been modified since the load occurred.  If it has been modified, synchronized store will not perform the store and will write 0 into the 'source' register field.  Otherwise, it will store to the cache and store a 1 into the source register.  The synchronized load instruction looks like this:
+The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the address is tracked in a special internal register.  If another core or strand writes to that address, that register will be invalidated.  When a synchronized store is performed, it checks that the cache line has not been modified since the load occurred.  If it has been modified, synchronized store will not perform the store and will write 0 into the 'source' register field.  Otherwise, it will store to the cache and store a 1 into the source register.  The synchronized load instruction looks like this:
 
     s0 = mem_sync[s1 + imm] 
 
@@ -252,12 +252,12 @@ For example, here is an atomic add operation:
 
 ### Control Registers
 
-A control register move behaves somewhat similarly to memory references, except it ignores the offset and uses the src/dest field as a control register index.  There are 32 control registers.
+A control register move behaves similar to a memory reference. Control registers can only be moved directly into or out of a scalar register and cannot be used as parameters for other instruction types.  There are 32 control registers.
 
-    cr12 = r10
-    r11 = cr13
+    cr12 = s10
+    s11 = cr13
 
-Control registers have special, system specific functions like getting the currently running strand ID.
+Control registers have special, system specific functions like getting the currently running strand ID. 
 
 ## Control Flow
 
@@ -267,7 +267,7 @@ Moving any value to the program counter will cause a branch to that address.  Ho
   * It allows conditional branch types (since the processor does not support predication for scalar operations).  
   * It allows operations like branching if the low 16 bits are set.
 
-There are four types of branch instructions.  As noted earlier, there is no condition codes register, so we use a source scalar register to determine behavior:
+As noted earlier, there is no condition codes register, so we use a source scalar register to determine behavior:
 
  * goto dest- an unconditional branch using a PC relative address
  * if reg goto dest - Branch if a register is non-zero
