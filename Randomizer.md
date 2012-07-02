@@ -12,6 +12,11 @@ This will randomly generate a code sequence (which is put in WORK/test.hex) and 
 
 A small, hard-coded set of instructions initializes the test, loading arbitrary values into the working registers, starting the strands, and branching to the entry points for each strand.  Each strand executes a separate sequence of instructions.
 
+A few environment variables can be set to help debug test failures:
+
+* VVPTRACE=1 Writes a waveform file 'trace.vcd'
+* SHOWREGS=1 Displays all register transfers to standard out
+
 There are a few subtleties worth noting:
 
 ## Sequencing
