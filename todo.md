@@ -1,12 +1,14 @@
 # todo
 
 ### Caches
- * Need to implement invalidate/preload.
- * Uncached stores/loads.  Need a bypass path.
+ * dinvalidate - The only tricky part is that tag memory is currently read and updated in the same stage.  Since an invalidate needs to do a read (to determine which way, if any, contains the line) followed by a write a cycle later, this needs to be restructured.  Either the write to tag memory can be done in the directory stage or an invalidate instruction should be restarted.
+ * iinvalidate - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.  In instruction invalidate will also take two cycles to complete (in the L1 cache): one to find if the line is resident and another to remove it.
+ * dpreload - Should presumably be similar to a normal data cache miss.
+ * Uncached stores/loads - For stores, can put in store buffer.  For loads, probably need to have an additional state for load miss buffer entries (since these will necessarily cause a strand rollback).  The load buffer miss entry would hold the value that was read until the strand can retrieve it.
 
 ### L2 cache
  * If the system memory queue fills up, the L2 pipeline will deadlock (since it needs to be able to reissue a request to finish a transaction). 
- * write invalidate/update not supported (for SMP)
+ * Implement write invalidate/update supported (for SMP).  This will probably need to stall the L2 cache pipeline to send multiple CPI invalidate packets (one for each core).
  * Record hit/miss statistics similar to L1 caches
 
 ### Additional Potential Instructions
@@ -14,13 +16,11 @@
 - getfield, which will copy a single lane of a vector register into a scalar register
 - combined bit mask/shift operation to (un)pack color values.
 - Call to a register (will save link register as a side effect)
-- Change sitof and sftoi to simple itof and ftoi
+- Change sitof and sftoi to simple itof and ftoi.  Having to provide a second operand (especially floating point) makes code more cumbersome and consumes cycles needlessly in many cases.
 
 ### Other
 
-- Use a common SRAM block module instead of implicitly instantiating:
-  * sync_fifo
-  * scalar_register_file/vector_register_file
+- Fix sync_fifo and the register files to not use continuous assignment to read back values (explicitly discouraged by Altera).
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Add literal pool support to assembler
 - Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
@@ -49,3 +49,4 @@
    another mux to select between single and multi-cycle pipelines
 - A rollback occurs for each lane for strided and scatter stores.  Should improve somehow.
 - Write combining in store buffer (may help with above).
+- Explicitly detect RAW hazards (for multi-cycle instructions or loads) instead of inserting NOPs unconditionally.
