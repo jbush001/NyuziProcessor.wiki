@@ -65,6 +65,7 @@
 | 011000 | < (unsigned int) | Integer less than |
 | 011001 | <= (unsigned int) | Integer less than or equal |
 | 011001 | <= (unsigned int) | Integer less than or equal |
+| 011010 | getlane | Copy vector lane into scalar register |
 |  ...   |  reserved | (unallocated to simplify decoding of conditionals) |
 | 011111 | reserved | |
 | 100000 | + (float) | Floating point addition |
