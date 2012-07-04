@@ -7,7 +7,6 @@ This project is a vector co-processor, suitable for general purpose parallel pro
 * [[Instruction Set Overview]]
 * [[Instruction Reference]]
 * [[Microarchitecture]]
-* [[Software Rendering Pipeline]]
 
 ## Verification Tools
 
