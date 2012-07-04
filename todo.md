@@ -20,6 +20,7 @@
 
 ### Other
 
+- Make randomizer generate floating point instructions
 - Fix sync_fifo and the register files to not use continuous assignment to read back values (explicitly discouraged by Altera).
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Add literal pool support to assembler
