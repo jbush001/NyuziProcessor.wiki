@@ -13,7 +13,6 @@
 
 ### Additional Potential Instructions
 
-- getfield, which will copy a single lane of a vector register into a scalar register
 - combined bit mask/shift operation to (un)pack color values.
 - Call to a register (will save link register as a side effect)
 - Change sitof and sftoi to simple itof and ftoi.  Having to provide a second operand (especially floating point) makes code more cumbersome and consumes cycles needlessly in many cases.
