@@ -304,7 +304,7 @@ This is the interface for responses/requests from the L2 cache to the L1 cache (
       <li>01 - Store Ack
       <li>10 - Write Invalidate
     </ul>
-  <tr><td>Allocate<td>1<td>True if a store ack should update the L1 cache line (store RAW)
+  <tr><td>Update<td>1<td>True if a store ack should update the L1 cache line (store RAW)
   <tr><td>Way<td>2<td>Way that data should be stored in
   <tr><td>Data<td>512<td>Return data 
 </table>
