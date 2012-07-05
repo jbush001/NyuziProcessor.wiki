@@ -144,6 +144,12 @@ When a load miss occurs, a parallel CAM lookup occurs on all valid entries in th
 
 For simplicity, this does not do write combining now.
 
+### Memory consistency model
+
+The processor uses a relaxed consistency model.  No ordering is guaranteed by default.  The barrier instruction can be used to provide explicit ordering.  If there is an unacknowledged write in the store buffer, the barrier instruction will suspend the current strand until the L2 cache sends an acknowledgement.
+
+Any pending writes in the store buffer will be automatically bypassed so the same strand will see the newly updated memory value on subsequent loads.  However, other strands running on the same core will not see the value until the L2 cache acknowledges it.  
+
 ### L2 Cache
 
 #### Basic Operation
@@ -260,9 +266,9 @@ This is the interface for request from the L1 cache to the L2 cache (we are usin
 
 <table>
   <tr><th>Name<th>Size<th>Description
-  <tr><td>Valid<td>1<td>There is valid data on this interface
+  <tr><td>Valid<td>1<td>There is a valid packet on this interface
   <tr><td>Ack<td>1<td>Acknowledgement from cache
-  <tr><td>Unit<td>2<td>Unit ID of the requestor (0-2)
+  <tr><td>Unit<td>2<td>Unit ID of the requestor (ex. store buffer, data cache, etc.) (0-2)
   <tr><td>Strand<td>2<td>Strand ID of the requestor (0-3)
   <tr><td>Operation<td>3<td>Operation code:
     <ul>
@@ -274,11 +280,10 @@ This is the interface for request from the L1 cache to the L2 cache (we are usin
       <li>101 - Store synchronized
     </ul>
   <tr><td>Way<td>2<td>Way that data should be stored in (valid only for load)
-  <tr><td>Address<td>26<td>Address of data to access (line + tag)
+  <tr><td>Address<td>26<td>Address of data to access (tag + set)
   <tr><td>Data<td>512<td>Data to be stored
-  <tr><td>Mask<td>64<td>Mask of which data bits are valid
+  <tr><td>Mask<td>64<td>Mask of which data bits should be stored
 </table>
-* _barrier operations presumably don't need to interface with the L2 cache, since they can check the store buffer._
 
 The recipient ID refers to:
   - A slot in the load miss queue for the instruction or data caches
