@@ -34,6 +34,8 @@
 - FP absolute value
 - FP floor/frac
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
+- Fault on invalid instructions?
+  * getfield or shuffle with scalar operand
 
 ### Performance optimizations
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
