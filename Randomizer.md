@@ -25,6 +25,10 @@ The C emulator does not faithfully simulate the pipeline or caches and is not cy
 
 The test harness works around this by collecting the sequence of register transfers per thread and validating the threads independently.  This means there must be no interdependencies between threads.
 
+## Branches
+
+We want to avoid creating an infinite loop.  Because the model is not cycle accurate, we can't guarantee the same number of instructions would execute in the simulation and model in this scenario.  To simplify things, branches can only be forward. Additionally, we only allow a forward branch of up to 8 instructions to avoid skipping too much code.
+
 ## Memory accesses
 
 The sequencing issue also affects memory accesses, as having one strand read from memory after another one writes to it will most likely result in a mismatch, even when the threads are run independently.  Also, simply  selecting a random pointer register (with its random contents) will most likely access an invalid address.
