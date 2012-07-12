@@ -8,15 +8,15 @@ The test harness allows basic functional verification.  It runs a chunk of assem
 
 The test harness is located in tests/rtl_verification. The test harness uses Icarus Verilog for simulation (http://iverilog.icarus.com/). In order to run the tests, the verilog module must be compiled by switching to the verilog/ directory and typing 'make' (the top level makefile will also do this).
 
-The main python module that executes test cases is called 'testrunner.py.'  This can be invoked directly:
+The main python module that executes test cases is called 'runtest.py.'  This can be invoked directly:
 
-    ./testrunner.py
+    ./runtest.py
     
 When the test harness starts, it will scan all Python modules in the directory.  Any classes that are derived from TestGroup will be scanned.  Any methods within theses classs that begin with the prefix 'test_' will added to the test case list.
 
 If the app is invoked with no arguments, it will run all of the tests.  If it is invoked with a specific test name (the method name without the 'test_' prefix), it will run just that test.  For example, if the method name is test_loadStore, you can invoke it directly with:
 
-    ./testrunner.py loadStore
+    ./runtest.py loadStore
 
 You can also invoke an entire group by using the class name.  
 
