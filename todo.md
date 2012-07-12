@@ -7,22 +7,21 @@
  * Uncached stores/loads - For stores, can put in store buffer.  For loads, probably need to have an additional state for load miss buffer entries (since these will necessarily cause a strand rollback).  The load buffer miss entry would hold the value that was read until the strand can retrieve it.
 
 ### L2 cache
- * If the system memory queue fills up, the L2 pipeline will deadlock (since it needs to be able to reissue a request to finish a transaction). 
+ * No way to stall pipeline if the system memory queue fills up.  Challenge is preventing deadlock, since packets need to be restarted to empty system memory queue.  Note that this doesn't happen with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
  * Implement write invalidate/update supported (for SMP).  This will probably need to stall the L2 cache pipeline to send multiple CPI invalidate packets (one for each core).
- * Record hit/miss statistics similar to L1 caches
 
-### Additional Potential Instructions
+### Additional Instructions
 
 - combined bit mask/shift operation to (un)pack color values.
 - Call to a register (will save link register as a side effect)
-- Change sitof and sftoi to simple itof and ftoi.  Having to provide a second operand (especially floating point) makes code more cumbersome and consumes cycles needlessly in many cases.
 
 ### Other
 
-- Randomizer loads vector pointer register with the same value, which isn't a great test.  Make lanes have different values.
+- Change sitof and sftoi to simple itof and ftoi.  Having to provide a second operand (especially floating point) makes code more cumbersome and consumes cycles needlessly in many cases.
 - Make randomizer generate floating point instructions
 - Fix sync_fifo and the register files to not use continuous assignment to read back values (explicitly discouraged by Altera).
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
+- Coverage testing (also verilator)
 - Add literal pool support to assembler
 - Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
 - Handle nan and inf for multiplies
@@ -30,13 +29,13 @@
 - Pipelined fp reciprocal/division
    http://ee.istanbul.edu.tr/eng/jeee/main/pages/issues/is21/21011.pdf
 - Saturation arithmetic
-- Interrupts/Traps
-  * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
 - FP absolute value
 - FP floor/frac
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
+- Interrupts/Traps
+  * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
 
 ### Performance optimizations
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
