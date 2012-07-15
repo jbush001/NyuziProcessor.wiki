@@ -216,12 +216,13 @@ The following control registers are defined:
 ## Format E: Branch Instructions
 
 ### Assembly Forms
-    if Ra goto target
-    if !Ra goto target
-    if all(rA) goto target
-    if !all(rA) goto target
+    if Sa goto target
+    if !Sa goto target
+    if all(Sa) goto target
+    if !all(Sa) goto target
     goto target
     call target
+    call Sa
 
 Transfer execution to the specified label.
 
@@ -236,7 +237,7 @@ Transfer execution to the specified label.
 | 000 | Branch if all low 16 bits are set |
 | 001 | Branch if the source register is zero |
 | 010 | Branch if the source register is not zero |
-| 011 | goto (ignores source register) |
+| 011 | goto.  Jump to address unconditionally. |
 | 100 | call, use pc + offset as destination.  Save next PC into r30 |
 | 101 | Branch if all low 16 bits are not set (not equal to 0xffff) |
 | 110 | call, use value in src register as destination.  Save next PC into r30 |
