@@ -1,14 +1,14 @@
 # todo
 
 ### Caches
- * dinvalidate - The only tricky part is that tag memory is currently read and updated in the same stage.  Since an invalidate needs to do a read (to determine which way, if any, contains the line) followed by a write a cycle later, this needs to be restructured.  Either the write to tag memory can be done in the directory stage or an invalidate instruction should be restarted.
- * iinvalidate - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.  In instruction invalidate will also take two cycles to complete (in the L1 cache): one to find if the line is resident and another to remove it.
- * dpreload - Should presumably be similar to a normal data cache miss.
- * Uncached stores/loads - For stores, can put in store buffer.  For loads, probably need to have an additional state for load miss buffer entries (since these will necessarily cause a strand rollback).  The load buffer miss entry would hold the value that was read until the strand can retrieve it.
+ * Implement dinvalidate instruction - The only tricky part is that tag memory is currently read and updated in the same stage.  Since an invalidate needs to do a read (to determine which way, if any, contains the line) followed by a write a cycle later, this needs to be restructured.  Either the write to tag memory can be done in the directory stage or an invalidate instruction should be restarted.
+ * Implement iinvalidate instruction - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.  In instruction invalidate will also take two cycles to complete (in the L1 cache): one to find if the line is resident and another to remove it.
+ * Implement dpreload - Should presumably be similar to a normal data cache miss.
+ * Implement uncached stores/loads - For stores, can put in store buffer.  For loads, probably need to have an additional state for load miss buffer entries (since these will necessarily cause a strand rollback).  The load buffer miss entry would hold the value that was read until the strand can retrieve it.
 
 ### L2 cache
  * Fix l2_cache_smi so it can properly deal with not receiving an ack right away.  Perhaps simulate random delays on returning data from sim_memory.  May need to restructure bus protocol to make bursts explicit.
- * No way to stall pipeline if the system memory queue fills up.  Challenge is preventing deadlock, since packets need to be restarted to empty system memory queue.  Note that this doesn't happen with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
+ * No way to stall L2 pipeline if the system memory queue fills up.  Challenge is preventing deadlock, since packets need to be restarted to empty system memory queue.  Note that this doesn't happen with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
  * Implement write invalidate/update supported (for SMP).  This will probably need to stall the L2 cache pipeline to send multiple CPI invalidate packets (one for each core).
 
 ### Additional Instructions
@@ -26,8 +26,7 @@
 - Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
-- Pipelined fp reciprocal/division
-   http://ee.istanbul.edu.tr/eng/jeee/main/pages/issues/is21/21011.pdf
+- Pipelined fp reciprocal/division (add NR refinement stages and explicit division instruction)
 - Saturation arithmetic
 - FP absolute value
 - FP floor/frac
@@ -35,7 +34,7 @@
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
   * Invalid branch type
-  * Unaligned memory access
+- Fault on unaligned memory access
 - Interrupts/Traps
   * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
 - Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
@@ -45,7 +44,7 @@
 - Make instruction fetch stage automatically fetch from target address for unconditional branches (note that call instructions must still have a rollback because link is not forwarded properly)
 - Predict conditional branches
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
-- Make memory address offsets be a multiple of the access size to increase range (reduces need to separately loading address literals)
+- Make memory address offsets be a multiple of the access size to increase range (reduces need to separately load address literals)
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
    mux selects from multiplier/adder pipeline
    priority encoder finds leading bit in unnormalized significand
