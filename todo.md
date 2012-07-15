@@ -20,7 +20,7 @@
 
 - Change sitof and sftoi to simple itof and ftoi.  Having to provide a second operand (especially floating point) makes code more cumbersome and consumes cycles needlessly in many cases.
 - Make randomizer generate floating point instructions
-- Fix sync_fifo and the register files to not use continuous assignment to read back values (explicitly discouraged by Altera).
+- Fix sync_fifo to not use continuous assignment to read back values (explicitly discouraged by Altera).
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Coverage testing (also verilator)
 - Add literal pool support to assembler
