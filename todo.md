@@ -8,7 +8,7 @@
 
 ### L2 cache
  * Fix l2_cache_smi so it can properly deal with not receiving an ack right away.  Perhaps simulate random delays on returning data from sim_memory.  May need to restructure bus protocol to make bursts explicit.
- * No way to stall L2 pipeline if the system memory queue fills up.  Challenge is preventing deadlock, since packets need to be restarted to empty system memory queue.  Note that this doesn't happen with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
+ * Stall L2 pipeline if the system memory queue fills up.  Challenge is preventing deadlock, since packets need to be restarted to empty system memory queue.  Note that this doesn't happen with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
  * Implement write invalidate/update supported (for SMP).  This will probably need to stall the L2 cache pipeline to send multiple CPI invalidate packets (one for each core).
 
 ### Additional Instructions
