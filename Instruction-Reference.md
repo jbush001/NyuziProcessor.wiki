@@ -237,5 +237,6 @@ Transfer execution to the specified label.
 | 001 | Branch if the source register is zero |
 | 010 | Branch if the source register is not zero |
 | 011 | goto (ignores source register) |
-| 100 | call, saving next PC into r30 |
+| 100 | call, use pc + offset as destination.  Save next PC into r30 |
 | 101 | Branch if all low 16 bits are not set (not equal to 0xffff) |
+| 110 | call, use value in src register as destination.  Save next PC into r30 |
