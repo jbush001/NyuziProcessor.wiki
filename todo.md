@@ -26,7 +26,9 @@
 - Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
-- Pipelined fp reciprocal/division (add NR refinement stages and explicit division instruction)
+- Finish fp reciprocal/division (add NR refinement stages and explicit division instruction)
+  * Explore pipelined version (may take a lot of area)
+  * Could do multi-cycle version, tracking usage in strand select stage.
 - Saturation arithmetic
 - FP absolute value
 - FP floor/frac
