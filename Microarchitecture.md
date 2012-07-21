@@ -287,14 +287,6 @@ This is the interface for request from the L1 cache to the L2 cache (we are usin
   <tr><td>Mask<td>64<td>Mask of which data bits should be stored
 </table>
 
-The recipient ID refers to:
-  - A slot in the load miss queue for the instruction or data caches
-  - A store buffer entry.
-
-0-3 are for instruction cache load entries
-4-7 are for data cache load entries
-8-11 are for store buffer entries
-
 #### Cache->Processor Interface (CPI)
 
 This is the interface for responses/requests from the L2 cache to the L1 cache (once again, the L1 cache is referred to as processor here).
