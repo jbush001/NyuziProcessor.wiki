@@ -50,9 +50,9 @@
 | 001001 | >> | Shift right (signed) |
 | 001010 | >> | Shift right (unsigned) |
 | 001011 | << | Shift left |
-| 001100 | clz() | Count leading zeroes |
-| 001101 | shuffle() | Shuffle vector elements  |
-| 001110 | ctz() | Count trailing zeroes  |
+| 001100 | clz(reg) | Count leading zeroes |
+| 001101 | shuffle(vector, indices) | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
+| 001110 | ctz(reg) | Count trailing zeroes  |
 | 001111 | _n/a_ | Copy.  Uses op2 as the result.  Can be used for immediate or register transfers. |
 | 010000 | == | Is equal |
 | 010001 | <> | Not equal |
@@ -72,16 +72,16 @@
 | 100001 | - (float) | Floating point subtraction |
 | 100010 | * (float) | Floating point multiplication |
 | 100011 | / (float) | Floating point division |
-| 100110 | floor() | Ra = float(int(rB)) |
-| 100111 | frac() | Ra = Rb – int(Rb) |
-| 101000 | reciprocal() | Ra = 1.0 / rB |
-| 101001 | abs() float |  |
+| 100110 | floor(float) | Ra = float(int(rB)) |
+| 100111 | frac(float) | Ra = Rb – int(Rb) |
+| 101000 | reciprocal(float) | Ra = 1.0 / rB |
+| 101001 | abs(float) |  | Floating point absolute value
 | 101010 | sitof(i, f) | Multiply and convert to int: Ra = float(Rb) * rC  |
 | 101100 | > (float) |  |
 | 101101 | >= (float) |  |
 | 101110 | < (float) |  |
 | 101111 | <= (float) |  |
-| 110000 | sftoi | Ra = int(Rb * Rc)  |
+| 110000 | sftoi | Ra = int(Rb * Rc)  | Floating point to integer conversion.
 
 A few notes about floating point operations:
 
