@@ -45,7 +45,7 @@
 | 000100 | ~ | Complement |
 | 000101 | + (int) | Integer addition |
 | 000110 | - (int) | Integer subtraction |
-| 000111 | * (int) | Integer multiplication |
+| 000111 | * (int) | Integer multiplication (unsigned) |
 | 001000 | / (int) | Integer division |
 | 001001 | >> | Shift right (signed) |
 | 001010 | >> | Shift right (unsigned) |
