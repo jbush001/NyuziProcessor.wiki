@@ -46,7 +46,7 @@
 | 000101 | + (int) | Integer addition |
 | 000110 | - (int) | Integer subtraction |
 | 000111 | * (int) | Integer multiplication (unsigned) |
-| 001000 | / (int) | Integer division |
+| 001000 | / (int) | Integer division (unsigned) |
 | 001001 | >> | Shift right (signed) |
 | 001010 | >> | Shift right (unsigned) |
 | 001011 | << | Shift left |
