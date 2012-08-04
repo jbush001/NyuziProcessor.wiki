@@ -1,5 +1,18 @@
 # todo
 
+## ISA
+- Renumber instruction opcodes so floating point instructions start at 1100000 (give more integer types)
+- Change sitof and sftoi to simple itof and ftoi.  Having to provide a second operand (especially floating point) makes code more cumbersome and consumes cycles needlessly in many cases.
+
+### Potential Instructions to investigate
+- combined bit mask/shift operation to (un)pack color values.
+- Multiplication:
+  * 64 bit result
+  * signed
+- Saturated add/subtract
+- Signed integer multiplication/division
+
+## Microarchitecture/Verilog
 ### Caches
  * Implement dinvalidate instruction - The only tricky part is that tag memory is currently read and updated in the same stage.  Since an invalidate needs to do a read (to determine which way, if any, contains the line) followed by a write a cycle later, this needs to be restructured.  Either the write to tag memory can be done in the directory stage or an invalidate instruction should be restarted.
  * Implement iinvalidate instruction - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.  In instruction invalidate will also take two cycles to complete (in the L1 cache): one to find if the line is resident and another to remove it.
@@ -11,30 +24,21 @@
  * Implement write invalidate/update supported (for SMP).  This will probably need to stall the L2 cache pipeline to send multiple CPI invalidate packets (one for each core).
  * More sophisticated bus protocol for L2 cache SMI.
 
-### Additional Instructions
-
-- combined bit mask/shift operation to (un)pack color values.
-- Multiplication:
-  * 64 bit result
-  * signed
+### Instructions not implemented
+- Integer division
+- Floating point division
+- floor
+- frac
+- abs
 
 ### Other
 
-- Change sitof and sftoi to simple itof and ftoi.  Having to provide a second operand (especially floating point) makes code more cumbersome and consumes cycles needlessly in many cases.
-- Make randomizer generate floating point instructions
 - Fix sync_fifo to not use continuous assignment to read back values (explicitly discouraged by Altera).
-- Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
-- Coverage testing (also verilator)
-- Add literal pool support to assembler
-- Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - Finish fp reciprocal/division (add NR refinement stages and explicit division instruction)
   * Explore pipelined version (may take a lot of area)
   * Could do multi-cycle version, tracking usage in strand select stage.
-- Saturation arithmetic
-- FP absolute value
-- FP floor/frac
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
@@ -42,7 +46,6 @@
 - Fault on unaligned memory access
 - Interrupts/Traps
   * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
-- Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
 
 ### Performance optimizations
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
@@ -59,3 +62,11 @@
 - A rollback occurs for each lane for strided and scatter stores.  Should improve somehow.
 - Write combining in store buffer (may help with above).
 - Explicitly detect RAW hazards (for multi-cycle instructions or loads) instead of inserting NOPs unconditionally.
+
+## Tools/Misc
+- Make randomizer generate floating point instructions (need emulator to also support these using constraints in machine FPU like rounding modes, subnormal support, etc.)
+- Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
+- Coverage testing (also verilator)
+- Add literal pool support to assembler
+- Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
+- Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
