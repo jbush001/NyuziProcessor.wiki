@@ -6,9 +6,7 @@
 
 ### Potential Instructions to investigate
 - combined bit mask/shift operation to (un)pack color values.
-- Multiplication:
-  * 64 bit result
-  * signed
+- 64 bit multiplication
 - Saturated add/subtract
 - Signed integer multiplication/division
 
