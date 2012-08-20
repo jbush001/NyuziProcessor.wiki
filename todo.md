@@ -19,7 +19,7 @@
 
 ### L2 cache
  * Stall L2 pipeline if the system memory queue fills up.  Challenge is preventing deadlock, since packets need to be restarted to empty system memory queue.  Note that this doesn't happen with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
- * Implement write invalidate/update supported (for SMP).  This will probably need to stall the L2 cache pipeline to send multiple CPI invalidate packets (one for each core).
+ * Implement write invalidate/update supported (for SMP).  This will probably need to stall the L2 cache pipeline to send multiple l2rsp invalidate packets (one for each core).
  * More sophisticated bus protocol for L2 cache SMI.
 
 ### Instructions not implemented
