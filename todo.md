@@ -19,8 +19,10 @@
 
 ### L2 cache
  * Stall L2 pipeline if the system memory queue fills up.  Challenge is preventing deadlock, since packets need to be restarted to empty system memory queue.  Note that this doesn't happen with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
- * Implement write invalidate/update supported (for SMP).  This will probably need to stall the L2 cache pipeline to send multiple l2rsp invalidate packets (one for each core).
- * More sophisticated bus protocol for L2 cache SMI.
+ * Implement write invalidate/update supported (for SMP).  This could either:
+  - Stall the L2 cache pipeline to send multiple l2rsp invalidate packets (one for each core).
+  - Have a field for each core in the packet that indicates the way and whether an invalidate is necessary.
+ * More sophisticated bus protocol for L2 cache system memory interface (SMI).  Current protocol is asynchronously terminated, which would have a slower clock speed.
 
 ### Instructions not implemented
 - Integer division
@@ -36,7 +38,7 @@
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - Finish fp reciprocal/division (add NR refinement stages and explicit division instruction)
   * Explore pipelined version (may take a lot of area)
-  * Could do multi-cycle version, tracking usage in strand select stage.
+  * Could do multi-cycle version, tracking allocation/conflicts in strand select stage.
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
@@ -47,7 +49,7 @@
 
 ### Performance optimizations
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
-- Make instruction fetch stage automatically fetch from target address for unconditional branches (note that call instructions must still have a rollback because link is not forwarded properly)
+- Make instruction fetch stage automatically fetch from target address for unconditional branches (note that call instructions may still need a rollback because link register is not forwarded properly)
 - Predict conditional branches
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
 - Make memory address offsets be a multiple of the access size to increase range (reduces need to separately load address literals)
