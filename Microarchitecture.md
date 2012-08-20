@@ -155,9 +155,9 @@ Any pending writes in the store buffer will be automatically bypassed so the sam
 ### L2 Cache
 
 #### Basic Operation
-The L1 caches communicate with the L2 cache with a transaction based protocol. Each message placed on the bus is referred to as a packet. When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the PCI interface (processor-cache-interface). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect (the ack only indicates that the message has been transmitted to the L2 cache, not that it has been processed).
+The L1 caches communicate with the L2 cache with a transaction based protocol. Each message placed on the bus is referred to as a packet. When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the l2req interface (L2 request). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect (the ack only indicates that the message has been transmitted to the L2 cache, not that it has been processed).
 
-Multiple transactions may be pending. When the L2 cache has finished processing the request, it will put a packet on the CPI interface and asserts the valid signals. All units that communicate with the L2 cache listen on the CPI bus, and the appropriate unit will handle the signal. The ID field is used to indicate which unit should be serviced.
+Multiple transactions may be pending. When the L2 cache has finished processing the request, it will put a packet on the l2rsp interface (L2 response) and asserts the valid signals. All units that communicate with the L2 cache listen on the L2 response interface, and the appropriate unit will handle the signal. The ID field is used to indicate which unit should be serviced.
 
 Each core contains an arbiter chooses between three sources that may want to issue a request to a cache:
 
@@ -179,7 +179,7 @@ The L2 cache has six stages:
 
 <ul>
 <li><b>Arbitrate</b><br>
-Selects which packet to send to the next L2 stage: either a request from the PCI interface or a restarted command from the system memory interface.
+Selects which packet to send to the next L2 stage: either a request from the l2req interface or a restarted command from the system memory interface.
 <li><b>Tag</b><ul>
 <li>If this is a restarted command, updates tag memory and valid bits.
 <li>If this is not a restarted command, queries tag memory and valid bits to determine if the requested data is currently present in the cache.  This stage also queries the set LRU.
@@ -207,7 +207,7 @@ Selects which packet to send to the next L2 stage: either a request from the PCI
 </ul>
 </ul>
 
-There is a system memory request queue.  Cache misses and writebacks are enqueued after the read stage. The system memory queue contains the complete PCI packet. Completed responses will be reissued to arbitrate stage.
+There is a system memory request queue.  Cache misses and writebacks are enqueued after the read stage. The system memory queue contains the complete l2req packet. Completed responses will be reissued to arbitrate stage.
 
 #### Duplicate Requests
 
@@ -229,8 +229,8 @@ The solution is to have a unit that tracks requests as they pass out of the memo
 When a synchronized load memory instruction is performed, an internal register in the L2 cache latches the address of the load (one register is reserved per strand).  If another writes occurs to that cache line, the internal register is invalidated.  When a synchronized load is performed, the value is checked.  If it does not match or is not valid, the store will fail and zero will be stored in the source register.  If it does match, the store proceeds and a one is stored in the source register.
 
 In order to guarantee proper operation, a synchronized load must atomically set the internal register in the L2 and return the current data in that line.  If it did not, the following scenario could occur:
-  1. Strand A performs a store and issues a PCI request to the cache.  This is queued but not processed yet.
-  2. Strand B performs a synchronized load and sends a PCI request to the cache.  Since this is a cache hit, the cached contents of that location (which do not reflect the update made by strand A) are returned to the program.
+  1. Strand A performs a store and issues a l2req packet to the cache.  This is queued but not processed yet.
+  2. Strand B performs a synchronized load and sends a l2req packet to the cache.  Since this is a cache hit, the cached contents of that location (which do not reflect the update made by strand A) are returned to the program.
   3. Strand B performs a synchronized store. It would be successful since B would complete second, but would have used a stale value.
 
 In order to remedy this, we perform a round trip, blocking the strand until a response has been received from the L2 cache.  To reuse logic, the cache load miss hardware is used to perform this operation.  However, there are a few complications.  There are certain side effects of a cache miss that we don't want to occur in the case where there is a cache hit.  For example, a cache miss will allocate a new way to put data into.  If we did this in the synchronized load case, we would end up with the same data into multiple ways.  There is logic in the L2 load miss hardware that explicitly disables these side effects for the cache-hit case.  Because the code is distributed, it is not always clear in context why it is there, so this is a potential source of subtle bugs.
@@ -238,31 +238,31 @@ In order to remedy this, we perform a round trip, blocking the strand until a re
 #### Example scenarios:
 
 ##### Cache Hit:
-1. PCI request enters arbitrate stage and is selected
+1. l2req packet enters arbitrate stage and is selected
 2. Tag stage: selects 4 tags and valid bits for the set
 3. Directory stage: checks that this is a cache miss and which way it hit.  Selects directory entry for this line to determine which L1 caches contain the line.
 4. Read stage: read the data for this line.
 5. Write stage: If this is a write, update the cache data, masking and combining with old line data if necessary
-6. Response stage: send a CPI response.  May also send updates to other L1 caches if this is a write.
+6. Response stage: send a l2rsp packet.  May also send updates to other L1 caches if this is a write.
 
 ##### Cache Miss:
-1. PCI request enters arbitrate stage and is selected
+1. l2req packet enters arbitrate stage and is selected
 2. Tag stage: selects 4 tags and valid bits for the set.  Also determines LRU way, which is passed down the pipeline.
 3. Directory stage: Finds that this is a miss.
 4. Read stage: no effect.
 5. System memory interface: enqueues request, then satisfies load from system memory
-6. PCI command is reissued to arbitrate stage.
+6. l2req packet is reissued to arbitrate stage.
 7. restarted request enters arbitrate stage and is selected
 8. Tag stage: update tag ram to reflect new contents of line.
 9. Directory stage: Update directory to reflect this line is now in L1 cache.  Also, should fetch old L1 lines to determine which L1 caches need invalidates to maintain inclusion (not done yet).
 10. Read stage: no effect
 11. If the old line was dirty, queue a request in writeback queue.
 12. Write stage: Update cache data with new information
-13. Response stage: send a CPI response.  May also send updates to other L1 caches if this is a write.
+13. Response stage: send a l2rsp packet.  May also send updates to other L1 caches if this is a write.
 
 ### Interface 
 
-#### Processor->Cache Interface (PCI)
+#### L2 Request Interface (l2req)
 
 This is the interface for request from the L1 cache to the L2 cache (we are using the term 'processor' to refer to the L1 cache in this case). All items are outputs from L1 cache except for ack.
 
@@ -287,7 +287,7 @@ This is the interface for request from the L1 cache to the L2 cache (we are usin
   <tr><td>Mask<td>64<td>Mask of which data bits should be stored
 </table>
 
-#### Cache->Processor Interface (CPI)
+#### L2 Response Interface (l2rsp)
 
 This is the interface for responses/requests from the L2 cache to the L1 cache (once again, the L1 cache is referred to as processor here).
 
