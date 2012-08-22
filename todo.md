@@ -22,7 +22,6 @@
  * Implement write invalidate/update supported (for SMP).  This could either:
   - Stall the L2 cache pipeline to send multiple l2rsp invalidate packets (one for each core).
   - Have a field for each core in the packet that indicates the way and whether an invalidate is necessary.
- * More sophisticated bus protocol for L2 cache system memory interface (SMI).  Current protocol is asynchronously terminated, which would have a slower clock speed.
 
 ### Instructions not implemented
 - Integer division
