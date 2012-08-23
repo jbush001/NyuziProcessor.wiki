@@ -22,6 +22,7 @@
  * Implement write invalidate/update supported (for SMP).  This could either:
   - Stall the L2 cache pipeline to send multiple l2rsp invalidate packets (one for each core).
   - Have a field for each core in the packet that indicates the way and whether an invalidate is necessary.
+ * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface.
 
 ### Instructions not implemented
 - Integer division
