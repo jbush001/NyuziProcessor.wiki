@@ -48,6 +48,8 @@ java -jar visualizer.jar ../../tests/alpha_benchmark/statetrace.txt
 
 ![Instruction Ref](strand-state-trace.png)
 
+It seems clear that the instruction fetch stage is failing to keep all of the strand FIFOs full, as indicated by the black strips in the middle of the trace.  These aren't true instruction cache misses (there are only 13 total).
+
 ### Memory bus utilization
 
 There are 4096 pixels in the source and destination bitmaps. For each pixel, we must fetch one pixel each from the source and destination and write the result back to the destination.  In the best case, this is 12288 cycles.  The memory bus is capable of transferring one pixel per cycle (32 bits wide).  This means we are utilizing about 75% of the theoretical memory bus bandwidth.
