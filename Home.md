@@ -15,7 +15,7 @@ This project is a vector co-processor, suitable for general purpose parallel pro
 
 ## Performance Analysis
 
-* [[Alpha Benchmark]]
+* [[Alpha Blend Benchmark]]
 
 ## Misc
 
