@@ -13,6 +13,10 @@ This project is a vector co-processor, suitable for general purpose parallel pro
 * [[Directed Test Harness]]
 * [[Randomizer]]
 
+## Performance Analysis
+
+* [[Alpha Benchmark]]
+
 ## Misc
 
 * [[todo]]
