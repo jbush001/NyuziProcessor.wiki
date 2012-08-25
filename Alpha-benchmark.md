@@ -1,4 +1,4 @@
-The alpha benchmark (tests/alpha_benchmark) alpha blends a source bitmap.  It uses the vector unit to compute values for 16 pixels at a time and has four hardware threads, which process pixels in an interleaved fashion.  It features a mix of memory accesses and computation.
+The alpha benchmark ([alpha.asm](https://github.com/jbush001/VectorProc/blob/master/tests/alpha_benchmark/alpha.asm)) alpha blends a source bitmap.  It uses the vector unit to compute values for 16 pixels at a time and has four hardware threads, which process pixels in an interleaved fashion.  It features a mix of memory accesses and computation.
 
 Here is a basic run of the test.
 <pre>
@@ -16,7 +16,11 @@ L1 store count                  271
 L2 cache hits                  283 misses                  517
 </pre>
 
-The test image is 64x64 pixels, so we see that we can blend about one pixel every 4 cycles.  The 'no issue cycles' count measures the number of cycles where there is no instruction available to be issued because all strands are blocked.  In this case, it shows that the processor is idle about 25% of the cycles, with the remaining 75% of cycles issuing some instruction.
+The test image is 64x64 pixels, so we see that we can blend about one pixel every 4 cycles.  
+
+### Processor Pipeline Utilization
+
+The 'no issue cycles' count measures the number of cycles where there is no instruction available to be issued because all strands are blocked.  In this case, it shows that the processor is idle about 25% of the cycles, with the remaining 75% of cycles issuing some instruction.
 
 The next three lines measure the amount of time strands spend in different blocked states.  Note that this is the total across all four strands.  So, for examples, strands spent 28315/(16473 * 4) = 43% percent of their time waiting on a dcache miss or because the store buffer is full (we multiply total cycles by four).
 
@@ -29,3 +33,6 @@ The RAW wait occurs when there is a dependency on the result of a long latency i
     dstComponent = dstComponent + srcComponent
 </pre>
 
+### Memory bus utilization
+
+There are 4096 pixels in the source and destination bitmaps. For each pixel, we must fetch one pixel each from the source and destination and write the result back to the destination.  In the best case, this is 12288 cycles.  The memory bus is capable of transferring one pixel per cycle (32 bits wide).  This means we are utilizing about 75% of the theoretical memory bus bandwidth.
