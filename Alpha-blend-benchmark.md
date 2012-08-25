@@ -33,7 +33,7 @@ The RAW wait occurs when there is a dependency on the result of a long latency i
     dstComponent = dstComponent + srcComponent
 </pre>
 
-The visualizer app (tools/visualizer) gives us a better view of what's happening:
+The visualizer app (tools/visualizer) gives us a better view of what's happening.  In this diagram, each vertical line represents a clock cycle.  The rows represent the four strand running on the core.  Red indicates a strand that is waiting either on a L1 cache load miss or on a full store buffer.  Yellow marks a strand that is waiting because of a RAW dependency, and green represents a strand that is ready to issue.  Memory accesses have quite a bit of latency, but the accesses tend to be staggered with computation, so there are generally strands ready to run.
 
 <pre>
 java -jar visualizer.jar ../../tests/alpha_benchmark/statetrace.txt
