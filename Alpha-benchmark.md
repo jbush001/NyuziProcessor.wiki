@@ -21,3 +21,11 @@ The test image is 64x64 pixels, so we see that we can blend about one pixel ever
 The next three lines measure the amount of time strands spend in different blocked states.  Note that this is the total across all four strands.  So, for examples, strands spent 28315/(16473 * 4) = 43% percent of their time waiting on a dcache miss or because the store buffer is full (we multiply total cycles by four).
 
 ![Instruction Ref](strand-states.png)
+
+The RAW wait occurs when there is a dependency on the result of a long latency instruction (in this case, the multiplications):
+
+<pre>
+    dstComponent = dstComponent * oneMinusSrcAlpha
+    dstComponent = dstComponent + srcComponent
+</pre>
+
