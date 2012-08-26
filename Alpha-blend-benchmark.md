@@ -62,7 +62,7 @@ If we look closely, we can see a repeating pattern that represents each iteratio
 ![Instruction Ref](sst-highlight.png)
 
 The two long red strips represent the two loads (of the source and destination pixels) at the top of the loop.  These will always be (compulsory) cache misses because we load an entire cache line into a vector register each time.  After the second red strip, we see a sequence of two yellow lines.  These represent a 
-RAW wait after the second load.  The strand schedule always inserts this delay to cover the latency of the load (it could dynamically detect instruction dependencies).  After this, we see a large green patch with six sets of three yellow lines.  Each of the yellow strips represents one of the the multiply instructions
+RAW wait after the second load.  The strand select stage always inserts this delay to cover the latency of the load (it could dynamically detect instruction dependencies).  After this, we see a large green patch with six sets of three yellow lines.  Each of the yellow strips represents one of the the multiply instructions
 (two multiplies per component times six components: R, G, B).  Near the end of the loop, the black line represents the mispredicted branch.  The processor always predicts branches not taken, so it will always be wrong for this loop.  A mispredicted branch has a two cycle penalty (one comes from the icache, which has 
 a cycle of latency and the second is in the per-strand instruction FIFO).
 Even though there is a lot of latency for the loads (over 130 cycles), we can see from the blue strip at the bottom that there is usually a strand ready.  The strands are doing a good job of hiding latency from main memory.
