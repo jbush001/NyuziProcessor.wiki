@@ -57,7 +57,20 @@ java -jar visualizer.jar ../../tests/alpha_benchmark/statetrace.txt
 
 ![Instruction Ref](strand-state-trace.png)
 
-Memory accesses have quite a bit of latency, but the accesses tend to be staggered with computation, so there are generally strands ready to run. There are a number of black lines where it is waiting on the instruction cache. These aren't true instruction cache misses (there are only 13 true instruction misses total). Note that this is expected after a mispredicted branch, which have an effective penalty of 2 cycles (After the strand instruction FIFO is emptied, there is one cycle of latency in the L1 instruction cache and one in the FIFO).  Since the processor currently always assumes the branch is not taken, every branch is mispredicted in this program.
+If we look closely, we can see a repeating pattern that represents each iteration through the loop:
+
+![Instruction Ref](sst-highlight.png)
+
+The two long red strips represent the two loads (of the source and destination pixels) at the top of the loop.  These will always be (compulsory) cache misses because we load an entire cache line into a vector register each time.  After the second red strip, we see a sequence of two yellow lines.  These represent a 
+RAW wait after the second load.  The strand schedule always inserts this delay to cover the latency of the load (it could dynamically detect instruction dependencies).  After this, we see a large green patch with six sets of three yellow lines.  Each of the yellow strips represents one of the the multiply instructions
+(two multiplies per component times six components: R, G, B).  Near the end of the loop, the black line represents the mispredicted branch.  The processor always predicts branches not taken, so it will always be wrong for this loop.  A mispredicted branch has a two cycle penalty (one comes from the icache, which has 
+a cycle of latency and the second is in the per-strand instruction FIFO).
+Even though there is a lot of latency for the loads (over 130 cycles), we can see from the blue strip at the bottom that there is usually a strand ready.  The strands are doing a good job of hiding latency from main memory.
+
+There are a few obvious choices for optimization in this example:
+1. Detect RAW hazards dynamically for loads and long latency instructions like multiplication.  Currently, delays are always inserted regardless of whether a true dependency exists or not.  This would require more logic, but would allow the programmer or compiler to schedule code to avoid these delays.
+2. There are a lot of extra black lines in the middle, which indicate the instruction fetch unit is not doing the best job at keeping the instruction FIFOs full.  It could fetch more than one word at a time, which would allow it to get ahead of instruction issue.
+3. Better branch prediction would avoid the gap at the end, but that is arguably very small compared to memory latency.
 
 ### Memory bus utilization
 
