@@ -1,4 +1,14 @@
-The alpha benchmark ([alpha.asm](https://github.com/jbush001/VectorProc/blob/master/tests/alpha_benchmark/alpha.asm)) alpha blends a source bitmap.  It uses the vector unit to compute values for 16 pixels at a time and has four hardware threads, which process pixels in an interleaved fashion.  It features a mix of memory accesses and computation.
+The alpha benchmark ([alpha.asm](https://github.com/jbush001/VectorProc/blob/master/tests/alpha_benchmark/alpha.asm)) blends a source bitmap into a destination buffer.  It uses a basic formula:
+
+<pre>
+    dR = dR * (1.0 - sA) + sR * sA
+    dG = dG * (1.0 - sG) + sG * sA
+    dB = dB * (1.0 - sB) + sB * sA
+</pre>
+
+There d is the destination, s is the source, and each pixel has four components: RGBA.
+
+The test program uses the vector unit to compute values for 16 pixels at a time and has four hardware threads, which process pixels in an interleaved fashion.  It features a mix of memory accesses and computation.
 
 Here is a basic run of the test.
 <pre>
