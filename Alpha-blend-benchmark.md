@@ -2,8 +2,8 @@ The alpha benchmark ([alpha.asm](https://github.com/jbush001/VectorProc/blob/mas
 
 <pre>
     dR = dR * (1.0 - sA) + sR * sA
-    dG = dG * (1.0 - sG) + sG * sA
-    dB = dB * (1.0 - sB) + sB * sA
+    dG = dG * (1.0 - sA) + sG * sA
+    dB = dB * (1.0 - sA) + sB * sA
 </pre>
 
 There d is the destination, s is the source, and each pixel has four components: RGBA.
@@ -42,14 +42,12 @@ The RAW wait occurs when there is a dependency on the result of a long latency i
     dstComponent = dstComponent + srcComponent
 </pre>
 
-The visualizer app (tools/visualizer) gives us a better view of what's happening.  In this diagram, each vertical line represents a clock cycle.  The rows represent the four strand running on the core.  
+The visualizer app (tools/visualizer) gives us a better view of what's happening.  In this diagram, the horizontal axis is time, with each vertical line representing a clock cycle.  The rows represent the four strand running on the core.  
 
 * Red indicates a strand that is waiting either on a L1 cache load miss or on a full store buffer.  
 * Yellow marks a strand that is waiting because of a RAW dependency
 * Green represents a strand that is ready to issue.  
 * Black represents a strand that is waiting for an instruction from the instruction cache
-
-Memory accesses have quite a bit of latency, but the accesses tend to be staggered with computation, so there are generally strands ready to run.
 
 <pre>
 java -jar visualizer.jar ../../tests/alpha_benchmark/statetrace.txt
@@ -57,7 +55,7 @@ java -jar visualizer.jar ../../tests/alpha_benchmark/statetrace.txt
 
 ![Instruction Ref](strand-state-trace.png)
 
-It seems clear that the instruction fetch stage is failing to keep all of the strand FIFOs full, as indicated by the black strips in the middle of the trace.  These aren't true instruction cache misses (there are only 13 total).
+Memory accesses have quite a bit of latency, but the accesses tend to be staggered with computation, so there are generally strands ready to run. However, it seems clear that the instruction fetch stage is failing to keep all of the strand FIFOs full, as indicated by the black strips in the middle of the trace.  These aren't true instruction cache misses (there are only 13 total).
 
 ### Memory bus utilization
 
