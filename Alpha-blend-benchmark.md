@@ -68,9 +68,10 @@ a cycle of latency and the second is in the per-strand instruction FIFO).
 Even though there is a lot of latency for the loads (over 130 cycles), we can see from the blue strip at the bottom that there is usually a strand ready.  The strands are doing a good job of hiding latency from main memory.
 
 There are a few obvious choices for optimization in this example:
-1. Detect RAW hazards dynamically for loads and long latency instructions like multiplication.  Currently, delays are always inserted regardless of whether a true dependency exists or not.  This would require more logic, but would allow the programmer or compiler to schedule code to avoid these delays.
-2. There are a lot of extra black lines in the middle, which indicate the instruction fetch unit is not doing the best job at keeping the instruction FIFOs full.  It could fetch more than one word at a time, which would allow it to get ahead of instruction issue.
-3. Better branch prediction would avoid the gap at the end, but that is arguably very small compared to memory latency.
+
+ * Detect RAW hazards dynamically for loads and long latency instructions like multiplication.  Currently, delays are always inserted regardless of whether a true dependency exists or not.  This would require more logic, but would allow the programmer or compiler to schedule code to avoid these delays.
+ * There are a lot of extra black lines in the middle, which indicate the instruction fetch unit is not doing the best job at keeping the instruction FIFOs full.  It could fetch more than one word at a time, which would allow it to get ahead of instruction issue.
+ * Better branch prediction would avoid the gap at the end, but that is arguably very small compared to memory latency.
 
 ### Memory bus utilization
 
