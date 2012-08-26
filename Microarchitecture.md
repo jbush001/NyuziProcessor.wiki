@@ -110,7 +110,7 @@ The data cache is write through/no-write-allocate, although the term "write thro
   2. It neatly works around the following race condition:
     <ul>
      <li>Processor issues a write that doesn't hit the cache.  Since this is no-allocate, a cache line is not loaded and the request goes directly to the L2 cache (via the store buffer)
-     <li>While waiting for the store response, the processor issues a load for the same line. This sends a request to the L2 cache to load the data.
+     <li>While waiting for the store response, another strand on the same core issues a load for the same line. This sends a request to the L2 cache to load the data.
      <li>Since loads and stores are not strictly ordered (there are separate load miss and store queues), the load may be handled immediately and will return the current value of the L2 cache data.
      <li>Store writes to L2 cache.  It now has newer data than the L1 cache, which does not reflect the store.
     </ul>
@@ -130,7 +130,7 @@ The load miss queue stores missed L1 cache loads that are waiting to be filled b
   <tr><td>Way<td>2<td>Which way to store data in
 </table>
 
-When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on tag/line).  If there is a match, the appropriate bit in the strand mask are set.  If there is not a hit, a new load miss queue entry is allocated.
+When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on tag/line).  If there is a match, the appropriate bit in the strand mask are set to indicate multiple strands are waiting on the entry.  If there is not a hit, a new load miss queue entry is allocated.
 
 ### Store Buffer
 
