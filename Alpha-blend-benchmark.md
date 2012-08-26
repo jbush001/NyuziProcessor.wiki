@@ -13,8 +13,7 @@ The test program uses the vector unit to compute values for 16 pixels at a time 
 Here is a basic run of the test.
 <pre>
 $ ./runtest.sh 
-WARNING: testbench/simulator_top.v:169: $readmemh(WORK/alpha.hex): Not enough words in the file for the requested range [0:262143].
-***HALTED***
+...
 ran for       16473 cycles
  no issue cycles                 4116
  RAW conflict                 5535
