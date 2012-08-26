@@ -55,7 +55,7 @@ java -jar visualizer.jar ../../tests/alpha_benchmark/statetrace.txt
 
 ![Instruction Ref](strand-state-trace.png)
 
-Memory accesses have quite a bit of latency, but the accesses tend to be staggered with computation, so there are generally strands ready to run. However, it seems clear that the instruction fetch stage is failing to keep all of the strand FIFOs full, as indicated by the black strips in the middle of the trace.  These aren't true instruction cache misses (there are only 13 true instruction misses total).
+Memory accesses have quite a bit of latency, but the accesses tend to be staggered with computation, so there are generally strands ready to run. However, it seems clear that the instruction fetch stage is failing to keep all of the strand FIFOs full, as indicated by the black strips in the middle of the trace.  These aren't true instruction cache misses (there are only 13 true instruction misses total). Note that this is expected after a mispredicted branch, which have an effective penalty of 2 cycles (After the strand instruction FIFO is emptied, there is one cycle of latency in the L1 instruction cache and one in the FIFO).  Since the processor currently always assumes the branch is not taken, every branch is mispredicted in this program.
 
 ### Memory bus utilization
 
