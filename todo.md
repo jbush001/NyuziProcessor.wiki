@@ -16,6 +16,7 @@
  * Implement iinvalidate instruction - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.  In instruction invalidate will also take two cycles to complete (in the L1 cache): one to find if the line is resident and another to remove it.
  * Implement dpreload - Should presumably be similar to a normal data cache miss.
  * Implement uncached stores/loads - For stores, can put in store buffer.  For loads, probably need to have an additional state for load miss buffer entries (since these will necessarily cause a strand rollback).  The load buffer miss entry would hold the value that was read until the strand can retrieve it.
+ * dflush should also invalidate line
 
 ### L2 cache
  * Stall L2 pipeline if the system memory queue fills up.  Challenge is preventing deadlock, since packets need to be restarted to empty system memory queue.  Note that this doesn't happen with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
@@ -49,8 +50,10 @@
 
 ### Performance optimizations
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
-- Make instruction fetch stage automatically fetch from target address for unconditional branches (note that call instructions may still need a rollback because link register is not forwarded properly)
+- Make instruction fetch stage automatically fetch from target address for unconditional branches 
+  * Note that call instructions may still need a rollback because link register is not forwarded properly
 - Predict conditional branches
+  * Will need to properly ignore exceptions that arise from mispredicted instruction paths.
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
 - Make memory address offsets be a multiple of the access size to increase range (reduces need to separately load address literals)
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
@@ -69,4 +72,3 @@
 - Coverage testing (also verilator)
 - Add literal pool support to assembler
 - Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
-- Pipeline visualizer (on a per cycle basis, show color coded values for strand states, strands in pipeline stages, memory queues, etc).
