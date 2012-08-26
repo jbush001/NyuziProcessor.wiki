@@ -49,6 +49,8 @@ The visualizer app (tools/visualizer) gives us a better view of what's happening
 * Green represents a strand that is ready to issue.  
 * Black represents a strand that is waiting for an instruction from the instruction cache
 
+The narrower blue bar at the bottom indicates where instructions from any strand are actually issued.
+
 <pre>
 java -jar visualizer.jar ../../tests/alpha_benchmark/statetrace.txt
 </pre>
