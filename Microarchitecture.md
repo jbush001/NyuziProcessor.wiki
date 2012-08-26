@@ -148,7 +148,7 @@ For simplicity, this does not do write combining now.
 
 ### Memory consistency model
 
-The processor uses a relaxed consistency model.  No ordering is guaranteed by default.  The barrier instruction can be used to provide explicit ordering.  If there is an unacknowledged write in the store buffer, the barrier instruction will suspend the current strand until the L2 cache sends an acknowledgement.
+The processor uses a relaxed consistency model. Because the pipelines are in order R-R and W-W ordering is consistent, but W-R consistency is relaxed between strands/cores because execution of a strand can proceed while a write is pending in the store buffer. The barrier instruction can be used to provide explicit ordering.  If there is an unacknowledged write in the store buffer, the barrier instruction will suspend the current strand until the L2 cache sends an acknowledgement (which guarantees all other L1 caches reflect the store).
 
 Any pending writes in the store buffer will be automatically bypassed so the same strand will see the newly updated memory value on subsequent loads.  However, other strands running on the same core will not see the value until the L2 cache acknowledges it.  
 
