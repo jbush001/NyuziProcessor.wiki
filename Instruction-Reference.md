@@ -40,7 +40,7 @@
 | ----- | -----| ------------------------------|
 | 000000 | &#124; | Bitwise Logical Or |
 | 000001 | & | Bitwise logical And |
-| 000010 | - | Unary minus |
+| 000010 | - | Integer unary minus |
 | 000011 | ^ | Bitwise logical exclusive or |
 | 000100 | ~ | Complement |
 | 000101 | + (int) | Integer addition |
