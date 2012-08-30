@@ -1,0 +1,27 @@
+The dot product benchmark ([dot_product.asm](https://github.com/jbush001/VectorProc/blob/master/benchmarks/dot_product/dot_product.asm)) computes the dot product of an array of vectors with a fixed vector.
+
+<pre>
+    dotProduct = (dX ** 2 + dY ** 2 + dZ ** 2)
+</pre>
+
+<pre>
+***HALTED***
+ran for        2401 cycles
+ instructions issued                 1991
+ instructions retired                 1443
+strand states:
+ RAW conflict                  541
+ wait for dcache/store                 2941
+ wait for icache                  829
+L1 icache hits                 1186 misses                    9
+L1 dcache hits                  789 misses                   28
+L1 store count                  265
+L2 cache hits                  271 misses                   22
+</pre>
+
+256 dot products are performed, takes ~9.3 cycles per vector.  
+
+![Instruction Ref](dot-issue-pie.png)
+
+
+![Instruction Ref](dot-strand-states.png)
