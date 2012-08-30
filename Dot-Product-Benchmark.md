@@ -1,7 +1,7 @@
 The dot product benchmark ([dot_product.asm](https://github.com/jbush001/VectorProc/blob/master/benchmarks/dot_product/dot_product.asm)) computes the dot product of an array of vectors with a fixed vector.  It uses a simple formula:
 
 <pre>
-    dotProduct = (dX ** 2 + dY ** 2 + dZ ** 2)
+    d . u = dX ** uX + dY ** uY + dZ ** uZ
 </pre>
 
 This test exercises accessing an array of structures (AOS), as well as floating point math.
