@@ -20,6 +20,7 @@ The design currently runs in Verilog simulation, including L1 and L2 caches, har
 ## Performance Analysis
 
 * [[Alpha Blend Benchmark]]
+* [[Dot Product Benchmark]]
 
 ## Misc
 
