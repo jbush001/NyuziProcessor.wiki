@@ -31,3 +31,12 @@ In this case, almost a quarter of the instructions are rolled back.  Part of thi
 
 
 ![Instruction Ref](dot-strand-states.png)
+
+At the start of execution, we take some long cache misses on all threads.
+
+![Instruction Ref](dot-state-trace1.png)
+
+Once the threads get into their main loops, they have a more interesting staggered pattern, most likely waiting on the store buffer for each lane to be written back to the L2 cache:
+
+![Instruction Ref](dot-state-trace2.png)
+
