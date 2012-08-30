@@ -23,14 +23,17 @@ L2 cache hits                  271 misses                   22
 
 256 dot products are performed, takes ~9.3 cycles per vector.  
 
+### Pipeline utilization
 
 In this case, almost a quarter of the instructions are rolled back.  Part of this is probably due to the way strided stores work (every lane takes a rollback because the store buffer is full).
 
 ![Instruction Ref](dot-issue-pie.png)
 
-
-
+### Strand state breakdown
 ![Instruction Ref](dot-strand-states.png)
+
+
+### State trace
 
 At the start of execution, we take some long cache misses on all threads.
 
