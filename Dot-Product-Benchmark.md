@@ -35,6 +35,15 @@ In this case, almost a quarter of the instructions are rolled back.  Part of thi
 
 ### State trace
 
+In this diagram, the horizontal axis is time, with each vertical line representing a clock cycle.  The rows represent the four strand running on the core.  
+
+* Red indicates a strand that is waiting either on a L1 cache load miss or on a full store buffer.  
+* Yellow marks a strand that is waiting because of a RAW dependency
+* Green represents a strand that is ready to issue.  
+* Black represents a strand that is waiting for an instruction from the instruction cache
+
+The narrower blue bar at the bottom indicates where instructions from any strand are actually issued.
+
 At the start of execution, we take some long cache misses on all threads.
 
 ![Instruction Ref](dot-state-trace1.png)
