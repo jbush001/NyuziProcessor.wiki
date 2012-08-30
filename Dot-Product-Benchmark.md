@@ -43,10 +43,10 @@ Once the threads get into their main loops, they have a more interesting stagger
 
 ![Instruction Ref](dot-state-trace2.png)
 
-This demonstrates a few bottlenecks:
+The largest bottleneck in this example seems to be that strided stores take a rollback per lane.  There are a few potential approaches that could be considered:
 
- * Strided stores take a rollback per lane.
-   - Adding write combining into store buffer would reduce the number of rollbacks by 4 in this example.
-   - A deeper store buffer may also reduce rollbacks.
-   - The strand select unit could delay the strided stores to give the store buffer time to empty.
- * Strands are being suspended for RAW waits.  The code could be structured to avoid true RAW dependencies by grouping the multiplies first.  However, the processor cannot currently take advantage because it doesn't detect dependencies dynamically.
+ * Adding write combining into store buffer would reduce the number of rollbacks by 4 in this example.
+ * A deeper store buffer may also reduce rollbacks.
+ * The strand select unit could delay the strided stores to give the store buffer time to empty.
+
+Note that strands are being suspended for RAW waits quite a bit.  The code could be structured to avoid true RAW dependencies by grouping the multiplies first, but the processor cannot currently take advantage because it doesn't detect dependencies dynamically.  However, in this example, that optimization would not make a big difference because the pipeline is generally able to issue around those, as seen in the second trace.
