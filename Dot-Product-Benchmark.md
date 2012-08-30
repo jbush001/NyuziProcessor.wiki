@@ -39,7 +39,14 @@ At the start of execution, we take some long cache misses on all threads.
 
 ![Instruction Ref](dot-state-trace1.png)
 
-Once the threads get into their main loops, they have a more interesting staggered pattern, most likely waiting on the store buffer for each lane to be written back to the L2 cache:
+Once the threads get into their main loops, they have a more interesting staggered pattern.  The greens sections represent the (cache hit) loads of values into lanes.  There are 16 cycles per vector load.  These also represent issue of floating point instructions.  The yellow strips are RAW waits for the floating point operations.  The red strips are areas where the strand is waiting on the store buffer for each lane to be written back to the L2 cache:
 
 ![Instruction Ref](dot-state-trace2.png)
 
+This demonstrates a few bottlenecks:
+
+ * Strided stores take a rollback per lane.
+   - Adding write combining into store buffer would reduce the number of rollbacks by 4 in this example.
+   - A deeper store buffer may also reduce rollbacks.
+   - The strand select unit could delay the strided stores to give the store buffer time to empty.
+ * Strands are being suspended for RAW waits.  The code could be structured to avoid true RAW dependencies by grouping the multiplies first.  However, the processor cannot currently take advantage because it doesn't detect dependencies dynamically.
