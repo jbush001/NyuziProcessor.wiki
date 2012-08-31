@@ -9,6 +9,7 @@
 - 64 bit multiplication
 - Saturated add/subtract
 - Signed integer multiplication/division
+- Floating point negation
 
 ## Microarchitecture/Verilog
 ### Caches
