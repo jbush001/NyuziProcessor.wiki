@@ -109,7 +109,7 @@ It is also possible to invert the mask before evaluating it by using the '~' cha
 
 In this case, only lanes where the mask has a zero bit will be written.
 
-The processor does not have a condition codes register, mainly because vector operations have 16 separate conditional results.  Instead, it uses the MIPS approach of using scalar registers as a destination for compare results.  Vector comparisons use a similar form as other arithmetic operations, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
+The processor does not have a condition codes register, mainly because vector operations have 16 separate conditional results.  Instead, registers are used to store compare results.  Vector comparisons use a similar form as other arithmetic operations, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
 
     s1 = v1 > v2
 
