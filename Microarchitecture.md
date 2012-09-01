@@ -1,7 +1,7 @@
 # 
-<center>![Pipeline Diagram](pipeline-diagram.png)</center>
-
 The micro-architecture is similar to Sun's Niagara architecture, which has many very simple single issue, in-order pipelines, each with multiple hardware threads. The pipeline does not stall, but instead rolls back instructions that are unable to execute (for example, because of a data cache miss). Any subsequent instructions for that strand will turned into NOPs in the pipeline and the program counter will be reset to that of the offending instruction. When the instruction can run without stalling, it will be restarted.
+
+<center>![Pipeline Diagram](pipeline-diagram.png)</center>
 
 ## Pipeline Stages
 The pipeline has six stages:
