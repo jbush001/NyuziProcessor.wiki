@@ -95,39 +95,19 @@ Like many other vector architectures, it is possible to use a mask register to c
 
     v1{s2} = v2 + v3
 
-Each bit in the mask register corresponds to one lane in the vector register.  A 1 bit in the mask will cause the value to be written to that lane.  A 0 bit will cause it not to be written.  Unlike most other vector architectures, which have a separate set of mask registers, we simply use normal scalar registers as mask sources.  Because of this, we don't need a separate set of operations to perform logical operations on mask registers or move them back and forth between normal scalar registers or memory.
+Each bit in the mask register corresponds to one lane in the vector register.  A 1 bit in the mask will cause the result to be written to the corresponding lane in the destination register.  A 0 bit will cause it not to be written: the register lane will retain the value it had before the operation was performed.  
 
-For example, if the v1 contains:
+For example:
 
-  <table>
-    <tr><td>0<td>1<td>2<td>3<td>4<td>5<td>6<td>7<td>8<td>9<td>10<td>11<td>12<td>13<td>14<td>15
-  </table>
+![Instruction Ref](predication.png)
 
-And v2 contains:
+Unlike most other vector architectures, which have a separate set of mask registers, we simply use normal scalar registers as mask sources.  Because of this, we don't need a separate set of operations to perform logical operations on mask registers or move them back and forth between normal scalar registers or memory.
 
-  <table>
-    <tr><td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99
-  </table>
-
-And s1 contains the value 0x0001, we can perform the following operation:
- 
-    v1{s1} = v2
-
-The result will be:
-
-  <table>
-    <tr><td>0<td>1<td>2<td>3<td>4<td>5<td>6<td>7<td>8<td>9<td>10<td>11<td>12<td>13<td>14<td>99
-  </table>
-
-Only the lowest lane will be overwritten because the bit is set.  It is also possible to invert the mask before evaluating it by using the '~' character:
+It is also possible to invert the mask before evaluating it by using the '~' character:
 
     v1{~s1} = v2
 
-The result in this case (with the original two operands) would be:
-
-  <table>
-    <tr><td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>99<td>15
-  </table>
+In this case, only lanes where the mask has a zero bit will be written.
 
 The processor does not have a condition codes register, mainly because vector operations have 16 separate conditional results.  Instead, it uses the MIPS approach of using scalar registers as a destination for compare results.  Vector comparisons use a similar form as other arithmetic operations, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
 
