@@ -255,7 +255,7 @@ In order to remedy this, we perform a round trip, blocking the strand until a re
 6. l2req packet is reissued to arbitrate stage.
 7. restarted request enters arbitrate stage and is selected
 8. Tag stage: update tag ram to reflect new contents of line.
-9. Directory stage: Update directory to reflect this line is now in L1 cache.  Also, should fetch old L1 lines to determine which L1 caches need invalidates to maintain inclusion (not done yet).
+9. Directory stage: Update directory to reflect this line is now in L1 cache.  
 10. Read stage: no effect
 11. If the old line was dirty, queue a request in writeback queue.
 12. Write stage: Update cache data with new information
