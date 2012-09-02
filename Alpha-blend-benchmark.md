@@ -49,10 +49,10 @@ The RAW wait occurs when there is a dependency on the result of a long latency i
     dstComponent = dstComponent + srcComponent
 </pre>
 
-We can see the effect of using multi-threading by rerunning the test with fewer threads:
+We can see the effect of using multi-threading by rerunning the test with fewer strands:
 
 <table>
-<tr><th>Num Threads<th>Total Cycles<th>Issue Utilization
+<tr><th>Num Strands<th>Total Cycles<th>Instructions Issued/Utilization
 <tr><td>1<td>45026<td>12823 (28.4%)
 <tr><td>2<td>26267<td>12476 (47.5%)
 <tr><td>4<td>16649<td>12385 (74.3%)
