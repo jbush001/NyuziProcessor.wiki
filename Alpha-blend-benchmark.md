@@ -91,6 +91,7 @@ There are a few obvious choices for optimization in this example:
  * Detect RAW hazards dynamically for loads and long latency instructions like multiplication.  Currently, delays are always inserted regardless of whether a true dependency exists or not.  This would require more logic, but would allow the programmer or compiler to schedule code to avoid these delays.
  * There are a lot of extra black lines in the middle, which indicate the instruction fetch unit is not doing the best job at keeping the instruction FIFOs full.  It could fetch more than one word at a time, which would allow it to get ahead of instruction issue.
  * Better branch prediction would avoid the gap at the end, but that is arguably very small compared to memory latency.
+ * Having more hardware threads available might improve utilization more.
 
 ### Memory bus utilization
 
