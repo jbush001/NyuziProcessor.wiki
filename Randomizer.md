@@ -1,8 +1,8 @@
 # Randomizer
 
-The randomizer is a test for validating the RTL design in simulation.  It works by generating randomized instruction sequences, then running it through the verilog simulator and a C based emulator.  The state of the two models are compared in two ways to see that they are consistent: the models log all transfers into registers and the final configuration of system memory is checked at the end of simulation.  Additionally, there are a number of internal consistency checks performed during simulation via the 'assertion' module. 
+The randomizer is a test for validating the RTL design in simulation.  It works by generating randomized instruction sequences, then running it through the verilog simulator and a C based emulator.  The execution of the two models are compared in a few ways to see that they are consistent: a comparison is done of all register transfers and the final configuration of system memory is checked at the end of simulation.  Additionally, there are a number of internal consistency checks performed during simulation via the 'assertion' module. 
 
-Randomized testing is fairly common in processor design.  Here are a few papers that discuss methodologies used for some popular processors:
+Randomized testing is fairly common in processor verification.  Here are a few papers that discuss methodologies used for some popular processors:
 
 * [Functional Verification of a Multiple-issue,
 Out-of-Order, Superscalar Alpha Processor—
