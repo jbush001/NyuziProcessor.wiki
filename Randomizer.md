@@ -34,6 +34,10 @@ The C emulator does not faithfully simulate the pipeline or caches and is not cy
 
 The test harness works around this by collecting the sequence of register transfers per thread and validating the threads independently.  This means there must be no interdependencies between threads.
 
+## Instruction selection
+
+It has been shown that using a completely unbiased random distribution of instructions doesn't give great coverage. It is desirable to manually adjust the distribution of instructions to exercise different architectural areas. There are a number of profiles of instruction probabilities hard coded into the test program.  One of the profiles is chosen randomly at the start of simulation.
+
 ## Branches
 
 We want to avoid creating an infinite loop.  Because the model is not cycle accurate, we can't guarantee the same number of instructions would execute in the simulation and model in this scenario.  To simplify things, branches can only be forward. Additionally, we only allow a forward branch of up to 8 instructions to avoid skipping too much code.
@@ -47,7 +51,3 @@ This situation is handled by reserving two registers to act as memory pointers. 
 The alignment of these 5 regions is chosen to be the L2 cache size so that aliasing of the lines occurs.  This allows verifying L2 cache writebacks.
 
 It should also be noted that there is code in the Verilog testbench to automatically copy all dirty L2 cache lines back to memory so it can be compared, as the randomly generated test program will not explicitly flush them.
-
-## Instruction generation
-
-It is desirable to represent different random distributions of instructions.  For example, branches flush the pipeline, which may mask some hazards. There are a number of profiles of instruction probabilities hard coded into the test program.  One of the profiles is chosen randomly at the start of simulation.
