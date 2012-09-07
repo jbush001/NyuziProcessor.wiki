@@ -1,6 +1,17 @@
 # Randomizer
 
-The randomizer is a test for validating the RTL design in simulation.  It works by generating randomized instruction sequences, then running it through the verilog simulator and a C based emulator.  The state of the two models are compared to see that they are consistent.  This is done in two ways: the models log all transfers into registers and the final configuration of system memory is checked at the end of simulation.  The primary intent of the test is to expose pipeline hazards.
+The randomizer is a test for validating the RTL design in simulation.  It works by generating randomized instruction sequences, then running it through the verilog simulator and a C based emulator.  The state of the two models are compared in two ways to see that they are consistent: the models log all transfers into registers and the final configuration of system memory is checked at the end of simulation.  Additionally, there are a number of internal consistency checks performed during simulation via the 'assertion' module. 
+
+Randomized testing is fairly common in processor design.  Here are a few papers that discuss methodologies used for some popular processors:
+
+* [Functional Verification of a Multiple-issue,
+Out-of-Order, Superscalar Alpha Processor—
+The DEC Alpha 21264 Microprocessor](http://www.cs.clemson.edu/~mark/464/21264.verification.pdf)
+* [Functional Verification of the HP 
+PA 8000 Processor] (http://www.cs.clemson.edu/~mark/464/hp8000.verification.pdf)
+* [Verification of the Cell Broadband Engine Processor ](http://www.cs.york.ac.uk/rts/docs/DAC-1964-2006/PAPERS/2006/DAC06/PDFFILES/P0338.PDF)
+
+## Executing Tests
 
 The test can be invoked directly like this:
 
@@ -16,8 +27,6 @@ A few environment variables can be set to help debug test failures:
 
 * VVPTRACE=1 Writes a waveform file 'trace.vcd'
 * SHOWREGS=1 Displays all register transfers to standard out
-
-There are a few subtleties worth noting:
 
 ## Sequencing
 
