@@ -20,7 +20,7 @@
  * dflush should also invalidate line
 
 ### L2 cache
- * Stall L2 pipeline if the system memory queue fills up.  Challenge is preventing deadlock, since packets need to be restarted to empty system memory queue.  Note that this doesn't happen with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
+ * Stall incoming l2req packets if the system memory queue fills up. Need to account for packets in earlier stages of L2 pipeline (since you don't know it will fill up until a few cycles later). Note that this isn't a problem with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
  * Implement write invalidate/update supported (for SMP).  This could either:
   - Stall the L2 cache pipeline to send multiple l2rsp invalidate packets (one for each core).
   - Have a field for each core in the packet that indicates the way and whether an invalidate is necessary.
@@ -38,8 +38,8 @@
 - Fix sync_fifo to not use continuous assignment to read back values (explicitly discouraged by Altera).
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
-- Finish fp reciprocal/division (add NR refinement stages and explicit division instruction)
-  * Explore pipelined version (may take a lot of area)
+- Finish fp reciprocal/division
+  * Explore pipelined version w/ NR refinement stage (may take a lot of area)
   * Could do multi-cycle version, tracking allocation/conflicts in strand select stage.
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Fault on invalid instructions?
