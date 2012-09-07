@@ -6,7 +6,7 @@ The test harness allows basic functional verification.  It runs a chunk of assem
 
 ## Running 
 
-The test harness is located in tests/rtl_verification. The test harness uses Icarus Verilog for simulation (http://iverilog.icarus.com/). In order to run the tests, the verilog module must be compiled by switching to the verilog/ directory and typing 'make' (the top level makefile will also do this).
+The test harness is located in tests/directed_verification. The test harness uses Icarus Verilog for simulation (http://iverilog.icarus.com/). In order to run the tests, the verilog module must be compiled by switching to the verilog/ directory and typing 'make' (the top level makefile will also do this).
 
 The main python module that executes test cases is called 'runtest.py.'  This can be invoked directly:
 
