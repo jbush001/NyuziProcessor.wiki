@@ -1,6 +1,6 @@
 # Randomizer
 
-The randomizer is a test for validating the RTL design in simulation.  It works by generating randomized instruction sequences, then running it through the verilog simulator and a C based emulator.  The state of the two models are compared to see that they are consistent.  This is done in two ways: the models log all transfers into registers and the final configuration of system memory is checked at the end of simulation.  The intent of the test is to expose pipeline hazards.
+The randomizer is a test for validating the RTL design in simulation.  It works by generating randomized instruction sequences, then running it through the verilog simulator and a C based emulator.  The state of the two models are compared to see that they are consistent.  This is done in two ways: the models log all transfers into registers and the final configuration of system memory is checked at the end of simulation.  The primary intent of the test is to expose pipeline hazards.
 
 The test can be invoked directly like this:
 
@@ -33,11 +33,11 @@ We want to avoid creating an infinite loop.  Because the model is not cycle accu
 
 The sequencing issue also affects memory accesses, as having one strand read from memory after another one writes to it will most likely result in a mismatch, even when the threads are run independently.  Also, simply  selecting a random pointer register (with its random contents) will most likely access an invalid address.
 
-This situation is handled by reserving two registers to act as memory pointers.  s0 points to the base of a shared region, which all strands may read from (v0 also contains the same value in all lanes for gather loads0.  It is important to have strands read from a strand region to exercise causing a cache miss when a miss is already pending for the same line and similar situations.  s1/v1 points to the base of a region that is exclusive for each thread and can be both read and written.  This allows exercising reads and writes while avoiding dependencies.  The test generator will choose random offsets for the memory access instructions, which allows hitting different cache lines in that region and generates a good mix of L1/L2 cache misses and hits.
+This situation is handled by reserving two registers to act as memory pointers.  s0 points to the base of a shared region, which all strands may read from (v0 also contains the same value in all lanes for gather loads).  It is important to have strands read from a strand region to exercise causing a cache miss when a miss is already pending for the same line and similar situations.  s1/v1 points to the base of a region that is exclusive for each thread and can be both read and written.  This allows exercising reads and writes while avoiding dependencies.  The test generator will choose random offsets for the memory access instructions, which allows hitting different cache lines in that region and generates a good mix of L1/L2 cache misses and hits.
 
 The alignment of these 5 regions is chosen to be the L2 cache size so that aliasing of the lines occurs.  This allows verifying L2 cache writebacks.
 
-It should also be noted that there is code in the Verilog testbench to automatically copy all dirty L2 cache lines back to memory so it can be compared, even though the randomly generated test program will not explicitly flush them.
+It should also be noted that there is code in the Verilog testbench to automatically copy all dirty L2 cache lines back to memory so it can be compared, as the randomly generated test program will not explicitly flush them.
 
 ## Instruction generation
 
