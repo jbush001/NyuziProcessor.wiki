@@ -52,7 +52,7 @@ Once the threads get into their main loops, they have a more interesting stagger
 
 ![Instruction Ref](dot-state-trace2.png)
 
-The largest bottleneck in this example seems to be that strided stores take a rollback per lane.  There are a few potential approaches that could be considered:
+The largest bottleneck in this example seems to be that strided stores take a rollback per lane (this causes a lot of instructions to be rolled back).  There are a few potential approaches that could be considered:
 
  * Adding write combining into store buffer would reduce the number of rollbacks by 4 in this example.
  * A deeper store buffer may also reduce rollbacks.
