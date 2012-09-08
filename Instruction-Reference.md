@@ -113,12 +113,13 @@ A few notes about floating point operations:
 | 110 | Vector | Scalar | Y | Y |
 
 * __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.  For example:
+
     s0 = s1 + s2
     s0 = s1 + 34
 
 In this case, the opcode would be the same for both types.  Format B only supports integer immediate values.
 
-Note that there is no register-to-register move instruction, but the assembler will emulate this operation by performing an add with a zero immediate value.  The operation looks like:
+The 'copy' instruction can be used for register copies or loading immediate values into registers.  The operation looks like:
 
     Sa = Sb 
     Va{~Sm} = Vb 
