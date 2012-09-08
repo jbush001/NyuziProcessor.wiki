@@ -53,7 +53,7 @@ There are two parameters: a memory address and an array (of byte values).  After
 
 When a test failures, a diagnostic trace will be printed identifying the source of the failure.  A few other environment variables can be used:
 
-* VVPTRACE=1  If this is set, a trace file will be written in the working directory called 'trace.vcd'.  This is in 'value change dump' format and can be read with a waveform reader such as [GTKWave](http://gtkwave.sourceforge.net/).
+* VVPTRACE=1  If this is set, a trace file will be written in the working directory called 'trace.lxt'.  This is in LXT2 format and can be read with a waveform reader such as [GTKWave](http://gtkwave.sourceforge.net/).
 * SIMCYCLES=num cycles  This will cause the simulation to terminate after a certain number of cycles, which is useful if the simulation gets stuck to reduce the size of the trace file or the time needed to wait for the test cases to return an error.
 
 It can be useful to see the context of the program being debugged.  The 'make-listing' utility will print a listing file
