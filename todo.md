@@ -35,7 +35,6 @@
 
 ### Other
 
-- Fix sync_fifo to not use continuous assignment to read back values (explicitly discouraged by Altera).
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - Finish fp reciprocal/division
