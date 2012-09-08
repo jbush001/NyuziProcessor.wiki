@@ -47,7 +47,7 @@
   * Invalid branch type
 - Fault on unaligned memory access
 - Interrupts/Traps
-  * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.
+  * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.  These should be handled in the writeback stage when the offending instruction is retired to ensure they are "precise" (specifically that a prefetched instruction, instruction after a mispredicted branch, or instruction after a L1 cache miss don't incorrectly trigger a fault).
 
 ### Performance optimizations
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
