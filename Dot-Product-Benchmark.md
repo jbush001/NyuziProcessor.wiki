@@ -54,3 +54,17 @@ There are a few potential approaches that could be considered to improve this:
  * The strand select unit could delay the strided stores to give the store buffer time to empty.
 
 Note that strands are being suspended for RAW waits quite a bit.  The code could be structured to avoid true RAW dependencies by grouping the multiplies first, but the processor cannot currently take advantage because it doesn't detect dependencies dynamically.  However, in this example, that optimization would not make a big difference because the pipeline is generally able to issue around those, as seen in the second trace.
+
+### Effect of strand scheduling policy
+
+By default, the processor picks a new strand each cycle.  However, we can change the policy to switch strands only when a strand is no longer runnable by setting the RUN_UNTIL_BLOCK parameter in strand_select_stage.v. The results are as follows (note that the number of retired instructions may vary a bit because there is a synchronization loop at the end of the program; the number of 'useful' instructions should be the same).
+
+<table>
+<tr><th>Policy<th>Total Cycles<th>Instructions Issued<th>Instructions Rolled back
+<tr><td>Switch every cycle<td>17984<td>15508<td>5590
+<tr><td>Run until block<td>21943<td>19323<td>9489
+</table>
+
+Switching every cycle helps minimize the effect of rollbacks: running a strand
+until it blocks makes it run about 22% slower and it ends up rolling back twice
+as many instructions.
