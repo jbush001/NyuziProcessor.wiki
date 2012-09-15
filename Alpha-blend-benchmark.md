@@ -15,17 +15,17 @@ Here is a basic run of the test.
 $ ./runtest.sh 
 ...
 ***HALTED***
-ran for       16649 cycles
- instructions issued                12385
- instructions retired                10982
+ran for       16591 cycles
+ instructions issued                12350
+ instructions retired                10958
 strand states:
- RAW conflict                 6930
- wait for dcache/store                29236
- wait for icache                 4267
-L1 icache hits                13827 misses                   13
-L1 dcache hits                  525 misses                  522
-L1 store count                  269
-L2 cache hits                  278 misses                  517
+ RAW conflict                 6898
+ wait for dcache/store                29156
+ wait for icache                 4204
+L1 icache hits                13769 misses                   13
+L1 dcache hits                  521 misses                  518
+L1 store count                  265
+L2 cache hits                  270 misses                  517
 </pre>
 
 The test image is 64x64 pixels, so we see that we can blend about one pixel every ~3.8 cycles.  
@@ -96,3 +96,15 @@ There are a few obvious choices for optimization in this example:
 ### Memory bus utilization
 
 There are 4096 pixels in the source and destination bitmaps. For each pixel, we must fetch one pixel each from the source and destination and write the result back to the destination.  In the best case, this is 12288 cycles.  The memory bus is capable of transferring one pixel per cycle (32 bits wide).  This means we are utilizing about 78% of the theoretical memory bus bandwidth.
+
+### Effect of strand scheduling policy
+
+By default, the processor picks a new strand each cycle.  However, we can change the policy to switch strands only when a strand is no longer runnable by setting the RUN_UNTIL_BLOCK parameter in strand_select_stage.v. The results are as follows (note that the number of retired instructions may vary a bit because there is a synchronization loop at the end of the program; the number of 'useful' instructions should be the same).
+
+<table>
+<tr><th>Policy<th>Total Cycles<th>Instructions Issued<th>Instructions Rolled back
+<tr><td>Switch every cycle<td>16591<td>12350<td>1392
+<tr><td>Run until block<td>16835<td>12537<td>1592
+</table>
+
+There isn't a huge difference in this case; running until a strand is blocked is about 1.5% slower than switching every cycle. The theoretical advantage of switching every cycle is that, when a strand is rolled back, there are often fewer instructions for that strand in the pipeline, thus fewer wasted slots.
