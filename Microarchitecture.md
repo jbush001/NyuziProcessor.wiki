@@ -157,7 +157,7 @@ Any pending writes in the store buffer will be visible to the thread that issued
 
 #### Basic Operation
 
-The cores communicate with the L2 cache using a split transaction protocol. Each message placed on the bus is referred to as a packet. When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss), the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect, which indicates that the packet has been received by the L2 cache.
+The cores communicate with the L2 cache using a split transaction protocol. Each message placed on the bus is referred to as a packet. When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss), the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect, which indicates that the packet has been received by the L2 cache (but not processed).
 
 Multiple transactions may be pending and transactions may be completed out of order. When the L2 cache has finished processing a request, it will put a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is a response for.
 
@@ -171,7 +171,7 @@ The L2 cache uses a directory based coherence protocol.  Since the L1 data cache
 it never has dirty lines.  All that is necessary is to update all copies of a line in L1 caches when 
 a write is made by a core.
 
-The L2 directory is essentially a copy of the tags from all of the L1 data caches. The instruction cache does not participate in coherency and will need to be manually synchronized using invalidate instructions (since it changes so much less frequently, it didn't make as much sense to burn area adding a directory for it).
+The L2 directory is essentially a copy of the tags from all of the L1 data caches. The instruction cache does not participate in coherency and will need to be manually synchronized using invalidate instructions (_need to rethink this_).
 
 The L2 cache is non-inclusive/non-exclusive (NINE).  This means lines in the L1 cache may or may not have corresponding lines in the L2 cache (and vice versa).  When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that also contain the line that is being written to, it will issue a command to update them.
 
@@ -228,14 +228,16 @@ The solution is to have a unit that tracks requests as they pass out of the memo
 
 ### Synchronized load/stores
 
-When a synchronized load memory instruction is performed, an internal register in the L2 cache latches the address of the load (one register is reserved per strand).  If another writes occurs to that cache line, the internal register is invalidated.  When a synchronized load is performed, the value is checked.  If it does not match or is not valid, the store will fail and zero will be stored in the source register.  If it does match, the store proceeds and a one is stored in the source register.
+Synchronized load stores are used to perform save concurrent memory operations and enable primitives such as spinlocks or atomic counters.
 
-In order to guarantee proper operation, a synchronized load must atomically set the internal register in the L2 and return the current data in that line.  If it did not, the following scenario could occur:
+When a synchronized load memory instruction is performed, an internal register in the L2 cache latches the address of the load (one register is reserved per strand).  If another writes occurs to that cache line, the internal register is invalidated.  When a synchronized store is performed, the value is checked.  If it does not match or is not valid, the store will fail and zero will be stored in the source register.  If it does match, the store proceeds and a one is stored in the source register.
+
+In order to guarantee proper operation, a synchronized load must atomically set the internal register in the L2 _and_ return the current data in that line. Synchronized loads always act like L1 cache misses. If they did not, the following scenario could occur:
   1. Strand A performs a store and issues a l2req packet to the cache.  This is queued but not processed yet.
   2. Strand B performs a synchronized load and sends a l2req packet to the cache.  Since this is a cache hit, the cached contents of that location (which do not reflect the update made by strand A) are returned to the program.
   3. Strand B performs a synchronized store. It would be successful since B would complete second, but would have used a stale value.
 
-In order to remedy this, we perform a round trip, blocking the strand until a response has been received from the L2 cache.  To reuse logic, the cache load miss hardware is used to perform this operation.  However, there are a few complications.  There are certain side effects of a cache miss that we don't want to occur in the case where there is a cache hit.  For example, a cache miss will allocate a new way to put data into.  If we did this in the synchronized load case, we would end up with the same data into multiple ways.  There is logic in the L2 load miss hardware that explicitly disables these side effects for the cache-hit case.  Because the code is distributed, it is not always clear in context why it is there, so this is a potential source of subtle bugs.
+Synchronized loads perform a round trip, blocking the strand until a response has been received from the L2 cache.  To reuse logic, the cache load miss hardware is used to perform this operation.  However, there are a few complications.  There are certain side effects of a cache miss that we don't want to occur in the case where there is a cache hit.  For example, a cache miss will allocate a new way to put data into.  If we did this in the synchronized load case, we would end up with the same data into multiple ways.  There is logic in the L2 load miss hardware that explicitly disables these side effects for the cache-hit case.  Because the RTL code is distributed across multiple modules, it is not always clear in context why it is there, so this is a potential source of subtle bugs.
 
 #### Example scenarios:
 
@@ -266,7 +268,7 @@ In order to remedy this, we perform a round trip, blocking the strand until a re
 
 #### L2 Request Interface (l2req)
 
-This is the interface for request from the L1 cache to the L2 cache (we are using the term 'processor' to refer to the L1 cache in this case). All items are outputs from L1 cache except for ack.
+This is the interface for request from a core to the L2 cache. All items are outputs from L1 cache except for ack.
 
 <table>
   <tr><th>Name<th>Size<th>Description
@@ -291,7 +293,7 @@ This is the interface for request from the L1 cache to the L2 cache (we are usin
 
 #### L2 Response Interface (l2rsp)
 
-This is the interface for responses/requests from the L2 cache to the L1 cache (once again, the L1 cache is referred to as processor here).
+This is the interface for responses/requests from the L2 cache to a core.
 
 <table>
   <tr><th>Name<th>Size<th>Description
