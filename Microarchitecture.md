@@ -156,9 +156,10 @@ Any pending writes in the store buffer will be visible to the thread that issued
 ### L2 Cache
 
 #### Basic Operation
-The L1 caches communicate with the L2 cache with a transaction based protocol. Each message placed on the bus is referred to as a packet. When there is a message to send from the L1 cache, it asserts the 'valid' signal and puts its signals on the l2req interface (L2 request). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect (the ack only indicates that the message has been transmitted to the L2 cache, not that it has been processed).
 
-Multiple transactions may be pending. When the L2 cache has finished processing the request, it will put a packet on the l2rsp interface (L2 response) and asserts the valid signals. All units that communicate with the L2 cache listen on the L2 response interface, and the appropriate unit will handle the signal. The ID field is used to indicate which unit should be serviced.
+The cores communicate with the L2 cache using a split transaction protocol. Each message placed on the bus is referred to as a packet. When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss), the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect, which indicates that the packet has been received by the L2 cache.
+
+Multiple transactions may be pending and transactions may be completed out of order. When the L2 cache has finished processing a request, it will put a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is a response for.
 
 Each core contains an arbiter chooses between three sources that may want to issue a request to a cache:
 
@@ -167,14 +168,14 @@ Each core contains an arbiter chooses between three sources that may want to iss
   - Store buffer
 
 The L2 cache uses a directory based coherence protocol.  Since the L1 data cache is write-through, 
-it never has dirty lines.  All that is necessary is to update all other cached copies of a line when 
+it never has dirty lines.  All that is necessary is to update all copies of a line in L1 caches when 
 a write is made by a core.
 
 The L2 directory is essentially a copy of the tags from all of the L1 data caches. The instruction cache does not participate in coherency and will need to be manually synchronized using invalidate instructions (since it changes so much less frequently, it didn't make as much sense to burn area adding a directory for it).
 
 The L2 cache is non-inclusive/non-exclusive (NINE).  This means lines in the L1 cache may or may not have corresponding lines in the L2 cache (and vice versa).  When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that also contain the line that is being written to, it will issue a command to update them.
 
-The L2 cache has six stages:
+The L2 cache is pipelined and has six stages:
 
 <center>![L2 cache pipeline](l2-cache-pipeline.png)</center>
 
