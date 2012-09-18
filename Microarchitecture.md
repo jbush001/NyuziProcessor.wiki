@@ -45,11 +45,14 @@ There are two paths through the execute stage. Simple instructions (integer addi
 
 This presents a structural hazard. Imagine the following scenario:
 
-    f0 = f1 + f2    ; 4 cycles of latency
-    s2 = s3 + s4    ; 1 cycle of latency
-    s5 = s6 + s7    ; 1 cycle of latency
-    s8 = s9 + s10   ; 1 cycle of latency
-    s11 = s12 + s13 ; 1 cycle of latency
+<table>
+<tr><th>Strand 0<th>Strand 1<th>Latency (Cycles)
+<tr><td>f0 = f1 + f2<td><td>4
+<tr><td><td>s2 = s3 + s4<td>1
+<tr><td><td>s5 = s6 + s7<td>1
+<tr><td><td>s8 = s9 + s10<td>1 
+<tr><td><td>s11 = s12 + s13<td>1
+</table>
 
 The result for the last instruction will arrive at the multiplexer at the same time the first instruction arrives. In order to avoid this problem, the strand scheduler maintains a shift register that has a single bit for each stage in the execute pipeline. A bit is set each time an instruction is queued. When a conflict is detected, the strand scheduler will avoid issuing that instruction. Instead, the strand scheduler will either issue a NOP or it will issue another long latency instruction from another thread that will not conflict.
 
