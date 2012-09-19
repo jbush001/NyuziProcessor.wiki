@@ -6,7 +6,7 @@ The alpha benchmark ([alpha.asm](https://github.com/jbush001/VectorProc/blob/mas
     dB = dB * (1.0 - sA) + sB * sA
 </pre>
 
-There d is the destination, s is the source, and each pixel has four components: RGBA.
+Where d is the destination, s is the source, and each pixel has four components: RGBA.
 
 The test program uses the vector unit to compute values for 16 pixels at a time and has four hardware threads, which process pixels in an interleaved fashion.  It features a mix of memory accesses and computation.
 
@@ -52,10 +52,10 @@ The RAW wait occurs when there is a dependency on the result of a long latency i
 We can see the effect of using multi-threading by rerunning the test with fewer strands:
 
 <table>
-<tr><th>Num Strands<th>Total Cycles<th>Instructions Issued/<br>Utilization<th>Speedup
-<tr><td>1<td>45026<td>12823 (28.4%)<td>
-<tr><td>2<td>26359<td>12473 (47.3%)<td>1.7x
-<tr><td>4<td>16649<td>12385 (74.3%)<td>2.7x
+<tr><th>Num Strands<th>Total Cycles<th>Instructions Issued<th>Utilization<th>Speedup
+<tr><td>1<td>45026<td>12823<td>28.4%<td>
+<tr><td>2<td>26359<td>12473<td>47.3%<td>1.7x
+<tr><td>4<td>16649<td>12385<td>74.3%<td>2.7x
 </table>
 
 The visualizer app (tools/visualizer) gives us a better view of what's happening.  In this diagram, the horizontal axis is time, with each vertical line representing a clock cycle.  The rows represent the four strand running on the core.  
