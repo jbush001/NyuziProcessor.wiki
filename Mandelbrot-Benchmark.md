@@ -1,7 +1,7 @@
 The mandelbrot benchmark ([mandelbrot.asm](https://github.com/jbush001/VectorProc/blob/master/benchmarks/mandelbrot/mandelbrot.asm)) computes
 the mandelbrot set in a 64 x 64 bitmap.  This test does a lot of computation in a loop, but has very little memory access.
 
-![Instruction Ref](mandelbrot.bmp)
+![Instruction Ref](mandelbrot.png)
 
 Here is a run of the test:
 
