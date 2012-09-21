@@ -20,7 +20,9 @@ L1 store count                  257
 L2 cache hits                   11 misses                  258
 </pre>
 
-The overall pipeline breakdown utilization is not very surprising: the pipeline is idle for about 25% of cycles.  Instructions are issued for the remaining ~75%.  The number of rolled back instructions is relatively small.
+The structure of the test program isn't really ideal.  The image is divided between strands in four equal sized vertical slices.  The strand on the far left finishes very quickly and spends most of its cycles waiting for the other strands to finish. The pipeline is idle for about 25% of cycles.  Instructions are issued for the remaining ~75%.  The number of rolled back instructions is relatively small.
+
+_Note that branch instructions themselves are not counted in the rolled back instruction count, only subsequent instructions._
 
 Here is a chart of the average time for each strand in a state:
 
