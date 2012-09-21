@@ -21,6 +21,7 @@ The design currently runs in Verilog simulation, including L1 and L2 caches, har
 
 * [[Alpha Blend Benchmark]]
 * [[Dot Product Benchmark]]
+* [[Mandelbrot Benchmark]]
 
 ## Misc
 
