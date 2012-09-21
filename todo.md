@@ -73,3 +73,4 @@
 - Coverage testing (also verilator)
 - Add literal pool support to assembler
 - Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
+- Make emulator take the number of instructions to run as a command line parameter
