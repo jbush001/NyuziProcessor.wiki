@@ -76,7 +76,7 @@
 | 100111 | frac(float) | Ra = Rb – int(Rb) |
 | 101000 | reciprocal(float) | Ra = 1.0 / rB |
 | 101001 | abs(float) |  | Floating point absolute value
-| 101010 | sitof(i, f) | Multiply and convert to int: Ra = float(Rb) * rC  |
+| 101010 | itof(i) | Convert floating point to integer.  Note that the integer is always treated as signed.  |
 | 101100 | > (float) |  |
 | 101101 | >= (float) |  |
 | 101110 | < (float) |  |
