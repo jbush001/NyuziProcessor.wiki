@@ -66,8 +66,8 @@
 | 011001 | <= (unsigned int) | Integer less than or equal |
 | 011001 | <= (unsigned int) | Integer less than or equal |
 | 011010 | getlane | Copy vector lane into scalar register |
-|  ...   |  reserved | (unallocated to simplify decoding of conditionals) |
-| 011111 | reserved | |
+| 011011 | ftoi | Convert floating point value to integer |
+| ... | unused | |
 | 100000 | + (float) | Floating point addition |
 | 100001 | - (float) | Floating point subtraction |
 | 100010 | * (float) | Floating point multiplication |
@@ -81,7 +81,6 @@
 | 101101 | >= (float) |  |
 | 101110 | < (float) |  |
 | 101111 | <= (float) |  |
-| 110000 | sftoi | Ra = int(Rb * Rc)  | Floating point to integer conversion.
 
 A few notes about floating point operations:
 
