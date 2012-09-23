@@ -9,6 +9,7 @@
 - Saturated add/subtract
 - Signed integer multiplication/division
 - Floating point negation
+- Unsigned integer to floating point
 
 ## Microarchitecture/Verilog
 ### Caches
