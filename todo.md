@@ -2,7 +2,6 @@
 
 ## ISA
 - Renumber instruction opcodes so floating point instructions start at 1100000 (give more integer types)
-- Change sitof and sftoi to simple itof and ftoi.  Having to provide a second operand (especially floating point) makes code more cumbersome and consumes cycles needlessly in many cases.
 
 ### Potential Instructions to investigate
 - combined bit mask/shift operation to (un)pack color values.
