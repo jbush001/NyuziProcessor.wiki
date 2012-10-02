@@ -47,6 +47,7 @@
 - Fault on unaligned memory access
 - Interrupts/Traps
   * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.  These should be handled in the writeback stage when the offending instruction is retired to ensure they are "precise" (specifically that a prefetched instruction, instruction after a mispredicted branch, or instruction after a L1 cache miss don't incorrectly trigger a fault).
+- Make writes to cr31 suspend only the current strand.
 
 ### Performance optimizations
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
@@ -69,6 +70,7 @@
 
 ## Tools/Misc
 - Make randomizer generate floating point instructions (need emulator to also support these using constraints in machine FPU like rounding modes, subnormal support, etc.)
+- Make randomizer take the number of instructions to execute as a parameter
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Coverage testing (also verilator)
 - Add literal pool support to assembler
