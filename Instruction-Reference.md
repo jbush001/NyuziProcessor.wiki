@@ -113,8 +113,10 @@ A few notes about floating point operations:
 
 * __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.  For example:
 
+<pre>
     s0 = s1 + s2
     s0 = s1 + 34
+</pre>
 
 In this case, the opcode would be the same for both types.  Format B only supports integer immediate values.
 
