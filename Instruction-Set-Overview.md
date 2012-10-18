@@ -1,42 +1,22 @@
 # Instruction Set Overview
 
-The processor has two sets of registers. The first contains 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. The system does not track what type of value is in the register.  Rather, various instructions assume specific operand types.
+The processor has two sets of registers. 
 
-Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
+* 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
+* 32 vector registers, each holding 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 
-The second set of registers contains 32 vector registers.  Each vector register holds 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
+The system does not track what type of value is in the register.  Rather, instructions implicitly denote operand types.
 
 This processor has a unified pipeline. Vector and scalar operations use the same datapath, with 16 independent scalar lanes.  When a vector operand is processed, its values are split to each lane.  Scalar operands are duplicated across all pipelines.  When there is a scalar result, the value from the lowest pipeline is used. This architecture allows combining scalar and vector operands.
 
 This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
-# Bit/Byte ordering
-
-The following convention is used in this document to describe data:
-
-<pre>
-MSB                              LSB
-31                                 0
-+--------+--------+--------+--------+
-| byte 3 | byte 2 | byte 1 | byte 0 |
-+--------+--------+--------+--------+
-</pre>
-
-Bits are numbered 0-31, with 0 being the least significant bit and 31 being the most significant.  The machine is little endian, so byte 0 is the most significant byte and byte 3 is the least significant byte.
-
-Vector registers don't have the concept of a most significant or least significant lane, as the lanes are independent.  However, lanes are numbered because some instructions refer specifically to lanes by number and memory access instructions reference lanes in a specific order.
-
-Lanes are numbered 0-15.  These are usually drawn with lane 15 on the left side.  
-
-<pre>
-+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+
-| 15 | 14 | 13 | 12 | 11 | 10 |  9 |  8 |  7 |  6 |  5 |  4 |  3 |  2 |  1 |  0 |
-+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+----+
-</pre>
-
 # Assembly syntax
 
-The assembler (and the examples below) use an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the traditional mnemonic/operand forms and are mostly used just to enhance readability.  
+The assembler (and the examples below) use an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the traditional mnemonic/operand forms and are mostly used just to enhance readability.  For example:
+<pre>
+s0 = s1 + s2
+</pre>  
 
 Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  
 
@@ -71,7 +51,7 @@ Assembler directives begin with a dot character.  The following directives are s
 
 ## Arithmetic
 
-Standard arithmetic operations have a destination and one or two source operations.  For example, to add two scalar registers:
+Standard arithmetic operations have a destination and one or two source operations.  For example, to add scalar register 2 to scalar register 3 and store the result in register 1:
 
     s1 = s2 + s3
 
