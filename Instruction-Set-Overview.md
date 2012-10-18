@@ -2,7 +2,7 @@
 
 The processor has two sets of registers. 
 
-* 32 32-bit scalar registers, each which can hold either a single precision floating point value or a two's complement signed integer. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
+* 32 scalar registers, each which can hold either a single precision floating point value or a 32-bit two's complement signed integer. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
 * 32 vector registers, each holding 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 
 The system does not track what type of value is in the register.  Rather, instructions implicitly denote operand types.
