@@ -1,7 +1,6 @@
 # todo
 
 ## ISA
-- Renumber instruction opcodes so floating point instructions start at 1100000 (give more integer types)
 
 ### Potential Instructions to investigate
 - combined bit mask/shift operation to (un)pack color values.
