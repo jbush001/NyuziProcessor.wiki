@@ -16,7 +16,7 @@
  * Implement dinvalidate instruction - The only tricky part is that tag memory is currently read and updated in the same stage.  Since an invalidate needs to do a read (to determine which way, if any, contains the line) followed by a write a cycle later, this needs to be restructured.  Either the write to tag memory can be done in the directory stage or an invalidate instruction should be restarted.
  * Implement iinvalidate instruction - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.  In instruction invalidate will also take two cycles to complete (in the L1 cache): one to find if the line is resident and another to remove it.
  * Implement dpreload - Should presumably be similar to a normal data cache miss.
- * Implement uncached stores/loads - For stores, can put in store buffer.  For loads, probably need to have an additional state for load miss buffer entries (since these will necessarily cause a strand rollback).  The load buffer miss entry would hold the value that was read until the strand can retrieve it.
+ * Implement uncached stores/loads - Use a separate data path, since it is very different from the cached path.
  * dflush should also invalidate line
 
 ### L2 cache
