@@ -82,10 +82,7 @@
 | 101110 | < (float) |  |
 | 101111 | <= (float) |  |
 
-A few notes about floating point operations:
-
-* Subnormal numbers are not supported
-* Only round-toward-zero mode (truncation) is supported
+Note that only round-toward-zero mode (truncation) is supported
 
 ## Format B: Immediate Arithmetic
 
