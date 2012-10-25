@@ -68,7 +68,7 @@
 - Restructure vector transfers so the strand is suspended and restarted once the transfer is complete with an updated mask.  Aggressively fill as many lanes as possible from each cache result.  This would add more latency, but would ensure using the minimum number of issue cycles possible.
 
 ## Tools/Misc
-- Make randomizer generate floating point instructions (need emulator to also support these using constraints in machine FPU like rounding modes, subnormal support, etc.)
+- Make randomizer generate floating point instructions.
 - Make randomizer take the number of instructions to execute as a parameter
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
 - Coverage testing (also verilator)
