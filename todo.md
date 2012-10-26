@@ -50,10 +50,6 @@
 
 ### Performance optimizations
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
-- Make instruction fetch stage automatically fetch from target address for unconditional branches 
-  * Note that call instructions may still need a rollback because link register is not forwarded properly
-- Predict conditional branches
-  * Will need to properly ignore exceptions that arise from mispredicted instruction paths.
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
 - Make memory address offsets be a multiple of the access size to increase range (reduces need to separately load address literals)
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
