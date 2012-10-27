@@ -11,6 +11,8 @@ Maintains program counters for four hardware threads (strands). Each strand has 
 
 Each strand logically looks like a separate processor to software. Code can find out which strand it is running on by reading from control register 0.
 
+<center>![Pipeline Diagram](instruction-fetch.png)</center>
+
 ### __Strand Select__
 Each cycle, this stage selects a strand to issue an instruction from (i.e. to send to the decode stage). The strand select stage uses a round robin algorithm to select the next strand. The strand ID is propagated down the pipeline with the instruction. 
 
