@@ -1,5 +1,18 @@
 # todo
 
+## Larger scale projects
+
+- Bring up on FPGA (DE2-115)
+  * Use block RAM as system memory for bringup
+  * Implement SDRAM controller (can reuse block from 'display' project, need to create an AXI interface)
+  * Implement serial device for loading code into memory
+  * JTAG debug capabilities? 
+- Get SMP/cache coherence working in simulation (started in 'smp' branch).  Fairly close, need to implement invalidate/update messages.
+- More sophisticated runtime/3d engine
+  * Need a queueing/tasking system
+  * Pluggable shaders/stages
+- SPMD style compiler
+
 ## ISA
 
 ### Potential Instructions to investigate
