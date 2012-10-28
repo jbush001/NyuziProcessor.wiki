@@ -99,7 +99,7 @@ There are 4096 pixels in the source and destination bitmaps. For each pixel, we 
 
 ### Effect of strand scheduling policy
 
-By default, the processor picks a new strand each cycle.  However, we can change the policy to switch strands only when a strand is no longer runnable by setting the RUN_UNTIL_BLOCK parameter in strand_select_stage.v. The results are as follows (note that the number of retired instructions may vary a bit because there is a synchronization loop at the end of the program; the number of 'useful' instructions should be the same).
+By default, the processor picks a new strand each cycle.  However, this test changes the policy to switch strands only when a strand is no longer runnable. The results are as follows (note that the number of retired instructions may vary a bit because there is a synchronization loop at the end of the program; the number of 'useful' instructions should be the same).
 
 <table>
 <tr><th>Policy<th>Total Cycles<th>Instructions Issued<th>Instructions Rolled back
