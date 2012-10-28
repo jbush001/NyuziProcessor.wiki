@@ -1,8 +1,8 @@
 # todo
 
-## Larger scale projects
+## Higher level
 
-- Bring up on FPGA (DE2-115)
+- Bring up on FPGA (DE2-115).  Coded, need to debug.
   * Use block RAM as system memory for bringup
   * Implement SDRAM controller (can reuse block from 'display' project, need to create an AXI interface)
   * Implement serial device for loading code into memory
