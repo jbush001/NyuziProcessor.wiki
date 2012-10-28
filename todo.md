@@ -11,6 +11,7 @@
 - More sophisticated runtime/3d engine
   * Need a queueing/tasking system
   * Pluggable shaders/stages
+- Hardware texture sampling unit (Morton order textures, four bank cache)
 - SPMD style compiler
 
 ## ISA
