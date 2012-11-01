@@ -7,7 +7,7 @@ The micro-architecture is similar to Sun's Niagara architecture, which has many 
 The pipeline has six stages:
 
 ### __Instruction Fetch__
-Maintains program counters for four hardware threads (strands). Each strand has a small FIFO of instructions which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issues a program counter from one strand to the instruction cache. 
+Maintains program counters for four hardware threads (strands). Each strand has a small FIFO of instructions which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issues a program counter from one strand to the instruction cache. The instruction fetch stage attempts to predict whether conditional branches are taken and will follow branches where it is able.
 
 Each strand logically looks like a separate processor to software. Code can find out which strand it is running on by reading from control register 0.
 
@@ -20,10 +20,10 @@ The main point of having multiple strands is to keep the pipeline utilized in a 
 
  - Data cache misses.
  - Instruction cache misses.
- - RAW hazards for floating point instructions. Floating point instructions have four cycles of latency. If the result is referenced immediately after, it will not be available. The strand scheduler will mark these instruction unable to run for that number of cycles and will fetch other strands.
- - RAW hazards for load instructions. Load instructions have two cycles of latency because the result will not be available until after the memory access stage.
+ - RAW dependencies for floating point instructions. Floating point instructions have four cycles of latency. If the result is referenced immediately after, it will not be available. The strand scheduler will mark these instruction unable to run for that number of cycles and will fetch other strands.
+ - RAW dependencies for load instructions. Load instructions have two cycles of latency because the result will not be available until after the memory access stage.
 
-Note that the system doesn't explictly detect RAW hazards by looking at operands, but instead always inserts an appropriate number of clocks of delay after an instruction that could have a RAW hazard. This simplifies the strand select stage, but could potentially be a future optimization. 
+Note that the system doesn't explictly detect RAW dependencies by looking at operands, but instead always inserts an appropriate number of clocks of delay after an instruction that could have a RAW dependency. This simplifies the strand select stage, but could potentially be a future optimization. 
 
 The strand select stage is also responsible for handling of strided and scatter/gather memory operations.  When one of these instructions is issued, the strand select stage will stop fetching new instructions for that strand, and will issue the same instruction 16 times (one for each lane).  It also generates extra signals that indicate which register lane the instruction is for.
 
@@ -58,7 +58,7 @@ This presents a structural hazard. Imagine the following scenario:
 
 The result for the last instruction will arrive at the multiplexer at the same time the first instruction arrives. In order to avoid this problem, the strand scheduler maintains a shift register that has a single bit for each stage in the execute pipeline. A bit is set each time an instruction is queued. When a conflict is detected, the strand scheduler will avoid issuing that instruction. Instead, the strand scheduler will either issue a NOP or it will issue another long latency instruction from another thread that will not conflict.
 
-The execute stage also detects branches and dispatches them (by rolling back a strand to the new address).
+The execute stage also detects mispredicted branches and sets rollback signals appropriately.
 
 Note that there are two other potential hazards, which are also resolved by the schedule as described above:
  
