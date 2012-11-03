@@ -173,10 +173,12 @@ together).
 
 In the diagram, you can see request packet 1 presented on the bus, but l2req&#95;ready is not asserted.  The
 requestor continues to transmit the packet until the ready signal goes high.  When the ready
-signal is asserted, the packet is considered sent (each station will assume the packet has been sent when (l2req&#95;ready &amp;&amp; l2req&#95;valid) is true.  At this point, having nothing
+signal is asserted, the packet is considered sent (each station will assume the packet has been sent when (l2req&#95;ready &amp;&amp; l2req&#95;valid) is true).  At this point, having nothing
 more to send, the requestor deasserts the valid line.  At some point later, it reasserts
 the valid line to send request 2.  In this case, ready is already high, so the
-packet is accepted immediately. You can then see the responses on the l2rsp interface, which are qualified with l2rsp&#95;valid.  Note that the responses can come in any order.
+packet is accepted immediately. It is then free to send packet 3 in the subsequent cycle. 
+
+You can then see the responses on the l2rsp interface, which are qualified with l2rsp&#95;valid. Each takes a single cycle. Note that the responses can come in any order, as can be seen with transactions 3 and 2.
 
 Each core contains an arbiter chooses between three sources that may want to issue a request to a cache:
 
