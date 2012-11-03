@@ -164,7 +164,20 @@ Any pending writes in the store buffer will be visible to the thread that issued
 
 The cores communicate with the L2 cache using a split transaction protocol. Each message placed on the bus is referred to as a packet. When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss), the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). The L2 cache interface will assert l2ready when it is capable of accepting a packet.  Both of these signals are registered and don't depend combinatorially on the other.  When both signals are asserted, the peers will consider the packet transferred. This design minimizes delay because there is no combinatorial loop between cores and L2 and allows a transfer every cycle.
 
+
 Multiple transactions may be pending and transactions may be completed out of order. When the L2 cache has finished processing a request, it will put a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is a response for.
+
+Here is an example of L2 handshaking (for simplicity, the control signals are grouped
+together).
+
+![Pipeline Diagram](l2req-waveform.png)
+
+Transaction 1 is transmitted, but you can see that l2req&#95;ready is not asserted.  The
+requestor continues to assert the packet until the ready signal goes high.  When the ready
+signal is asserted, the transaction is considered sent.  At this point, having nothing
+more to send, the requestor deasserts the valid line.  At some point later, it reasserts
+the valid line to send request 2.  In this case, ready is already high, so the
+packet is accepted immediately. You can then see the responses on the l2rsp interface, which are qualified with l2rsp&#95;valid.  Note that the responses can come in any order.
 
 Each core contains an arbiter chooses between three sources that may want to issue a request to a cache:
 
