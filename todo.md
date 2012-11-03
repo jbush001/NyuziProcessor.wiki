@@ -63,6 +63,7 @@
 - Make writes to cr31 suspend only the current strand.
 
 ### Performance optimizations
+- L2 cache can only accept a request every other cycle because l2req_ack is delayed a cycle.  Instead should use a ready signal that is asserted in the same cycle (but not combinatorially dependent).
 - Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
 - Make memory address offsets be a multiple of the access size to increase range (reduces need to separately load address literals)
