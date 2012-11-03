@@ -162,7 +162,7 @@ Any pending writes in the store buffer will be visible to the thread that issued
 
 #### Basic Operation
 
-The cores communicate with the L2 cache using a split transaction protocol. Each message placed on the bus is referred to as a packet. When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss), the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). It will continue to assert this line until the 'ack' signal goes high from the L2 cache interconnect, which indicates that the packet has been received by the L2 cache (but not processed).
+The cores communicate with the L2 cache using a split transaction protocol. Each message placed on the bus is referred to as a packet. When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss), the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). The L2 cache interface will assert l2ready when it is capable of accepting a packet.  Both of these signals are registered and don't depend combinatorially on the other.  When both signals are asserted, the peers will consider the packet transferred. This design minimizes delay because there is no combinatorial loop between cores and L2 and allows a transfer every cycle.
 
 Multiple transactions may be pending and transactions may be completed out of order. When the L2 cache has finished processing a request, it will put a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is a response for.
 
@@ -186,7 +186,8 @@ The L2 cache is pipelined and has six stages:
 
 <ul>
 <li><b>Arbitrate</b><br>
-Selects which packet to send to the next L2 stage: either a request from the l2req interface or a restarted command from the system memory interface.
+Selects which packet to send to the next L2 stage: either a request from the l2req interface or a restarted command from the system memory interface.  If the system request queue is full, this will not accept new
+requests from the l2req interfacce (but still may process restarted requests).
 <li><b>Tag</b><ul>
 <li>If this is a restarted command, updates tag memory and valid bits.
 <li>If this is not a restarted command, queries tag memory and valid bits to determine if the requested data is currently present in the cache.  This stage also queries the set LRU.
@@ -278,7 +279,7 @@ This is the interface for request from a core to the L2 cache. All items are out
 <table>
   <tr><th>Name<th>Size<th>Description
   <tr><td>Valid<td>1<td>There is a valid packet on this interface
-  <tr><td>Ack<td>1<td>Acknowledgement from cache
+  <tr><td>Ready<td>1<td>Cache is ready to accept a request
   <tr><td>Unit<td>2<td>Unit ID of the requestor (ex. store buffer, data cache, etc.) (0-2)
   <tr><td>Strand<td>2<td>Strand ID of the requestor (0-3)
   <tr><td>Operation<td>3<td>Operation code:
