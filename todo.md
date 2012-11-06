@@ -76,6 +76,10 @@
 - Write combining in store buffer (may help with above).
 - Explicitly detect RAW hazards (for multi-cycle instructions or loads) instead of inserting NOPs unconditionally.
 - Restructure vector transfers so the strand is suspended and restarted once the transfer is complete with an updated mask.  Aggressively fill as many lanes as possible from each cache result.  This would add more latency, but would ensure using the minimum number of issue cycles possible.
+- It's possible to co-issue multiple scalar instructions.  Basically, modify the FIFO so both instructions are accessible. This would also require another scalar bypassing path. It will be possible to issue the instruction down the next vector lane (or possible multiple lanes) if the following conditions are true:
+ * Both instructions are scalar arithmetic
+ * There is no dependency between the destination of the first instruction and the source of the second.
+ * The instructions have one cycle of latency
 
 ## Tools/Misc
 - Make randomizer generate floating point instructions.
