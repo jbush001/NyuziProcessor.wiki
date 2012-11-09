@@ -2,12 +2,12 @@
 
 ## Higher level
 
-- Bring up on FPGA (DE2-115).  Coded, need to debug.
+- Bring up on FPGA (DE2-115).  Implemented, need to debug.
   * Use block RAM as system memory for bringup
   * Implement SDRAM controller (can reuse block from 'display' project, need to create an AXI interface)
   * Implement serial device for loading code into memory
   * JTAG debug capabilities? 
-- Get SMP/cache coherence working in simulation (started in 'smp' branch).  Fairly close, need to implement invalidate/update messages.
+- Get SMP/cache coherence working in simulation (started in 'smp' branch).  Fairly close, need to implement update messages, l2rsp state machine.
 - More sophisticated runtime/3d engine
   * Need a queueing/tasking system
   * Pluggable shaders/stages
@@ -87,6 +87,9 @@
  * Both instructions are scalar arithmetic
  * There is no dependency between the destination of the first instruction and the source of the second.
  * The instructions have one cycle of latency
+- Making L1D cache have two stages (tag check then data) could improve things in a few ways:
+ * Remove the large 512x4 mux that selects the proper data, decreasing gate count and delay in the writeback stage
+ * Lower power usage because fewer data banks are accessed.
 
 ## Tools/Misc
 - Make randomizer generate floating point instructions.
