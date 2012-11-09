@@ -48,6 +48,13 @@
 
 ### Other
 
+- sram_1r1w is modeled (in most cases) as read-before-write. When the same address is read and written the same cycle, the old value at the location is returned.  This is fine for FPGAs, but is not generally applicable.  Should modify all places to avoid reads/writes to the same location.
+ * cache_lru: read during write occurs because updates occur one cycle after reads. Potentially replace this with flops.
+ * L1 cache data and tags: when a line is replaced, the old value in that line may be read in the same cycle.  Could detect the conflict case and treat it as an L1 cache miss. 
+ * L2 cache tag/data: when a write to a line is one cycle ahead of a read, this can happen.  Should create an explicit bypass path.
+ * L2 cache dirty bits: when a line is replaced by a write miss, we need to know if the old line is dirty and set the dirty bit for the new value.  Perhaps replace sram with flops.
+ * L2 cache dir: Probably don't care about read value when a write occurs (the latter occurs on a cache miss).
+ * sync_fifo: I don't think simultaneous read/write can occur in the same cycle because full_o is registered.
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
 - Finish fp reciprocal/division
