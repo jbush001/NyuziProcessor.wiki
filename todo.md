@@ -33,8 +33,7 @@
  * dflush should also invalidate line
 
 ### L2 cache
- * Stall incoming l2req packets if the system memory queue fills up. Need to account for packets in earlier stages of L2 pipeline (since you don't know it will fill up until a few cycles later). Note that this isn't a problem with one core, since the system memory queue is currently large enough to handle all 12 possible outstanding requests, but will be a problem with multiple cores.  
- * Implement write invalidate/update supported (for SMP).  This could either:
+ * Implement write update supported (for SMP).  This could either:
   - Stall the L2 cache pipeline to send multiple l2rsp invalidate packets (one for each core).
   - Have a field for each core in the packet that indicates the way and whether an invalidate is necessary.
  * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface.
@@ -60,6 +59,7 @@
 - Finish fp reciprocal/division
   * Explore pipelined version w/ NR refinement stage (may take a lot of area)
   * Could do multi-cycle version, tracking allocation/conflicts in strand select stage.
+  * Possibly stick with an estimate and have software code refinement
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
