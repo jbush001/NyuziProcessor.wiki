@@ -49,7 +49,7 @@
 
 - sram_1r1w is modeled (in most cases) as read-before-write. When the same address is read and written the same cycle, the old value at the location is returned.  This is fine for FPGAs, but is not generally applicable.  Should modify all places to avoid reads/writes to the same location.
  * cache_lru: read during write occurs because updates occur one cycle after reads. Potentially replace this with flops.
- * L1 cache data and tags: when a line is replaced, the old value in that line may be read in the same cycle.  Could detect the conflict case and treat it as an L1 cache miss. 
+ * L1 cache data and tags: when a line is replaced, the old value in that line may be read in the same cycle.  Should probably bypass new data (which should presumably have a higher hit rate anyway).
  * L2 cache tag/data: when a write to a line is one cycle ahead of a read, this can happen.  Should create an explicit bypass path.
  * L2 cache dirty bits: when a line is replaced by a write miss, we need to know if the old line is dirty and set the dirty bit for the new value.  Perhaps replace sram with flops.
  * L2 cache dir: Probably don't care about read value when a write occurs (the latter occurs on a cache miss).
@@ -99,3 +99,5 @@
 - Add literal pool support to assembler
 - Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
 - Make emulator take the number of instructions to run as a command line parameter
+- Fix Eclipse plugin to work with multiple strands in emulator
+- Better floating point conformance tests
