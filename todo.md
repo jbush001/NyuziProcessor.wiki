@@ -90,6 +90,7 @@
 - Making L1D cache have two stages (tag check then data) could improve things in a few ways:
  * Remove the large 512x4 mux that selects the proper data, decreasing gate count and delay in the writeback stage
  * Lower power usage because fewer data banks are accessed.
+- When a L2 write miss occurs and the mask is set to all ones, arguably it should not read the data from memory because it will just be overwritten anyway.  Perhaps special case this.
 
 ## Tools/Misc
 - Make randomizer generate floating point instructions.
@@ -101,3 +102,4 @@
 - Make emulator take the number of instructions to run as a command line parameter
 - Fix Eclipse plugin to work with multiple strands in emulator
 - Better floating point conformance tests
+- Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do not).  
