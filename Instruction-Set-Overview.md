@@ -26,7 +26,15 @@ treat it as an integer.  Likewise, using the 'u' flag will inhibit sign extensio
 
 's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
 
-The assembler directives .enterscope and .exitscope allow creating a private symbol namespace.  Symbols inside a scope are not visible outside it and may also shadow symbols from the external scope.  Scopes may be nested multiple-levels deep.  Scopes are useful for creating labels inside functions or macros.  Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be global.
+Labels can be defined by using an identifier with a colon on the end. A label is basically an alias to the program counter at that location in the source and can be used as branch target or data address.  For example:
+
+<pre>
+looptop:    foo = mem_l[data]
+            goto looptop
+data:       .word 1
+</pre>
+
+The assembler directives .enterscope and .exitscope allow creating a private symbol namespace.  Symbols inside a scope are not visible outside it and may also shadow symbols from the external scope.  Scopes may be nested multiple-levels deep.  Scopes are useful for creating labels that are only visible inside functions or macros (and thus unlikely to conflict with labels defined elsewhere).  Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be global.
 
 Comments begin with ; character
 
@@ -138,7 +146,7 @@ PC relative addressing can be used by specifying a label address:
 
             s5 = mem_l[mylabel]
 
-    mylabel .long 0x1234567
+    mylabel: .long 0x1234567
 
 The assembler will compute the relative offset from the instruction and the label, then synthesize an instruction:
 
