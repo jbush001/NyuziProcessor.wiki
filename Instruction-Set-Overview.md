@@ -212,7 +212,7 @@ For example, here is an atomic add operation:
 
     ; r0 is the pointer to the value, r1 and r2 are used as a scratch pads
     ; r2 will return the value of the variable before the add
-    atomic_add	        r1 = mem_sync[r0]
+    atomic_add:	        r1 = mem_sync[r0]
                         r2 = r1
                         r1 = r1 + 1
                         mem_sync[r0] = r1
