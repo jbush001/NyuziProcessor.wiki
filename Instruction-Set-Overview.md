@@ -55,6 +55,8 @@ Assembler directives begin with a dot character.  The following directives are s
 <tr><td>.regalias <i>name</i> <i>register</i><td>Creates a symbol <i>name</i> that represents <i>register</i>
 <tr><td>.enterscope<td>Enters a new scope. 
 <tr><td>.exitscope<td>Exits Scope
+<tr><td>.saveregs r<i>a</i> [, r<i>b</i>... ]<td>Save registers on the stack and adjust stack pointer 
+<tr><td>.restoreregs r<i>a</i> [, r<i>b</i>... ]<td>Restores registers from the stack and adjust stack pointer 
 </table>
 
 ## Arithmetic
