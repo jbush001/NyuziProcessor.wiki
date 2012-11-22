@@ -94,6 +94,7 @@
 - When a L2 write miss occurs and the mask is set to all ones, arguably it should not read the data from memory because it will just be overwritten anyway.  Perhaps special case this.
 
 ## Tools/Misc
+- Make assembler support writing a listing file (instead of post processing using make_listing.py)
 - Make randomizer generate floating point instructions.
 - Make randomizer take the number of instructions to execute as a parameter
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
