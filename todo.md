@@ -9,8 +9,6 @@
   * JTAG debug capabilities? 
 - Get SMP/cache coherence working in simulation (started in 'smp' branch).  Fairly close, need to implement update messages, l2rsp state machine.
 - More sophisticated runtime/3d engine
-  * Need a queueing/tasking system
-  * Pluggable shaders/stages
 - Hardware texture sampling unit (Morton order textures, four bank cache)
 - SPMD style compiler
 
