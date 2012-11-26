@@ -51,12 +51,7 @@ The RAW wait occurs when there is a dependency on the result of a long latency i
 
 We can see the effect of using multi-threading by rerunning the test with fewer strands:
 
-<table>
-<tr><th>Num Strands<th>Total Cycles<th>Instructions Issued<th>Utilization<th>Speedup
-<tr><td>1<td>45026<td>12823<td>28.4%<td>
-<tr><td>2<td>26359<td>12473<td>47.3%<td>1.7x
-<tr><td>4<td>16649<td>12385<td>74.3%<td>2.7x
-</table>
+![Alpha Blend Utilization](alpha-blend-utilization.png)
 
 The visualizer app (tools/visualizer) gives us a better view of what's happening.  In this diagram, the horizontal axis is time, with each vertical line representing a clock cycle.  The rows represent the four strand running on the core.  
 
