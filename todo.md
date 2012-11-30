@@ -103,3 +103,5 @@
 - Fix Eclipse plugin to work with multiple strands in emulator
 - Better floating point conformance tests
 - Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do not).  
+- Self checking tests
+- Build a co-simulation environment for architectural state checking (instead of post-processing the register transfers with a Python script). This will allow timing dependent tests in the randomizer test harness.
