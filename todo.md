@@ -45,6 +45,7 @@
 - abs
 
 ### Other
+- Change the mask register to hard code index 31 (normally PC) as all ones.  This would allow not having to encode mask usage in the instruction format and save on instruction bits.
 - If the instruction format were rearranged so the format field occurred first, decoding could be done with a simple ROM that indexed on the first 7 bits of the instruction (bits that are not part of the format field or type specifier would be ignored by duplicating entries).  For example, format A/scalar/scalar would be in the lookup table as 7'b110000x
  * May need to change compare instructions to have an explicit format type so decode stage doesn't need to look at opcode.
 - sram_1r1w is modeled (in most cases) as read-before-write. When the same address is read and written the same cycle, the old value at the location is returned.  This is fine for FPGAs, but is not generally applicable.  Should modify all places to avoid reads/writes to the same location.
