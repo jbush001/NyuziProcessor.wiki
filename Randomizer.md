@@ -10,6 +10,7 @@ The DEC Alpha 21264 Microprocessor](http://www.cs.clemson.edu/~mark/464/21264.ve
 * [Functional Verification of the HP 
 PA 8000 Processor] (http://www.cs.clemson.edu/~mark/464/hp8000.verification.pdf)
 * [Verification of the Cell Broadband Engine Processor ](http://www.cs.york.ac.uk/rts/docs/DAC-1964-2006/PAPERS/2006/DAC06/PDFFILES/P0338.PDF)
+* [PicoJava II Verification Guide](http://www1.pldworld.com/@xilinx/html/pds/HDL/picoJava-II/docs/pj2-verif-guide.pdf)
 
 ## Executing Tests
 
@@ -49,3 +50,7 @@ This situation is handled by reserving two registers to act as memory pointers. 
 The alignment of these 5 regions is chosen to be the L2 cache size so that aliasing of the lines occurs.  This allows verifying L2 cache writebacks.
 
 It should also be noted that there is code in the Verilog testbench to automatically copy all dirty L2 cache lines back to memory so it can be compared, as the randomly generated test program will not explicitly flush them.
+
+## Future Improvements
+
+The randomizer test harness could be modified to utilize co-simulation. The Verilog model would call native functions (using PLI) each time a memory transaction (to the L1 cache) or register write occurs.  These would in-turn cause the C simulator to step to the next instruction in the appropriate hardware strand. This would solve many of the problems with ordering between strands that are mentioned above. For example, all strands could randomly read and write to the same memory region with a guarantee that they would be ordered properly.
