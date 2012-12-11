@@ -9,8 +9,8 @@
   * JTAG debug capabilities? 
 - Get SMP/cache coherence working in simulation (started in 'smp' branch).  Fairly close, need to implement update messages, l2rsp state machine.
 - More sophisticated runtime/3d engine
+- Better toolchain/SPMD style compiler
 - Hardware texture sampling unit (Morton order textures, four bank cache)
-- SPMD style compiler
 
 ## ISA
 
@@ -21,13 +21,14 @@
 - Signed integer multiplication/division
 - Floating point negation
 - Unsigned integer to floating point
+- Hardware modulus
 
 ## Microarchitecture/Verilog
 ### Caches
  * Implement dinvalidate instruction - The only tricky part is that tag memory is currently read and updated in the same stage.  Since an invalidate needs to do a read (to determine which way, if any, contains the line) followed by a write a cycle later, this needs to be restructured.  Either the write to tag memory can be done in the directory stage or an invalidate instruction should be restarted.
  * Implement iinvalidate instruction - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.  In instruction invalidate will also take two cycles to complete (in the L1 cache): one to find if the line is resident and another to remove it.
  * Implement dpreload - Should presumably be similar to a normal data cache miss.
- * Implement uncached stores/loads - Use a separate data path, since it is very different from the cached path.
+ * Implement uncached stores/loads - Use a separate data path, since it is very different from the cached path. Need to determine if this should use split transactions or single cycle only.
  * dflush should also invalidate line
 
 ### L2 cache
@@ -45,7 +46,7 @@
 - abs
 
 ### Other
-- Investigate Change the mask register to hard code index 31 (normally PC) as all ones.  This would allow not having to encode mask usage in the instruction format and save on instruction bits.
+- Investigate changing mask register index field to hard code index 31 (normally PC) as all ones.  This would allow not having to encode mask usage in the instruction format and save on instruction bits.
  * B-opcodes extend immediate field when mask is not present.  Perhaps do this for scalar only?
 - If the instruction format were rearranged so the format field occurred first, decoding could be done with a simple ROM that indexed on the first 7 bits of the instruction (bits that are not part of the format field or type specifier would be ignored by duplicating entries).  For example, format A/scalar/scalar would be in the lookup table as 7'b110000x
  * May need to change compare instructions to have an explicit format type so decode stage doesn't need to look at opcode.
@@ -62,7 +63,7 @@
   * Need to return inf/nan properly when dividing by zero
   * Explore pipelined version w/ NR refinement stage (may take a lot of area)
   * Could do multi-cycle version, tracking allocation/conflicts in strand select stage.
-  * Possibly stick with an estimate and have software code refinement (each step doubles the number of bits of precision, so would need to have a LUT with 6 bits, then have two refinements, for a total of 7 instructions)
+  * Possibly stick with an estimate and have software code refinement (each step doubles the number of bits of precision, so would need to have a LUT with 6 bits, then have two refinements, for a total of 7 instructions).  Would want to move this to the single cycle arithmetic pipeline.
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
@@ -91,17 +92,17 @@
  * There is no dependency between the destination of the first instruction and the source of the second.
  * The instructions have one cycle of latency
 - Making L1D cache have two stages (tag check then data) could improve things in a few ways:
- * Remove the large 512x4 mux that selects the proper data, decreasing gate count and delay in the writeback stage
+ * Remove the large 512x4 mux that selects the hit way, decreasing gate count and delay in the writeback stage
  * Lower power usage because fewer data banks are accessed.
 - When a L2 write miss occurs and the mask is set to all ones, arguably it should not read the data from memory because it will just be overwritten anyway.  Perhaps special case this.
 
 ## Tools/Misc
-- Enhance visualizer program (allow tracking things like states of pipeline stages, etc)
+- Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc)
 - Make assembler support writing a listing file (instead of post processing using make_listing.py)
 - Make randomizer generate floating point instructions.
 - Make randomizer take the number of instructions to execute as a parameter
 - Switch to using verilator for simulation (http://www.veripool.org/wiki/verilator)
-- Coverage testing (also verilator)
+- Coverage testing (also verilator?)
 - Add literal pool support to assembler
 - Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
 - Make emulator take the number of instructions to run as a command line parameter
