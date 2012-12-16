@@ -108,11 +108,11 @@ The L1 instruction and data cache are similar in structure.
   * virtually indexed/virtually tagged
   * Lockup free (non-blocking)
 
-The L1 caches have one cycle of latency. The cache is non-blocking and supports hit-under-miss behavior.   Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and a multiplexer selects the appropriate way if there is a cache hit. The L1 cache has a 64 bytes wide interface and always returns the entire cache line to the pipeline. The writeback stage will align the data as necessary for a word load, or will copy the entire cache line into the destination vector register for a block load. 
+The L1 caches have one cycle of latency. The cache is non-blocking and supports hit-under-miss behavior.   Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and a multiplexer selects the appropriate way if there is a cache hit. The L1 cache has a 64 byte wide interface and always returns the entire cache line to the pipeline. The writeback stage will align the data as necessary for a word load, or will copy the entire cache line into the destination vector register for a block load. 
 
 A pseudo-LRU is used for cache line replacement.  In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
 
-The data cache is write through/no-write-allocate, although the term "write through" a bit misleading as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (performing necessary masking). There are a few reasons for this design decision:
+The data cache is write through/no-write-allocate, although the term "write through" a bit misleading as writes don't actually flow through the cache at all. Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (performing necessary masking). Logic in the store buffer will bypass pending writes when reads are performed to the same address. It may seem a bit circuitous to have the writes go all the way through the L2 cache instead of being committed directly to the L1 cache, but there are a few reasons for this design decision:
   1. This saves having to do masking and have an extra write port for L1 cache data memory.  By consolidating this functionality in the (shared) L2 cache, we save space for each core that is instantiated.
   2. It neatly works around the following race condition:
     <ul>
@@ -121,9 +121,9 @@ The data cache is write through/no-write-allocate, although the term "write thro
      <li>Since loads and stores are not strictly ordered (there are separate load miss and store queues), the load may be handled immediately and will return the current value of the L2 cache data.
      <li>Store writes to L2 cache.  It now has newer data than the L1 cache, which does not reflect the store.
     </ul>
-    By having the L2 cache always update the L1 cache, we very simply guarantee they will be in sync.  The same mechanism is used for cache coherency.
+    By having the L2 cache always update the L1 cache, we guarantee they will be in sync in a simple way.  The same mechanism is used for cache coherency.
 
-The store buffer is also 64 bytes wide.  The memory access unit will properly align smaller writes and set a 64 bit write mask (which has a single bit for each 8 bit lane). Each time a read is performed,  the store buffer will be checked to see if a store is still pending.  If there is, the appropriate masked lanes in the store buffer will be bypassed (this is not shown in the diagram for simplicity).
+Like the L1 and L2 cache interfaces, the store buffer is 64 bytes wide.  The memory access unit will properly align smaller writes and set a 64 bit write mask (which has a single bit for each 8 bit lane). 
 
 If there is a data cache read miss or a write occurs to a full store buffer, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  
 
