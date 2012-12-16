@@ -108,9 +108,11 @@ The L1 instruction and data cache are similar in structure.
   * virtually indexed/virtually tagged
   * Lockup free (non-blocking)
 
-The L1 caches have one cycle of latency.  Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and a multiplexer selects the appropriate data element if there is a cache hit.  The cache is non-blocking and supports hit-under-miss behavior.  A pseudo-LRU is used for cache line replacement.  In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
+The L1 caches have one cycle of latency. The cache is non-blocking and supports hit-under-miss behavior.   Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and a multiplexer selects the appropriate way if there is a cache hit. The L1 cache has a 64 bytes wide interface and always returns the entire cache line to the pipeline. The writeback stage will align the data as necessary for a word load, or will copy the entire cache line into the destination vector register for a block load. 
 
-The data cache is write through/no-write-allocate, although the term "write through" a bit misleading as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (performing necessary masking).  Each time a read is performed,  the store buffer will be checked to see if a store is still pending.  If there is, the appropriate masked lanes in the store buffer will be substituted (this is not shown in the diagram for simplicity). There are a few reasons for this design decision:
+A pseudo-LRU is used for cache line replacement.  In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
+
+The data cache is write through/no-write-allocate, although the term "write through" a bit misleading as writes don't actually flow through the cache at all.  Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (performing necessary masking). There are a few reasons for this design decision:
   1. This saves having to do masking and have an extra write port for L1 cache data memory.  By consolidating this functionality in the (shared) L2 cache, we save space for each core that is instantiated.
   2. It neatly works around the following race condition:
     <ul>
@@ -121,7 +123,9 @@ The data cache is write through/no-write-allocate, although the term "write thro
     </ul>
     By having the L2 cache always update the L1 cache, we very simply guarantee they will be in sync.  The same mechanism is used for cache coherency.
 
-If there is a data cache read miss, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  Likewise, if a write is requested when the store buffer is full, the memory access stage will roll back the current thread.
+The store buffer is also 64 bytes wide.  The memory access unit will properly align smaller writes and set a 64 bit write mask (which has a single bit for each 8 bit lane). Each time a read is performed,  the store buffer will be checked to see if a store is still pending.  If there is, the appropriate masked lanes in the store buffer will be bypassed (this is not shown in the diagram for simplicity).
+
+If there is a data cache read miss or a write occurs to a full store buffer, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  
 
 #### Load Miss Queue
 The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
@@ -163,7 +167,9 @@ Any pending writes in the store buffer will be visible to the thread that issued
 
 The cores communicate with the L2 cache using a split transaction protocol. Each message placed on the bus is referred to as a packet. When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss), the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). The L2 cache interface will assert l2ready when it is capable of accepting a packet.  Both of these signals are registered and don't depend combinatorially on the other.  When both signals are asserted, the peers will consider the packet transferred. This design minimizes delay because there is no combinatorial loop between cores and L2 and allows a transfer every cycle.
 
-Multiple transactions may be pending and transactions may be completed out of order. When the L2 cache has finished processing a request, it will put a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is a response for.
+Each packet contains an entire 64 byte cache line for loads and stores. The 64 bit store mask is also contained in store packets.
+
+Multiple transactions may be pending and transactions may be completed out of order. When the L2 cache has finished processing a request, it will put a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is associated with.
 
 Here is an example of L2 handshaking (for simplicity, the control signals are grouped
 together).
