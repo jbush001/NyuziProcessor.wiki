@@ -21,7 +21,7 @@
 - Signed integer multiplication/division
 - Floating point negation
 - Unsigned integer to floating point
-- Hardware modulus
+- Integer modulus
 
 ## Microarchitecture/Verilog
 ### Caches
@@ -58,6 +58,7 @@
  * sync_fifo: I don't think simultaneous read/write can occur in the same cycle because full_o is registered.
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
+- Inf and NaN results do not propagate sign correctly.
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
