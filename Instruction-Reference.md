@@ -67,14 +67,12 @@
 | 011001 | <= (unsigned int) | Integer less than or equal |
 | 011010 | getlane | Copy vector lane into scalar register |
 | 011011 | ftoi | Convert floating point value to integer |
-| ... | unused | |
+| 011100 | reciprocal(float) | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
 | 100000 | + (float) | Floating point addition |
 | 100001 | - (float) | Floating point subtraction |
 | 100010 | * (float) | Floating point multiplication |
-| 100011 | / (float) | Floating point division |
 | 100110 | floor(float) | Ra = float(int(rB)) |
 | 100111 | frac(float) | Ra = Rb – int(Rb) |
-| 101000 | reciprocal(float) | Ra = 1.0 / rB.  Note that this is currently only an estimate, with 8 bits of precision. |
 | 101001 | abs(float) |  | Floating point absolute value
 | 101010 | itof(i) | Convert floating point to integer.  Note that the integer is always treated as signed.  |
 | 101100 | > (float) |  |
