@@ -40,7 +40,6 @@
 
 ### Instructions not implemented
 - Integer division
-- Floating point division
 - floor
 - frac
 - abs
@@ -59,11 +58,6 @@
  * sync_fifo: I don't think simultaneous read/write can occur in the same cycle because full_o is registered.
 - Handle nan and inf for multiplies
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
-- Finish fp reciprocal/division
-  * Need to return inf/nan properly when dividing by zero
-  * Explore pipelined version w/ NR refinement stage (may take a lot of area)
-  * Could do multi-cycle version, tracking allocation/conflicts in strand select stage.
-  * Possibly stick with an estimate and have software code refinement (each step doubles the number of bits of precision, so would need to have a LUT with 6 bits, then have two refinements, for a total of 7 instructions).  Would want to move this to the single cycle arithmetic pipeline.
 - Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
