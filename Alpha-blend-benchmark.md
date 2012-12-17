@@ -92,14 +92,3 @@ There are a few obvious choices for optimization in this example:
 
 There are 4096 pixels in the source and destination bitmaps. For each pixel, we must fetch one pixel each from the source and destination and write the result back to the destination.  In the best case, this is 12288 cycles.  The memory bus is capable of transferring one pixel per cycle (32 bits wide).  This means we are utilizing about 78% of the theoretical memory bus bandwidth.
 
-### Effect of strand scheduling policy
-
-By default, the processor picks a new strand each cycle.  However, this test changes the policy to switch strands only when a strand is no longer runnable. The results are as follows (note that the number of retired instructions may vary a bit because there is a synchronization loop at the end of the program; the number of 'useful' instructions should be the same).
-
-<table>
-<tr><th>Policy<th>Total Cycles<th>Instructions Issued<th>Instructions Rolled back
-<tr><td>Switch every cycle<td>16591<td>12350<td>1392
-<tr><td>Run until block<td>16835<td>12537<td>1592
-</table>
-
-There isn't a huge difference in this case; running until a strand is blocked is about 1.5% slower than switching every cycle. The theoretical advantage of switching every cycle is that, when a strand is rolled back, there are often fewer instructions for that strand in the pipeline, thus fewer wasted slots.
