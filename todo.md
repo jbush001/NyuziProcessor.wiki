@@ -36,7 +36,7 @@
   - Stall the L2 cache pipeline to send multiple l2rsp invalidate packets (one for each core).
   - Have a field for each core in the packet that indicates the way and whether an invalidate is necessary.
  * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface.
- * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which could reduce SDRAM page misses).  Note that we already track active misses, so that logic may be able to be leveraged.
+ * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active and process responses out of order (which could reduce SDRAM page misses).  Note that we already track active misses, so that logic may be able to be leveraged.
 
 ### Instructions not implemented
 - Integer division
@@ -69,8 +69,7 @@
 - Make writes to cr31 suspend only the current strand.
 
 ### Performance optimizations
-- Strands seem to spend a lot of time waiting on the icache.  The current round robin, single instruction fetch may not be optimal.  Investigate fetching multiple instructions per cycle from the cache. 
-- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued.
+- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address)
 - Make memory address offsets be a multiple of the access size to increase range (reduces need to separately load address literals)
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
    mux selects from multiplier/adder pipeline
@@ -80,7 +79,7 @@
    another mux to select between single and multi-cycle pipelines
 - A rollback occurs for each lane for strided and scatter stores.  Should improve somehow.
 - Write combining in store buffer (may help with above).
-- Explicitly detect RAW hazards (for multi-cycle instructions or loads) instead of inserting NOPs unconditionally.
+- Use a scoreboard to track RAW dependencies (for multi-cycle instructions or loads) instead of inserting NOPs unconditionally.
 - Restructure vector transfers so the strand is suspended and restarted once the transfer is complete with an updated mask.  Aggressively fill as many lanes as possible from each cache result.  This would add more latency, but would ensure using the minimum number of issue cycles possible.
 - It's possible to co-issue multiple scalar instructions.  Basically, modify the FIFO so both instructions are accessible. This would also require another scalar bypassing path. It will be possible to issue the instruction down the next vector lane (or possible multiple lanes) if the following conditions are true:
  * Both instructions are scalar arithmetic
