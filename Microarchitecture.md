@@ -293,7 +293,7 @@ Synchronized loads perform a round trip, blocking the strand until a response ha
 
 #### L2 Request Interface (l2req)
 
-This is the interface for request from a core to the L2 cache. All items are outputs from L1 cache except for ack.
+This is the interface for request from a core to the L2 cache. All items are outputs from L1 cache except for ready.
 
 <table>
   <tr><th>Name<th>Size<th>Description
