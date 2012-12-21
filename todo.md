@@ -53,7 +53,6 @@
  * L2 cache dir: Probably don't care about read value when a write occurs (the latter occurs on a cache miss).
  * sync_fifo: I don't think simultaneous read/write can occur in the same cycle because full_o is registered.
 - Handle (exponent) overflow and underflow for floating point multiplies and adds
-- Move control registers out of memory access stage.  Instead, have a set of signals come out of memory access stage to read/write registers (like they are an external memory device)
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
   * Invalid branch type
