@@ -52,7 +52,6 @@
  * L2 cache dirty bits: when a line is replaced by a write miss, we need to know if the old line is dirty and set the dirty bit for the new value.  Perhaps replace sram with flops.
  * L2 cache dir: Probably don't care about read value when a write occurs (the latter occurs on a cache miss).
  * sync_fifo: I don't think simultaneous read/write can occur in the same cycle because full_o is registered.
-- Handle (exponent) overflow and underflow for floating point multiplies and adds
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
   * Invalid branch type
