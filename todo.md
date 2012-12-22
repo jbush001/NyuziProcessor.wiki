@@ -86,6 +86,7 @@
 - When a L2 write miss occurs and the mask is set to all ones, arguably it should not read the data from memory because it will just be overwritten anyway.  Perhaps special case this.
 
 ## Tools/Misc
+- Simulate memory latency in axi_sram, including page miss/hit.
 - Improved/more sophisticated benchmarks.
 - Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc)
 - Make assembler support writing a listing file (instead of post processing using make_listing.py)
