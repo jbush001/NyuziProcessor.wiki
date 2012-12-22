@@ -210,15 +210,15 @@ requests from the l2req interfacce (but still may process restarted requests).
 <li><b>Tag</b><ul>
 <li>If this is a restarted command, updates tag memory and valid bits.
 <li>If this is not a restarted command, queries tag memory and valid bits to determine if the requested data is currently present in the cache.  This stage also queries the set LRU.
+<li>Fetch dirty bits
 </ul>
 <li><b>Directory</b><ul>
 <li>If this is a cache hit, update L2 cache directory to reflect line that will be pushed to L1 cache.
 <li>On a store, check if any L1 lines map the data and need to be updated.
-<li>Fetch dirty bits
+<li>Generate signals to update dirty bits as necessary (clear if this is a fill, set if this is a store)
 <li><i>The Directory was made a separate stage when the L2 cache was inclusive, since we needed to find the appropriate L2 line to locate the directory entry.  Now that the L2 cache is NINE, this could probably be merged with the tag stage.</i>
 </ul>
 <li><b>Read</b><ul>
-<li>Check/Update dirty bits
 <li>Handle synchronized loads/stores
 <li>Cache hit: read data from L2 cache line
 <li>Restarted request, replacing dirty line: read line to write back
