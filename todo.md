@@ -61,6 +61,7 @@
 - Make writes to cr31 suspend only the current strand.
 - Investigate changing mask register index field to hard code index 31 (normally PC) as all ones.  This would allow not having to encode mask usage in the instruction format and save on instruction bits.
  * B-opcodes extend immediate field when mask is not present.  Perhaps do this for scalar only?
+- Investigate handling subnormal numbers in reciprocal estimate (probably won't work right because the LUT assumes the hidden bit)
 
 ### Performance optimizations
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address)
