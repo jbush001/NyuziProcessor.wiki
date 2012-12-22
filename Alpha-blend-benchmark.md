@@ -8,7 +8,7 @@ The alpha benchmark ([alpha.asm](https://github.com/jbush001/VectorProc/blob/mas
 
 Where d is the destination, s is the source, and each pixel has four components: RGBA.
 
-The test program uses the vector unit to compute values for 16 pixels at a time and has four hardware threads, which process pixels in an interleaved fashion.  It features a mix of memory accesses and computation.
+The test program uses the vector unit to compute values for 16 pixels at a time and has four hardware threads, which process pixels in an interleaved fashion.  It features a mix of memory accesses and computation. For simplicity, both the source and destination buffers are 64 byte aligned, as required by the vector memory accesses.
 
 Here is a basic run of the test.
 <pre>
@@ -28,13 +28,11 @@ L1 store count                  265
 L2 cache hits                  270 misses                  517
 </pre>
 
-The test image is 64x64 pixels, so we see that we can blend about one pixel every ~3.8 cycles.  
+The test image is 64x64 pixels, so we see that we can blend about one pixel every ~3.8 cycles. Given that the external memory interface is the size of a pixel (32 bits) and each blend must do two reads and a write, the theoretical best case performance is 3 cycles per pixel.
 
 ### Processor Pipeline Utilization
 
-This chart describes pipeline utilization.  23% of cycles have nothing issued because there
-are no strands available.  11% of the instructions are issued, but rolled back before they
-are retired.  The remaining 66% are retired.
+This chart describes pipeline utilization. The 'Squashed' wedge represents instructions that were issued but later rolled back (which can happen because of a branch misprediction or data cache miss).
 
 ![Instruction Ref](alpha-issue-pie.png)
 
@@ -83,9 +81,7 @@ Even though there is a lot of latency for the loads (over 130 cycles), we can se
 
 There are a few obvious choices for optimization in this example:
 
- * Detect RAW hazards dynamically for loads and long latency instructions like multiplication.  Currently, delays are always inserted regardless of whether a true dependency exists or not.  This would require more logic, but would allow the programmer or compiler to schedule code to avoid these delays.
- * There are a lot of extra black lines in the middle, which indicate the instruction fetch unit is not doing the best job at keeping the instruction FIFOs full.  It could fetch more than one word at a time, which would allow it to get ahead of instruction issue.
- * Better branch prediction would avoid the gap at the end, but that is arguably very small compared to memory latency.
+ * Detect RAW hazards dynamically with a scoreboard for loads and long latency instructions like multiplication.  Currently, delays are always inserted regardless of whether a true dependency exists or not.  This would require more logic, but would allow the programmer or compiler to schedule code to avoid these delays.
  * Having more hardware threads available might improve utilization more.
 
 ### Memory bus utilization
