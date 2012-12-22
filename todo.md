@@ -25,7 +25,7 @@
 
 ## Microarchitecture/Verilog
 ### Caches
- * Implement dinvalidate instruction - The only tricky part is that tag memory is currently read and updated in the same stage.  Since an invalidate needs to do a read (to determine which way, if any, contains the line) followed by a write a cycle later, this needs to be restructured.  Either the write to tag memory can be done in the directory stage or an invalidate instruction should be restarted.
+ * Implement dinvalidate instruction
  * Implement iinvalidate instruction - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.  In instruction invalidate will also take two cycles to complete (in the L1 cache): one to find if the line is resident and another to remove it.
  * Implement dpreload - Should presumably be similar to a normal data cache miss.
  * Implement uncached stores/loads - Use a separate data path, since it is very different from the cached path. Need to determine if this should use split transactions or single cycle only.
@@ -45,13 +45,6 @@
 - abs
 
 ### Other
-- sram_1r1w is modeled (in most cases) as read-before-write. When the same address is read and written the same cycle, the old value at the location is returned.  This is fine for FPGAs, but is not generally applicable.  Should modify all places to avoid reads/writes to the same location.
- * cache_lru: read during write occurs because updates occur one cycle after reads. Potentially replace this with flops.
- * L1 cache data and tags: when a line is replaced, the old value in that line may be read in the same cycle.  Should probably bypass new data (which should presumably have a higher hit rate anyway).
- * L2 cache tag/data: when a write to a line is one cycle ahead of a read, this can happen.  Should create an explicit bypass path.
- * L2 cache dirty bits: when a line is replaced by a write miss, we need to know if the old line is dirty and set the dirty bit for the new value.  Perhaps replace sram with flops.
- * L2 cache dir: Probably don't care about read value when a write occurs (the latter occurs on a cache miss).
- * sync_fifo: I don't think simultaneous read/write can occur in the same cycle because full_o is registered.
 - Fault on invalid instructions?
   * getfield or shuffle with scalar operand
   * Invalid branch type
