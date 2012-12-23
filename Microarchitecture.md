@@ -180,12 +180,11 @@ together).
 
 ![Waveform](l2req-waveform.png)
 
-In the diagram, you can see request packet a presented on the bus, but l2req&#95;ready is not asserted.  The
-requestor continues to transmit the packet until the ready signal goes high.  When the ready
-signal is asserted, the packet is considered sent (each station will assume the packet has been sent when (l2req&#95;ready &amp;&amp; l2req&#95;valid) is true).  At this point, having nothing
-more to send, the requestor deasserts the valid line.  At some point later, it reasserts
-the valid line to send request b.  In this case, ready is already high, so the
-packet is accepted immediately. It is then free to send packet c in the subsequent cycle. 
+* In cycle 2, a request packet a presented on the bus and l2req&#95;valid is asserted, but l2req&#95;ready is not, so the transfer has not occurred.
+* The requestor continues to transmit the packet until the ready signal goes high in cycle 4.  On the next clock edge, the packet is transferred (each station will assume the packet has been sent when (l2req&#95;ready &amp;&amp; l2req&#95;valid) is true).  
+* In cycle 5, having nothing more to send, the requestor deasserts the valid line.  
+* In cycle 6, the requestor reasserts the valid line to send request b.  In this case, ready is already high, so the packet is transferred on the next clock edge
+* In cycle 7, it sends packet c, immediately after the previous cycle. 
 
 You can then see the responses on the l2rsp interface, which are qualified with l2rsp&#95;valid. Each takes a single cycle. Note that the responses can come in any order, as can be seen with transactions c and b.
 
