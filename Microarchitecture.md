@@ -12,6 +12,8 @@ Each strand logically looks like a separate processor to software. Code can find
 
 <center>![Pipeline Diagram](instruction-fetch.png)</center>
 
+This stage tracks instruction cache misses on a per strand basis.  When a miss occurs, it will set a flag to mark it waiting and will stop issuing its PC to the instruction cache.  When the miss is fulfilled, the instruction cache will assert a signal which will clear the waiting flag and allow the instruction fetch stage to continue fetching instructions for that strand.
+
 ### __Strand Select__
 Each cycle, this stage selects a strand to issue an instruction from (i.e. to send to the decode stage). The strand select stage uses a round robin algorithm to select the next strand. The strand ID is propagated down the pipeline with the instruction. 
 
@@ -140,6 +142,8 @@ The load miss queue stores missed L1 cache loads that are waiting to be filled b
 </table>
 
 When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on tag/line).  If there is a match, the appropriate bit in the strand mask are set to indicate multiple strands are waiting on the entry.  If there is not a hit, a new load miss queue entry is allocated.
+
+When a load miss is filled (specifically, when an acknowledgement is received from the L2 cache), the load miss queue will check with strands are waiting on that request and will issue a signal to the strand finite state machine to resume the strand.
 
 ### Store Buffer
 
