@@ -183,11 +183,13 @@ We number the lanes from 15-0.  Each bit in the mask register corresponds to the
 
 The following control registers are defined:
 
-| Index | Read/Write | Description |
-| ---- | ---- | ---- |
-| cr0 | r | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the strand ID (four per core). |
-| cr30 | rw | Strand enable.  There is one bit per strand on this core.  A one bit enables issuing instructions from a strand. |
-| cr31 | w | Halt.  In the simulator, a write of any value to this register will cause the current run to end. |
+| Index | Read/Write | Shared/Per-strand | Description |
+| ---- | ---- | ---- | ---- |
+| cr0 | r | strand | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the strand ID (four per core). |
+| cr1 | rw | shared | Exception Handler Address. When an exception occurs, the processor will jump to this address |
+| cr2 | r | strand | Fault PC.  When an exception occurs, this stores the PC of the instruction after that which generated the fault.  Note that this is stored on a per strand basis |
+| cr30 | rw | shared | Strand enable.  There is one bit per strand on this core.  A one bit enables issuing instructions from a strand. |
+| cr31 | w | shared | Halt.  In the simulator, a write of any value to this register will cause the current run to end. |
 
 ## Format D: Cache Control
 ### Assembly Forms
