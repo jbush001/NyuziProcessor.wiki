@@ -301,6 +301,7 @@ This is the interface for request from a core to the L2 cache. All items are out
 <table>
   <tr><th>Name<th>Size<th>Description
   <tr><td>Valid<td>1<td>There is a valid packet on this interface
+  <tr><td>Core<td>4<td>Core that is making this request
   <tr><td>Ready<td>1<td>Cache is ready to accept a request
   <tr><td>Unit<td>2<td>Unit ID of the requestor (ex. store buffer, data cache, etc.) (0-2)
   <tr><td>Strand<td>2<td>Strand ID of the requestor (0-3)
@@ -326,6 +327,7 @@ This is the interface for responses/requests from the L2 cache to a core.
 <table>
   <tr><th>Name<th>Size<th>Description
   <tr><td>Valid<td>1<td>There is valid data on this interface
+  <tr><td>Core<td>4<td>Core to which this response is directed
   <tr><td>Status<td>1<td>1 if successful.  Currently will return 0 for synchronized stores if the data has been updated.
   <tr><td>Unit<td>2<td>Unit ID of the original requestor (0-2)
   <tr><td>Strand<td>2<td>Strand ID of the original requestor (0-3)
