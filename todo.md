@@ -45,12 +45,12 @@
 - abs
 
 ### Other
-- Fault on invalid instructions?
+- Fault on invalid memory access
+- Fault on invalid instructions
   * getfield or shuffle with scalar operand
   * Invalid branch type
-- Fault on unaligned memory access
-- Interrupts/Traps
-  * Use rollback mechanism.  Allocate control registers to store a trap handler address and store the fault location and type.  These should be handled in the writeback stage when the offending instruction is retired to ensure they are "precise" (specifically that a prefetched instruction, instruction after a mispredicted branch, or instruction after a L1 cache miss don't incorrectly trigger a fault).
+- External interrupts
+- Inter-strand/CPU interrupts?
 - Make writes to cr31 suspend only the current strand.
 - Investigate changing mask register index field to hard code index 31 (normally PC) as all ones.  This would allow not having to encode mask usage in the instruction format and save on instruction bits.
  * B-opcodes extend immediate field when mask is not present.  Perhaps do this for scalar only?
