@@ -69,3 +69,7 @@ The output looks like this:
 The first column is the program counter address.
 The second column is the raw instruction
 The remainder shows the original source assembly.
+
+### Future Improvements
+
+These tests should be merged into the same framework that the randomizer uses, having the C reference model generate the appropriate expected register and memory values.
