@@ -14,7 +14,7 @@ The following features are currently tested and working:
 
 The processor runs a number of test programs, including directed and randomly generated verification tests, a set of microbenchmarks, and a 3d engine that can render a simple object:
 
-![rendered image](vsim.png)
+![rendered image](https://github.com/jbush001/VectorProc/wiki/vsim.png)
 
 ## Documentation 
 
