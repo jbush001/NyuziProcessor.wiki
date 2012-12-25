@@ -6,7 +6,7 @@
   * Use block RAM as system memory for bringup
   * Implement SDRAM controller (can reuse block from 'display' project, need to create an AXI interface)
   * Implement serial device for loading code into memory
-  * JTAG debug capabilities? 
+  * Debug interface?
 - Get SMP/cache coherence working in simulation (started in 'smp' branch).  Fairly close, need to implement update messages, l2rsp state machine.
 - More sophisticated runtime/3d engine
 - Better toolchain/SPMD style compiler
