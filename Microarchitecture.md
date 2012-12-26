@@ -139,8 +139,7 @@ The load miss queue stores missed L1 cache loads that are waiting to be filled b
   <tr><td>Queued<td>1<td>Set to one if this entry contains valid data
   <tr><td>Acked<td>1<td>Set to one if the L2 cache has acknowledged the request and we are waiting for a response
   <tr><td>Strand Mask<td>4<td>One bit per strand for strands that are waiting for this line
-  <tr><td>Tag<td>21<td>Tag (top address bits)
-  <tr><td>Set<td>5<td>Set index of line
+  <tr><td>Address<td>6<td>Tag + Set Index (top address bits)
   <tr><td>Way<td>2<td>Which way to store data in
 </table>
 
@@ -154,8 +153,7 @@ When a load miss is filled (specifically, when an acknowledgement is received fr
   <tr><th>Name<th>Size<th>Description
   <tr><td>Valid<td>1<td>Entry is in use
   <tr><td>Issued<td>1<td>Entry has been issued to L2 cache
-  <tr><td>Tag<td>21<td>Tag (top address bits)
-  <tr><td>Set<td>5<td>Set index of line
+  <tr><td>Address<td>6<td>Tag + Set Index (top address bits)
   <tr><td>Data<td>512<td>Data to be stored
   <tr><td>Mask<td>64<td>Which bytes are valid in store data.
 </table>
