@@ -14,6 +14,8 @@ Each strand logically looks like a separate processor to software. Code can find
 
 This stage tracks instruction cache misses on a per strand basis.  When a miss occurs, it will set a flag to mark it waiting and will stop issuing its PC to the instruction cache.  When the miss is fulfilled, the instruction cache will assert a signal which will clear the waiting flag and allow the instruction fetch stage to continue fetching instructions for that strand.
 
+The instruction fetch stage utilizes a simple static branch prediction scheme. Forward branches are predicted not taken and backward branches are predicted taken. When a branch is predicted taken, the instruction fetch stage will automatically begin fetching from the new address. A bit is set to indicate which way the branch was predicted, and it travels down the pipeline with the instruction. The execute stage will determine if the branch was actually taken (based on register values, which aren't known until then).
+
 ### __Strand Select__
 Each cycle, this stage selects a strand to issue an instruction from (i.e. to send to the decode stage). The strand select stage uses a round robin algorithm to select the next strand. The strand ID is propagated down the pipeline with the instruction. 
 
@@ -104,11 +106,12 @@ This will introduce a problem with cache homonyms if the same physical page fram
 
 ### L1 instruction/data caches
 
-The L1 instruction and data cache are similar in structure.
+There are separate L1 instruction and data caches, which are similar in structure.
 
   * 4-way set associative
   * virtually indexed/virtually tagged
   * Lockup free (non-blocking)
+  * Write-through (data)
 
 The L1 caches have one cycle of latency. The cache is non-blocking and supports hit-under-miss behavior.   Each cycle, an address is presented to four ways of tag RAM, and four banks of cache memory in parallel.  On the next cycle, the tags are compared to the latched address and a multiplexer selects the appropriate way if there is a cache hit. The L1 cache has a 64 byte wide interface and always returns the entire cache line to the pipeline. The writeback stage will align the data as necessary for a word load, or will copy the entire cache line into the destination vector register for a block load. 
 
@@ -137,7 +140,7 @@ The load miss queue stores missed L1 cache loads that are waiting to be filled b
   <tr><td>Acked<td>1<td>Set to one if the L2 cache has acknowledged the request and we are waiting for a response
   <tr><td>Strand Mask<td>4<td>One bit per strand for strands that are waiting for this line
   <tr><td>Tag<td>21<td>Tag (top address bits)
-  <tr><td>Line<td>5<td>Index of line
+  <tr><td>Set<td>5<td>Set index of line
   <tr><td>Way<td>2<td>Which way to store data in
 </table>
 
@@ -152,7 +155,7 @@ When a load miss is filled (specifically, when an acknowledgement is received fr
   <tr><td>Valid<td>1<td>Entry is in use
   <tr><td>Issued<td>1<td>Entry has been issued to L2 cache
   <tr><td>Tag<td>21<td>Tag (top address bits)
-  <tr><td>Line<td>5<td>Index of line
+  <tr><td>Set<td>5<td>Set index of line
   <tr><td>Data<td>512<td>Data to be stored
   <tr><td>Mask<td>64<td>Which bytes are valid in store data.
 </table>
@@ -166,6 +169,11 @@ The processor uses a relaxed consistency model. Because the pipelines are in ord
 Any pending writes in the store buffer will be visible to the thread that issued them (there is bypass logic from the store buffer).  However, other strands running on the same core will not see the value until the L2 cache acknowledges it.  
 
 ### L2 Cache
+
+  * 4-way set associative
+  * virtually indexed/virtually tagged
+  * Lockup free (non-blocking)
+  * Write-back
 
 #### Basic Operation
 
@@ -337,7 +345,8 @@ This is the interface for responses/requests from the L2 cache to a core.
       <li>01 - Store Ack
       <li>10 - Write Invalidate
     </ul>
-  <tr><td>Update<td>1<td>True if a store ack should update the L1 cache line (store RAW)
+  <tr><td>Update<td>1<td>True if a store ack should update the L1 cache line
   <tr><td>Way<td>2<td>Way that data should be stored in
+  <tr><td>Address<td>26<td>Address of data to access (tag + set)
   <tr><td>Data<td>512<td>Return data 
 </table>
