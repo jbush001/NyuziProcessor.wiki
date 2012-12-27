@@ -43,7 +43,6 @@
 - abs
 
 ### Other
-- Fault on invalid memory access
 - Fault on invalid instructions
   * getfield or shuffle with scalar operand
   * Invalid branch type
