@@ -25,11 +25,10 @@
 
 ## Microarchitecture/Verilog
 ### Caches
- * Implement dinvalidate instruction
- * Implement iinvalidate instruction - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.  In instruction invalidate will also take two cycles to complete (in the L1 cache): one to find if the line is resident and another to remove it.
- * Implement dpreload - Should presumably be similar to a normal data cache miss.
+ * Implement iinvalidate instruction - The L2 cache does not currently track which lines are in the instruction cache (only the data cache), so it cannot currently invalidate lines directly.
+ * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
  * Implement uncached stores/loads - Use a separate data path, since it is very different from the cached path. Need to determine if this should use split transactions or single cycle only.
- * dflush should also invalidate line
+ * dflush should also invalidate line (?)
 
 ### L2 cache
  * Implement write update supported (for SMP).  This could either:
