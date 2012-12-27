@@ -324,7 +324,11 @@ This is the interface for responses/requests from the L2 cache to a core.
       <li>01 - Store Ack
       <li>10 - Write Invalidate
     </ul>
-  <tr><td>Update<td>1<td>True if a store ack should update the L1 cache line
+  <tr><td>Update<td>1<td>
+   <ul>
+     <li>For stores, true if the L1 cache line should be updated
+     <li>For dinvalidates, true if the L1 tag should be updated
+   </ul>
   <tr><td>Way<td>2<td>Way that data should be stored in
   <tr><td>Address<td>26<td>Address of data to access (tag + set)
   <tr><td>Data<td>512<td>Return data 
