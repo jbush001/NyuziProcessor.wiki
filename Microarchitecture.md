@@ -132,33 +132,9 @@ Like the L1 and L2 cache interfaces, the store buffer is 64 bytes wide.  The mem
 
 If there is a data cache read miss or a write occurs to a full store buffer, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  
 
-#### Load Miss Queue
-The load miss queue stores missed L1 cache loads that are waiting to be filled by the L2 cache.  Each entry has the following fields:
-<table>
-  <tr><th>Name<th>Size<th>Description
-  <tr><td>Queued<td>1<td>Set to one if this entry contains valid data
-  <tr><td>Acked<td>1<td>Set to one if the L2 cache has acknowledged the request and we are waiting for a response
-  <tr><td>Strand Mask<td>4<td>One bit per strand for strands that are waiting for this line
-  <tr><td>Address<td>6<td>Tag + Set Index (top address bits)
-  <tr><td>Way<td>2<td>Which way to store data in
-</table>
-
 When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on tag/line).  If there is a match, the appropriate bit in the strand mask are set to indicate multiple strands are waiting on the entry.  If there is not a hit, a new load miss queue entry is allocated.
 
-When a load miss is filled (specifically, when an acknowledgement is received from the L2 cache), the load miss queue will check with strands are waiting on that request and will issue a signal to the strand finite state machine to resume the strand.
-
-### Store Buffer
-
-<table>
-  <tr><th>Name<th>Size<th>Description
-  <tr><td>Valid<td>1<td>Entry is in use
-  <tr><td>Issued<td>1<td>Entry has been issued to L2 cache
-  <tr><td>Address<td>6<td>Tag + Set Index (top address bits)
-  <tr><td>Data<td>512<td>Data to be stored
-  <tr><td>Mask<td>64<td>Which bytes are valid in store data.
-</table>
-
-For simplicity, this does not do write combining now.
+When a load miss is filled (specifically, when an acknowledgement is received from the L2 cache), the load miss queue will check with strands are waiting on that request and will issue a signal to the strand finite state machine to resume the strand(s).
 
 ### Memory consistency model
 
@@ -219,13 +195,13 @@ requests from the l2req interfacce (but still may process restarted requests).
 <li><b>Tag</b><ul>
 <li>If this is a restarted command, updates tag memory and valid bits.
 <li>If this is not a restarted command, queries tag memory and valid bits to determine if the requested data is currently present in the cache.  This stage also queries the set LRU.
+<li>On a store, check if any L1 lines map the data and need to be updated.
 <li>Fetch dirty bits
 </ul>
 <li><b>Directory</b><ul>
 <li>If this is a cache hit, update L2 cache directory to reflect line that will be pushed to L1 cache.
-<li>On a store, check if any L1 lines map the data and need to be updated.
 <li>Generate signals to update dirty bits as necessary (clear if this is a fill, set if this is a store)
-<li><i>The Directory was made a separate stage when the L2 cache was inclusive, since we needed to find the appropriate L2 line to locate the directory entry.  Now that the L2 cache is NINE, this could probably be merged with the tag stage.</i>
+<li><i>This stage could be merged with the read stage potentially, since it currently only validates results from the tag stage.</i>
 </ul>
 <li><b>Read</b><ul>
 <li>Handle synchronized loads/stores
