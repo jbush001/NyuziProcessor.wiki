@@ -27,7 +27,6 @@
 ### Caches
  * dflush/dinvalidate don't currently wait for the operation to complete. A stbar is required to do that.  Should make them wait.  The challenge is that rollbacks from the store buffer currently always restart at the current instruction, so making these block will result in an infinite loop.  Need additional signals to indicate which address to roll back to.
  * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
- * Implement uncached stores/loads - Use a separate data path, since it is very different from the cached path. Need to determine if this should use split transactions or single cycle only.
 
 ### L2 cache
  * Implement write update supported (for SMP).  This could either:
