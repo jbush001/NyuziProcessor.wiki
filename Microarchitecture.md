@@ -86,6 +86,8 @@ The solution that was chosen was to have the strand select stage detect one of t
 
 The implication of this is that these operations will always take exactly 16 cycles, even if some of the lanes are masked out or if multiple values reside on the same cache line. So, a potential optimization is missed. It is expected that this will be relatively rare, and that performance critical inner loops will use block transfers, but empirical data will be necessary to determine if this is a valid assumption.
 
+The memory access stage will detect memory mapped device IO, which are normal scalar load/stores to the address range 0xffff0000-0xffffffff.  These will be transferred on a separate IO bus.  This interface does not support split transactions or rollbacks, so operations must complete in a single cycle.
+
 ### __Writeback__
 
 Generates control signals to write values back to the register file. It also handles aligning load results from the data cache, which will arrive at this stage.  If the destination is a scalar register, the lowest lane of the result is used as the writeback value.
