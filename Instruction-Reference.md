@@ -162,7 +162,7 @@ There are three types of vector accesses:
 
 We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane (with the LSB of the mask being lane 0).  Strided and block memory references access the register starting at lane 15 to lane 0.
 
-Memory accesses in the address range 0xffff0000 to 0xffffffff will perform memory mapped device IO. These must be 32-bit scalar loads, or an exception will be raised.
+Memory accesses in the address range 0xffff0000 to 0xffffffff will perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception will be raised.
 
 | value | Scalar/Vector | Masked | Invert Mask | Size | Description |
 | ---- | ---- | ---- | ---- | ---- | ---- |
