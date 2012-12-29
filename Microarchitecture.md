@@ -194,7 +194,7 @@ The L2 cache is pipelined and has six stages:
 <li><b>Arbitrate</b><br>
 Selects which packet to send to the next L2 stage: either a request from the l2req interface or a restarted command from the system memory interface.  If the system request queue is full, this will not accept new
 requests from the l2req interfacce (but still may process restarted requests).
-<li><b>Tag</b>
+<li><b>Tag</b><br>
 All of the cache metadata is stored in SRAMs in this stage.  Each has one cycle of latency, so this stage issues requests to them and the next stage will interpret the responses.  The following information is stored here:
 <ul>
  <li>LRU information for each of the L2 cache sets.
@@ -202,14 +202,14 @@ All of the cache metadata is stored in SRAMs in this stage.  Each has one cycle 
  <li>Dirty bits for each of the L2 cache lines.
  <li>Directories for each of the L1 data caches (which mirror tag information in the latter).
 </ul>
-<li><b>Directory</b><ul>
+<li><b>Directory</b><br>
 Currently a bit mis-named. This interprets responses from the tag stage and sets signals that update those:
-<ul>
- <li>If this is a cache hit, update directory to reflect line that will be pushed to L1 cache.
- <li>Update dirty bits as necessary (clear if this is a fill or flush, set if this is a store)
- <li>If this is a restarted request, update L2 valid and tag bits
- <li>Update LRU
-</ul>
+ <ul>
+  <li>If this is a cache hit, update directory to reflect line that will be pushed to L1 cache.
+  <li>Update dirty bits as necessary (clear if this is a fill or flush, set if this is a store)
+  <li>If this is a restarted request, update L2 valid and tag bits
+  <li>Update LRU
+ </ul>
 <li><b>Read</b><ul>
 <li>Handle synchronized loads/stores
 <li>Cache hit: read data from L2 cache line
