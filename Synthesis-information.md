@@ -1,6 +1,6 @@
 _The current design has not been proven to work on an FPGA yet, but it does successfully synthesize. These figures give some rough information_.
 
-Here is the output of synthesizing the design in Quartus for the Cyclone IV FPGA family, as of commit b1fd6cfc8aca2d6881.
+Here is the output of synthesizing the design in Quartus for the Cyclone IV FPGA family, as of commit b38705f8c6efb67.
 
 ### FPGA Resource Usage
 <table>
