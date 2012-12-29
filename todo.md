@@ -71,6 +71,7 @@
 - Making L1D cache have two stages (tag check then data) could improve things in a few ways:
  * Remove the large 512x4 mux that selects the hit way, decreasing gate count and delay in the writeback stage
  * Lower power usage because fewer data banks are accessed.
+- Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf
 
 ## Tools/Misc
 - Merge directed and randomized tests into a common framework that uses the C reference simulator to verify execution.
