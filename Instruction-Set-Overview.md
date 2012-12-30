@@ -5,11 +5,9 @@ The processor has two sets of registers.
 * 32 scalar registers, each which can hold either a single precision floating point value or a 32-bit two's complement signed integer. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
 * 32 vector registers, each holding 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 
-The system does not track what type of value is in the register.  Rather, instructions implicitly denote operand types.
+The hardware does not track what type of value is in the register.  Rather, instructions implicitly denote operand types. This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
-This processor has a unified pipeline. Vector and scalar operations use the same datapath, with 16 independent scalar lanes.  When a vector operand is processed, its values are split to each lane.  Scalar operands are duplicated across all pipelines.  When there is a scalar result, the value from the lowest pipeline is used. This architecture allows combining scalar and vector operands.
-
-This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
+The architecture allows mixing vector and scalar operands for many instruction types. When they are mixed, the scalar operand is duplicated to all lanes.
 
 # Assembly syntax
 
