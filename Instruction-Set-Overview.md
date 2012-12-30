@@ -63,12 +63,12 @@ Standard arithmetic operations have a destination and one or two source operatio
 
     s1 = s2 + s3
 
-It is possible to perform operations on two vectors.  The operation will be applied independently to each of the 16 lanes of the registers. The vector and scalar versions of an instruction use the same instruction format and most of the same decoding logic, and so most operations are available for both operand types.  Because of this reuse, a vector operation may also use a scalar for the second operand:
+It is possible to perform operations on two vectors.  The operation will be applied independently to each of the 16 lanes of the registers. A vector operation may also use a scalar for the second operand:
   
     v1 = v2 + v3
     v4 = v5 + s2
 
-In this case, the scalar value will be duplicated across all 16 lanes as if it were a vector register.  This avoids requiring a separate instruction to broadcast scalar registers to vectors and also doesn't require allocating another vector register to hold the intermediate result.
+In this case, the scalar value will be duplicated across all 16 elements as if it were a vector register.  This avoids requiring a separate instruction to broadcast scalar registers to vectors and also doesn't require allocating another vector register to hold the intermediate result.
 
 Some operations use a functional syntax, for example:
   
@@ -198,7 +198,7 @@ These work similar to arithmetic instructions above.
 
 ### Atomic operations
 
-The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the address is tracked in a special internal register.  If another core or strand writes to that address, that register will be invalidated.  When a synchronized store is performed, it checks that the cache line has not been modified since the load occurred.  If it has been modified, synchronized store will not perform the store and will write 0 into the 'source' register field.  Otherwise, it will store to the cache and store a 1 into the source register.  The synchronized load instruction looks like this:
+The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the processor will record the address of the load. When a synchronized store is performed, it checks that the cache line has not been written to by any other strands since the load instruction.  If it has been modified, synchronized store will not perform the store and will put 0 in the 'source' register.  Otherwise, it will store to the cache and put a 1 into the source register.  The synchronized load instruction looks like this:
 
     s0 = mem_sync[s1 + imm] 
 
