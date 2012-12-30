@@ -303,9 +303,10 @@ This is the interface for request from a core to the L2 cache. All items are out
       <li>000 - Load
       <li>001 - Store
       <li>010 - Flush
-      <li>011 - Invalidate
+      <li>011 - Invalidate Data Cache
       <li>100 - Load synchronized
       <li>101 - Store synchronized
+      <li>110 - Invalidate Instruction Cache
     </ul>
   <tr><td>Way<td>2<td>Way that data should be stored in (valid only for load)
   <tr><td>Address<td>26<td>Address of data to access (tag + set)
@@ -328,7 +329,8 @@ This is the interface for responses/requests from the L2 cache to a core.
     <ul>
       <li>00 - Load Ack
       <li>01 - Store Ack
-      <li>10 - Write Invalidate
+      <li>10 - Invalidate Data Cache Ack
+      <li>11 - Invalidate Instruction Cache Ack
     </ul>
   <tr><td>Update<td>1<td>
    <ul>
