@@ -7,8 +7,6 @@ The processor has two sets of registers.
 
 The hardware does not track what type of value is in the register.  Rather, instructions implicitly denote operand types. This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
-The architecture allows mixing vector and scalar operands for many instruction types. When they are mixed, the scalar operand is duplicated to all lanes.
-
 # Assembly syntax
 
 The assembler (and the examples below) use an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the traditional mnemonic/operand forms and are mostly used just to enhance readability.  For example:
@@ -79,7 +77,7 @@ An immediate value may be used as the second operand for integer operations:
     s1 = s2 + 27
     v1 = v2 + 13
 
-Like many other vector architectures, it is possible to use a mask register to control which lanes of a vector operation will receive results.  This is specified using curly bracket syntax:
+Like many other vector architectures, it is possible to use a mask register to control which lanes of a vector operation will receive results. This is specified putting the mask register in curly brackets. Unlike most other vector architectures, which have a separate set of mask registers, we simply use normal scalar registers as mask sources.  Because of this, we don't need a separate set of operations to perform logical operations on mask registers or move them back and forth between normal scalar registers or memory.
 
     v1{s2} = v2 + v3
 
@@ -88,8 +86,6 @@ Each bit in the mask register corresponds to one lane in the vector register.  A
 For example:
 
 ![Instruction Ref](predication.png)
-
-Unlike most other vector architectures, which have a separate set of mask registers, we simply use normal scalar registers as mask sources.  Because of this, we don't need a separate set of operations to perform logical operations on mask registers or move them back and forth between normal scalar registers or memory.
 
 It is also possible to invert the mask before evaluating it by using the '~' character:
 
@@ -120,17 +116,17 @@ We run both clauses of the if construct, using masks to selectively apply the re
 
 ## Memory access
 
-Memory accesses are denoted with array notation:
+Memory accesses are denoted with array notation, using the keyword 'mem' with a type suffix. This example will store a 32-bit value from register s2 into the address pointed to by s1:
 
    mem_l[s1] = s2
 
-This will store the value in register s2 to the address pointed to by s1.  the letter after the underscore specifies a width:
+The suffix after the underscore specifies a width:
 
    * l - long (32 bits)
    * s - short (16 bits)  
    * b - byte (8 bits)
 
-Loads may be performed similarly:
+Loads may be performed similarly, by putting the memory address on the right side of the expression:
   
     s3 = mem_b[s2]
 
@@ -152,7 +148,7 @@ The assembler will compute the relative offset from the instruction and the labe
 
     s5 = mem_l[pc + <offset>]
 
-It is also possible to load the effective address into a label into a register as follows:
+Note that it is also possible to load the effective address into a label into a register as follows:
 
     s5 = &mylabel
 
