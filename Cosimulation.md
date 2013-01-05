@@ -1,6 +1,6 @@
-# Cosimulator
+# Cosimulation
 
-The cosimulator is a test for validating the RTL design in simulation.  It works by executing a program in both the Verilog simulator and the C based emulator in lock-step and checking that each register writeback and L1 cache store matches. Additionally, there are a number of internal assertions in the Verilog model. There is also a script that generates random instruction sequences
+The cosimulation test for validates the RTL design in simulation.  It works by executing a program in both the Verilog simulator and the C based emulator in lock-step and checking that each register writeback and L1 cache store matches. Additionally, there are a number of internal assertions in the Verilog model. There is also a script that generates random instruction sequences
 
 Randomized testing is fairly common in processor verification.  Here are a few papers that discuss methodologies used for some commercial processors:
 
