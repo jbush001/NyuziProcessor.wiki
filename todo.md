@@ -74,7 +74,7 @@
 - Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf Existing benchmarks are almost entirely cache resident, would need new ones to measure this.
 
 ## Tools/Misc
-- Merge directed and randomized tests into a common framework that uses the C reference simulator to verify execution using a co-simulation environment (instead of post-processing the register transfers with a Python script).
+- Merge directed tests into co-simulator.
 - Simulate memory latency in axi_sram, including page miss/hit.
 - Improved/more sophisticated benchmarks.
 - Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc)
