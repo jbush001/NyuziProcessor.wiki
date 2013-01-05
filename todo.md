@@ -90,3 +90,4 @@
 - Better floating point conformance tests
 - Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do not).  
 - Self checking tests
+- To properly simulate interleaved memory accesses, need to emulate store buffer C simulator and have cosimulator events for L2 stores and loads.
