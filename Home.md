@@ -25,7 +25,7 @@ The processor runs a number of test programs, including directed and randomly ge
 ## Verification Tools
 
 * [[Directed Test Harness]]
-* [[Randomizer]]
+* [[Cosimulator]]
 
 ## Performance Analysis
 
