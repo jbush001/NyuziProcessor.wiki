@@ -1,6 +1,7 @@
 _The current design has not been proven to work on an FPGA yet, but it does successfully synthesize. These figures give some rough information_.
 
-Here is the output of synthesizing the design in Quartus for the Cyclone IV FPGA family, as of commit b38705f8c6efb67.
+## Cyclone IV
+commit b38705f8c6efb67.
 
 ### FPGA Resource Usage
 <table>
@@ -38,3 +39,14 @@ Here is the output of synthesizing the design in Quartus for the Cyclone IV FPGA
 ### Critical Path
 
 core:core|pipeline:pipeline|memory_access_stage:memory_access_stage|ma_writeback_reg to core:core|pipeline:pipeline|execute_stage:execute_stage|ex_result
+
+## Virtex-5
+
+<table>
+ <tr><td>Number of Slice Registers<td>26848
+ <tr><td>Number of Slice LUTs<td>108766
+ <tr><td>Number of fully used LUT-FF pairs<td>18654
+ <tr><td>Number of Block RAM/FIFO<td>17
+ <tr><td>Number of BUFG/BUFGCTRLs<td>3
+ <tr><td><td>
+</table>
