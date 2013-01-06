@@ -42,6 +42,8 @@ core:core|pipeline:pipeline|memory_access_stage:memory_access_stage|ma_writeback
 
 ## Virtex-5
 
+As of commit 153d4b05df566ae8d75
+
 <table>
  <tr><td>Number of Slice Registers<td>26848
  <tr><td>Number of Slice LUTs<td>108766
