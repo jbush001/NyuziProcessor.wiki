@@ -48,5 +48,4 @@ core:core|pipeline:pipeline|memory_access_stage:memory_access_stage|ma_writeback
  <tr><td>Number of fully used LUT-FF pairs<td>18654
  <tr><td>Number of Block RAM/FIFO<td>17
  <tr><td>Number of BUFG/BUFGCTRLs<td>3
- <tr><td><td>
 </table>
