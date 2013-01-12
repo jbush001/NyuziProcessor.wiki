@@ -51,6 +51,8 @@
 - Make writes to cr31 suspend only the current strand (could be useful for verification tests)
 - Investigate changing mask register index field to hard code index 31 (normally PC) as all ones.  This would allow not having to encode mask usage in the instruction format and save on instruction bits.
  * B-opcodes extend immediate field when mask is not present.  Perhaps do this for scalar only?
+- Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out.
+- There's no need to convert significands to 2s complement to add them.  The swap operation will already have put the larger value into the first operand slot, so the second one can be added if necessary.
 
 ### Performance optimizations
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address)
