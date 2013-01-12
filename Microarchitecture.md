@@ -30,7 +30,7 @@ The main point of having multiple strands is to keep the pipeline utilized in a 
  - RAW dependencies for floating point instructions. Floating point instructions have four cycles of latency. If the result is referenced immediately after, it will not be available. The strand scheduler will mark these instruction unable to run for that number of cycles and will fetch other strands.
  - RAW dependencies for load instructions. Load instructions have two cycles of latency because the result will not be available until after the memory access stage.
 
-Note that the system doesn't explictly detect RAW dependencies by looking at operands, but instead always inserts an appropriate number of clocks of delay after an instruction that could have a RAW dependency. This simplifies the strand select stage, but could potentially be a future optimization. 
+Note that the system doesn't explictly detect or track RAW dependencies, but instead always inserts an appropriate number of clocks of delay after an instruction that could have a RAW dependency. This simplifies the strand select stage, but will suspend a strand in some cases where could possibly continue.
 
 The strand select stage is also responsible for handling of strided and scatter/gather memory operations.  When one of these instructions is issued, the strand select stage will stop fetching new instructions for that strand, and will issue the same instruction 16 times (one for each lane).  It also generates extra signals that indicate which register lane the instruction is for.
 
@@ -46,7 +46,7 @@ Performs bypassing of results and selects the appropriate store value, mask, and
 
 The execute unit also houses the arithmetic pipelines. The processor uses a unified pipeline, so there isn't a separate scalar and vector computation unit. There are 16 pipelines that run in parallel, one for each vector lane. If a scalar operand is selected, it is duplicated to all of the lanes.
 
-Note that sequences of scalar instructions would by default use more power in this arrangement than if there were a dedicated scalar pipeline.  However, we do know which lanes are active from the mask register, so there is the possibility of doing some sort of clock gating based on those masks.
+Note that sequences of scalar instructions would by default use more power in this arrangement than if there were a dedicated scalar pipeline.  However, we could track which lanes are active by using the mask register that is passed down the pipeline, and this could be used as a clock enable for the used lanes.
 
 There are two paths through the execute stage. Simple instructions (integer addition, logical operations) run through a single stage ALU. More complex floating point instructions and integer multiply run through a 4 stage pipeline. At the end of these pipelines, a mux selects a result from one of the pipelines to send to the next stage. 
 
