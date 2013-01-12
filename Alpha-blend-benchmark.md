@@ -15,20 +15,21 @@ Here is a basic run of the test.
 $ ./runtest.sh 
 ...
 ***HALTED***
-ran for       16591 cycles
- instructions issued                12350
- instructions retired                10958
+ran for       16621 cycles
+ instructions issued                11985
+ instructions retired                10906
+ mispredicted branches                  319
 strand states:
- RAW conflict                 6898
- wait for dcache/store                29156
- wait for icache                 4204
-L1 icache hits                13769 misses                   13
-L1 dcache hits                  521 misses                  518
-L1 store count                  265
-L2 cache hits                  270 misses                  517
+ RAW conflict                 7769
+ wait for dcache/store                27971
+ wait for icache                 4170
+L1 icache hits                13688 misses                   16
+L1 dcache hits                  519 misses                  516
+L1 store count                  263
+L2 cache hits                  266 misses                  517
 </pre>
 
-The test image is 64x64 pixels, so we see that we can blend about one pixel every ~3.8 cycles. Given that the external memory interface is the size of a pixel (32 bits) and each blend must do two reads and a write, the theoretical best case performance is 3 cycles per pixel.
+The test image is 64x64 pixels, so we see that we can blend about one pixel every (16621 / 4096) = ~4.1 cycles. Given that the external memory interface is the size of a pixel (32 bits) and each blend must do two reads and a write, the theoretical best case performance is 3 cycles per pixel.
 
 ### Processor Pipeline Utilization
 
@@ -86,5 +87,4 @@ There are a few obvious choices for optimization in this example:
 
 ### Memory bus utilization
 
-There are 4096 pixels in the source and destination bitmaps. For each pixel, we must fetch one pixel each from the source and destination and write the result back to the destination.  In the best case, this is 12288 cycles.  The memory bus is capable of transferring one pixel per cycle (32 bits wide).  This means we are utilizing about 78% of the theoretical memory bus bandwidth.
-
+There are 4096 pixels in the source and destination bitmaps. For each pixel, we must fetch one pixel each from the source and destination and write the result back to the destination. The memory bus is capable of transferring one pixel per cycle (32 bits wide). This requires 12288 bus cycles. This means we are utilizing about (12288/16621) = 74% of the theoretical memory bus bandwidth .
