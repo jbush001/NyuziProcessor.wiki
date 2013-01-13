@@ -186,7 +186,7 @@ The L2 cache uses a directory based coherence protocol.  Since the L1 data cache
 it never has dirty lines.  All that is necessary is to update all copies of a line in L1 caches when 
 a write is made by a core.
 
-The L2 directory is essentially a copy of the tags from all of the L1 data caches. The instruction cache does not participate in coherency and will need to be manually synchronized using invalidate instructions (_need to rethink this_).
+The L2 directory is essentially a copy of the tags from all of the L1 data caches. The instruction cache does not participate in coherency and will need to be manually synchronized using invalidate instructions if code is updated.
 
 The L2 cache is non-inclusive/non-exclusive (NINE).  This means lines in the L1 cache may or may not have corresponding lines in the L2 cache (and vice versa).  When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that also contain the line that is being written to, it will issue a command to update them.
 
