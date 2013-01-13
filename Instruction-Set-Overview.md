@@ -2,10 +2,12 @@
 
 The processor has two sets of registers. 
 
-* 32 scalar registers, each which can hold either a single precision floating point value or a 32-bit two's complement signed integer. Register 31 is a special register that represents the current program counter.  This can be used to do PC relative addressing similar to ARM, and will cause a branch when used as a destination (which allows complex operations like jumping to an offset stored in a table). Register 30 is used to store the return address from a function call.
+* 32 scalar registers, each which can hold either a single precision floating point value or a 32-bit two's complement signed integer. 
+- Register 31 is the program counter. It can be used for PC relative addresing and will cause a branch when used as a destination.
+- Register 30 is used to store the return address from a function call.
 * 32 vector registers, each holding 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 
-The hardware does not track what type of value is in the register.  Rather, instructions implicitly denote operand types. This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
+The hardware does not track whether a register contains a floating point or integer.  Rather, instructions implicitly denote operand types. This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
 # Assembly syntax
 
@@ -14,13 +16,13 @@ The assembler (and the examples below) use an algebraic syntax, similar to that 
 s0 = s1 + s2
 </pre>  
 
-Register names consist of a width specifier, a type specifier, and an index.  The width can be 's' for scalar or 'v' for vector.  
-
-The type specifier can be 'i' for signed integer, 'u' for unsigned integer and 'f' for floating point.  The type specifier just tells the assembler which instruction to use in certain cases and do not refer to a separate register.  For example, f12 and i12 are the same register, but an operation that uses f12
-as an operand will treat it as floating point, where an one that use i12 will
-treat it as an integer.  Likewise, using the 'u' flag will inhibit sign extension for instructions that would normally do that.
+Register names consist of one or more type characters and an index.  Type characters can include:
+- Data type: 'i' for signed integer, 'u' for unsigned integer, 'f' for floating point
+- Register type: 'v' for vector, 's' for scalar.
 
 's' and 'i' are implicitly assumed if not specified, but you must have at least one specifier in front of the index.
+
+Note that the data type specifier just tells the assembler which instruction to use in certain cases and does not refer to a separate register.  For example, f12 and i12 are the same register, but an operation that uses f12 as an operand will treat it as floating point, where an one that use i12 will treat it as an integer.  Likewise, using the 'u' flag will inhibit sign extension for instructions that would normally do that.
 
 Labels can be defined by using an identifier with a colon on the end. A label is basically an alias to the program counter at that location in the source and can be used as branch target or data address.  For example:
 
@@ -34,7 +36,7 @@ The assembler directives .enterscope and .exitscope allow creating a private sym
 
 Comments begin with ; character
 
-Constants can be defined by assigning directly to an unused symbol:
+Constants can be defined by assigning a constant expression to them:
 
     NUM_ITERATIONS = 12 
     DATA_SIZE = NUM_ITERATIONS * 15 + 1
@@ -66,7 +68,7 @@ It is possible to perform operations on two vectors.  The operation will be appl
     v1 = v2 + v3
     v4 = v5 + s2
 
-In this case, the scalar value will be duplicated across all 16 elements as if it were a vector register.  This avoids requiring a separate instruction to broadcast scalar registers to vectors and also doesn't require allocating another vector register to hold the intermediate result.
+In this case, the scalar value will be duplicated across all 16 elements. This avoids requiring a separate instruction to broadcast scalar registers to vectors and also doesn't require allocating another vector register to hold the intermediate result.
 
 Some operations use a functional syntax, for example:
   
@@ -77,7 +79,7 @@ An immediate value may be used as the second operand for integer operations:
     s1 = s2 + 27
     v1 = v2 + 13
 
-Like many other vector architectures, it is possible to use a mask register to control which lanes of a vector operation will receive results. This is specified putting the mask register in curly brackets. Unlike most other vector architectures, which have a separate set of mask registers, we simply use normal scalar registers as mask sources.  Because of this, we don't need a separate set of operations to perform logical operations on mask registers or move them back and forth between normal scalar registers or memory.
+Like many other vector architectures, it is possible to use a mask register to control which lanes of a vector operation will be updated by the operation. This is done by specifying a mask register in curly brackets. Unlike most other vector architectures, which have a separate set of mask registers, we simply use normal scalar registers as mask sources, which eliminates the need for a separate set of instructions to deal with the mask registers.
 
     v1{s2} = v2 + v3
 
@@ -225,13 +227,7 @@ Control registers have special, system specific functions like getting the curre
 
 ## Control Flow
 
-Moving any value to the program counter will cause a branch to that address.  However, there is also an explicit branch instruction for the following reasons:
-
-  * It has a larger range than immediate operations
-  * It allows conditional branch types (since the processor does not support predication for scalar operations).  
-  * It allows operations like branching if the low 16 bits are set.
-
-As noted earlier, there is no condition codes register, so we use a source scalar register to determine behavior:
+Moving any value to the program counter will cause a branch to that address. As noted earlier, there is no condition codes register, so we use a source scalar register to determine behavior:
 
  * goto dest- an unconditional branch using a PC relative address
  * if reg goto dest - Branch if a register is non-zero
