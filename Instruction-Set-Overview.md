@@ -2,12 +2,18 @@
 
 The processor has two sets of registers. 
 
-* 32 scalar registers, each which can hold either a single precision floating point value or a 32-bit two's complement signed integer. 
-- Register 31 is the program counter. It can be used for PC relative addresing and will cause a branch when used as a destination.
-- Register 30 is used to store the return address from a function call.
-* 32 vector registers, each holding 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
+<ul>
+  <li>32 scalar registers, each which can hold either a single precision floating point value or a 32-bit two's complement signed integer. 
+  <ul>
+    <li>Register 30 is used to store the return address from a function call.
+    <li>Register 31 is the program counter. It can be used for PC relative addresing and will cause a branch when used as a destination.
+  </ul>
+  <li>32 vector registers, each holding 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
+</ul>
 
-The hardware does not track whether a register contains a floating point or integer.  Rather, instructions implicitly denote operand types. This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
+The hardware does not track whether a register contains a floating point or integer value.  Rather, instructions implicitly denote operand types. 
+
+This processor is a load-store (aka RISC) architecture, meaning arithmetic operations can only take place on register values, and a separate set of instructions is used to transfer values between memory and registers.
 
 # Assembly syntax
 
