@@ -33,3 +33,5 @@ We want to avoid accessing invalid memory addresses, which would occur if we use
 The test generator will choose random offsets for the memory access instructions, which allows hitting different cache lines in that region and generates a good mix of L1/L2 cache misses and hits. The alignment of these 5 regions is chosen to be the L2 cache size so that aliasing of the lines occurs.  This allows verifying L2 cache writebacks.
 
 It should also be noted that there is code in the Verilog testbench to automatically copy all dirty L2 cache lines back to memory so it can be compared, as the randomly generated test program will not explicitly flush them. The C model does not emulate the caches.
+
+_Currently, the test does not support a processor reading from addresses that another is writing to.  The simulator does not model the behavior of the store buffer, so we can't simulate this is a cycle accurate manner yet._
