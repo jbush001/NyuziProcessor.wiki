@@ -3,6 +3,10 @@ The 3D engine is located in firmware/3d-engine/. It uses a very simple design. T
 * The rasterization stage computes the coverage of each triangle and creates jobs to fill the pixels.  It does this by recursively subdividing the scene into 4x4 grids and creating many smaller jobs with coverage masks (more information about the general algorithm is available here).
 * The fill stage write the pixel values into the framebuffer.  This is where more complex pixel shading normally would be performed, but in this case the "shader" just selects a flat color value.
 
+The result is the following:
+
+![Output](3d-engine-output.png)
+
 As it turns out, the performance of this implementation is not great.  It takes about 82,000 machine cycles to complete rendering the object. I profiled rendering a simple cube into a 64x64 framebuffer in Verilog simulation by logging program counters of issued instructions and tabulating results by function with a script. 
 
 ![Profile Graph](3d-engine-profile.png)
