@@ -1,6 +1,11 @@
-I profiled the 3d engine (firmware/3d-engine) running in Verilog simulation by logging program counters of issued instructions and tabulating results by function with a script. 
+The 3D engine is located in firmware/3d-engine/. It uses a very simple design. The four hardware strands pull jobs out of a single, shared work queue and execute them to completion. Each job may in turn enqueue jobs for downstream stages with the results of its processing.  In this program, there are only a few types of jobs:
+* A single job at the beginning transforms the vertices and batches them into triangles, creating a new job for each one.
+* The rasterization stage computes the coverage of each triangle and creates jobs to fill the pixels.  It does this by recursively subdividing the scene into 4x4 grids and creating many smaller jobs with coverage masks (more information about the general algorithm is available here).
+* The fill stage write the pixel values into the framebuffer.  This is where more complex pixel shading normally would be performed, but in this case the "shader" just selects a flat color value.
 
-![Pipeline Diagram](3d-engine-profile.png)
+As it turns out, the performance of this implementation is not great.  It takes about 82,000 machine cycles to complete rendering the object. I profiled rendering a simple cube into a 64x64 framebuffer in Verilog simulation by logging program counters of issued instructions and tabulating results by function with a script. 
+
+![Profile Graph](3d-engine-profile.png)
 
 Almost a third of the time is spent just acquiring the spinlock.  If we add the other runtime functions (AllocJob, EnqueueJob, and StrandMain), over half the execution time is spent just in task management overhead. 
 
