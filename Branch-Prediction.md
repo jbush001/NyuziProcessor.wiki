@@ -1,0 +1,15 @@
+The current implementation supports two basic forms of branch prediction:
+ * Predict Never: Branches are never predicted taken (even unconditional branches). The next instruction is always prefetched from PC + 4.
+ * Static Prediction: Unconditional branches are predicted taken.  Conditional branches are predicted taken if they are backward, not taken if they are forward.  This is optimized for loops.
+ 
+The preprocessor define DISABLE_BRANCH_PREDICTION in instruction_fetch_stage.v will select 'Predict Never' if set, 'Static Prediction' if not set.
+
+The following is a run of the copy benchmark (benchmarks/copy), which copies 2k of data from one memory area to another, with various options:
+
+![branch prediction](branch-prediction-perf.png)
+
+Branch prediction makes a much smaller difference when multiple strands are in use.
+There are two reasons for this:
+ * There is a two cycle restart penalty for a mis-predicted branch. When there are multiple threads, another thread is usually ready to issue during the reload.
+ * Because a new thread is usually issued each cycle, there usually aren't instructions that need to be squashed in the multi-threaded case.
+ 
