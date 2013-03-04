@@ -8,6 +8,8 @@ The following is a run of the copy benchmark (benchmarks/copy), which copies 2k 
 
 ![branch prediction](branch-prediction-perf.png)
 
+_Note that the version with branch prediction takes slightly more cycles when multiple strands are enabled.  This is because the strands busy wait at the end of the copy, and the strands that finish first steal more cycles from the remaining strands that are doing actual work. For the most part, the total performance is about the same_
+
 Branch prediction makes a much smaller difference when multiple strands are in use.
 There are two reasons for this:
  * There is a two cycle restart penalty for a mis-predicted branch. When there are multiple threads, another thread is usually ready to issue during the reload.
