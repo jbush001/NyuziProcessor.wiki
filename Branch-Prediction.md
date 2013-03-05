@@ -17,7 +17,7 @@ There are two reasons for this:
 
 We can see that by looking at the number of squashed instructions in each scenario:
 
-![branch prediction](branch-prediction-perf.png)
+![branch prediction](branch-prediction-squash.png)
 
 These roughly line up with the performance.
 
