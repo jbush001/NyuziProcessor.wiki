@@ -14,3 +14,10 @@ Branch prediction makes a much smaller difference when multiple strands are in u
 There are two reasons for this:
  * There is a two cycle restart penalty for a mis-predicted branch. When there are multiple threads, another thread is usually ready to issue during the reload.
  * Because a new thread is usually issued each cycle, there usually aren't instructions that need to be squashed in the multi-threaded case.
+
+We can see that by looking at the number of squashed instructions in each scenario:
+
+![branch prediction](branch-prediction-perf.png)
+
+These roughly line up with the performance.
+
