@@ -2,13 +2,11 @@ The current implementation supports two basic forms of branch prediction:
  * Predict Never: Branches are never predicted taken (even unconditional branches). The next instruction is always prefetched from PC+4.
  * Static Prediction: Unconditional branches are predicted taken.  Conditional branches are predicted taken if they are backward, not taken if they are forward. This is optimized for loops. The next instruction is prefetched from the branch target if the branch is taken, from PC+4 if not.
 
-The preprocessor define DISABLE_BRANCH_PREDICTION in instruction_fetch_stage.v will select 'Predict Never' if set, otherwise static prediction by default.
+The preprocessor define DISABLE_BRANCH_PREDICTION in instruction_fetch_stage.v will select 'predict never' if set, otherwise static prediction is used.
 
 The following is a run of the copy benchmark (benchmarks/copy), which does a bytewise copy of 2k of data from one memory area to another. One variant copies the entire area with a single hardware thread (strand).  The second breaks the area into four equal sized chunks and uses one of the hardware strands for each. Using multiple threads will outperform a single thread because they help hardware memory latency (this is discussed in more depth in the analysis of [[Alpha Blend Benchmark]])
 
 ![branch prediction](branch-prediction-perf.png)
-
-_(Note that the version with branch prediction takes slightly longer when multiple strands are enabled.  This is because the strands busy wait at the end of the copy, and the strands that finish first steal more cycles from the remaining strands that are doing actual work. For the most part, the total performance is roughly equivalent)_
 
 Branch prediction doesn't make a large improvement when multiple strands are in use. There are two reasons for this:
  * There is a two cycle restart penalty for a mis-predicted branch. With a single strand, no instruction can be issued during this time and the execution units will be idle. When there are multiple threads, another thread is usually ready to issue during the reload.
