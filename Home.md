@@ -33,7 +33,6 @@ The processor runs a number of test programs, including directed and randomly ge
 * [[Dot Product Benchmark]]
 * [[Mandelbrot Benchmark]]
 * [[3D Rendering Performance]]
-* [[Branch Prediction]]
 
 ## Misc
 
