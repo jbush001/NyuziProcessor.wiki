@@ -23,10 +23,9 @@ It should be noted that the number of mispredicted branches are roughly the same
 Mispredicted Branches:
 <table>
  <tr><th><th>Predict Never<th>Static Prediction
- <tr><th>1 thread<td>2150<td>9
- <tr><th>4 threads<td>2048<td>1
+ <tr><th>1 thread<td>2048<td>1
+ <tr><th>4 threads<td>2155<td>9
 </table>
-
 
 The main loop contains six instructions:
 
