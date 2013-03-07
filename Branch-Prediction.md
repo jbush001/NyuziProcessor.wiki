@@ -19,5 +19,11 @@ We can see that by looking at the number of squashed instructions in each scenar
 
 ![branch prediction](branch-prediction-squash.png)
 
-These roughly line up with the performance.
+It should be noted that the number of mispredicted branches are roughly the same whether one or four threads are used, so the difference in performance is solely the cost of a mispredicted branch:
 
+Mispredicted Branches:
+<table>
+ <tr><th><th>Predict Never<th>Static Prediction
+ <tr><th>1 strand<td>2150<td>9
+ <tr><th>4 strands<td>2048<td>1
+</table>
