@@ -4,16 +4,15 @@ The current implementation supports two basic forms of branch prediction:
   
 The preprocessor define DISABLE_BRANCH_PREDICTION in instruction_fetch_stage.v will select 'Predict Never' if set, otherwise static prediction by default.
 
-The following is a run of the copy benchmark (benchmarks/copy), which copies 2k of data from one memory area to another, with various options:
+The following is a run of the copy benchmark (benchmarks/copy), which copies 2k of data from one memory area to another, with various options.  One version copies the entire area with a single hardware thread (strand).  The second breaks the area into four equal sized chunks and uses one of the hardware strands for each. Using multiple threads will outperform a single thread because they help hardware memory latency (the reason why is covered in the analysis of the alpha blend benchmark).
 
 ![branch prediction](branch-prediction-perf.png)
 
-_Note that the version with branch prediction takes slightly longer when multiple strands are enabled.  This is because the strands busy wait at the end of the copy, and the strands that finish first steal more cycles from the remaining strands that are doing actual work. For the most part, the total performance is roughly equivalent_
+_(Note that the version with branch prediction takes slightly longer when multiple strands are enabled.  This is because the strands busy wait at the end of the copy, and the strands that finish first steal more cycles from the remaining strands that are doing actual work. For the most part, the total performance is roughly equivalent)_
 
-Branch prediction makes a much smaller difference when multiple strands are in use.
-There are two reasons for this:
- * There is a two cycle restart penalty for a mis-predicted branch. When there are multiple threads, another thread is usually ready to issue during the reload.
- * Because a new thread is usually issued each cycle, there usually aren't instructions that need to be squashed in the multi-threaded case.
+Branch prediction doesn't make a large improvement when multiple strands are in use. There are two reasons for this:
+ * There is a two cycle restart penalty for a mis-predicted branch. With a single strand, no instruction can be issued during this time and the execution units will be idle. When there are multiple threads, another thread is usually ready to issue during the reload.
+ * Because an instruction from a different thread is usually issued each cycle, there usually aren't instructions that need to be squashed in the multi-threaded case.
 
 We can see that by looking at the number of squashed instructions in each scenario:
 
@@ -24,6 +23,8 @@ It should be noted that the number of mispredicted branches are roughly the same
 Mispredicted Branches:
 <table>
  <tr><th><th>Predict Never<th>Static Prediction
- <tr><th>1 strand<td>2150<td>9
- <tr><th>4 strands<td>2048<td>1
+ <tr><th>1 thread<td>2150<td>9
+ <tr><th>4 threads<td>2048<td>1
 </table>
+
+There are still some scenarios where static branch prediction can improve performance some, by keeping more threads active and able to cover latency from other sources. However, this analysis suggests that investment in more sophisticated forms of branch prediction (for example, maintaining a history of branches) will not net much improvement.
