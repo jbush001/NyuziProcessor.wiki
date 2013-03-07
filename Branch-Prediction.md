@@ -27,7 +27,8 @@ Mispredicted Branches:
  <tr><th>4 threads<td>2048<td>1
 </table>
 
-The next diagram attempts to explain the performance difference. The main loop contains six instructions and looks like this:
+
+The main loop contains six instructions:
 
 <pre>
 loop:   temp = mem_b[source]
@@ -44,10 +45,8 @@ This diagram captures the ID of the strand in the decode and execute stages (whi
 
 Three different scenarios are shown here. The black rectangle shows a single iteration through the copy loop.  
 
-The topmost trace shows a single threaded copy with 'predict never' (ie no branch prediction).  The x in this case shows where an instruction is squashed. There are large gaps where the pipeline must wait for the instruction FIFO to refill after this.
+- The topmost trace shows a single threaded copy with 'predict never' (ie no branch prediction).  The x in this case shows where an instruction is squashed. There are large gaps where the pipeline must wait for the instruction FIFO to refill after this.
+- The middle trace shows the single threaded copy with static prediction. The time per loop iteration has been reduced by 3 cycles, a savings of 21%.
+- The bottom trace shows the multi-threaded scenario.  In this case, the pipeline is always busy because the strands are taking turns. It's interesting to note that it takes over twice as long for each single strand to complete the loop (latency has increased), but it copies four times as much data per loop iteration as the single threaded case (throughput has also increased)
 
-The next trace shows the single threaded copy with static prediction. The time per loop iteration has been reduced by 3 cycles, a savings of 21%.
-
-However, the third trace shows the multi-threaded scenario.  In this case, the pipeline is always busy because the strands are taking turns. It's interesting to note that it takes longer for a single strand to complete its loop (latency has increased), but at the end of that period, it has copied four times as much data as as loop iteration in the single threaded case.
-
-There are still some scenarios where static branch prediction can improve performance some, by keeping more threads active and able to cover latency from other sources. However, this analysis suggests that investment in more sophisticated forms of branch prediction (for example, maintaining a history of branches) will not net much improvement.
+There are still some scenarios where static branch prediction can improve performance by keeping more ready threads available to cover latency from other sources. However, this analysis suggests that investment in more sophisticated forms of branch prediction (for example, maintaining a history of branches) will not net much improvement.
