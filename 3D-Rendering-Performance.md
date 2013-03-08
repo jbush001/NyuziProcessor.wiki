@@ -7,9 +7,7 @@ The result is the following:
 
 ![Output](3d-engine-output.png)
 
-As it turns out, the performance of this implementation is not great.  It takes 69,592 machine cycles to render the object. 
-
-I profiled rendering a simple cube into a 64x64 framebuffer in Verilog simulation by logging program counters of issued instructions and tabulating results by function with a script. 
+As it turns out, the performance of this implementation is not great.  It takes 69,592 machine cycles to render the object into a 64x64 framebuffer in Verilog simulation. I profiled this by logging program counters of issued instructions and tabulating results by function with a script. 
 
 ![Profile Graph](3d-engine-profile.png)
 
