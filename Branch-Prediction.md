@@ -4,8 +4,9 @@ The current implementation supports two basic forms of branch prediction:
 
 The preprocessor define DISABLE_BRANCH_PREDICTION in instruction_fetch_stage.v will select 'predict never' if set, otherwise static prediction is used.
 
-The following is a run of the copy benchmark (benchmarks/copy), which does a bytewise copy of 2k of data from one memory area to another. One variant copies the entire area with a single hardware thread (strand).  The second breaks the area into four equal sized chunks and uses one of the hardware strands for each. Using multiple threads will outperform a single thread because they help hardware memory latency (this is discussed in more depth in the analysis of [[Alpha Blend Benchmark]])
+The following is a run of the copy benchmark (benchmarks/copy), which does a bytewise copy of 2k of data from one memory area to another. One variant copies the entire area with a single hardware thread (strand).  The second breaks the area into four equal sized chunks and uses one of the hardware strands for each. Using multiple threads will outperform a single thread because they help hardware memory latency (this is discussed in more depth in the analysis of [[Alpha Blend Benchmark]]).
 
+_lower is better_
 ![branch prediction](branch-prediction-perf.png)
 
 Branch prediction doesn't make a large improvement when multiple strands are in use. There are two reasons for this:
@@ -42,8 +43,8 @@ This diagram captures the ID of the strand in the decode and execute stages (whi
 
 Three different scenarios are shown here. The black rectangle shows a single iteration through the copy loop.  
 
-- The topmost trace shows a single threaded copy with 'predict never' (ie no branch prediction).  The x in this case shows where an instruction is squashed. There is a gap after this where the pipeline must wait for the instruction FIFO to refill after this (note that the first gap you see is the RAW wait after the load)
-- The middle trace shows the single threaded copy with static prediction. There is no longer a gap after the branch, since it is predicted correctly. The time per loop iteration has been reduced by 3 cycles, a savings of 21%. 
-- The bottom trace shows the multi-threaded scenario.  In this case, the pipeline is always busy because the strands are taking turns. It's interesting to note that it takes over twice as long for each single strand to complete the loop (latency has increased), but it copies four times as much data per loop iteration as the single threaded case (throughput has also increased)
+- The topmost trace shows a single threaded copy with 'predict never' (ie no branch prediction).  The x in this case shows where an instruction is squashed because of the midpredicted branch. There is a gap after this where the pipeline must wait for the instruction FIFO to refill (note that the first gap you see is the RAW wait after the load)
+- The middle trace shows the single threaded copy with static prediction. There is no longer a gap after the branch, since it is predicted correctly. The time per loop iteration has been reduced by 3 cycles, 25% faster. 
+- The bottom trace shows the multi-threaded scenario.  In this case, the pipeline is always busy because the strands are taking turns. It's interesting to note that it takes over twice as long for each single strand to complete the loop (latency has increased), but it copies four times as much data per loop iteration as the single threaded case (throughput has also increased).
 
 There are still some scenarios where static branch prediction can improve performance by keeping more ready threads available to cover latency from other sources. However, this analysis suggests that investment in more sophisticated forms of branch prediction (for example, maintaining a history of branches) will not net much improvement.
