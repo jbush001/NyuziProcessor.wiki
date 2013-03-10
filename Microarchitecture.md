@@ -114,7 +114,7 @@ This will introduce a problem with cache homonyms if the same physical page fram
 
 ![Pipeline Diagram](memory-architecture.png)
 
-The design does not support memory protection, but it could be supported by adding additional permission bits to cache lines.
+The design does not support memory protection, but could by adding additional permission bits to each cache line.
 
 ### L1 instruction/data caches
 
@@ -144,7 +144,7 @@ Like the L1 and L2 cache interfaces, the store buffer is 64 bytes wide.  The mem
 
 If there is a data cache read miss or a write occurs to a full store buffer, the writeback stage will issue a rollback signal for the current strand and the strand select stage will mark the thread as un-runnable.  
 
-When a load miss occurs, a parallel CAM lookup occurs on all valid entries in the load miss queue (keying on tag/line).  If there is a match, the appropriate bit in the strand mask are set to indicate multiple strands are waiting on the entry.  If there is not a hit, a new load miss queue entry is allocated.
+When a load miss occurs, a parallel lookup occurs on all valid entries in the load miss queue (keying on tag/line).  If there is a match, the appropriate bit in the strand mask are set to indicate multiple strands are waiting on the entry.  If there is not a hit, a new load miss queue entry is allocated.
 
 When a load miss is filled (specifically, when an acknowledgement is received from the L2 cache), the load miss queue will check with strands are waiting on that request and will issue a signal to the strand finite state machine to resume the strand(s).
 
@@ -249,15 +249,15 @@ One scenario that needs to be handled is having two requests queued for the same
 
 We still need to restart request 2 in the L2 cache pipeline after request 1 has completed.  For simplicity, we reuse the system memory queue, but we add an additional bit that signals that the command should only be reissued and no memory transaction should occur.
 
-We then need a mechanism when duplicated requests are in the pipeline.  At first blush, it seems like just having a CAM check for the presence of a duplicate request in the system memory queue should be sufficient, but imagine the case that the store has just been reissued the pipeline when the load enters the system memory queue.  It would not find the duplicated request.
+We then need a mechanism when duplicated requests are in the pipeline.  At first blush, it seems like just having a lookup for the presence of a duplicate request in the system memory queue should be sufficient, but imagine the case that the store has just been reissued the pipeline when the load enters the system memory queue.  It would not find the duplicated request.
 
-The solution is to have a unit that tracks requests as they pass out of the memory read stage.  Each time it sees a cache miss, it will mark the address in internal memory.  Each time it sees a restarted command, it will clear that entry. For each cycle, it will also perform a CAM lookup and set a bit to indicate if a cache miss is currently in its marked address list.  This bit is passed into the system memory queue to indicate that the request should not perform a memory transfer.
+The solution is to have a unit that tracks requests as they pass out of the memory read stage.  Each time it sees a cache miss, it will mark the address in internal memory.  Each time it sees a restarted command, it will clear that entry. For each cycle, it will also perform a lookup and set a bit to indicate if a cache miss is currently in its marked address list.  This bit is passed into the system memory queue to indicate that the request should not perform a memory transfer.
 
 ### Synchronized load/stores
 
-Synchronized load stores are used to perform save concurrent memory operations and enable primitives such as spinlocks or atomic counters.
+Synchronized load/stores are used to enable primitives such as spinlocks or atomic counters.
 
-When a synchronized load memory instruction is performed, an internal register in the L2 cache latches the address of the load (one register is reserved per strand).  If another writes occurs to that cache line, the internal register is invalidated.  When a synchronized store is performed, the value is checked.  If it does not match or is not valid, the store will fail and zero will be stored in the source register.  If it does match, the store proceeds and a one is stored in the source register.
+When a synchronized load memory instruction is performed, an internal register in the L2 cache latches the address of the load (one register is reserved per strand).  If another write occurs to that cache line, the internal register is invalidated.  When a synchronized store is performed, the value is checked.  If it does not match or is not valid, the store will fail and zero will be stored in the source register.  If it does match, the store proceeds and a one is stored in the source register.
 
 In order to guarantee proper operation, a synchronized load must atomically set the internal register in the L2 _and_ return the current data in that line. Synchronized loads always act like L1 cache misses. If they did not, the following scenario could occur:
   1. Strand A performs a store and issues a l2req packet to the cache.  This is queued but not processed yet.
