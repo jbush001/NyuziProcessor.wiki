@@ -1,24 +1,28 @@
 # 
 
 ## Processor Pipeline
-The micro-architecture is similar to Sun's Niagara architecture, which has many very simple single issue, in-order pipelines, each with multiple hardware threads. The pipeline does not stall, but instead rolls back instructions that are unable to execute (for example, because of a data cache miss). Any subsequent instructions for that strand will turned into NOPs in the pipeline and the program counter will be reset to that of the offending instruction. When the instruction can run without blocking, it will be restarted. 
+Each core uses a simple, single issue, in-order pipeline with multiple hardware threads. The types of tasks this processor is designed for are naturally amenable to being heavily multi-threaded, and this ostensibly obviates the need for more complex multi-issue or out of order issue logic. This is philosophically similar to Sun's Niagara architecture.
 
-This design also uses a unified pipeline. Vector and scalar operations use the same datapath, with 16 independent scalar lanes. The vector and scalar versions of an instruction use the same instruction format and most of the same decoding logic, and so most operations are available for both operand types. When a vector operand is processed, its values are split to each lane.  Scalar operands are duplicated across all pipelines.  When there is a scalar result, the value from the lowest pipeline is used. This allows combining scalar and vector operands. 
+When an instruction is unable to continue (for example, because of a data cache miss), the pipeline cannot be stalled, since that would stop up other threads an defeat the whole purpose of multi-threading.  Instead, the thread is "rolled back." Any subsequent instructions for that thread will turned into NOPs in the pipeline and the program counter will be reset to that of the offending instruction. Instructions from other threads within the pipeline will continue to execute to completion. When the thread can run without blocking, it will be restarted.
+
+This design also uses a unified pipeline. Vector and scalar operations use the same arithmetic unit, with 16 independent scalar lanes. The vector and scalar versions of an instruction use the same instruction format and share decoding logic, so most operations are available for both operand types. When a vector operand is processed, its values are split to each lane.  Scalar operands are duplicated across all pipelines.  When there is a scalar result, the value from the lowest pipeline is used. This allows mixing scalar and vector operands. 
 
 The core pipeline has six stages:
 
 <center>![Pipeline Diagram](pipeline-diagram.png)</center>
 
 ### __Instruction Fetch__
-Maintains program counters for four hardware threads (strands). Each strand has a small FIFO of instructions which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issues a program counter from one strand to the instruction cache. The instruction fetch stage attempts to predict whether conditional branches are taken and will follow branches where it is able.
+Maintains program counters for four hardware threads (which the rest of this document will refer to as strands). Each strand has a small FIFO of instructions which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issues a program counter from one strand to the instruction cache. The instruction fetch stage attempts to predict whether conditional branches are taken and will follow branches where it is able.
 
-Each strand logically looks like a separate processor to software. Code can find out which strand it is running on by reading from control register 0.
+Each strand logically looks like a separate processor to software. It has an independent program counter and set of architectural registers.
 
 <center>![Pipeline Diagram](instruction-fetch.png)</center>
 
 This stage tracks instruction cache misses on a per strand basis.  When a miss occurs, it will set a flag to mark it waiting and will stop issuing its PC to the instruction cache.  When the miss is fulfilled, the instruction cache will assert a signal which will clear the waiting flag and allow the instruction fetch stage to continue fetching instructions for that strand.
 
-The instruction fetch stage utilizes a simple static branch prediction scheme. Forward branches are predicted not taken and backward branches are predicted taken. When a branch is predicted taken, the instruction fetch stage will automatically begin fetching from the new address. A bit is set to indicate which way the branch was predicted, and it travels down the pipeline with the instruction. The execute stage will determine if the branch was actually taken (based on register values, which aren't known until then).
+The instruction fetch stage utilizes a simple static branch prediction scheme. Forward branches are predicted not taken and backward branches are predicted taken. This scheme is optimized for loops.
+
+When a branch is predicted taken, the instruction fetch stage will automatically begin fetching from the new address. A bit is set to indicate which way the branch was predicted, and it travels down the pipeline with the instruction. The execute stage will determine if the branch was actually taken and whether the branch was predicted correctly, based on register values, which aren't known until then.
 
 ### __Strand Select__
 Each cycle, this stage selects a strand to issue an instruction from (i.e. to send to the decode stage). The strand select stage uses a round robin algorithm to select the next strand. The strand ID is propagated down the pipeline with the instruction. 
@@ -30,21 +34,21 @@ The main point of having multiple strands is to keep the pipeline utilized in a 
  - RAW dependencies for floating point instructions. Floating point instructions have four cycles of latency. If the result is referenced immediately after, it will not be available. The strand scheduler will mark these instruction unable to run for that number of cycles and will fetch other strands.
  - RAW dependencies for load instructions. Load instructions have two cycles of latency because the result will not be available until after the memory access stage.
 
-Note that the system doesn't explictly detect or track RAW dependencies, but instead always inserts an appropriate number of clocks of delay after an instruction that could have a RAW dependency. This simplifies the strand select stage, but will suspend a strand in some cases where could possibly continue.
+Note that the system doesn't explictly detect or track RAW dependencies, but instead always inserts some number of clocks of delay after an instruction that could have a RAW dependency. This simplifies the strand select stage, but will suspend a strand in some cases where could possibly continue.
 
 The strand select stage is also responsible for handling of strided and scatter/gather memory operations.  When one of these instructions is issued, the strand select stage will stop fetching new instructions for that strand, and will issue the same instruction 16 times (one for each lane).  It also generates extra signals that indicate which register lane the instruction is for.
 
 ### __Instruction Decode__
 
-Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing. The register file contains a set of vector registers (with two read ports and one write port) and a set of scalar registers (also with two read ports and and one write port). The decode stage issues these 4 register addresses to the register file. The register file has one cycle of latency, and runs in parallel with the instruction decode stage (the latter sends unregistered control signals to the register files)
+Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing. The register file contains vector and scalar register files (each with two read ports and one write port). The decode stage issues four read addresses to the register file. The register file has one cycle of latency, and runs in parallel with the instruction decode stage--the latter sends unregistered control signals to the register files.
 
 The register file contains a full set of registers for each strand. The strand ID (0-3) is concatenated to the register index to form the full register address.
 
 ### __Execute__
 
-Performs bypassing of results and selects the appropriate store value, mask, and operand values from the register file results. Because the processor supports masking, each vector lane has a separate bypassing multiplexer.  It is possible for a vector source operand to have values bypassed from every pipeline stage.
+Selects the appropriate store value, mask, and operand values from the register file results.  This also performs bypassing of arithmetic results that have not been written to the register file from downstream stages. Because the processor supports masking, each vector lane has a separate bypassing multiplexer. It is possible for a vector source operand to have values bypassed from every pipeline stage.
 
-The execute unit also houses the arithmetic pipelines. The processor uses a unified pipeline, so there isn't a separate scalar and vector computation unit. There are 16 pipelines that run in parallel, one for each vector lane. If a scalar operand is selected, it is duplicated to all of the lanes.
+The execute unit also contains the arithmetic pipelines. There are 16 pipelines that run in parallel, one for each vector lane. If a scalar operand is selected, it is duplicated to all of the lanes.
 
 Note that sequences of scalar instructions would by default use more power in this arrangement than if there were a dedicated scalar pipeline.  However, we could track which lanes are active by using the mask register that is passed down the pipeline, and this could be used as a clock enable for the used lanes.
 
@@ -65,7 +69,7 @@ This presents a structural hazard. Imagine the following scenario:
 
 The result for the last instruction will arrive at the multiplexer at the same time the first instruction arrives. In order to avoid this problem, the strand scheduler maintains a shift register that has a single bit for each stage in the execute pipeline. A bit is set each time an instruction is queued. When a conflict is detected, the strand scheduler will avoid issuing that instruction. Instead, the strand scheduler will either issue a NOP or it will issue another long latency instruction from another thread that will not conflict.
 
-The execute stage also detects mispredicted branches and sets rollback signals appropriately.
+The execute stage also detects mispredicted conditional branches and sets rollback signals appropriately.
 
 Note that there are two other potential hazards, which are also resolved by the schedule as described above:
  
@@ -82,7 +86,7 @@ s0 = s1 + s2
 
 ### __Memory Access__
 
-The memory access stage issues the read or write command to the data cache. It will issue the write value, aligning byte and short reads as necessary. The data cache memory has one cycle of latency, which will run in parallel with this stage. The data cache has a 512 bit wide interface (the same size as a cache line), so a block vector load or store can complete in a single cycle.
+The memory access stage issues the read or write command to the data cache. It will issue the write value, aligning byte and short reads as necessary. The data cache memory has one cycle of latency and runs in parallel with the memory access stage. The data cache has a 512 bit wide interface (the same size as a cache line), so a block vector load or store can complete in a single cycle.
 
 Strided and scatter/gather memory transactions present a bit more of a challenge. As stated earlier, the pipeline does not stall. However, since either of these transaction types will likely touch multiple cache lines, they will take an unknown number of cycles to execute. The mask and pointer values are not available until the execute stage, so we cannot know how many cycles it will take at that point, where there will be other instructions backed up behind it.
 
@@ -90,7 +94,7 @@ The solution that was chosen was to have the strand select stage detect one of t
 
 The implication of this is that these operations will always take exactly 16 cycles, even if some of the lanes are masked out or if multiple values reside on the same cache line. So, a potential optimization is missed. It is expected that this will be relatively rare, and that performance critical inner loops will use block transfers, but empirical data will be necessary to determine if this is a valid assumption.
 
-The memory access stage will detect memory mapped device IO, which are normal scalar load/stores to the address range 0xffff0000-0xffffffff.  These will be transferred on a separate IO bus.  This interface does not support split transactions or rollbacks, so operations must complete in a single cycle.
+The memory access stage will detect memory mapped device IO, which are normal scalar load/stores to the address range 0xffff0000-0xffffffff.  These will be transferred on a separate IO bus.  The IO interface does not support split transactions or rollbacks, so operations must currently complete in a single cycle.
 
 ### __Writeback__
 
@@ -102,13 +106,15 @@ The writeback stage detects data cache misses and store buffer full conditions.
 
 ### System Memory Interface
 
-The intended use case is as a co-processor.  It is expected that a host processor will dispatch tasks to this processor, and that this will act as another bus master, sharing memory with the host processor.  A kernel mode driver on the host will control all access to the hardware.
+The intended use case for this system is as a co-processor.  It is expected that a host processor will dispatch tasks to this processor, and that this will act as another bus master, sharing memory with the host processor.  A kernel mode driver on the host will control all access to the hardware.
 
 Since the cores will all be working on the same task at a time, and there is a single address space controlled by a protected mode driver on the host system, we can simplify the system and reduce area by putting address translation in a bridge between the L2 cache and main memory and avoid having TLBs in the L1/L2 caches. 
 
 This will introduce a problem with cache homonyms if the same physical page frame is mapped into multiple virtual addresses, but it is expected that a single host side driver will control virtual address space allocation and mapping and will explicitly prevent this from happening by reusing existing mappings.
 
 ![Pipeline Diagram](memory-architecture.png)
+
+The design does not support memory protection, but it could be supported by adding additional permission bits to cache lines.
 
 ### L1 instruction/data caches
 
@@ -123,7 +129,7 @@ The L1 caches have one cycle of latency. The cache is non-blocking and supports 
 
 A pseudo-LRU is used for cache line replacement.  In the first cycle, the index is issued to SRAM that stores the pseudo-LRU bits (three bits per line).  The result arrives in the second cycle, where the new LRU is computed and written back.
 
-The data cache is write through/no-write-allocate, although the term "write through" a bit misleading as writes don't actually flow through the cache at all. Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache (performing necessary masking). Logic in the store buffer will bypass pending writes when reads are performed to the same address. It may seem a bit circuitous to have the writes go all the way through the L2 cache instead of being committed directly to the L1 cache, but there are a few reasons for this design decision:
+The data cache is write through/no-write-allocate, although the term "write through" a bit misleading as writes don't actually flow through the cache. Instead, writes go into the store buffer where they are eventually committed to the L2 cache. When the L2 cache acknowledges the cache write, it will push an updated line back to the L1 data cache, performing necessary masking and mixing. Logic in the store buffer will bypass pending writes when reads are performed to the same address. It may seem a bit circuitous to have the writes go all the way through the L2 cache instead of being committed directly to the L1 cache, but there are a few reasons for this design decision:
   1. This saves having to do masking and have an extra write port for L1 cache data memory.  By consolidating this functionality in the (shared) L2 cache, we save space for each core that is instantiated.
   2. It neatly works around the following race condition:
     <ul>
@@ -144,9 +150,9 @@ When a load miss is filled (specifically, when an acknowledgement is received fr
 
 ### Memory consistency model
 
-The processor uses a relaxed consistency model. Because the pipelines are in order R-R and W-W ordering is consistent.  However, W-R ordering is relaxed between strands because execution of a strand can proceed while a write is pending in the store buffer. This is technically known as "processor consistency" (PC). The stbar instruction can be used to provide explicit ordering.  If there is an unacknowledged write in the store buffer, the stbar instruction will suspend the current strand until the L2 cache acknowledges the write (which guarantees all other L1 caches reflect the store).
+The processor uses a relaxed consistency model. Because the pipelines issue and retire instructions in-order, R-R and W-W ordering is consistent.  However, W-R ordering is relaxed between strands because execution of a strand can proceed while a write is pending in the store buffer. This is technically known as "processor consistency" (PC). The stbar instruction can be used to provide explicit ordering.  If there is an unacknowledged write in the store buffer, the stbar instruction will suspend the current strand until the L2 cache acknowledges the write, which guarantees all other L1 caches reflect the store.
 
-Any pending writes in the store buffer will be visible to the thread that issued them (there is bypass logic from the store buffer).  However, other strands running on the same core will not see the value until the L2 cache acknowledges it.  
+Any pending writes in the store buffer will be visible to the thread that issued them via bypass logic from the store buffer.  However, other strands running on the same core will not see the value until the L2 cache acknowledges it.  
 
 ### L2 Cache
 
@@ -182,13 +188,13 @@ Each core contains an arbiter chooses between three sources that may want to iss
   - Data cache load miss queue
   - Store buffer
 
-The L2 cache uses a directory based coherence protocol.  Since the L1 data cache is write-through, 
-it never has dirty lines.  All that is necessary is to update all copies of a line in L1 caches when 
-a write is made by a core.
+The L2 cache uses a directory based coherence protocol.  Since the L1 data cache is write-through, it never has dirty lines.  All that is necessary is to update all copies of a line in L1 caches when a write is made by a core.
 
 The L2 directory is essentially a copy of the tags from all of the L1 data caches. The instruction cache does not participate in coherency and will need to be manually synchronized using invalidate instructions if code is updated.
 
 The L2 cache is non-inclusive/non-exclusive (NINE).  This means lines in the L1 cache may or may not have corresponding lines in the L2 cache (and vice versa).  When a write request is made to L2, the directory is checked.  If there are L1 caches in any cores that also contain the line that is being written to, it will issue a command to update them.
+
+Currently, the L2 cache uses the AMBA AXI protocol to talk to main memory, but this is entirely encapsulated in one Verilog module and could be easily replaced.
 
 The L2 cache is pipelined and has six stages:
 
