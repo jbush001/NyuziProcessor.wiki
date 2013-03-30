@@ -338,13 +338,13 @@ This is the interface for responses/requests from the L2 cache to a core.
       <li>10 - Invalidate Data Cache Ack
       <li>11 - Invalidate Instruction Cache Ack
     </ul>
-  <tr><td>Update<td>1<td>
+  <tr><td>Update<td>num cores<td>
    There is one update line for each core.
    <ul>
      <li>For stores, true if the L1 cache line should be updated
      <li>For dinvalidates, true if the L1 tag should be updated
    </ul>
-  <tr><td>Way<td>2 * NUM_CORES<td>Way that data should be stored in.  There is a separate way for each core, used for updating caches in the store ack message.
+  <tr><td>Way<td>2 * num cores<td>Way that data should be stored in.  There is a separate way for each core, used for updating caches in the store ack message.
   <tr><td>Address<td>26<td>Address of data to access (tag + set)
   <tr><td>Data<td>512<td>Return data 
 </table>
