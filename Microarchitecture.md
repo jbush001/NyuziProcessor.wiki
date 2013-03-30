@@ -138,7 +138,7 @@ The data cache is write through/no-write-allocate, although the term "write thro
      <li>Since loads and stores are not strictly ordered (there are separate load miss and store queues), the load may be handled immediately and will return the current value of the L2 cache data.
      <li>Store writes to L2 cache.  It now has newer data than the L1 cache, which does not reflect the store.
     </ul>
-    By having the L2 cache always update the L1 cache, we guarantee they will be in sync in a simple way.  The same mechanism is used for cache coherency.
+    By having the L2 cache always update the L1 cache, we guarantee they will be in sync in a simple way.  The same mechanism is used for cache coherence.
 
 Like the L1 and L2 cache interfaces, the store buffer is 64 bytes wide.  The memory access unit will properly align smaller writes and set a 64 bit write mask (which has a single bit for each 8 bit lane). 
 
@@ -339,11 +339,12 @@ This is the interface for responses/requests from the L2 cache to a core.
       <li>11 - Invalidate Instruction Cache Ack
     </ul>
   <tr><td>Update<td>1<td>
+   There is one update line for each core.
    <ul>
      <li>For stores, true if the L1 cache line should be updated
      <li>For dinvalidates, true if the L1 tag should be updated
    </ul>
-  <tr><td>Way<td>2<td>Way that data should be stored in
+  <tr><td>Way<td>2 * NUM_CORES<td>Way that data should be stored in.  There is a separate way for each core, used for updating caches in the store ack message.
   <tr><td>Address<td>26<td>Address of data to access (tag + set)
   <tr><td>Data<td>512<td>Return data 
 </table>
