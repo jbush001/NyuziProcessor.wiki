@@ -1,7 +1,7 @@
 # 
 
 ## Processor Pipeline
-Each core uses a simple, single issue, in-order pipeline with multiple hardware threads. The types of tasks this processor is designed for are naturally amenable to being heavily multi-threaded, and this ostensibly obviates the need for more complex multi-issue or out of order issue logic. This is philosophically similar to Sun's Niagara architecture.
+Each core uses a simple, single issue, in-order pipeline with multiple hardware threads. The types of tasks this processor is designed for are naturally amenable to being heavily multi-threaded eliminating the need for more complex multi-issue or out of order issue logic. This is philosophically similar to Sun's Niagara architecture.
 
 When an instruction is unable to continue (for example, because of a data cache miss), the pipeline cannot be stalled, since that would stop up other threads an defeat the whole purpose of multi-threading.  Instead, the thread is "rolled back." Any subsequent instructions for that thread will turned into NOPs in the pipeline and the program counter will be reset to that of the offending instruction. Instructions from other threads within the pipeline will continue to execute to completion. When the thread can run without blocking, it will be restarted.
 
@@ -265,6 +265,20 @@ In order to guarantee proper operation, a synchronized load must atomically set 
   3. Strand B performs a synchronized store. It would be successful since B would complete second, but would have used a stale value.
 
 Synchronized loads perform a round trip, blocking the strand until a response has been received from the L2 cache.  To reuse logic, the cache load miss hardware is used to perform this operation.  However, there are a few complications.  There are certain side effects of a cache miss that we don't want to occur in the case where there is a cache hit.  For example, a cache miss will allocate a new way to put data into.  If we did this in the synchronized load case, we would end up with the same data into multiple ways.  There is logic in the L2 load miss hardware that explicitly disables these side effects for the cache-hit case.  Because the RTL code is distributed across multiple modules, it is not always clear in context why it is there, so this is a potential source of subtle bugs.
+
+### Cache coherence
+
+Because this system uses a write-through cache, there is no notion of 'dirty' or 'exclusive' cache line states as there would be in a system with a write-back cache.  As such, we don't need a complex coherence protocol to obtain exclusive access to a line.  However, we do still need a way of updating L1 data cache lines when a write occurs.  A directory based protocol is used to do this. 
+
+Whenever a cache line is loaded into an L1 cache, the L2 cache will record this by updating the directory.  The directory is basically just a copy of all of the tags from the L1 data caches (the instruction caches do not participate in coherency and must be manually invalidated).  When a write occurs, the L2 cache will perform a directory lookup to determine which L1 cache lines need to be updated.
+
+Most signals in the L2 response interface are broadcast to all cores. However, two of the signals have a dedicated signal for each core: the 'update' and 'way' signals.  Whenever a core sees the 'update' signal set, it will update the appropriate line within its data cache with data from the cache.
+
+The following simulation trace illustrates this in action:
+
+![Coherence Waveform](coherence.png)
+
+At marker 1, a store is sent from core 1 to the L2 cache. At marker 2, the response comes back from the L2 cache.  In this case, the l2rsp_update signal (which has a bit for each core) sets bit 0 to indicate that core0 needs to update its L2 cache.  l2rsp_way (which contains two bits for each core) is set to zero because that is the way where the data happens to be stored in this case.  Core 1 does not contain this data in its L1 cache (which is possible because this architecture is 'no write allocate'), so the corresponding bit 1 in l2rsp_update is not set.
 
 #### Example scenarios:
 
