@@ -19,7 +19,7 @@
 - Saturated add/subtract
 - Signed integer multiplication/division
 - Floating point negation
-- Unsigned integer to floating point
+- Unsigned integer to floating point (currently signed only)
 - Integer modulus
 
 ## Microarchitecture/Verilog
@@ -29,11 +29,8 @@
  * reset currently does not clear cache valid bits (which are stored with tags).  These should be moved out of SRAM into regular flops and explicitly cleared.
 
 ### L2 cache
- * Implement write update supported (for SMP).  This could either:
-  - Stall the L2 cache pipeline to send multiple l2rsp invalidate packets (one for each core).
-  - Have a field for each core in the packet that indicates the way and whether an invalidate is necessary.
  * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface.
- * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active and process responses out of order (which could reduce SDRAM page misses).  Note that we already track active misses, so that logic may be able to be leveraged.
+ * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses).  Note that we already track active misses, so that logic may be able to be leveraged.
 
 ### Instructions (speced but) not implemented
 - Integer division
@@ -92,4 +89,4 @@
 - Better floating point conformance tests
 - Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do not).  
 - Self checking tests
-- To properly simulate interleaved memory accesses, need to emulate store buffer C simulator and have cosimulator events for L2 stores and loads.
+- To properly simulate interleaved memory accesses, need to simluate store buffer C simulator and have cosimulator events for L2 stores and loads.
