@@ -228,7 +228,7 @@ Note that dinvalidate, dflush, and iinvalidate do not suspend execution of a str
     call target
     call Sa
 
-Transfer execution to the specified label.
+Transfer execution to the specified address.
 
 ### Description of fields
 
