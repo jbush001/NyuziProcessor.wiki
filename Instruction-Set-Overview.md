@@ -212,15 +212,15 @@ And the synchronized store instruction looks like this:
 
 s3 will be updated as a side effect of this instruction depending on success.
 
-For example, here is an atomic add operation:
+For example, here is an atomic increment operation:
 
     ; r0 is the pointer to the value, r1 and r2 are used as a scratch pads
     ; r2 will return the value of the variable before the add
-    atomic_add:	        r1 = mem_sync[r0]
+    atomic_inc:	        r1 = mem_sync[r0]
                         r2 = r1
                         r1 = r1 + 1
                         mem_sync[r0] = r1
-                        if !r1 goto atomic_add  ; if someone else updated it after we read it, try again...
+                        if !r1 goto atomic_inc  ; if someone else updated it after we read it, try again...
 
 ### Control Registers
 
