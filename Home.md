@@ -9,9 +9,9 @@ The design currently runs in Verilog simulation. Earlier versions of the pipelin
 The following features are currently tested and working:
  * 4-way set associative, lockup-free L1 instruction and data caches.
  * 4-way set associative, lockup-free L2 cache, supporting split transactions and out-of-order responses.
+ * Directory based cache coherence protocol
  * Fine grained hardware multi-threading with four threads and atomic load/store primitives.
  * Fully pipelined, predicated vector floating point and integer arithmetic unit
- * Basic cache coherence (write update)
 
 The processor runs a number of test programs, including directed and randomly generated verification tests, a set of microbenchmarks, and a 3d engine that can render a simple object:
 
