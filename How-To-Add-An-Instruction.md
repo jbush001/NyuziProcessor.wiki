@@ -11,14 +11,14 @@ Example:
 
 Here are the steps:
 
-### Find an opcode 
+### Pick an instruction encoding 
 Since this is register arithmetic, this will be a format A or format B instruction.  We must find an unused opcode:
 
 https://github.com/jbush001/VectorProc/wiki/Instruction-Reference
 
 Since this is an integer instruction and will take a single cycle to execute, we must chose an instruction below index 32. This is required in order for immediate instructions to work (which only have 5 bits in the opcode field), and the also signals to the execute unit that this should go into the short arithmetic pipeline.  We'll chose 0x1d.
 
-### Add instruction to assembler
+### Implement instruction in assembler
 First, we update the enumeration of opcode types in the header file for the assembler back-end.  Add the new entry to the end of the list.  Order is important, as will be described shortly.
 
 <pre>
@@ -58,7 +58,7 @@ Finally, we update the table in the back end to reflect the instruction type.  T
  };
 </pre>
 
-### Add instruction to disassembler
+### Implement instruction in disassembler
 The table has an entry for each opcode index. We fill in the number of parameters and information about the form.
 
 <pre>
@@ -75,7 +75,9 @@ The table has an entry for each opcode index. We fill in the number of parameter
         { 1, 2, 1, "+" },       // 32
 </pre>
 
-### Add test case to assembler test
+### Test Assembler
+
+First, we add a test case to the assembler test:
 
 <pre>
 --- a/tests/assembler_test/assembler-test.asm
@@ -182,7 +184,7 @@ running setbit PASS
 Ran 1 tests total. All tests passed.
 </pre>
 
-### Implement instruction in the emulator
+### Implement instruction in the instruction set simulator
 
 We just add another case to handle this opcode:
 
@@ -199,7 +201,7 @@ We just add another case to handle this opcode:
                 case 33: return valueAsInt(valueAsFloat(value1) - valueAsFloat(value2));
 </pre>
 
-###  Update cosimulation test to generate this instruction
+###  Update random test generator to emit this instruction
 
 Modify the clauses that generate instructions for form A and B to allow 0x1d.  Note that we don't generate instructions 0x1b or 0x1c, so we need to add code to check for those types and suppress them.
 
