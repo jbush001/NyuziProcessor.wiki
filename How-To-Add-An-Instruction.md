@@ -11,14 +11,15 @@ Example:
 
 Here are the steps:
 
-1. Find an opcode. Since this is register arithmetic, this will be a format A or format B instruction.  We must find an unused opcode:
+### Find an opcode 
+Since this is register arithmetic, this will be a format A or format B instruction.  We must find an unused opcode:
 
 https://github.com/jbush001/VectorProc/wiki/Instruction-Reference
 
 Since this is an integer instruction and will take a single cycle to execute, we must chose an instruction below index 32. This is required in order for immediate instructions to work (which only have 5 bits in the opcode field), and the also signals to the execute unit that this should go into the short arithmetic pipeline.  We'll chose 0x1d.
 
-2. Add instruction to assembler. First, we update the enumeration of opcode types
-in the header file for the assembler back-end:
+### Add instruction to assembler
+First, we update the enumeration of opcode types in the header file for the assembler back-end.  Add the new entry to the end of the list.  Order is important, as will be described shortly.
 
 <pre>
 +++ b/tools/assembler/code_output.h
@@ -31,9 +32,8 @@ in the header file for the assembler back-end:
 +       OP_SETBIT
  };
 </pre>
- 
 
-Since this instruction uses functional syntax, we can add the keyword to the symbol table and associate with the enumeration value:
+Since this instruction uses functional syntax, we also add the keyword to the symbol table and associate with the enumeration value:
 
 <pre>
 +++ b/tools/assembler/main.c
@@ -45,12 +45,7 @@ Since this instruction uses functional syntax, we can add the keyword to the sym
         createGlobalRegisterAlias("pc", 31, 0, TYPE_UNSIGNED_INT);
 </pre>
 
-Finally, we update the table in the back end to reflect the instruction type.  This
-table must be kept in the same order as the enumeration.  We set the opcode we chose
-in step 1 (0x1d).  Each entry in this table has four fields, which are the opcodes
-for the unary int, binary int, unary fp, and binary fp forms respectively.  Since this only
-works for binary integer instructions, we set the other fields to -1, indicating
-that those are invalid instruction forms:
+Finally, we update the table in the back end to reflect the instruction type.  This table must be kept in the same order as the enumeration.  We set the opcode we chose in step 1 (0x1d).  Each entry in this table has four fields, which are the opcodes for the unary int, binary int, unary fp, and binary fp forms respectively.  Since this only works for binary integer instructions, we set the other fields to -1, indicating that those are invalid instruction forms:
 
 <pre>
 --- a/tools/assembler/code_output.c
@@ -63,9 +58,8 @@ that those are invalid instruction forms:
  };
 </pre>
 
-
-3. Add instruction to disassembler.  The table has an entry for each opcode index.
- We fill in the number of parameters and information about the form.
+### Add instruction to disassembler
+The table has an entry for each opcode index. We fill in the number of parameters and information about the form.
 
 <pre>
 --- a/tools/disassembler/disassemble.c
@@ -81,7 +75,7 @@ that those are invalid instruction forms:
         { 1, 2, 1, "+" },       // 32
 </pre>
 
-4. Add test case to assembler test
+### Add test case to assembler test
 
 <pre>
 --- a/tests/assembler_test/assembler-test.asm
@@ -105,7 +99,9 @@ $ ./run-assembler-test.sh
 PASS
 </pre>
 
-6. Now, let's add a test case to the directed harness.  We'll add a new test 'setbit' to the operator tests.
+### Add a test case to the directed harness
+
+We'll add a new test 'setbit' to the operator tests.  [[Directed Test Harness]] describes the format of this test in more detail.
 
 <pre>
 --- a/tests/directed_verification/operator_test.py
@@ -113,7 +109,7 @@ PASS
 @@ -420,4 +420,14 @@ class OperatorTests(TestGroup):
         def test_shl0():
                 return ({'u1' : 1, 'u2' : 0xffffffff },
-                        's3 = s1 << s2',
+                        's3 = s1 &lt;&lt; s2',  
 +                       { 's0u3' : 0 }, None, None, None)
 +                       
 +       def test_setbit():
@@ -121,13 +117,14 @@ PASS
 +                       '''u4 = setbit(u1, u3)
 +                       u5 = setbit(u2, 9)''',
 +                       {
-+                               't0u4' : 0xa000 | (1 << 7),
-+                               't0u5' : 0x5000 | (1 << 9)
++                               't0u4' : 0xa000 | (1 &lt;&lt; 7),
++                               't0u5' : 0x5000 | (1 &lt;&lt; 9)
 +                       }, None, None, None)
 +
+
 </pre>
 
-7. Let's try to run our new test.  This should fail since we haven't actually implemented the instruction yet:
+Let's try to run our new test.  This should fail since we haven't actually implemented the instruction yet:
 
 <pre>
  ./runtest.py setbit
@@ -149,7 +146,8 @@ expected registers:
   u4 0xa080
 </pre>
 
-8. Add verilog code.  We'll add a new constant for the opcode and then add a case to the single cycle ALU:
+### Implement RTL.  
+We'll add a new constant for the opcode and then add a case to the single cycle ALU.
 
 <pre>
 --- a/rtl/core/instruction_format.h
@@ -170,13 +168,13 @@ index 23b6262..633f88b 100644
                                 else
                                         single_cycle_result = rshift;
                         end
-+                       `OP_SETBIT: single_cycle_result = operand1 | (1 << operand2);
++                       `OP_SETBIT: single_cycle_result = operand1 | (1 &lt;&lt; operand2);
                         default: single_cycle_result = 0; // Will happen. We technically don't care, but make consistent
                 endcase
         end
 </pre>
 
-9. Rebuild the verilog model by typing 'make' in the rtl/ directory.  Let's re-run the test:
+Rebuild the verilog model by typing 'make' in the rtl/ directory.  Re-run the test:
 
 <pre>
 $ ./runtest.py setbit
@@ -184,22 +182,26 @@ running setbit PASS
 Ran 1 tests total. All tests passed.
 </pre>
 
-10. Now, let's implement the instruction in the emulator
+### Implement instruction in the emulator
+
+We just add another case to handle this opcode:
 
 <pre>
 --- a/tools/simulator/core.c
 +++ b/tools/simulator/core.c
 @@ -715,6 +715,7 @@ unsigned int doOp(int operation, unsigned int value1, unsigned int value2)
-                case 24: return value1 < value2;
-                case 25: return value1 <= value2;
+                case 24: return value1 &lt; value2;
+                case 25: return value1 &lt;= value2;
                 case 27: return (int) valueAsFloat(value2); // ftoi
-+               case 29: return value | (1 << value2);  // setbit
++               case 29: return value | (1 &lt;&lt; value2);  // setbit
                 case 28: return valueAsInt(1.0 / valueAsFloat(value2)); // XXX should be estimate
                 case 32: return valueAsInt(valueAsFloat(value1) + valueAsFloat(value2));
                 case 33: return valueAsInt(valueAsFloat(value1) - valueAsFloat(value2));
 </pre>
 
-11. Update cosimulation test to generate this instruction
+###  Update cosimulation test to generate this instruction
+
+Modify the clauses that generate instructions for form A and B to allow 0x1d.  Note that we don't generate instructions 0x1b or 0x1c, so we need to add code to check for those types and suppress them.
 
 <pre>
 --- a/tests/cosimulation/generate.py
@@ -222,10 +224,21 @@ Ran 1 tests total. All tests passed.
 +                                       
                                 break
  
-                        return 0xc0000000 | (opcode << 23) | (fmt << 20) | (src2 << 15) | (mask << 10) | (dest << 5) | s
+@@ -149,13 +152,19 @@ class Generator:
+                        src1 = self.randomRegister()
+                        fmt = randint(0, 6)
+                        while True:
+-                               opcode = randint(0, 0x1a)       
++                               opcode = randint(0, 0x1d)       
++                               if opcode == 0x1b or opcode == 0x1c:
++                                       continue
++
+                                if opcode != 13 and opcode != 8:        # Don't allow shuffle for format B or division
+                                        break
+ 
 </pre>
 
-12. Test in cosimulation.
+### Test in cosimulation.
 
 First, generate a new test
 <pre>
@@ -243,4 +256,3 @@ warning: this program uses gets(), which is unsafe.
 Processed 713 events
 PASS
 </pre>
-
