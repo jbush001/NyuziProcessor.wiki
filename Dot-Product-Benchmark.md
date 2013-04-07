@@ -54,3 +54,9 @@ There are a few potential approaches that could be considered to improve this:
  * The strand select unit could delay the strided stores to give the store buffer time to empty.
 
 Note that strands are being suspended for RAW waits quite a bit.  The code could be structured to avoid true RAW dependencies by grouping the multiplies first, but the processor cannot currently take advantage because it doesn't detect dependencies dynamically.  However, in this example, that optimization would not make a big difference because the pipeline is generally able to issue around those, as seen in the second trace.
+
+## Multi-core performance
+
+Multiple cores can be enabled by setting NUM_STRANDS to 8 in dot_product.asm and uncommenting the line #IVFLAGS+=-DENABLE_CORE1=1 in the rtl makefile.  
+
+With two cores, the program takes 11362 cycles to execute, about 1.5 times faster.
