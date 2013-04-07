@@ -59,4 +59,4 @@ Note that strands are being suspended for RAW waits quite a bit.  The code could
 
 Multiple cores can be enabled by setting NUM_STRANDS to 8 in dot_product.asm and uncommenting the line #IVFLAGS+=-DENABLE_CORE1=1 in the rtl makefile.  
 
-With two cores, the program takes 11362 cycles to execute, about 1.5 times faster.
+With two cores, the program takes 11362 cycles to execute, about 1.5 times faster.  With two cores, each core spends more time waiting on the dcache, about 57%. This presumably explains at least part of the reason this didn't get a 2x improvement with the second core.
