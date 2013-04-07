@@ -49,7 +49,7 @@
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out.
 - There's no need to convert significands to 2s complement to add them.  The swap operation will already have put the larger value into the first operand slot, so the second one can be added if necessary.
 
-### Performance optimizations
+### Performance Optimization Ideas
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address)
 - Make memory address offsets be a multiple of the access size to increase range (reduces need to separately load address literals)
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
@@ -70,6 +70,7 @@
  * Remove the large 512x4 mux that selects the hit way, decreasing gate count and delay in the writeback stage
  * Lower power usage because fewer data banks are accessed.
 - Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf Existing benchmarks are almost entirely cache resident, would need new ones to measure this.
+- There is quite a bit of delay in the l2req path.  There is an arbiter to select strands for load miss queue/store buffer, then another arbiter to select between icache/dcache/store buffer.  These both operate in the same cycle.  This will have a lot of delay. Should somehow collapse these and perhaps add another cycle of latency.
 
 ## Tools/Misc
 - Merge directed tests into co-simulator.
