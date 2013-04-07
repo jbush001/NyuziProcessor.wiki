@@ -12,6 +12,14 @@ PA 8000 Processor] (http://www.cs.clemson.edu/~mark/464/hp8000.verification.pdf)
 * [Verification of the Cell Broadband Engine Processor ](http://www.cs.york.ac.uk/rts/docs/DAC-1964-2006/PAPERS/2006/DAC06/PDFFILES/P0338.PDF)
 * [PicoJava II Verification Guide](http://www1.pldworld.com/@xilinx/html/pds/HDL/picoJava-II/docs/pj2-verif-guide.pdf)
 
+## Generating new random test vectors
+
+Use the generate.py script in the cosimulation directory:
+
+    python ./generate.py
+
+Output will be written into the file 'random.hex'.
+
 ## Executing Tests
 
 The test can be invoked directly like this:
