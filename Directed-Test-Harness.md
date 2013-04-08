@@ -20,6 +20,8 @@ If the app is invoked with no arguments, it will run all of the tests.  If it is
 
 You can also invoke an entire group by using the class name.  
 
+_Note that these tests will not work properly with multiple cores enabled (only one is enabled by default)_
+
 ## Test Implementation
 
 Each test method returns a 5-tuple with the following fields:
