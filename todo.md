@@ -71,6 +71,7 @@
  * Lower power usage because fewer data banks are accessed.
 - Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf Existing benchmarks are almost entirely cache resident, would need new ones to measure this.
 - There is quite a bit of delay in the l2req path.  There is an arbiter to select strands for load miss queue/store buffer, then another arbiter to select between icache/dcache/store buffer.  These both operate in the same cycle.  This will have a lot of delay. Should somehow collapse these and perhaps add another cycle of latency.
+- Replace register file with a multi-banked register files/operand collector
 
 ## Tools/Misc
 - Merge directed tests into co-simulator.
