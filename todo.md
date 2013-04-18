@@ -7,8 +7,8 @@
   * Implement SDRAM controller (can reuse block from 'display' project, need to create an AXI interface)
   * Implement serial device for loading code into memory
   * Debug interface?
-- More sophisticated runtime/3d engine
-- Better toolchain/SPMD style compiler
+- More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
+- Better toolchain/SPMD style compiler (WIP porting LLVM [here](https://github.com/jbush001/LLVMVectorProc))
 - Hardware texture sampling unit (Morton order textures, four bank cache)
 
 ## ISA
@@ -76,13 +76,13 @@
 - Merge directed tests into co-simulator.
 - Simulate memory latency in axi_sram, including page miss/hit (or just use a real SDRAM controller/testbench model).
 - Improved/more sophisticated benchmarks ([Livermore Loops](http://www.netlib.org/benchmark/livermorec)? more advanced simulations like Barnes-Hut).
-- Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc). Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states.
+- Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc). Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. (See [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) and [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf))
 - Make assembler support writing a listing file (instead of post processing using make_listing.py)
 - Make randomizer generate floating point instructions.
 - Make randomizer take the number of instructions to execute as a parameter to allow longer tests (needs a way to terminate test cleanly, generate prolog code).
 - Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator)?
 - Coverage testing (also verilator?)
-- Add literal pool support to assembler
+- Add literal pool support to assembler (may be necessary for compiler)
 - Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
 - Make emulator take the number of instructions to run as a command line parameter
 - Fix Eclipse plugin to work with multiple strands in emulator
