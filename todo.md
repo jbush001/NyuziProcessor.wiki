@@ -9,7 +9,9 @@
   * ...or virtual JTAG
   * For rendering more than one frame, need VGA controller to support a programmable based address (via register)
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
-- Better toolchain/SPMD style compiler (WIP porting LLVM [here](https://github.com/jbush001/LLVMVectorProc))
+- Better toolchain/SPMD style compiler
+  * Work in progress porting LLVM [here](https://github.com/jbush001/LLVMVectorProc)
+  * See also Intel's [ISPC](https://github.com/ispc/ispc), which is built on LLVM
 - Hardware texture sampling unit (Morton order textures, four bank cache)
 
 ## ISA
