@@ -1,9 +1,9 @@
 # 
 
 ## Processor Pipeline
-Each core uses a simple, single issue, in-order pipeline with multiple hardware threads. The types of tasks this processor is designed for are naturally amenable to being heavily multi-threaded eliminating the need for more complex multi-issue or out of order issue logic. This is philosophically similar to Sun's Niagara architecture.
+Each core uses a simple single issue, in-order pipeline with multiple hardware threads. The types of tasks this processor is designed for are naturally amenable to being heavily multi-threaded, eliminating the need for more complex multiple issue or out-of-order issue logic. This is philosophically similar to Sun's Niagara architecture.
 
-When an instruction is unable to continue (for example, because of a data cache miss), the pipeline cannot be stalled, since that would stop up other threads an defeat the whole purpose of multi-threading.  Instead, the thread is "rolled back." Any subsequent instructions for that thread will turned into NOPs in the pipeline and the program counter will be reset to that of the offending instruction. Instructions from other threads within the pipeline will continue to execute to completion. When the thread can run without blocking, it will be restarted.
+When an instruction is unable to continue (for example, because of a data cache miss), the pipeline cannot be stalled, since that would hold up other threads and defeat the whole purpose of multi-threading.  Instead, the thread is "rolled back." Any subsequent instructions for that thread in the pipeline will turned into NOPs and the program counter will be reset to that of the offending instruction. Instructions from other threads within the pipeline will continue to execute to completion. When the thread can run without blocking, it will be restarted.
 
 This design also uses a unified pipeline. Vector and scalar operations use the same arithmetic unit, with 16 independent scalar lanes. The vector and scalar versions of an instruction use the same instruction format and share decoding logic, so most operations are available for both operand types. When a vector operand is processed, its values are split to each lane.  Scalar operands are duplicated across all pipelines.  When there is a scalar result, the value from the lowest pipeline is used. This allows mixing scalar and vector operands. 
 
@@ -16,7 +16,7 @@ Maintains program counters for four hardware threads (which the rest of this doc
 
 Each strand logically looks like a separate processor to software. It has an independent program counter and set of architectural registers.
 
-<center>![Pipeline Diagram](instruction-fetch.png)</center>
+<center>![Instruction Fetch](instruction-fetch.png)</center>
 
 This stage tracks instruction cache misses on a per strand basis.  When a miss occurs, it will set a flag to mark it waiting and will stop issuing its PC to the instruction cache.  When the miss is fulfilled, the instruction cache will assert a signal which will clear the waiting flag and allow the instruction fetch stage to continue fetching instructions for that strand.
 
@@ -82,7 +82,7 @@ Note that there are two other potential hazards, which are also resolved by the 
 f0 = f1 * f2
 f2 = f0 + f3
 </pre>
-- A WAW hazard exists (in the same strand) if a long and short latency instruction access the same destination.  The delay mechanism above will handle this.  For example, the following code sequence would normally write to the f0 register after the s0 register (note that f0 and s0 are the same register).
+- A WAW hazard exists (in the same strand) if a long and short latency instruction access the same destination.  The delay mechanism above effectively handles this.  For example, the following code sequence would normally write to the f0 register after the s0 register (note that f0 and s0 are the same register).
 <pre>
 f0 = f1 * f2
 s0 = s1 + s2
@@ -114,7 +114,7 @@ The intended use case for this system is as a co-processor.  It is expected that
 
 Since the cores will all be working on the same task at a time, and there is a single address space controlled by a protected mode driver on the host system, we can simplify the system and reduce area by putting address translation in a bridge between the L2 cache and main memory and avoid having TLBs in the L1/L2 caches. 
 
-This will introduce a problem with cache homonyms if the same physical page frame is mapped into multiple virtual addresses, but it is expected that a single host side driver will control virtual address space allocation and mapping and will explicitly prevent this from happening by reusing existing mappings.
+This will introduce a problem with cache homonyms if the same physical page frame is mapped into multiple virtual addresses, but it is expected that a single host side driver will control virtual address space allocation and mapping and will explicitly prevent this from happening by tracking and reusing existing mappings.
 
 ![Pipeline Diagram](memory-architecture.png)
 
@@ -154,7 +154,7 @@ When a load miss is filled (specifically, when an acknowledgement is received fr
 
 ### Memory consistency model
 
-The processor uses a relaxed consistency model. Because the pipelines issue and retire instructions in-order, R-R and W-W ordering is consistent.  However, W-R ordering is relaxed between strands because execution of a strand can proceed while a write is pending in the store buffer. This is technically known as "processor consistency" (PC). The stbar instruction can be used to provide explicit ordering.  If there is an unacknowledged write in the store buffer, the stbar instruction will suspend the current strand until the L2 cache acknowledges the write, which guarantees all other L1 caches reflect the store.
+The processor uses a relaxed consistency model. Because the pipelines issue and retire instructions in-order, R->R and W->W ordering is consistent.  However, W->R ordering is relaxed between strands because execution of a strand can proceed while a write is pending in the store buffer. This is technically known as "processor consistency" (PC). The stbar instruction can be used to provide explicit ordering.  If there is an unacknowledged write in the store buffer, the stbar instruction will suspend the current strand until the L2 cache acknowledges the write, which guarantees all other L1 caches reflect the store.
 
 Any pending writes in the store buffer will be visible to the thread that issued them via bypass logic from the store buffer.  However, other strands running on the same core will not see the value until the L2 cache acknowledges it.  
 

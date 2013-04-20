@@ -7,8 +7,8 @@ This project is a vector co-processor, suitable for general purpose parallel pro
 The design currently runs in Verilog simulation. Earlier versions of the pipeline ran on FPGA, but the design has since exceeded the capacity of my low end development board. It requires around 85k logic elements on the Cyclone IV family, so it should fit on something like the DE2-115. It does still synthesize successfully in Quartus (although it takes about 2 hours to do so, since the free version of the tool doesn't support incremental compilation or design partitions).
 
 The following features are currently tested and working:
- * 4-way set associative, lockup-free L1 instruction and data caches.
- * 4-way set associative, lockup-free L2 cache, supporting split transactions and out-of-order responses.
+ * 4-way set associative, nonblocking L1 instruction and data caches.
+ * 4-way set associative, nonblocking L2 cache, supporting split transactions and out-of-order responses.
  * Fine grained hardware multi-threading with four threads per core and atomic load/store primitives.
  * Pipelined, predicated vector floating point and integer arithmetic
  * Symmetric multi-processing, directory based cache coherence protocol
