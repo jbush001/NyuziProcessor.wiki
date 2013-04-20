@@ -5,7 +5,7 @@
 - Bring up on FPGA (DE2-115).  Implemented, need to debug.
   * Use block RAM as system memory for bringup
   * Implement SDRAM controller (can reuse block from 'display' project, need to create an AXI interface)
-  * Implement serial device for loading code into memory
+  * Implement serial device/boot ROM for loading code into memory
   * ...or virtual JTAG
   * For rendering more than one frame, need VGA controller to support a programmable based address (via register)
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
