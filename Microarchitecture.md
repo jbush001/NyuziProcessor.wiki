@@ -38,6 +38,10 @@ Note that the system doesn't explictly detect or track RAW dependencies, but ins
 
 The strand select stage is also responsible for handling of strided and scatter/gather memory operations.  When one of these instructions is issued, the strand select stage will stop fetching new instructions for that strand, and will issue the same instruction 16 times (one for each lane).  It also generates extra signals that indicate which register lane the instruction is for.
 
+Each strand has a finite state machine that tracks its current state:
+
+<center>![Strand FSM](strand-fsm.png)</center>
+
 ### __Instruction Decode__
 
 Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing. The register file contains vector and scalar register files (each with two read ports and one write port). The decode stage issues four read addresses to the register file. The register file has one cycle of latency, and runs in parallel with the instruction decode stage--the latter sends unregistered control signals to the register files.

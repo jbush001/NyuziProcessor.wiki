@@ -1,0 +1,26 @@
+digraph strand_fsm {
+	node [shape = circle]; 
+	size="10,10";
+	rankdir=LR;
+	READY VECTOR_LOAD VECTOR_STORE RAW_WAIT CACHE_WAIT;
+	
+	READY -> READY;
+	READY -> VECTOR_LOAD;
+	READY -> VECTOR_STORE;
+	READY -> RAW_WAIT [ label="load/long_latency" ];
+	READY -> CACHE_WAIT [ label="cache miss/stbuf full" ];
+
+	VECTOR_LOAD -> RAW_WAIT [ label="vector_transfer_end" ];
+	VECTOR_LOAD -> VECTOR_LOAD;
+	VECTOR_LOAD -> CACHE_WAIT [ label="cache miss/stbuf full" ];
+
+	VECTOR_STORE -> READY [ label="vector_transfer_end" ];
+	VECTOR_STORE -> VECTOR_STORE;
+	VECTOR_STORE -> CACHE_WAIT [ label="cache miss/stbuf full" ];
+
+	RAW_WAIT -> READY [ label="load_delay=0" ];
+	RAW_WAIT -> RAW_WAIT;
+
+	CACHE_WAIT -> READY [ label="resume_strand" ];
+	CACHE_WAIT -> CACHE_WAIT;
+}
