@@ -38,6 +38,7 @@
 - abs
 
 ### Other
+- Think about unordered vs. ordered comparisons for floating point.  Document which is done now, which should be default, and if there should be an instruction option to do the other.
 - Fault on invalid instructions
   * getfield or shuffle with scalar operand
   * Invalid branch type
