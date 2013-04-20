@@ -20,6 +20,7 @@ digraph strand_fsm {
 
 	RAW_WAIT -> READY [ label="load_delay=0" ];
 	RAW_WAIT -> RAW_WAIT;
+	RAW_WAIT -> CACHE_WAIT [ label="cache miss" ];
 
 	CACHE_WAIT -> READY [ label="resume_strand" ];
 	CACHE_WAIT -> CACHE_WAIT;

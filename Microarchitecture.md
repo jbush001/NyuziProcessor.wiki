@@ -42,6 +42,12 @@ Each strand has a finite state machine that tracks its current state:
 
 <center>![Strand FSM](strand-fsm.png)</center>
 
+* __READY__ The strand can be scheduled, assuming there is an instruction available from
+the fetch stage.
+* __VECTOR_LOAD__ __VECTOR_STORE__ As described above, while the strand is in the midst of transferring vector lanes, it is in the state. Note that a cache miss may occur in the middle of a transfer.  In this case, the strand FSM keeps track of the last word that was transferred successfully and will begin issuing from that index when the strand is resumed.
+* __RAW_WAIT__ As described above, when a long latency instruction has been issued, it will go into this state for 3 cycles.  When those are finished, it will return to the READY state (note, it is possible that a cache miss will occur during this, which will transfer into the CACHE_WAIT state).
+* __CACHE_WAIT__ The strand will be in this state if the store buffer is full or if a data cache read miss occurs. It will remain in this state until the cache signals it to wake up.
+
 ### __Instruction Decode__
 
 Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing. The register file contains vector and scalar register files (each with two read ports and one write port). The decode stage issues four read addresses to the register file. The register file has one cycle of latency, and runs in parallel with the instruction decode stage--the latter sends unregistered control signals to the register files.

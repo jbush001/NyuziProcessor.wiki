@@ -6,7 +6,8 @@
   * Use block RAM as system memory for bringup
   * Implement SDRAM controller (can reuse block from 'display' project, need to create an AXI interface)
   * Implement serial device for loading code into memory
-  * Debug interface?
+  * ...or virtual JTAG
+  * For rendering more than one frame, need VGA controller to support a programmable based address (via register)
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
 - Better toolchain/SPMD style compiler (WIP porting LLVM [here](https://github.com/jbush001/LLVMVectorProc))
 - Hardware texture sampling unit (Morton order textures, four bank cache)
@@ -46,6 +47,8 @@
 - Inter-strand/CPU interrupts?
 - Investigate changing mask register index field to hard code index 31 (normally PC) as all ones.  This would allow not having to encode mask usage in the instruction format and save on instruction bits.
  * B-opcodes extend immediate field when mask is not present.  Perhaps do this for scalar only?
+- Need to figure out a way to arbitrate IO bus transactions
+- Split transactions for IO bus? (perhaps related to above)
 
 ### Performance Optimization Ideas
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
@@ -76,8 +79,17 @@
 ## Tools/Misc
 - Merge directed tests into co-simulator.
 - Simulate memory latency in axi_sram, including page miss/hit (or just use a real SDRAM controller/testbench model).
-- Improved/more sophisticated benchmarks ([Livermore Loops](http://www.netlib.org/benchmark/livermorec)? more advanced simulations like Barnes-Hut).
-- Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc). Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. (See [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) and [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf))
+- Improved/more sophisticated benchmarks.  Here are some examples:
+  * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
+  * [PARKBENCH](http://www.netlib.org/parkbench/) (would need to be ported)
+  * [NAS Parallel Benchmarks](http://www.nas.nasa.gov/publications/npb.html) 
+  * [PARSEC](http://parsec.cs.princeton.edu/download.htm) Seems pretty heavy, but paper is interesting
+  * Barnes-Hut.
+  * Parallel radix sort
+- Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc). 
+  * Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. Perhaps post process VCD or LXT files.
+  * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 
+  * See also [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf)
 - Make assembler support writing a listing file (instead of post processing using make_listing.py)
 - Make randomizer generate floating point instructions.
 - Make randomizer take the number of instructions to execute as a parameter to allow longer tests (needs a way to terminate test cleanly, generate prolog code).
@@ -91,3 +103,9 @@
 - Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do this).  
 - Self checking tests
 - To properly simulate interleaved memory accesses, need to simluate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
+- Output performance counters in CSV file?  Standard performance counter module type?
+- Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
+
+## Software
+- 3D engine rasterizer doesn't handle edge overlap properly (need to chose coverage based on which side it is)
+- Programmable pixel shader for 3D engine (prototyped in C++ in firmware/3d-engine/ref_impl, needs to be recoded in asm)
