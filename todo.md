@@ -7,7 +7,7 @@
   * Implement SDRAM controller (can reuse block from 'display' project, need to create an AXI interface)
   * Implement serial device/boot ROM for loading code into memory
   * ...or virtual JTAG
-  * For rendering more than one frame, need VGA controller to support a programmable based address (via register)
+  * For rendering more than one frame, need VGA controller to support a programmable base address (via register)
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
 - Better toolchain/SPMD style compiler
   * Work in progress porting LLVM [here](https://github.com/jbush001/LLVMVectorProc)
@@ -31,7 +31,7 @@
  * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
 
 ### L2 cache
- * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface.
+ * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface (ultimately, these will raise an exception).
  * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses).  Note that we already track active misses, so that logic may be able to be leveraged.
 
 ### Instructions (speced but) not implemented
@@ -47,15 +47,14 @@
   * Invalid branch type
 - External interrupts
 - Inter-strand/CPU interrupts?
-- Investigate changing mask register index field to hard code index 31 (normally PC) as all ones.  This would allow not having to encode mask usage in the instruction format and save on instruction bits.
- * B-opcodes extend immediate field when mask is not present.  Perhaps do this for scalar only?
 - Need to figure out a way to arbitrate IO bus transactions
 - Split transactions for IO bus? (perhaps related to above)
+- More generic performance counter mechanism
 
 ### Performance Optimization Ideas
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
-- There's no need to convert significands to 2s complement to add them.  The swap operation will already have put the larger value into the first operand slot, so the second one can be added if necessary.
-- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address)
+- There's no need to convert significands to 2s complement to add them.  The swap operation will already have put the larger value into the first operand slot, so the second one can be subtracted if necessary.
+- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address, which cannot be predicted)
 - Make memory address offsets be a multiple of the access size to increase range (reduces need to separately load address literals)
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
    mux selects from multiplier/adder pipeline
