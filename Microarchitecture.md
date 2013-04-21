@@ -160,7 +160,7 @@ When a load miss is filled (specifically, when an acknowledgement is received fr
 
 ### Memory consistency model
 
-The processor uses a relaxed consistency model. Because the pipelines issue and retire instructions in-order, R->R and W->W ordering is consistent.  However, W->R ordering is relaxed between strands because execution of a strand can proceed while a write is pending in the store buffer. This is technically known as "processor consistency" (PC). The stbar instruction can be used to provide explicit ordering.  If there is an unacknowledged write in the store buffer, the stbar instruction will suspend the current strand until the L2 cache acknowledges the write, which guarantees all other L1 caches reflect the store.
+The processor uses a relaxed consistency model. Because the pipelines issue and retire instructions in-order, R->R, and W->W ordering is consistent.  However, W->R ordering is relaxed between strands because execution of a strand can proceed while a write is pending in the store buffer. This is technically known as "processor consistency" (PC). The stbar instruction can be used to provide explicit ordering.  If there is an unacknowledged write in the store buffer, the stbar instruction will suspend the current strand until the L2 cache acknowledges the write, which guarantees all other L1 caches reflect the store.
 
 Any pending writes in the store buffer will be visible to the thread that issued them via bypass logic from the store buffer.  However, other strands running on the same core will not see the value until the L2 cache acknowledges it.  
 
@@ -289,6 +289,8 @@ The following simulation trace illustrates this in action:
 ![Coherence Waveform](coherence.png)
 
 At marker 1, a store is sent from core 1 to the L2 cache. At marker 2, the response comes back from the L2 cache.  In this case, the l2rsp_update signal (which has a bit for each core) sets bit 0 to indicate that core0 needs to update its L2 cache.  l2rsp_way (which contains two bits for each core) is set to zero because that is the way where the data happens to be stored in this case.  Core 1 does not contain this data in its L1 cache (which is possible because this architecture is 'no write allocate'), so the corresponding bit 1 in l2rsp_update is not set.
+
+The stbar instruction will block execution of the current strand until all L1 caches have been updated with the newly written data.
 
 #### Example scenarios:
 
