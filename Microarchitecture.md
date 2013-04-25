@@ -213,7 +213,7 @@ The L2 cache is pipelined and has six stages:
 <ul>
 <li><b>Arbitrate</b><br>
 Selects which packet to send to the next L2 stage: either a request from the l2req interface or a restarted command from the system memory interface.  If the system request queue is full, this will not accept new
-requests from the l2req interfacce (but still may process restarted requests).
+requests from the l2req interface (but still may process restarted requests).
 <li><b>Tag</b><br>
 All of the cache metadata is stored in SRAMs in this stage.  Each has one cycle of latency, so this stage issues requests to them and the next stage will interpret the responses.  The following information is stored here:
 <ul>
@@ -246,7 +246,7 @@ Currently a bit mis-named. This interprets responses from the tag stage and sets
 </ul>
 </ul>
 
-There is a system memory request queue.  Cache misses and writebacks are enqueued after the read stage. The system memory queue contains the complete l2req packet. Completed responses will be reissued to arbitrate stage.
+Cache misses and writebacks are enqueued after the read stage in corresponding queues. The load miss queue contains the complete l2req packet. Completed loads will be reissued to arbitrate stage with the fetched data.  Completed stores do not need to be reissued (since stores are either flushes or evicted writeback data that are enqueued after the load request has been restarted and run through the pipeline a second time).
 
 #### Duplicate Requests
 
