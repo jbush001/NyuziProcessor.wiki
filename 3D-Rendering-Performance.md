@@ -1,7 +1,7 @@
-The 3D engine is located in firmware/3d-engine/. It uses a very simple design. The four hardware strands pull jobs out of a single, shared work queue (in LIFO order) and execute them to completion. Each job may in turn enqueue jobs for downstream stages with the results of its processing.  In this program, there are only a few types of jobs:
+The 3D engine is located in firmware/3d-engine/. It uses a very simple design. The four hardware strands pull jobs out of a single, shared work queue (in LIFO order, to minimize the queue length and keep jobs moving downstream) and execute them to completion. Each job may in turn enqueue jobs for downstream stages with the results of its processing.  In this program, there are only a few types of jobs:
 * A single job at the beginning transforms the vertices and batches them into triangles, creating a new job for each one.
-* The rasterization stage computes the coverage of each triangle and creates jobs to fill the pixels.  It does this by recursively subdividing the scene into 4x4 grids and creating many smaller jobs with coverage masks (more information about the general algorithm is available [here](http://www.drdobbs.com/parallel/rasterization-on-larrabee/217200602)).
-* The fill stage write the pixel values into the framebuffer.  This is where more complex pixel shading normally would be performed, but in this case the "shader" just selects a flat color value.
+* Each rasterization job computes the coverage of a triangle and creates jobs to fill the pixels.  It does this by recursively subdividing the scene into 4x4 grids and creating many smaller jobs with coverage masks (more information about the general algorithm is available [here](http://www.drdobbs.com/parallel/rasterization-on-larrabee/217200602)).
+* Fill jobs write the pixel values into the framebuffer.  This is where more complex pixel shading normally would be performed, but in this case the "shader" just selects a hardcoded flat color value.
 
 The result is the following:
 
