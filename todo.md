@@ -59,20 +59,21 @@
    barrel shifter/adder to adjust exponent and significand
    another mux to select result of multi-cycle pipeline
    another mux to select between single and multi-cycle pipelines
+- Making L1D cache have two stages (tag check then data) could improve things in a few ways:
+ * Remove the large 512x4 mux that selects the hit way, decreasing gate count and delay in the writeback stage
+ * Lower power usage because fewer data banks are accessed.
 - A rollback occurs for each lane for strided and scatter stores.  Should improve somehow.
 - Write combining in store buffer (may help with above).
-- Use a scoreboard to track RAW dependencies (for multi-cycle instructions or loads) instead of always suspending strand.
+- Use a scoreboard (or other mechanism) to track RAW dependencies for multi-cycle instructions or loads instead of always suspending strand.
 - Restructure vector transfers so the strand is suspended and restarted once the transfer is complete with an updated mask.  Aggressively fill as many lanes as possible from each cache result.  This would add more latency, but would ensure using the minimum number of issue cycles possible.
 - It's possible to co-issue multiple scalar instructions.  Basically, modify the FIFO so both instructions are accessible. This would also require another scalar bypassing path. It will be possible to issue the instruction down the next vector lane (or possible multiple lanes) if the following conditions are true:
  * Both instructions are scalar arithmetic
  * There is no dependency between the destination of the first instruction and the source of the second.
  * The instructions have one cycle of latency
-- Making L1D cache have two stages (tag check then data) could improve things in a few ways:
- * Remove the large 512x4 mux that selects the hit way, decreasing gate count and delay in the writeback stage
- * Lower power usage because fewer data banks are accessed.
 - Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf Existing benchmarks are almost entirely cache resident, would need new ones to measure impact of this change.
 - There is quite a bit of delay in the l2req path.  There is an arbiter to select strands for load miss queue/store buffer, then another arbiter to select between icache/dcache/store buffer.  These both operate in the same cycle.  This will have a lot of delay. Should somehow collapse these and perhaps add another cycle of latency.
-- Replace register file with a multi-banked register files/operand collector
+- A ring bus would be more efficient between L1 caches and L2 cache, but current architecture precludes this because it requires broadcasting store acks/write updates.  Research how L2 cache/protocol could be modified to support alternative interconnects.
+- Possibly replace register file with a multi-banked register files/operand collector
 
 ## Tools/Misc
 - Merge directed tests into co-simulator.
