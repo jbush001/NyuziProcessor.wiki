@@ -5,6 +5,8 @@
 - Bring up on FPGA (DE2-115).  Implemented, need to debug.
   * Implement virtual JTAG to load SDRAM
   * Make VGA controller to support a programmable base address (via register)
+  * Need AXI arbiter to mediate access from VGA controller and processor.
+  * Core will need to run at a slower clock speed than memory/VGA (Fmax for CPU is currently lower than would be required to keep up with VGA). Handle multiple clock domains properly.
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
 - Better toolchain/SPMD style compiler
   * Work in progress porting LLVM [here](https://github.com/jbush001/LLVMVectorProc)
@@ -38,7 +40,7 @@
 - abs
 
 ### Other
-- Think about unordered vs. ordered comparisons for floating point.  Document which is done now, which should be default, and if there should be an instruction option to do the other.
+- Review handling of unordered vs. ordered comparisons for floating point.  Document which is done now, which should be default, and if there should be an instruction option to do the other.
 - Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles).
 - Fault on invalid instructions
   * getfield or shuffle with scalar operand
@@ -77,7 +79,6 @@
 
 ## Tools/Misc
 - Merge directed tests into co-simulator.
-- Simulate memory latency in axi_sram, including page miss/hit (or just use a real SDRAM controller/testbench model).
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
   * [PARKBENCH](http://www.netlib.org/parkbench/) (would need to be ported)
@@ -90,21 +91,22 @@
   * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 
   * See also [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf)
 - Make assembler support writing a listing file (instead of post processing using make_listing.py)
-- Make randomizer generate floating point instructions.
-- Make randomizer take the number of instructions to execute as a parameter to allow longer tests (needs a way to terminate test cleanly, generate prolog code).
+- Make randomizer take the number of instructions to execute as a parameter to allow longer tests (needs a way to terminate test cleanly, generate prolog code).  Also make instruction probability profile a parameter.
 - Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator)?
 - Coverage testing (also verilator?)
 - Add literal pool support to assembler (may be necessary for compiler)
 - Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
 - Make emulator take the number of instructions to run as a command line parameter
 - Fix Eclipse plugin to work with multiple strands in emulator
-- Better floating point conformance tests
+- Better floating point conformance tests (a lot of cases need to be fixed)
+- Make randomizer generate floating point instructions.
 - Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do this).  
 - Self checking tests
 - To properly simulate interleaved memory accesses, need to simluate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
-- Output performance counters in CSV file?  Standard performance counter module type?
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
 
 ## Software
 - 3D engine rasterizer doesn't handle edge overlap properly (need to chose coverage based on which side it is)
 - Programmable pixel shader for 3D engine (prototyped in C++ in firmware/3d-engine/ref_impl, needs to be recoded in asm)
+- When 'barrier' is in FIFO, can often livelock if the same strand keeps acquiring the spinlock.
+- Contention for single lock has a large performance impact.
