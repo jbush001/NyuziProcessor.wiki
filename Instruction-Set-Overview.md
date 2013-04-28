@@ -17,7 +17,8 @@ This processor is a load-store (aka RISC) architecture, meaning arithmetic opera
 
 # Assembly syntax
 
-The assembler (and the examples below) use an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the traditional mnemonic/operand forms and are mostly used just to enhance readability.  For example:
+The assembler (and the examples below) use an algebraic syntax, similar to that used by the SHARC DSP family assembler.  These are functionally equivalent to the traditional mnemonic/operand forms and are mostly used just to enhance readability.  For example, the following code adds the values in scalar registers 1 & 2 and stores the result in scalar register 0:
+
 <pre>
 s0 = s1 + s2
 </pre>  
@@ -38,7 +39,7 @@ looptop:    foo = mem_l[data]
 data:       .word 1
 </pre>
 
-The assembler directives .enterscope and .exitscope allow creating a private symbol namespace.  Symbols inside a scope are not visible outside it and may also shadow symbols from the external scope.  Scopes may be nested multiple-levels deep.  Scopes are useful for creating labels that are only visible inside functions or macros (and thus unlikely to conflict with labels defined elsewhere).  Symbols are created in the current scope unless they are prefixed with @ operator, which forces them to be global.
+The assembler directives .enterscope and .exitscope allow creating a private symbol namespace.  Symbols inside a scope are not visible outside it and may also shadow symbols from the external scope.  Scopes may be nested multiple-levels deep.  Scopes are useful for creating labels that are only visible inside functions or macros (and thus unlikely to conflict with labels defined elsewhere).  Symbols references are searched from the innermost scope outward, unless they are prefixed with @ operator, which searches the global scope.
 
 Comments begin with ; character
 
@@ -89,32 +90,30 @@ Like many other vector architectures, it is possible to use a mask register to c
 
     v1{s2} = v2 + v3
 
-Each bit in the mask register corresponds to one lane in the vector register.  A 1 bit in the mask will cause the result to be written to the corresponding lane in the destination register.  A 0 bit will cause it not to be written: the register lane will retain the value it had before the operation was performed.  
+Each bit in the mask register corresponds to one lane in the vector register (only the lowest 16 bits of the register are used).  A 1 bit in the mask will cause the result to be written to the corresponding lane in the destination register.  A 0 bit will cause it not to be written: the register lane will retain the value it had before the operation was performed.  
 
 For example:
 
 ![Instruction Ref](predication.png)
 
-It is also possible to invert the mask before evaluating it by using the '~' character:
+It is also possible to invert the meaning of the mask bits it by using the '~' character:
 
     v1{~s1} = v2
 
 In this case, only lanes where the mask has a zero bit will be written.
 
-The processor does not have a condition codes register, mainly because vector operations have 16 separate conditional results.  Instead, registers are used to store compare results.  Vector comparisons use a similar form as other arithmetic operations, but are slightly different because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
+The processor does not have a condition codes register. Instead, scalar registers are used to store comparison results.  Note that vector comparisons are a bit different than other types of vector arithmetic operations because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
 
     s1 = v1 > v2
 
-Scalar compares only set the lowest bit.
-
-These forms can be used to implement parallel execution of kernels.  For example, say we have the following high level construct:
+Conveniently, the results of comparisons can be used as masks, which allows SIMT parallel execution of computation kernels.  For example, say we have the following high level construct:
 
     if (a > b)
        b = a * 2
     else
        a = b * 2 
 
-If we want to run 16 instances of this in parallel (with each lane of the vector register holding a single instance), we can do the following:
+If we want to run 16 instances of this in parallel (with each lane of the vector register holding a single instance of the program), we can do the following:
 
     s1 = v1 > v2
     v3{s1} = v2 * 2
