@@ -49,6 +49,8 @@
 - Inter-strand/CPU interrupts?
 - Need to figure out a way to arbitrate IO bus transactions
 - Split transactions for IO bus? (perhaps related to above)
+- Expose performance counters to software
+- Performance counters currently only work for first core: think about how to expand to multiple cores.
 
 ### Performance Optimization Ideas
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
