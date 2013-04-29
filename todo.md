@@ -56,7 +56,7 @@
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
 - There's no need to convert significands to 2s complement to add them.  The swap operation will already have put the larger value into the first operand slot, so the second one can be subtracted if necessary.
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address, which cannot be predicted)
-- Make memory address offsets be a multiple of the access size to increase range (reduces need to separately load address literals)
+- Make memory address offsets be a multiple of the access size to increase range.
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
    mux selects from multiplier/adder pipeline
    priority encoder finds leading bit in unnormalized significand
@@ -96,7 +96,6 @@
 - Make randomizer take the number of instructions to execute as a parameter to allow longer tests (needs a way to terminate test cleanly, generate prolog code).  Also make instruction probability profile a parameter.
 - Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator)?
 - Coverage testing (also verilator?)
-- Add literal pool support to assembler (may be necessary for compiler)
 - Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
 - Make emulator take the number of instructions to run as a command line parameter
 - Fix Eclipse plugin to work with multiple strands in emulator
