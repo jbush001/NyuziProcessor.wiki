@@ -62,7 +62,23 @@ Assembler directives begin with a dot character.  The following directives are s
 <tr><td>.exitscope<td>Exits Scope
 <tr><td>.saveregs r<i>a</i> [, r<i>b</i>... ]<td>Save registers on the stack and adjust stack pointer 
 <tr><td>.restoreregs r<i>a</i> [, r<i>b</i>... ]<td>Restores registers from the stack and adjust stack pointer 
+<tr><td>.emitliteralpool<td>Emits literal pool values (described below)
 </table>
+
+## Literal Pool
+
+The assembler provides a mechanism to load large values (either constants or addresses of global variables) called a literal pool.  The following two forms will emit literal pool references:
+
+<pre>
+    s0 = &label1
+    s1 = 0xdeadbeef
+</pre>
+
+_Note that if the constant will fit into the immediate field of a type B instruction, it will avoid emitting a literal pool reference_
+
+Constant values will be emitted when the .emitliteralpool pseudo op is invoked.  This should be emitted in a place that code doesn't flow through (for example, after the epilogue of a function).  At the place where the reference occurs, a PC relative load will be emitted:
+
+    s0 = mem_l[pc + <offset to literal pool entry>]
 
 ## Arithmetic
 
@@ -154,14 +170,6 @@ PC relative addressing can be used by specifying a label address:
 The assembler will compute the relative offset from the instruction and the label, then synthesize an instruction:
 
     s5 = mem_l[pc + <offset>]
-
-Note that it is also possible to load the effective address into a label into a register as follows:
-
-    s5 = &mylabel
-
-In this case, this will generate the following code
-
-    s5 = pc + <offset to mylabel>
 
 Vectors may be loaded with a similar syntax, but do not allow loading 8 or 16 bit values into lanes.  There are three vector addressing modes.  The first is a block load, which uses a scalar base pointer and will load 16 contiguous 32-bit values from the memory address specified.  An offset may be specified which will be added to the scalar register before load.  The memory address must be aligned on a multiple of the vector size (64 bytes), but the access will complete in a single cycle. For example:
 
