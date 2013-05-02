@@ -40,6 +40,7 @@
 - abs
 
 ### Other
+- For load/store instructions that don't have a mask, use mask field as part of immediate value (extend range for literal pool access in larger functions).
 - Review handling of unordered vs. ordered comparisons for floating point.  Document which is done now, which should be default, and if there should be an instruction option to do the other.
 - Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles).
 - Fault on invalid instructions
@@ -105,6 +106,7 @@
 - Self checking tests
 - To properly simulate interleaved memory accesses, need to simluate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
+- Merge duplicate literal pool entries in assembler
 
 ## Software
 - 3D engine rasterizer doesn't handle edge overlap properly (need to chose coverage based on which side it is)
