@@ -11,8 +11,8 @@ The core pipeline has six stages:
 
 <center>![Pipeline Diagram](pipeline-diagram.png)</center>
 
-### __Instruction Fetch__
-Maintains program counters for four hardware threads (which the rest of this document will refer to as strands). Each strand has a small FIFO of instructions which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issues a program counter from one strand to the instruction cache. The instruction fetch stage attempts to predict whether conditional branches are taken and will follow branches where it is able.
+### Instruction Fetch
+Maintains program counters for four hardware threads (which the rest of this document will refer to as strands). Each strand has a small FIFO of instructions which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issues a program counter from one strand to the instruction cache. 
 
 Each strand logically looks like a separate processor to software. It has an independent program counter and set of architectural registers.
 
@@ -20,11 +20,9 @@ Each strand logically looks like a separate processor to software. It has an ind
 
 This stage tracks instruction cache misses on a per strand basis.  When a miss occurs, it will set a flag to mark it waiting and will stop issuing its PC to the instruction cache.  When the miss is fulfilled, the instruction cache will assert a signal which will clear the waiting flag and allow the instruction fetch stage to continue fetching instructions for that strand.
 
-The instruction fetch stage utilizes a simple static branch prediction scheme. Forward branches are predicted not taken and backward branches are predicted taken. This scheme is optimized for loops.
+The instruction fetch stage utilizes a simple static branch prediction scheme. Forward conditional branches are predicted not taken and backward conditional branches are predicted taken. This scheme is optimized for loops. When a branch is predicted taken, the instruction fetch stage will automatically begin fetching from the target address. A bit is set to indicate which way the branch was predicted, and it travels down the pipeline with the instruction. The execute stage will determine if the branch was actually taken and whether the branch was predicted correctly, based on register values, which aren't known until then.
 
-When a branch is predicted taken, the instruction fetch stage will automatically begin fetching from the new address. A bit is set to indicate which way the branch was predicted, and it travels down the pipeline with the instruction. The execute stage will determine if the branch was actually taken and whether the branch was predicted correctly, based on register values, which aren't known until then.
-
-### __Strand Select__
+### Strand Select
 Each cycle, this stage selects a strand to issue an instruction from (i.e. to send to the decode stage). The strand select stage uses a round robin algorithm to select the next strand. The strand ID is propagated down the pipeline with the instruction. 
 
 The main point of having multiple strands is to keep the pipeline utilized in a situation where an instruction cannot be issued for a strand, which can occur because of:
@@ -44,17 +42,17 @@ Each strand has a finite state machine that tracks its current state:
 
 * __READY__ The strand can be scheduled, assuming there is an instruction available from
 the fetch stage.
-* __VECTOR_LOAD__ __VECTOR_STORE__ As described above, while the strand is in the midst of transferring vector lanes, it is in the state. Note that a cache miss may occur in the middle of a transfer.  In this case, the strand FSM keeps track of the last word that was transferred successfully and will begin issuing from that index when the strand is resumed.
+* __VECTOR_LOAD__/__VECTOR_STORE__ As described above, while the strand is in the midst of transferring vector lanes, it is in the state. Note that a cache miss may occur in the middle of a transfer.  In this case, the strand FSM keeps track of the last word that was transferred successfully and will begin issuing from that index when the strand is resumed.
 * __RAW_WAIT__ As described above, when a long latency instruction has been issued, it will go into this state for 3 cycles.  When those are finished, it will return to the READY state (note, it is possible that a cache miss will occur during this, which will transfer into the CACHE_WAIT state).
 * __CACHE_WAIT__ The strand will be in this state if the store buffer is full or if a data cache read miss occurs. It will remain in this state until the cache signals it to wake up.
 
-### __Instruction Decode__
+### Instruction Decode
 
 Decodes the destination register type and index, which is propagated down the pipeline and used for bypassing. The register file contains vector and scalar register files (each with two read ports and one write port). The decode stage issues four read addresses to the register file. The register file has one cycle of latency, and runs in parallel with the instruction decode stage--the latter sends unregistered control signals to the register files.
 
 The register file contains a full set of registers for each strand. The strand ID (0-3) is concatenated to the register index to form the full register address.
 
-### __Execute__
+### Execute
 
 Selects the appropriate store value, mask, and operand values from the register file results.  This also performs bypassing of arithmetic results that have not been written to the register file from downstream stages. Because the processor supports masking, each vector lane has a separate bypassing multiplexer. It is possible for a vector source operand to have values bypassed from every pipeline stage.
 
@@ -94,7 +92,7 @@ f0 = f1 * f2
 s0 = s1 + s2
 </pre>
 
-### __Memory Access__
+### Memory Access
 
 The memory access stage issues the read or write command to the data cache. It will issue the write value, aligning byte and short reads as necessary. The data cache memory has one cycle of latency and runs in parallel with the memory access stage. The data cache has a 512 bit wide interface (the same size as a cache line), so a block vector load or store can complete in a single cycle.
 
@@ -106,7 +104,7 @@ The implication of this is that these operations will always take exactly 16 cyc
 
 The memory access stage will detect memory mapped device IO, which are normal scalar load/stores to the address range 0xffff0000-0xffffffff.  These will be transferred on a separate IO bus.  The IO interface does not support split transactions or rollbacks, so operations must currently complete in a single cycle.
 
-### __Writeback__
+### Writeback
 
 Generates control signals to write values back to the register file. It also handles aligning load results from the data cache, which will arrive at this stage.  If the destination is a scalar register, the lowest lane of the result is used as the writeback value.
 

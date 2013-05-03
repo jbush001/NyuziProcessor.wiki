@@ -81,7 +81,6 @@
 - Possibly replace register file with a multi-banked register files/operand collector
 
 ## Tools/Misc
-- Add 'make test' target.
 - Merge directed tests into co-simulator.
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
