@@ -11,7 +11,7 @@
 - Better toolchain/SPMD style compiler
   * Work in progress porting LLVM [here](https://github.com/jbush001/LLVMVectorProc)
   * See also Intel's [ISPC](https://github.com/ispc/ispc), which is built on LLVM
-- Hardware texture sampling unit (Morton order textures, four bank cache)
+- Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 
 ## ISA
 
