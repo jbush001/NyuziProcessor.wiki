@@ -2,7 +2,7 @@
 
 ## Higher level
 
-- Bring up on FPGA (DE2-115).  Implemented, need to debug.
+- Bring up on FPGA (DE2-115).
   * Implement virtual JTAG to load SDRAM
   * Make VGA controller to support a programmable base address (via register)
   * Need AXI arbiter to mediate access from VGA controller and processor.
@@ -57,7 +57,6 @@
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
 - There's no need to convert significands to 2s complement to add them.  The swap operation will already have put the larger value into the first operand slot, so the second one can be subtracted if necessary.
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address, which cannot be predicted)
-- Make memory address offsets be a multiple of the access size to increase range.
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
    mux selects from multiplier/adder pipeline
    priority encoder finds leading bit in unnormalized significand
@@ -78,7 +77,7 @@
 - Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf Existing benchmarks are almost entirely cache resident, would need new ones to measure impact of this change.
 - There is quite a bit of delay in the l2req path.  There is an arbiter to select strands for load miss queue/store buffer, then another arbiter to select between icache/dcache/store buffer.  These both operate in the same cycle.  This will have a lot of delay. Should somehow collapse these and perhaps add another cycle of latency.
 - A ring bus would be more efficient between L1 caches and L2 cache, but current architecture precludes this because it requires broadcasting store acks/write updates.  Research how L2 cache/protocol could be modified to support alternative interconnects.
-- Possibly replace register file with a multi-banked register files/operand collector
+- Possibly replace existing register file with a multi-banked register file/operand collector
 
 ## Tools/Misc
 - Merge directed tests into co-simulator.
@@ -109,7 +108,6 @@
 - Merge duplicate literal pool entries in assembler
 
 ## Software
-- 3D engine rasterizer doesn't handle edge overlap properly (need to chose coverage based on which side it is)
 - Programmable pixel shader for 3D engine (prototyped in C++ in firmware/3d-engine/ref_impl, needs to be recoded in asm)
-- When 'barrier' is in FIFO, can often livelock if the same strand keeps acquiring the spinlock.
+- When 'fence' is in FIFO, can often livelock if the same strand keeps acquiring the spinlock.
 - Contention for single lock has a large performance impact.
