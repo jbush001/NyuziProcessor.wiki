@@ -52,6 +52,7 @@
 - Split transactions for IO bus? (perhaps related to above)
 - Expose performance counters to software
 - Performance counters currently only work for first core: think about how to expand to multiple cores.
+- Add L2 cache pipeline stall wait performance counter
 
 ### Performance Optimization Ideas
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
@@ -78,6 +79,7 @@
 - There is quite a bit of delay in the l2req path.  There is an arbiter to select strands for load miss queue/store buffer, then another arbiter to select between icache/dcache/store buffer.  These both operate in the same cycle.  This will have a lot of delay. Should somehow collapse these and perhaps add another cycle of latency.
 - A ring bus would be more efficient between L1 caches and L2 cache, but current architecture precludes this because it requires broadcasting store acks/write updates.  Research how L2 cache/protocol could be modified to support alternative interconnects.
 - Possibly replace existing register file with a multi-banked register file/operand collector
+- If store queue in L2 cache fills up, all cores will probably stop running in short order (because they can't write).
 
 ## Tools/Misc
 - Merge directed tests into co-simulator.
@@ -107,6 +109,7 @@
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
 - Merge duplicate literal pool entries in assembler
 - Display framebuffer output from C simulator in a window (animation)
+- Support C preprocessor file and line directives in assembler so it creates debug info properly.
 
 ## Software
 - Programmable pixel shader for 3D engine (prototyped in C++ in firmware/3d-engine/ref_impl, needs to be recoded in asm)
