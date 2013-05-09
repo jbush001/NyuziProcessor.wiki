@@ -42,6 +42,7 @@ The processor runs a number of programs, including directed and randomly generat
 * [[Mandelbrot Benchmark]]
 * [[3D Rendering Performance]]
 * [[Branch Prediction]]
+* [[Performance Counters]]
 
 ## Misc
 
