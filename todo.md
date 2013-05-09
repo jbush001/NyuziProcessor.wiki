@@ -40,7 +40,6 @@
 - abs
 
 ### Other
-- For load/store instructions that don't have a mask, use mask field as part of immediate value (extend range for literal pool access in larger functions).
 - Review handling of unordered vs. ordered comparisons for floating point.  Document which is done now, which should be default, and if there should be an instruction option to do the other.
 - Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles).
 - Fault on invalid instructions
@@ -52,7 +51,6 @@
 - Split transactions for IO bus? (perhaps related to above)
 - Expose performance counters to software
 - Performance counters currently only work for first core: think about how to expand to multiple cores.
-- Add L2 cache pipeline stall wait performance counter
 
 ### Performance Optimization Ideas
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
