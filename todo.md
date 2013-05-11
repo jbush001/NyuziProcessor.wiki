@@ -16,13 +16,14 @@
 ## ISA
 
 ### Potential Instructions to investigate
-- combined bit mask/shift operation to (un)pack color values.
-- 64 bit multiplication
-- Saturated add/subtract
-- Signed integer multiplication/division (currently unsigned only)
+- Sign extend in register (byte/short)
 - Floating point negation
+- Signed integer multiplication/division (currently unsigned only)
 - Unsigned integer to floating point (currently signed only)
+- Saturated add/subtract
 - Integer modulus
+- 64 bit multiplication
+- combined bit mask/shift operation to (un)pack color values.
 
 ## Microarchitecture/Verilog
 ### Caches
