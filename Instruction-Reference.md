@@ -68,6 +68,8 @@
 | 011010 | getlane | Copy vector lane into scalar register |
 | 011011 | ftoi | Convert floating point value to integer |
 | 011100 | reciprocal(float) | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
+| 011101 | sext8(int) | Sign extend an 8 bit value into 32 bits |
+| 011110 | sext16(float) | Sign extend a 16 bit value into 32 bits |
 | 100000 | + (float) | Floating point addition |
 | 100001 | - (float) | Floating point subtraction |
 | 100010 | * (float) | Floating point multiplication |

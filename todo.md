@@ -16,7 +16,6 @@
 ## ISA
 
 ### Potential Instructions to investigate
-- Sign extend in register (byte/short)
 - Floating point negation
 - Signed integer multiplication/division (currently unsigned only)
 - Unsigned integer to floating point (currently signed only)
