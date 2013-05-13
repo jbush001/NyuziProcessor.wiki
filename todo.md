@@ -17,7 +17,6 @@
 
 ### Potential Instructions to investigate
 - Floating point negation
-- Signed integer multiplication/division (currently unsigned only)
 - Unsigned integer to floating point (currently signed only)
 - Saturated add/subtract
 - Integer modulus
