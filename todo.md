@@ -54,7 +54,7 @@
 
 ### Performance Optimization Ideas
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
-- There's no need to convert significands to 2s complement to add them.  The swap operation will already have put the larger value into the first operand slot, so the second one can be subtracted if necessary.
+- Investigate converting significands to 2s complement to add them.  The swap operation can already have put the larger value into the first operand slot (with an additional compare), so the second one can be subtracted if necessary. Experiment to determine which approach is faster/smaller.
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address, which cannot be predicted)
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
    mux selects from multiplier/adder pipeline
@@ -113,4 +113,4 @@
 ## Software
 - Programmable pixel shader for 3D engine (prototyped in C++ in firmware/3d-engine/ref_impl, needs to be recoded in asm)
 - When 'fence' is in FIFO, can often livelock if the same strand keeps acquiring the spinlock.
-- Contention for single lock has a large performance impact.
+- Contention for single lock has a large performance impact.  Should perhaps instead have each strand just fully render all primitives for a tile on the screen.
