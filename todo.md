@@ -2,16 +2,12 @@
 
 ## Higher level
 
-- Bring up on FPGA (DE2-115).
-  * Implement virtual JTAG to load SDRAM
-  * Make VGA controller to support a programmable base address (via register)
-  * Need AXI arbiter to mediate access from VGA controller and processor.
-  * Core will need to run at a slower clock speed than memory/VGA (Fmax for CPU is currently lower than would be required to keep up with VGA). Handle multiple clock domains properly.
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
 - Better toolchain/SPMD style compiler
   * Work in progress porting LLVM [here](https://github.com/jbush001/LLVMVectorProc)
   * See also Intel's [ISPC](https://github.com/ispc/ispc), which is built on LLVM
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
+- Integrate SDRAM controller/VGA controller on FPGA to display images
 
 ## ISA
 

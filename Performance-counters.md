@@ -3,8 +3,8 @@ A module tracks counts of discrete performance related events.  These are printe
 <table>
  <tr><th>Counter Name<th>Description
  <tr><td>l2_wait<td>Number of times processor attempts to send a request to the level 2 cache and it isn't ready because its system memory request queue is full or it is processing a restarted request that has just been returned form system memory.
- <tr><td>l2_hit<td>Number of times an level 2 request is made and data is present in the level 2 cache.
- <tr><td>l2_miss<td>Number of times an level 2 request is made and data is absent from the level 2 cache.
+ <tr><td>l2_hit<td>Number of times an level 2 cache request is made and data is present.
+ <tr><td>l2_miss<td>Number of times an level 2 cache request is made and data is not present.
  <tr><td>l1d_hit<td>Number of times a load request is made to the level 1 data cache and the data is present.
  <tr><td>l1d_miss<td>Number of times a load request is made to the level 1 data cache and the data is absent.
  <tr><td>l1d_collided_load<td>Number of times a load request is made to the data cache and a load for the data from another strand is already pending.

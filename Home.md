@@ -2,7 +2,7 @@
 
 ## Philosophy and Goals
 
-This project was inspired by Intel's Larrabee, although the instruction set and microarchitecture are substantially different.  The basic approach is to distribute work across a bunch of cache coherent, in-order cores, each with multiple hardware threads and a wide vector arithmetic unit. Unlike traditional GPUs, which tend to utilize fixed function hardware to schedule tasks, this design manages all of that in software.  It is expected that the increased flexibility of software control will confer performance advantages for complex workloads that are becoming more common.
+This project was inspired by Intel's Larrabee, although the instruction set and microarchitecture are substantially different.  The basic approach is to distribute work across a bunch of cache coherent cores, each with multiple hardware threads and a wide vector arithmetic unit. Unlike traditional GPUs, which tend to utilize fixed function hardware to schedule tasks, this design manages all of that in software.  It is expected that the increased flexibility of software control will confer performance advantages for complex workloads that are becoming more common.
 
 "Today's GPU programming models are too limited to support large-scale software, such as a complete physics engine, or a next-generation graphics pipeline implemented in software... No quantity of Teraflops can compensate for a lack of support for dynamic dispatch, a full C++ programming model, a coherent memory space, etc." -- Tim Sweeney
 
@@ -12,16 +12,16 @@ The aim of this project is to explore the performance of this type of architectu
 
 ## Status
 
-The design currently runs only in Verilog simulation. Earlier versions of the pipeline ran on FPGA, but the design has since exceeded the capacity of my low end development board. It requires around 85k logic elements on the Cyclone IV family, so it should fit on something like the DE2-115. It does still synthesize successfully in Quartus (although it takes about 2 hours to do so, since the free version of the tool doesn't support incremental compilation or design partitions).
-
-The following high level features are currently tested and working:
+The design runs in Verilog simulation and on FPGA (it requires around 90k LEs on Cyclone IV). The following high level features are currently tested and working:
  * 4-way set associative, nonblocking L1 instruction and data caches.
  * 4-way set associative, nonblocking L2 cache, supporting split transactions and out-of-order responses.
  * Fine grained hardware multi-threading with four threads per core and atomic load/store primitives.
  * Pipelined, predicated vector floating point and integer arithmetic
- * Symmetric multi-processing, directory based cache coherence protocol
+ * Symmetric multi-processing, directory based cache coherence protocol (simulation only)
 
 The processor runs a number of programs, including directed and randomly generated verification tests, a set of microbenchmarks, and a 3D engine that can render a simple object.
+
+A port of LLVM/clang is in progress and compiling basic C programs (https://github.com/jbush001/LLVMVectorProc)
 
 ## Documentation 
 
@@ -46,5 +46,4 @@ The processor runs a number of programs, including directed and randomly generat
 
 ## Misc
 
-* [[Synthesis Information]]
 * [[todo]]
