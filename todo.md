@@ -76,6 +76,7 @@
 - If store queue in L2 cache fills up, all cores will probably stop running in short order (because they can't write).
 
 ## Tools/Misc
+- Doing s0 = 0x1000 will result in assembler error. This is disagreement between code generator and parser about sizes that can be emitted without using literal pool.
 - Merge directed tests into co-simulator.
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
