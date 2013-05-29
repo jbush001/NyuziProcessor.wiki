@@ -29,6 +29,7 @@ A port of LLVM/clang is in progress and compiling basic C programs (https://gith
 * [[Instruction Reference]]
 * [[Microarchitecture]]
 * [[How To Add an Instruction]]
+* [[FPGA Implementation Notes]]
 
 ## Verification Tools
 

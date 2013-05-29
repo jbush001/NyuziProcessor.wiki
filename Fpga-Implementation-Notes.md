@@ -1,0 +1,20 @@
+The FPGA project has a simple VGA controller to display images. The AMBA AXI bus protocol is used to connect functional units. The configuration is as follows:
+
+<center>![Pipeline Diagram](pipeline-diagram.png)</center>
+
+There are two clock domains.  The clock domain runs at 25 Mhz, because the core has an Fmax of ~30 Mhz.  The memory clock domain runs at 50 Mhz to ensure there is enough memory bandwidth to service the display contoller.
+Both the CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: An internal SRAM that can be loaded via virtual JTAG (this is where the system boots from) and 128 MB of SDRAM.  SDRAM is mapped to address 0x10000000.
+
+Hardware Register mappings
+<table>
+ <tr><th>Address<th>Value
+ <tr><td>FFFF0000<td>Sets values of red LEDs on board
+ <tr><td>FFFF0004<td>Sets values of green LEDs on board
+ <tr><td>FFFF0008<td>Sets values of hex digit 0
+ <tr><td>FFFF000C<td>Sets values of hex digit 1
+ <tr><td>FFFF0010<td>Sets values of hex digit 2
+ <tr><td>FFFF0014<td>Sets values of hex digit 3
+ <tr><td>FFFF0014<td>Serial Status register: bit 0 is tx ready and bit 1 is rx ready
+ <tr><td>FFFF0018<td>Serial TX register
+ <tr><td>FFFF001C<td>Serial RX register
+</table>
