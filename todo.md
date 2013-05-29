@@ -106,6 +106,10 @@
 - Support C preprocessor file and line directives in assembler so it creates debug info properly.
 - Sampling profiler.  Make assembler build some kind of output that indicates where functions start and stop (perhaps need some new keywords).  Program could postprocess VCD waveform to read program counters.  Could even give detailed breakdown of "virtual performance counters" on a per function basis (for example, this function spent a lot of time waiting on cache).
 
+## FPGA
+- Detect and handle display FIFO underruns
+- Fix serial RX
+
 ## Software
 - Programmable pixel shader for 3D engine (prototyped in C++ in firmware/3d-engine/ref_impl, needs to be recoded in asm)
 - When 'fence' is in FIFO, can often livelock if the same strand keeps acquiring the spinlock.
