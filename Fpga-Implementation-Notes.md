@@ -3,7 +3,7 @@ The FPGA project has a simple VGA controller to display images. The AMBA AXI bus
 ![FPGA Config](fpga_config.png)
 
 There are two clock domains.  The core clock domain runs at 25 Mhz, because the core has an Fmax of ~30 Mhz.  The memory clock domain runs at 50 Mhz to ensure there is enough memory bandwidth to service the display contoller.
-Both the CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: An internal SRAM that can be loaded via virtual JTAG (this is where the system boots from) and 128 MB of SDRAM.  SDRAM is mapped to address 0x10000000.
+Both the CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: An internal SRAM that can be loaded via JTAG (using Altera's virtual JTAG via their USBBlaster interface).  The processor boots out of this SRAM. SDRAM is mapped to address 0x10000000.
 
 Hardware Register mappings
 <table>
