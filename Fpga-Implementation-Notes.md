@@ -14,7 +14,7 @@ Hardware Register mappings
  <tr><td>FFFF000C<td>Sets values of hex digit 1
  <tr><td>FFFF0010<td>Sets values of hex digit 2
  <tr><td>FFFF0014<td>Sets values of hex digit 3
- <tr><td>FFFF0014<td>Serial Status register: bit 0 is tx ready and bit 1 is rx ready
- <tr><td>FFFF0018<td>Serial TX register
- <tr><td>FFFF001C<td>Serial RX register
+ <tr><td>FFFF0018<td>Serial Status register: bit 0 is tx ready and bit 1 is rx ready
+ <tr><td>FFFF001C<td>Serial TX register
+ <tr><td>FFFF0020<td>Serial RX register
 </table>
