@@ -17,4 +17,5 @@ Hardware Register mappings
  <tr><td>FFFF0018<td>Serial Status register: bit 0 is tx ready and bit 1 is rx ready
  <tr><td>FFFF001C<td>Serial RX register
  <tr><td>FFFF0020<td>Serial TX register
+ <tr><td>FFFF0024<td>Timer: number of clock cycles since reset
 </table>
