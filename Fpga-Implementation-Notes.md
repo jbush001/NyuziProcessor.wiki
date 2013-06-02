@@ -7,8 +7,11 @@ Both the CPU and VGA controller are AXI masters.  The VGA controller has priorit
 
 Hardware Register mappings
 <table>
- <tr><th>Address<th>Value
- <tr><td>FFFF0000<td>Sets values of red LEDs on board
+ <tr><th>Address<th>Range<th>Function
+ <tr><td>00000000<td>Internal SRAM (8k)<td>Code loaded here by JTAG loader.
+ <tr><td>10000000<td rowspan="2">SDRAM (128M)<td>Frame Buffer
+ <tr><td>101C0000<td>Free memory
+ <tr><td>FFFF0000<td rowspan="10">Device Registers<td>Sets values of red LEDs on board
  <tr><td>FFFF0004<td>Sets values of green LEDs on board
  <tr><td>FFFF0008<td>Sets values of hex digit 0
  <tr><td>FFFF000C<td>Sets values of hex digit 1
