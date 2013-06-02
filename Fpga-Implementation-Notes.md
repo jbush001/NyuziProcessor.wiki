@@ -3,15 +3,18 @@ The GPGPU module is designed as an SoC component. The FPGA project creates a sim
 ![FPGA Config](fpga-config.png)
 
 There are two clock domains.  The core clock domain runs at 25 Mhz, because the core has an Fmax of ~30 Mhz.  The memory clock domain runs at 50 Mhz to ensure there is enough memory bandwidth to service the display contoller.
-Both the CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: An internal SRAM that can be loaded via JTAG (using Altera's virtual JTAG via their USBBlaster interface).  The processor boots out of this SRAM. SDRAM is mapped to address 0x10000000.
+Both the CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: An internal SRAM that can be loaded via JTAG (using Altera's virtual JTAG via their USBBlaster interface).  The processor boots out of this SRAM.
 
-Hardware Register mappings
+Physical Address space:
 <table>
- <tr><th>Address<th>Range<th>Function
- <tr><td>00000000<td>Internal SRAM (8k)<td>Code loaded here by JTAG loader.
- <tr><td>10000000<td rowspan="2">SDRAM (128M)<td>Frame Buffer
- <tr><td>101C0000<td>Free memory
- <tr><td>FFFF0000<td rowspan="10">Device Registers<td>Sets values of red LEDs on board
+ <tr><th>Range<th>Address<th>Function
+ <tr><td rowspan="2">Internal SRAM (8k)<td>00000000<td rowspan="2">Code loaded here by JTAG loader.
+ <tr><td>00001FFF
+ <tr><td rowspan="4">SDRAM (128M)<td>10000000<td rowspan="2">VGA Frame Buffer
+ <tr><td>1012BFFF
+ <tr><td>1012C000<td rowspan="2">Free memory
+ <tr><td>08000000
+ <tr><td rowspan="10">Device Registers<td>FFFF0000<td>Sets values of red LEDs on board
  <tr><td>FFFF0004<td>Sets values of green LEDs on board
  <tr><td>FFFF0008<td>Sets values of hex digit 0
  <tr><td>FFFF000C<td>Sets values of hex digit 1
