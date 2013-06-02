@@ -107,10 +107,7 @@
 - Sampling profiler.  Make assembler build some kind of output that indicates where functions start and stop (perhaps need some new keywords).  Program could postprocess VCD waveform to read program counters.  Could even give detailed breakdown of "virtual performance counters" on a per function basis (for example, this function spent a lot of time waiting on cache).
 
 ## FPGA
-- Detect and handle display FIFO underruns
-- Fix serial RX
 - Flag rx FIFO overruns and framing errors in UART
-- Swap framebuffer pixel format in VGA
 - Allow polling for vsync from VGA and setting framebuffer base address
 
 ## Software
