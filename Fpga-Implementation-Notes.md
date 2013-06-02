@@ -1,4 +1,8 @@
-The GPGPU module is designed as an SoC component. The FPGA project creates a simple test wrapper around it with a VGA controller and memory interface. The AMBA AXI bus protocol is used to connect functional units. The configuration is as follows:
+The GPGPU module is designed as a modular SoC component. The FPGA project creates a simple test wrapper around it with a VGA controller and memory interface. The AMBA AXI bus protocol is used to connect functional units.
+
+_It should be noted that this is not exemplary code for an AXI interconnect, and is really just hacked together to be able to display rendered content on the screen. Specifically, there are hacks throughout to guarantee prioritization for the VGA controller, since memory bandwidth is somewhat tight overall._
+
+Here is a block diagram:
 
 ![FPGA Config](fpga-config.png)
 
