@@ -24,6 +24,7 @@
  * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
 
 ### L2 cache
+ * dflush/stbar does not (and really cannot currently) wait for the data to be actually be committed to RAM.  It only waits for it to be enqueued into the writeback buffer.
  * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface (ultimately, these will raise an exception).
  * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses).  Note that we already track active misses, so that logic may be able to be leveraged.
 
@@ -109,7 +110,6 @@
 ## FPGA
 - Flag rx FIFO overruns and framing errors in UART
 - Allow polling for vsync from VGA and setting framebuffer base address
-- Garbage on screen during framebuffer accesses.  Still seems to be a bug in arbiter (noticeable during memory test).
 
 ## Software
 - Programmable pixel shader for 3D engine (prototyped in C++ in firmware/3d-engine/ref_impl, needs to be recoded in asm)
