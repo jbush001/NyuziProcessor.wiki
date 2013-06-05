@@ -14,7 +14,7 @@ Here are the steps:
 ### Pick an instruction encoding 
 Since this is register arithmetic, this will be a format A or format B instruction.  We must find an unused opcode:
 
-https://github.com/jbush001/VectorProc/wiki/Instruction-Reference
+https://github.com/jbush001/GPGPU/wiki/Instruction-Reference
 
 Since this is an integer instruction and will take a single cycle to execute, we must chose an instruction below index 32. This is required in order for immediate instructions to work (which only have 5 bits in the opcode field), and the also signals to the execute unit that this should go into the short arithmetic pipeline.  We'll chose 0x1d.
 

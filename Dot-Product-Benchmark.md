@@ -1,4 +1,4 @@
-The dot product benchmark ([dot_product.asm](https://github.com/jbush001/VectorProc/blob/master/benchmarks/dot_product/dot_product.asm)) computes the dot product of an array of vectors with a fixed vector.  It uses a simple formula:
+The dot product benchmark ([dot_product.asm](https://github.com/jbush001/GPGPU/blob/master/benchmarks/dot_product/dot_product.asm)) computes the dot product of an array of vectors with a fixed vector.  It uses a simple formula:
 
 <pre>
     d . u = dX * uX + dY * uY + dZ * uZ

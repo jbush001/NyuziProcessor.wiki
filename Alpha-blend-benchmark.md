@@ -1,4 +1,4 @@
-The alpha benchmark ([alpha.asm](https://github.com/jbush001/VectorProc/blob/master/benchmarks/alpha_blend/alpha.asm)) blends a source bitmap into a destination buffer.  It uses a basic formula:
+The alpha benchmark ([alpha.asm](https://github.com/jbush001/GPGPU/blob/master/benchmarks/alpha_blend/alpha.asm)) blends a source bitmap into a destination buffer.  It uses a basic formula:
 
 <pre>
     dR = dR * (1.0 - sA) + sR * sA

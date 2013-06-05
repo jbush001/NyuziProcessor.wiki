@@ -1,4 +1,4 @@
-The mandelbrot benchmark ([mandelbrot.asm](https://github.com/jbush001/VectorProc/blob/master/benchmarks/mandelbrot/mandelbrot.asm)) computes
+The mandelbrot benchmark ([mandelbrot.asm](https://github.com/jbush001/GPGPU/blob/master/benchmarks/mandelbrot/mandelbrot.asm)) computes
 the mandelbrot set in a 64 x 64 bitmap.  This test does a lot of computation in a loop, but performs relatively little memory access.
 
 ![Instruction Ref](mandelbrot.png)
