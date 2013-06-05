@@ -21,7 +21,7 @@ The design runs in Verilog simulation and on FPGA (it requires around 90k LEs on
 
 The processor runs a number of programs, including directed and randomly generated verification tests, a set of microbenchmarks, and a 3D engine that can render a simple object.
 
-A port of LLVM/clang is in progress and compiling basic C programs (https://github.com/jbush001/LLVMVectorProc)
+A port of LLVM/clang is in progress and compiling basic C programs (https://github.com/jbush001/LLVM-GPGPU)
 
 ## Documentation 
 
