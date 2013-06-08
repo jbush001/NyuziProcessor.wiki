@@ -110,6 +110,7 @@
 ## FPGA
 - Flag rx FIFO overruns and framing errors in UART
 - Allow polling for vsync from VGA and setting framebuffer base address
+- Ability to debug in FPGA (over JTAG?)
 
 ## Software
 - Programmable pixel shader for 3D engine (prototyped in C++ in firmware/3d-engine/ref_impl, needs to be recoded in asm)
