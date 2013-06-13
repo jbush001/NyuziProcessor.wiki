@@ -19,6 +19,8 @@
 - combined bit mask/shift operation to (un)pack color values.
 
 ## Microarchitecture/Verilog
+ * Use 'generate' to create multiple instances.
+
 ### Caches
  * dflush/dinvalidate don't currently wait for the operation to complete. A stbar is required to do that.  Should make them wait.  Since rollbacks from the store buffer currently always restart at the current instruction, making these block will result in an infinite loop in the current design: need additional signals to indicate which address to roll back to. _On further thought, there is a performance advantage to not blocking.  Perhaps rename stbar to something like 'sync' and update documentation_
  * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
