@@ -15,7 +15,7 @@ The aim of this project is to explore the performance of this type of architectu
 The design runs in Verilog simulation and on FPGA (it requires around 90k LEs on Cyclone IV). The following high level features are currently tested and working:
  * 4-way set associative, nonblocking L1 instruction and data caches.
  * 4-way set associative, nonblocking L2 cache, supporting split transactions and out-of-order responses.
- * Fine grained hardware multi-threading with four threads per core and atomic load/store primitives.
+ * Fine grained hardware multi-threading with a configurable number of threads per core (four by default) and atomic load/store primitives.
  * Pipelined, predicated vector floating point and integer arithmetic
  * Symmetric multi-processing, directory based cache coherence protocol (simulation only)
 
