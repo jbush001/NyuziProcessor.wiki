@@ -19,7 +19,9 @@
 - combined bit mask/shift operation to (un)pack color values.
 
 ## Microarchitecture/Verilog
- * Use 'generate' to create multiple instances.
+ * Parameterize more microarchitecture options:
+   - Number of sets/ways for L1/L2 caches
+   - Vector width/number of execution lanes
 
 ### Caches
  * dflush/dinvalidate don't currently wait for the operation to complete. A stbar is required to do that.  Should make them wait.  Since rollbacks from the store buffer currently always restart at the current instruction, making these block will result in an infinite loop in the current design: need additional signals to indicate which address to roll back to. _On further thought, there is a performance advantage to not blocking.  Perhaps rename stbar to something like 'sync' and update documentation_
@@ -37,6 +39,7 @@
 - abs
 
 ### Other
+- Clean up accounting for strand states. Currently hard coded to four strands.
 - Back out change to multiply pointer addresses by 4.  This would preclude unaligned accesses if it were desired at some point in the future.
 - Review handling of unordered vs. ordered comparisons for floating point.  Document which is done now, which should be default, and if there should be an instruction option to do the other.
 - Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles).
@@ -79,6 +82,7 @@
 - If store queue in L2 cache fills up, all cores will probably stop running in short order (because they can't write).
 
 ## Tools/Misc
+- directed test harness is hard coded to operate on four strands (because of the way it handles initial/final register values).  Fix so it can use an arbitrary number.
 - Doing s0 = 0x1000 will result in assembler error. This is disagreement between code generator and parser about sizes that can be emitted without using literal pool.
 - Merge directed tests into co-simulator.
 - Improved/more sophisticated benchmarks.  Here are some examples:
