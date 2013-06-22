@@ -58,9 +58,9 @@ Selects the appropriate store value, mask, and operand values from the register 
 
 The execute unit also contains the arithmetic pipelines. There are 16 pipelines that run in parallel, one for each vector lane. If a scalar operand is selected, it is duplicated to all of the lanes.
 
-Note that sequences of scalar instructions would by default use more power in this arrangement than if there were a dedicated scalar pipeline.  However, we could track which lanes are active by using the mask register that is passed down the pipeline, and this could be used as a clock enable for the used lanes.
+_Note that sequences of scalar instructions would by default use more power in this arrangement than if there were a dedicated scalar pipeline.  However, we could track which lanes are active by using the mask register that is passed down the pipeline, and this could be used as a clock enable for the used lanes._
 
-There are two paths through the execute stage. Simple instructions (integer addition, logical operations) run through a single stage ALU. More complex floating point instructions and integer multiply run through a 4 stage pipeline. At the end of these pipelines, a mux selects a result from one of the pipelines to send to the next stage. 
+There are two paths through the execute stage. Simple instructions (integer addition, logical operations) run through a single stage ALU. Memory access instructions also run through this path, using the ALU to compute the memory address. More complex floating point instructions and integer multiply run through a 4 stage pipeline. At the end of these pipelines, a mux selects a result from one of the pipelines to send to the next stage. 
 
 ![Pipeline Diagram](ex-stage.png)
 
