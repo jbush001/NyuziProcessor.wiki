@@ -1,5 +1,3 @@
-# Instruction Reference
-
 ## Instruction Formats
 
 ![Instruction Ref](instruction-format.png)
