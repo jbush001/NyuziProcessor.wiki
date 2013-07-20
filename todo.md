@@ -3,9 +3,6 @@
 ## Higher level
 
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
-- Better toolchain/SPMD style compiler
-  * Work in progress porting LLVM [here](https://github.com/jbush001/LLVM-GPGPU)
-  * See also Intel's [ISPC](https://github.com/ispc/ispc), which is built on LLVM
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 
 ## ISA
@@ -20,7 +17,7 @@
 
 ## Microarchitecture/Verilog
  * Parameterize more microarchitecture options:
-   - Number of sets/ways for L1/L2 caches
+   - Number of ways for L1/L2 caches
    - Vector width/number of execution lanes
 
 ### Caches
@@ -119,8 +116,3 @@
 - Flag rx FIFO overruns and framing errors in UART
 - Allow polling for vsync from VGA and setting framebuffer base address
 - Ability to debug in FPGA (over JTAG?)
-
-## Software
-- Programmable pixel shader for 3D engine (prototyped in C++ in firmware/3d-engine/ref_impl, needs to be recoded in asm)
-- When 'fence' is in FIFO, can often livelock if the same strand keeps acquiring the spinlock.
-- Contention for single lock has a large performance impact.  Should perhaps instead have each strand just fully render all primitives for a tile on the screen.
