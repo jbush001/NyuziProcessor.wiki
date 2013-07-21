@@ -1,0 +1,111 @@
+The LLVM backend has been ported to this architecture, with support for vector operations. This includes the support for the integrated assembler, which can assemble files directly using the llvm-mc command and directly produce ELF binary object files from the compiler.  The clang C/C++ compiler has also been ported. Support is still very new and there are lots of bugs, but a number of test programs are working now.  It should be noted that, while the assembler that is checked into the tree (and most of the docs and code) use an algebraic syntax (s0 = s0 + s1), the LLVM assembler uses a more traditional mnemonic/operand based syntax.  Eventually, everything will migrate over to the latter.
+
+The basic philosophy is to expose low level vector functionality rather directly.
+
+Clang already has fairly robust vector support, which is syntactically similar to that of GCC.  Vectors may be declared using the vector_size attribute, like so:
+
+<pre>
+typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
+typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
+</pre>
+
+These variables may be used anywhere a normal primitive types may, as local variables, global variables, parameters, or struct/class members. If these are used as local variables, they will automatically use registers.
+
+Basic operations may be performed directly on these values.  For example, two vectors may be added:
+
+<pre>
+    veci16 foo;
+    veci16 bar;
+    veci16 baz;
+...
+    foo = bar + baz;
+</pre>
+
+Individual elements of a vector can be set/read using the array operator:
+
+<pre>
+    veci16 foo;
+    int total;
+    for (int i = 0; i < 16; i++)
+    {
+        total += foo[i];
+        foo[i] += i;
+    }
+</pre>
+
+The GCC syntax supports mixing scalar and vector values, but clang will return an error if you try this:
+
+<pre>
+    veci16 foo;
+    int bar;
+    veci16 baz;
+
+    foo = baz + bar;
+    
+vecadd.c:10:8: error: can't convert between vector values of different size
+      ('int' and '__vi16')
+<pre>
+
+However, there is a builtin that will allow promoting a scalar to a vector, __builtin_vp_makevectori/__builtin_vp_makevectorf:
+
+<pre>
+    veci16 foo;
+    int bar;
+    veci16 baz;
+
+    foo = baz + __builtin_vp_makevectori(bar);
+<pre>
+
+The compiler will automatically recognize when mixed vector/scalar instruction forms can be used and generate the following code:
+
+<pre>
+	load.32 s0, 124(fp)
+	load.v v0, (fp)
+	add.i v0, v0, s0
+</pre>
+
+The GCC syntax supports vector comparisons. This does **not** work in this architecture because the output is, by default, another vector.  This architecture uses a bitmask in the lower 16 bits of an integer type.  Instead, some builtins have been added to do this (f is for floats, i is for ints):
+
+<pre>
+int __builtin_vp_mask_cmpi_ugt(veci16 a, veci16 b);
+int __builtin_vp_mask_cmpi_uge(veci16 a, veci16 b); 
+int __builtin_vp_mask_cmpi_ult(veci16 a, veci16 b); 
+int __builtin_vp_mask_cmpi_ule(veci16 a, veci16 b); 
+int __builtin_vp_mask_cmpi_sgt(veci16 a, veci16 b); 
+int __builtin_vp_mask_cmpi_sge(veci16 a, veci16 b); 
+int __builtin_vp_mask_cmpi_slt(veci16 a, veci16 b); 
+int __builtin_vp_mask_cmpi_sle(veci16 a, veci16 b); 
+int __builtin_vp_mask_cmpi_eq(veci16 a, veci16 b);
+int __builtin_vp_mask_cmpi_ne(veci16 a, veci16 b);
+int __builtin_vp_mask_cmpf_gt(vecf16 a, vecf16 b);
+int __builtin_vp_mask_cmpf_ge(vecf16 a, vecf16 b);
+int __builtin_vp_mask_cmpf_lt(vecf16 a, vecf16 b);
+int __builtin_vp_mask_cmpf_le(vecf16 a, vecf16 b);
+int __builtin_vp_mask_cmpf_eq(vecf16 a, vecf16 b);
+int __builtin_vp_mask_cmpf_ne(vecf16 a, vecf16 b);
+</pre>
+
+Basic block load/stores can be performed automatically using C/C++ syntax in the usual way, but some builtins have been added to support more advanced vector modes:
+
+<pre>
+__builtin_vp_gather_loadi(veci16 ptr);
+__builtin_vp_gather_loadi_masked(veci16 ptr, int mask);
+__builtin_vp_scatter_storei(veci16 ptr, veci16 value);
+__builtin_vp_scatter_storei_masked(veci16 ptr, veci16 value, int mask);
+__builtin_vp_block_loadi_masked(veci16 *ptr, int mask);
+__builtin_vp_block_storei_masked(veci16 *ptr, veci16 value, int mask);
+__builtin_vp_gather_loadf(vecf16 ptr);
+__builtin_vp_gather_loadf_masked(vecf16 ptr, int mask);
+__builtin_vp_scatter_storef(vecf16 ptr, vecf16 value);
+__builtin_vp_scatter_storef_masked(vecf16 ptr, vecf16 value, int mask);
+__builtin_vp_block_loadf_masked(vecf16 *ptr, int mask);
+__builtin_vp_block_storef_masked(vecf16 *ptr, vecf16 value, int mask);
+</pre>
+
+## ABI Notes
+
+* The first 5 scalar parameters are passed in registers. Any subsequent ones are pushed on the stack.
+* The same is true for vector parameters.
+* Scalar regs 15-27 are callee saved.  Vector reg 15-31 are callee saved.  The others are caller save.
+* This uses a frame pointer for function calls, s28.
+* s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
