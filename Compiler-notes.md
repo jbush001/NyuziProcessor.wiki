@@ -27,7 +27,7 @@ Basic operations may be performed directly on these values.  For example, two ve
     foo = bar + baz;
 </pre>
 
-Individual elements of a vector can be set/read using the array operator:
+Individual elements of a vector can be set/read using the array operator.  Note that the leftmost element in an array initializer (or lowest address in memory) is index 15 and the rightmost is 0.  This seems a little backwards, but matches the position of bits in masks.
 
 <pre>
     veci16 foo;
@@ -39,7 +39,7 @@ Individual elements of a vector can be set/read using the array operator:
     }
 </pre>
 
-Vectors may initialized using curly bracket syntax:
+Vectors may initialized using curly bracket syntax. These will either be allocated in the constant pool or built automatically using masked transfers by the compiler.
 
 <pre>
 
@@ -50,8 +50,6 @@ Vectors may initialized using curly bracket syntax:
   int a, b, c, d;
   veci16 values = { a, b, c, d, a, b, c, d, a, b, c, d, a, b, c, d };
 </pre>
-
-These will either be allocated in the constant pool or built automatically using masked transfers by the compiler.
 
 The GCC syntax supports mixing scalar and vector values, but clang will return an error if you try this:
 
@@ -105,7 +103,7 @@ int __builtin_vp_mask_cmpf_eq(vecf16 a, vecf16 b);
 int __builtin_vp_mask_cmpf_ne(vecf16 a, vecf16 b);
 </pre>
 
-Basic block load/stores can be performed automatically using C/C++ syntax in the usual way, but some builtins have been added to support more advanced vector modes:
+Basic block load/stores can be performed automatically using C/C++ syntax in the usual way. Some builtins have been added to support more advanced vector modes:
 
 <pre>
 __builtin_vp_gather_loadi(veci16 ptr);
