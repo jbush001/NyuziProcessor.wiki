@@ -60,7 +60,7 @@ vecadd.c:10:8: error: can't convert between vector values of different size
       ('int' and '__vi16')
 </pre>
 
-However, there is a builtin that will allow promoting a scalar to a vector, __builtin_vp_makevectori/__builtin_vp_makevectorf:
+However, there are 'makevector' builtins that will allow promoting a scalar to a vector: 
 
 <pre>
     veci16 foo;
