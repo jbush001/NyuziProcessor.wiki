@@ -26,12 +26,26 @@ Individual elements of a vector can be set/read using the array operator:
 <pre>
     veci16 foo;
     int total;
-    for (int i = 0; i < 16; i++)
+    for (int i = 0; i &lt; 16; i++)
     {
         total += foo[i];
         foo[i] += i;
     }
 </pre>
+
+Vectors may initialized using curly bracket syntax:
+
+<pre>
+
+  const veci16 steps = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+
+...
+
+  int a, b, c, d;
+  veci16 values = { a, b, c, d, a, b, c, d, a, b, c, d, a, b, c, d };
+</pre>
+
+These will either be allocated in the constant pool or built automatically using masked transfers by the compiler.
 
 The GCC syntax supports mixing scalar and vector values, but clang will return an error if you try this:
 
@@ -44,7 +58,7 @@ The GCC syntax supports mixing scalar and vector values, but clang will return a
     
 vecadd.c:10:8: error: can't convert between vector values of different size
       ('int' and '__vi16')
-<pre>
+</pre>
 
 However, there is a builtin that will allow promoting a scalar to a vector, __builtin_vp_makevectori/__builtin_vp_makevectorf:
 
@@ -54,7 +68,7 @@ However, there is a builtin that will allow promoting a scalar to a vector, __bu
     veci16 baz;
 
     foo = baz + __builtin_vp_makevectori(bar);
-<pre>
+</pre>
 
 The compiler will automatically recognize when mixed vector/scalar instruction forms can be used and generate the following code:
 
