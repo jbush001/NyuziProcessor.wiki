@@ -62,8 +62,8 @@ The GCC syntax supports mixing scalar and vector values, but clang will return a
 
     foo = baz + bar;
     
-vecadd.c:10:8: error: can't convert between vector values of different size
-      ('int' and '__vi16')
+error: can't convert between vector values of different size
+      ('int' and 'veci16')
 </pre>
 
 However, there are 'makevector' builtins that will allow promoting a scalar to a vector: 
