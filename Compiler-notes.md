@@ -6,6 +6,7 @@ The following features are not supported yet:
 * Outputting DWARF debugging information
 * -fpic (note that code is relocatable, it just doesn't use features like GOT/PLT.  Since the system does not support multiple address spaces, this is not really useful and will probably not be supported).
 * Atomic builtins (e.g. __sync_fetch_and_add).  These could be implemented in assembly, but I'd like to get these implemented soon.
+* In-line assembly
 
 It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
 
