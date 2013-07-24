@@ -77,8 +77,6 @@ However, there are 'makevector' builtins that will allow promoting a scalar to a
     foo = baz + __builtin_vp_makevectori(bar);
 </pre>
 
-__
-
 The compiler will automatically recognize when mixed vector/scalar instruction forms can be used and generate the following code:
 
 <pre>
@@ -96,7 +94,7 @@ It should be noted that there is a little weirdness around conversions.  Conside
     f = i;
 </pre>
 
-If these were scalar types, this would be a conversion.  However, because they are vectors are treated as a bitcast. This is apparently intended behavior. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. I'll probably add intrinsics to do the conversion for now.
+If these were scalar types, this would be a conversion.  However, because they are vectors are treated as a bitcast. This is apparently intended behavior. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC.  This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
 
 The GCC syntax supports vector comparisons. This does **not** work in this architecture because the output is, by default, another vector.  This architecture uses a bitmask in the lower 16 bits of an integer type.  Instead, some builtins have been added to do this (f is for floats, i is for ints):
 
