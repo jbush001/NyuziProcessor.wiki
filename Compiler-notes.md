@@ -1,6 +1,6 @@
 The LLVM backend has been ported to this architecture, with support for vector operations. This includes the support for the integrated assembler, which can assemble files directly using the llvm-mc command and directly produce ELF binary object files from the compiler. The backend could be used for any language or for JITing code. However, focus so far as been on the C/C++ compiler frontend. The port is based on LLVM trunk and supports many bleeding edge features like C++11. Support is still very new and there are lots of bugs, but a number of test programs are working now.  It should be noted that, while the homegrown assembler that is checked into the GPGPU tree (and most of the docs and code) use an algebraic syntax (s0 = s0 + s1), the LLVM assembler uses a more traditional mnemonic/operand based syntax.  Eventually, everything will migrate over to the latter.
 
-The following features are not supported yet:
+The following features are not yet supported:
 * Exceptions
 * Variable arguments
 * Outputting DWARF debugging information
@@ -77,6 +77,8 @@ However, there are 'makevector' builtins that will allow promoting a scalar to a
     foo = baz + __builtin_vp_makevectori(bar);
 </pre>
 
+__
+
 The compiler will automatically recognize when mixed vector/scalar instruction forms can be used and generate the following code:
 
 <pre>
@@ -84,6 +86,17 @@ The compiler will automatically recognize when mixed vector/scalar instruction f
 	load.v v0, (fp)
 	add.i v0, v0, s0
 </pre>
+
+It should be noted that there is a little weirdness around conversions.  Consider the following code:
+
+<pre>
+    veci16 i;
+    vecf16 f;
+
+    f = i;
+</pre>
+
+If these were scalar types, this would be a conversion.  However, because they are vectors are treated as a bitcast. This is apparently intended behavior. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. I'll probably add intrinsics to do the conversion for now.
 
 The GCC syntax supports vector comparisons. This does **not** work in this architecture because the output is, by default, another vector.  This architecture uses a bitmask in the lower 16 bits of an integer type.  Instead, some builtins have been added to do this (f is for floats, i is for ints):
 
@@ -106,7 +119,7 @@ int __builtin_vp_mask_cmpf_eq(vecf16 a, vecf16 b);
 int __builtin_vp_mask_cmpf_ne(vecf16 a, vecf16 b);
 </pre>
 
-Basic block load/stores can be performed automatically using C/C++ syntax in the usual way. Some builtins have been added to support more advanced vector modes:
+Basic block load/stores can be performed automatically using C/C++ syntax just like one would do with scalar types. Some builtins have been added to support more advanced vector modes:
 
 <pre>
 __builtin_vp_gather_loadi(veci16 ptr);
