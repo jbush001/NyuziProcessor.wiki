@@ -1,9 +1,8 @@
-# todo
-
 ## Higher level
 
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
+- Debugger (http://lldb.llvm.org/)
 
 ## ISA
 
