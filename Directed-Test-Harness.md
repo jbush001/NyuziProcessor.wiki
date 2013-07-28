@@ -1,5 +1,3 @@
-# RTL Verification Test Harness
-
 ## Overview
 
 The test harness allows basic functional verification.  It runs a chunk of assembly code in verilog simulation and then verifies the register and memory results at the end against a pre-defined set of expected values.  
