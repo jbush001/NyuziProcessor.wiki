@@ -17,7 +17,7 @@ Physical Address space:
  <tr><td rowspan="4">SDRAM (128M)<td>10000000<td rowspan="2">VGA Frame Buffer
  <tr><td>1012BFFF
  <tr><td>1012C000<td rowspan="2">Free memory
- <tr><td>08000000
+ <tr><td>18000000
  <tr><td rowspan="10">Device Registers<td>FFFF0000<td>Sets values of red LEDs on board
  <tr><td>FFFF0004<td>Sets values of green LEDs on board
  <tr><td>FFFF0008<td>Sets values of hex digit 0
