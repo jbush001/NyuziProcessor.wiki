@@ -82,6 +82,7 @@
 ## Tools/Misc
 - directed test harness is hard coded to operate on four strands (because of the way it handles initial/final register values).  Fix so it can use an arbitrary number.
 - Doing s0 = 0x1000 will result in assembler error. This is disagreement between code generator and parser about sizes that can be emitted without using literal pool.
+- Investigate CSmith for verifying compiler (http://embed.cs.utah.edu/csmith/)
 - Merge directed tests into co-simulator.
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
