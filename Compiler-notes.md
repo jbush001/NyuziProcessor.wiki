@@ -8,6 +8,7 @@ The following features are not yet supported:
 * Atomic builtins (e.g. __sync_fetch_and_add).  These could be implemented in assembly, but I'd like to get these implemented soon.
 * Integer division and modulus (floating point division does work).  This is not yet supported in hardware. Need to decide if I should add an integer divider or make the compiler call software versions of this.
 * Double precision arithmetic (unfortunately, clang often assumes types are doubles, so extra casting is required to make this work.  Need to investigate changing this).
+* Dynamic stack allocation
 
 It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
 
