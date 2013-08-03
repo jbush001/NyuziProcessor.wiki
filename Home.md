@@ -1,4 +1,4 @@
-# Home
+![mandelbrot](mandelbrot.png)
 
 ## Philosophy and Goals
 
