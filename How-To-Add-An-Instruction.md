@@ -306,8 +306,6 @@ def SETBIT : FormatAUnmaskedTwoOpInst&lt;
 	FmtA_SSS&gt;;
 </pre>
 
-Note that the 4th line is the instruction DAG pattern for selection.  For now, I've left this blank, so it is only available from the assembler.  However, there is probably a way to match it, either directly with a DAG pattern or by adding code to VectorProcISelLowering to detect the condition and synthesizing a custom node type that can be matched. It's also possible to add the instruction as an _intrinsic_, which can be done by editing include/llvm/IR/IntrinsicsVectorProc.td.
-
 If you run the test now, it should pass:
 
 <pre>
@@ -318,3 +316,31 @@ Testing Time: 0.02s
   Expected Passes    : 1
 </pre>
 
+Note that the 4th line of the instruction pattern above is the instruction DAG pattern for selection.  For now, I've left this blank, so it is only available from the assembler.  However, there may be a way to match it implicitly, either directly with a DAG pattern or by adding code to VectorProcISelLowering to detect the condition and synthesizing a custom node type that can be matched. It's also possible to expose the instruction directly as an _intrinsic_, which can be done as follows:
+
+* Add an LLVM intrinsic to the backend in include/llvm/IR/IntrinsicsVectorProc.td:
+<pre>
+def int_vp_setbit : Intrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty], 
+	[], "llvm.vectorproc.__builtin_vp_setbit">;
+</pre>
+* Match this in the instruction pattern.  Replace the 4th parameter of the SETBIT instruction pattern with:
+<pre>
+	[(set i32:$dest, (int_vp_setbit i32:$src1, i32:$src2)],
+</pre>
+* Add the builtin to the compiler. In tools/clang/include/clang/Basic/BuiltinsVectorProc.def:
+<pre>
+BUILTIN(__builtin_vp_setbit, "iii", "nc")
+</pre>
+* Add code to generate emit the intrinsic to tools/clang/lib/CodeGen/CGBuiltin.cpp, in the function 
+CodeGenFunction::EmitVectorProcBuiltinExpr:
+<pre>
+    case VectorProc::BI__builtin_vp_setbit:
+        F = CGM.getIntrinsic(Intrinsic::vp_setbit);
+        break;
+</pre>
+
+At this point, the instruction can be generated from C code like this:
+
+<pre>
+    int i = __builtin_vp_setbit(j, 7);
+</pre>
