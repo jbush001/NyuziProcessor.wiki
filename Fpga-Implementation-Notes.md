@@ -7,7 +7,7 @@ Here is a block diagram:
 ![FPGA Config](fpga-config.png)
 
 There are two clock domains.  The core clock domain runs at 25 Mhz, because the core has an Fmax of ~30 Mhz.  The memory clock domain runs at 50 Mhz to ensure there is enough memory bandwidth to service the display contoller.
-Both the CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: An internal SRAM that can be loaded via JTAG (using Altera's virtual JTAG via their USBBlaster interface).  The processor boots out of this SRAM.
+Both the CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: The SDRAM controller and an internal SRAM that can be loaded over JTAG (using Altera's virtual JTAG via their USBBlaster interface).  The processor boots out of this SRAM.
 
 Physical Address space:
 <table>
