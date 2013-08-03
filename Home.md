@@ -1,4 +1,4 @@
-![mandelbrot](mandelbrot.png)
+![mandelbrot](https://github.com/jbush001/GPGPU/wiki/mandelbrot.png)
 
 ## Philosophy and Goals
 
