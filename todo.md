@@ -1,3 +1,4 @@
+
 ## Higher level
 
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
@@ -23,8 +24,6 @@
 ### Caches
  * dflush/dinvalidate don't currently wait for the operation to complete. A stbar is required to do that.  Should make them wait.  Since rollbacks from the store buffer currently always restart at the current instruction, making these block will result in an infinite loop in the current design: need additional signals to indicate which address to roll back to. _On further thought, there is a performance advantage to not blocking.  Perhaps rename stbar to something like 'sync' and update documentation_
  * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
-
-### L2 cache
  * dflush/stbar does not (and really cannot currently) wait for the data to be actually be committed to RAM.  It only waits for it to be enqueued into the writeback buffer.
  * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface (ultimately, these will raise an exception).
  * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses).  Note that we already track active misses, so that logic may be able to be leveraged.
@@ -37,7 +36,6 @@
 
 ### Other
 - Clean up accounting for strand states. Currently hard coded to four strands.
-- Back out change to multiply pointer addresses by 4.  This would preclude unaligned accesses if it were desired at some point in the future.
 - Review handling of unordered vs. ordered comparisons for floating point.  Document which is done now, which should be default, and if there should be an instruction option to do the other.
 - Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles).
 - Fault on invalid instructions
@@ -69,21 +67,24 @@
 - Write combining in store buffer (may help with above).
 - Use a scoreboard (or other mechanism) to track RAW dependencies for multi-cycle instructions or loads instead of always suspending strand.
 - Restructure vector transfers so the strand is suspended and restarted once the transfer is complete with an updated mask.  Aggressively fill as many lanes as possible from each cache result.  This would add more latency, but would ensure using the minimum number of issue cycles possible.
+- Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf Existing benchmarks are almost entirely cache resident, would need new ones to measure impact of this change.
+- There is quite a bit of delay in the l2req path.  There is an arbiter to select strands for load miss queue/store buffer, then another arbiter to select between icache/dcache/store buffer.  These both operate in the same cycle.  This will have a lot of delay. Should somehow collapse these and perhaps add another cycle of latency.
+- A ring bus might be more efficient between L1 caches and L2 cache
+- Possibly replace existing register file with a multi-banked register file/operand collector
+- If store queue in L2 cache fills up, all cores will probably stop running in short order (because they can't write).
 - It's possible to co-issue multiple scalar instructions.  Basically, modify the FIFO so both instructions are accessible. This would also require another scalar bypassing path. It will be possible to issue the instruction down the next vector lane (or possible multiple lanes) if the following conditions are true:
  * Both instructions are scalar arithmetic
  * There is no dependency between the destination of the first instruction and the source of the second.
  * The instructions have one cycle of latency
-- Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf Existing benchmarks are almost entirely cache resident, would need new ones to measure impact of this change.
-- There is quite a bit of delay in the l2req path.  There is an arbiter to select strands for load miss queue/store buffer, then another arbiter to select between icache/dcache/store buffer.  These both operate in the same cycle.  This will have a lot of delay. Should somehow collapse these and perhaps add another cycle of latency.
-- A ring bus would be more efficient between L1 caches and L2 cache, but current architecture precludes this because it requires broadcasting store acks/write updates.  Research how L2 cache/protocol could be modified to support alternative interconnects.
-- Possibly replace existing register file with a multi-banked register file/operand collector
-- If store queue in L2 cache fills up, all cores will probably stop running in short order (because they can't write).
+
+## Simulator
+- Build whole program compiler tests that run a program in simulator and check output using DejaGnu/llvm-lit like matching
+- Merge directed tests into co-simulator.
+- To properly simulate interleaved memory accesses, need to simluate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
+- Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
 
 ## Tools/Misc
-- directed test harness is hard coded to operate on four strands (because of the way it handles initial/final register values).  Fix so it can use an arbitrary number.
-- Doing s0 = 0x1000 will result in assembler error. This is disagreement between code generator and parser about sizes that can be emitted without using literal pool.
-- Investigate CSmith for verifying compiler (http://embed.cs.utah.edu/csmith/)
-- Merge directed tests into co-simulator.
+- Investigate CSmith for verifying compiler backend/processor (http://embed.cs.utah.edu/csmith/)
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
   * [PARKBENCH](http://www.netlib.org/parkbench/) (would need to be ported)
@@ -95,23 +96,24 @@
   * Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. Perhaps post process VCD or LXT files.
   * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 
   * See also [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf)
-- Make assembler support writing a listing file (instead of post processing using make_listing.py)
 - Make randomizer take the number of instructions to execute as a parameter to allow longer tests (needs a way to terminate test cleanly, generate prolog code).  Also make instruction probability profile a parameter.
 - Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator)?
 - Coverage testing (also verilator?)
-- Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
 - Make emulator take the number of instructions to run as a command line parameter
 - Fix Eclipse plugin to work with multiple strands in emulator
 - Better floating point conformance tests (a lot of cases need to be fixed)
 - Make randomizer generate floating point instructions.
 - Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do this).  
-- Self checking tests
-- To properly simulate interleaved memory accesses, need to simluate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
-- Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
-- Merge duplicate literal pool entries in assembler
 - Display framebuffer output from C simulator in a window (animation)
-- Support C preprocessor file and line directives in assembler so it creates debug info properly.
 - Sampling profiler.  Make assembler build some kind of output that indicates where functions start and stop (perhaps need some new keywords).  Program could postprocess VCD waveform to read program counters.  Could even give detailed breakdown of "virtual performance counters" on a per function basis (for example, this function spent a lot of time waiting on cache).
+- directed test harness is hard coded to operate on four strands (because of the way it handles initial/final register values).  Fix so it can use an arbitrary number.
+
+### Old tool chain (will probably be replaced anyway)
+- Support C preprocessor file and line directives in assembler so it creates debug info properly.
+- Doing s0 = 0x1000 will result in assembler error. This is disagreement between code generator and parser about sizes that can be emitted without using literal pool.
+- Make assembler support writing a listing file (instead of post processing using make_listing.py)
+- Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
+- Merge duplicate literal pool entries in assembler
 
 ## FPGA
 - Flag rx FIFO overruns and framing errors in UART
