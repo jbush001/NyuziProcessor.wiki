@@ -1,4 +1,3 @@
-
 ## Higher level
 
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
@@ -78,7 +77,6 @@
  * The instructions have one cycle of latency
 
 ## Simulator
-- Build whole program compiler tests that run a program in simulator and check output using DejaGnu/llvm-lit like matching
 - Merge directed tests into co-simulator.
 - To properly simulate interleaved memory accesses, need to simluate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
