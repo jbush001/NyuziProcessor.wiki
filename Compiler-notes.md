@@ -7,7 +7,6 @@ The following features are not yet supported:
 * Double precision arithmetic (unfortunately, clang often assumes types are doubles, so extra casting is required to make this work.  Need to investigate changing this).
 * Dynamic stack allocation
 * Thread local storage (__thread variable attribute)
-* -fpic (note that code is relocatable, it just doesn't use features like GOT/PLT.  Since the system does not support multiple address spaces, this is not really useful and will probably not be supported).
 
 It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
 
