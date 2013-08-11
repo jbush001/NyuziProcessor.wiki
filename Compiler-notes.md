@@ -141,3 +141,15 @@ __builtin_vp_block_storef_masked(vecf16 *ptr, vecf16 value, int mask);
 * This uses a frame pointer for function calls, s28.
 * s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
 * Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
+* Switch statements emit jump tables in-line, after the branch instruction. 
+<pre>
+  shl s0, s0, 2        ; Multiply switch expression by table entry size (4)
+  lea s2, LJTI0_0      ; Load the address of the jump table.  This turns into add.i s2, pc, <offset to label>
+  add.i s0, s2, s0     ; Add base of address with offset
+  load.32 pc, ( s0 )   ; load table entry directly into program counter, branching
+LJTI0_0:               ; This is the jump table.
+  .word LBB0_1         ; case label 1, etc...
+  .word LBB0_2
+  .word LBB0_3
+  .word LBB0_4
+</pre>
