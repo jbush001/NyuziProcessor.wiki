@@ -144,7 +144,7 @@ __builtin_vp_block_storef_masked(vecf16 *ptr, vecf16 value, int mask);
 * Switch statements emit jump tables in-line, after the branch instruction. 
 <pre>
   shl s0, s0, 2        ; Multiply switch expression by table entry size (4)
-  lea s2, LJTI0_0      ; Load the address of the jump table.  This turns into add.i s2, pc, <offset to label>
+  lea s2, LJTI0_0      ; Load the address of the jump table.  This turns into add.i s2, pc, offset to label
   add.i s0, s2, s0     ; Add base of address with offset
   load.32 pc, ( s0 )   ; load table entry directly into program counter, branching
 LJTI0_0:               ; This is the jump table.
