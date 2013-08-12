@@ -24,8 +24,8 @@
  * dflush/dinvalidate don't currently wait for the operation to complete. A stbar is required to do that.  Should make them wait.  Since rollbacks from the store buffer currently always restart at the current instruction, making these block will result in an infinite loop in the current design: need additional signals to indicate which address to roll back to. _On further thought, there is a performance advantage to not blocking.  Perhaps rename stbar to something like 'sync' and update documentation_
  * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
  * dflush/stbar does not (and really cannot currently) wait for the data to be actually be committed to RAM.  It only waits for it to be enqueued into the writeback buffer.
- * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface (ultimately, these will raise an exception).
- * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses).  Note that we already track active misses, so that logic may be able to be leveraged.
+ * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface (ultimately, these will raise an exception). _This can't really work for writebacks_
+ * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses). 
 
 ### Instructions (speced but) not implemented
 - Integer division
@@ -34,9 +34,8 @@
 - abs
 
 ### Other
-- Clean up accounting for strand states. Currently hard coded to four strands.
 - Review handling of unordered vs. ordered comparisons for floating point.  Document which is done now, which should be default, and if there should be an instruction option to do the other.
-- Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles).
+- Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles)?
 - Fault on invalid instructions
   * getfield or shuffle with scalar operand
   * Invalid branch type
@@ -94,17 +93,15 @@
   * Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. Perhaps post process VCD or LXT files.
   * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 
   * See also [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf)
-- Make randomizer take the number of instructions to execute as a parameter to allow longer tests (needs a way to terminate test cleanly, generate prolog code).  Also make instruction probability profile a parameter.
 - Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator)?
 - Coverage testing (also verilator?)
 - Make emulator take the number of instructions to run as a command line parameter
-- Fix Eclipse plugin to work with multiple strands in emulator
 - Better floating point conformance tests (a lot of cases need to be fixed)
 - Make randomizer generate floating point instructions.
 - Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do this).  
 - Display framebuffer output from C simulator in a window (animation)
-- Sampling profiler.  Make assembler build some kind of output that indicates where functions start and stop (perhaps need some new keywords).  Program could postprocess VCD waveform to read program counters.  Could even give detailed breakdown of "virtual performance counters" on a per function basis (for example, this function spent a lot of time waiting on cache).
-- directed test harness is hard coded to operate on four strands (because of the way it handles initial/final register values).  Fix so it can use an arbitrary number.
+- Sampling profiler.  
+- directed test harness is hard coded to operate on four strands (because of the way it handles register files).  Fix so it can use an arbitrary number.
 
 ### Old tool chain (will probably be replaced anyway)
 - Support C preprocessor file and line directives in assembler so it creates debug info properly.
@@ -116,4 +113,5 @@
 ## FPGA
 - Flag rx FIFO overruns and framing errors in UART
 - Allow polling for vsync from VGA and setting framebuffer base address
+- Add register to disable VGA controller for performance testing
 - Ability to debug in FPGA (over JTAG?)
