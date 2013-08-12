@@ -2,6 +2,7 @@
 
 - More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
+- Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 - Replace homegrown assembler/disassembler with LLVM toolchain
 - JTAG Debugger (http://lldb.llvm.org/)
 
