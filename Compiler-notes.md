@@ -30,7 +30,7 @@ Basic operations may be performed directly on these values.  For example, two ve
     foo = bar + baz;
 </pre>
 
-Individual elements of a vector can be set/read using the array operator.  Note that the leftmost element in an array initializer (or lowest address in memory) is index 15 and the rightmost is 0.  This seems a little backwards, but matches the position of bits in masks.
+Individual elements of a vector can be set/read using the array operator.  
 
 <pre>
     veci16 foo;
