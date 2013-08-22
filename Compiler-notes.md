@@ -2,7 +2,7 @@ An [LLVM](http://llvm.org/) backend has been ported to this architecture, which 
 
 The following features are not yet supported:
 * Exceptions
-* Variable number arguments (...)
+* Variable arguments (...)
 * Integer division and modulus (floating point division does work).  This is not yet supported in hardware. Need to decide if I should add an integer divider or make the compiler call software versions of this.
 * Double precision arithmetic (unfortunately, clang often assumes types are doubles, so extra casting is required to make this work.  Need to investigate changing this).
 * Dynamic stack allocation
@@ -134,7 +134,7 @@ __builtin_vp_block_loadf_masked(vecf16 *ptr, int mask);
 __builtin_vp_block_storef_masked(vecf16 *ptr, vecf16 value, int mask);
 </pre>
 
-## ABI Notes
+## ABI/Code Generation Notes
 
 * The first 5 scalar parameters are passed in registers. Any subsequent ones are pushed on the stack.
 * The same is true for vector parameters.
