@@ -33,8 +33,8 @@ The processor runs a number of programs, including directed and randomly generat
 
 ## Verification Tools
 
-* [[Directed Test Harness]]
-* [[Cosimulation]]
+* [Directed Test Harness](https://github.com/jbush001/GPGPU/blob/master/tests/directed_verification/README.md)
+* [Cosimulation](https://github.com/jbush001/GPGPU/blob/master/tests/cosimulation/README.md)
 
 ## Performance Analysis
 
