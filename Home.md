@@ -1,4 +1,3 @@
-
 ## Philosophy and Goals
 
 This project was inspired by Intel's Larrabee, although the instruction set and microarchitecture are substantially different.  The basic approach is to distribute work across a bunch of cache coherent cores, each with multiple hardware threads and a wide vector arithmetic unit. Unlike traditional GPUs, which tend to utilize fixed function hardware to schedule tasks, this design manages all of that in software.  It is expected that the increased flexibility of software control will confer performance advantages for complex workloads that are becoming more common.
