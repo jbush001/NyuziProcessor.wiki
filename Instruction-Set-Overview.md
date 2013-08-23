@@ -122,7 +122,7 @@ The processor does not have a condition codes register. Instead, scalar register
 
     s1 = v1 > v2
 
-Conveniently, the results of comparisons can be used as masks, which allows SIMT parallel execution of computation kernels.  For example, say we have the following high level construct:
+Conveniently, the results of comparisons can be used as masks, which allows SPMD (single program, multiple data) parallel execution of computation kernels.  For example, say we have the following high level construct:
 
     if (a > b)
        b = a * 2
