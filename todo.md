@@ -80,6 +80,8 @@
 - Merge directed tests into co-simulator.
 - To properly simulate interleaved memory accesses, need to simluate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
+- Make simulator take the number of instructions to run as a command line parameter
+- Display framebuffer output from C simulator in a window (Use libSDL?)
 
 ## Tools/Misc
 - Investigate CSmith for verifying compiler backend/processor (http://embed.cs.utah.edu/csmith/)
@@ -96,11 +98,9 @@
   * See also [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf)
 - Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator)?
 - Coverage testing (also verilator?)
-- Make emulator take the number of instructions to run as a command line parameter
 - Better floating point conformance tests (a lot of cases need to be fixed)
 - Make randomizer generate floating point instructions.
 - Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do this).  
-- Display framebuffer output from C simulator in a window (animation)
 - Sampling profiler.  
 - directed test harness is hard coded to operate on four strands (because of the way it handles register files).  Fix so it can use an arbitrary number.
 
