@@ -1,4 +1,4 @@
-There are four basic environments in which the design can be run (all times measured on 2.3 Ghz Intel Core i5 laptop)
+There are four basic environments in which programs targeting this instruction set can be run (all times measured on 2.3 Ghz Intel Core i5 laptop)
 
 <table>
   <tr><th>Environment<th>Effective Clock Speed<th>Accuracy<th>Inspectability
