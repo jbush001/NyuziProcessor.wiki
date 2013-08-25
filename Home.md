@@ -29,6 +29,7 @@ The processor runs a number of programs, including directed and randomly generat
 * [[How To Add an Instruction]]
 * [[FPGA Implementation Notes]]
 * [[Compiler Notes]]
+* [[Test Environments]]
 
 ## Verification Tools
 
