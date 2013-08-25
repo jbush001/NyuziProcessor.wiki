@@ -84,6 +84,10 @@
 - Display framebuffer output from C simulator in a window (Use libSDL?)
 
 ## Tools/Misc
+- Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator).  Currently works for cosimulator.  Need:
+  * Configuration to simulate FPGA
+  * Ability to set/retrieve register values for directed tests
+  * Figure out how to enable tracing cleanly (right now, is a build flag)
 - Investigate CSmith for verifying compiler backend/processor (http://embed.cs.utah.edu/csmith/)
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
@@ -96,7 +100,6 @@
   * Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. Perhaps post process VCD or LXT files.
   * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 
   * See also [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf)
-- Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator)?
 - Coverage testing (also verilator?)
 - Better floating point conformance tests (a lot of cases need to be fixed)
 - Make randomizer generate floating point instructions.
