@@ -4,6 +4,10 @@
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 - Replace homegrown assembler/disassembler with LLVM toolchain
+  * lld seems to be dropping line number info
+  * Hook up disassembler in llvm
+  * Convert assembly tests to new format
+  * Need addr2line utility
 - JTAG Debugger (http://lldb.llvm.org/)
 
 ## Bugs
