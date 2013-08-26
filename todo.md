@@ -6,6 +6,11 @@
 - Replace homegrown assembler/disassembler with LLVM toolchain
 - JTAG Debugger (http://lldb.llvm.org/)
 
+## Bugs
+- When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it hangs.
+- firmware/nuengine accesses a bad memory access when run in verilator (does not happen in iss): L2 cache accessed invalid address 000496b0
+- If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
+
 ## ISA
 
 ### Potential Instructions to investigate
