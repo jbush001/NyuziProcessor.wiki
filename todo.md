@@ -1,6 +1,5 @@
 ## Higher level
 
-- More sophisticated runtime/3d engine (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 - Replace homegrown assembler/disassembler with LLVM toolchain
@@ -13,6 +12,14 @@
 ## Bugs
 - When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it hangs.
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
+- Crash in firmware/nuengine in Verilator, accessing vertex[1].params[param]. Value on stack is corrupted.
+<pre>
+    for (int param = 0; param < gNumVertexParams; param++)
+    {
+        interp.setUpParam(param, vertex[0].params[param],
+            vertex[1].params[param], vertex[2].params[param]);
+    }
+</pre>
 
 ## ISA
 
@@ -127,3 +134,10 @@
 - Allow polling for vsync from VGA and setting framebuffer base address
 - Add register to disable VGA controller for performance testing
 - Ability to debug in FPGA (over JTAG?)
+
+## New 3d engine
+- Geometry phase and vertex shading
+- Z buffer support/early Z optimizations
+- Alpha blending support
+
+(Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
