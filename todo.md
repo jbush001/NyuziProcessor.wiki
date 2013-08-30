@@ -10,16 +10,8 @@
 - JTAG Debugger (http://lldb.llvm.org/)
 
 ## Bugs
-- When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it hangs.
+- When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it hangs (probably fixed in 713263f45, need retest)
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
-- Crash in firmware/nuengine in Verilator, accessing vertex[1].params[param]. Value on stack is corrupted.
-<pre>
-    for (int param = 0; param < gNumVertexParams; param++)
-    {
-        interp.setUpParam(param, vertex[0].params[param],
-            vertex[1].params[param], vertex[2].params[param]);
-    }
-</pre>
 
 ## ISA
 
