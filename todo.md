@@ -10,7 +10,8 @@
 - JTAG Debugger (http://lldb.llvm.org/)
 
 ## Bugs
-- When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it hangs (probably fixed in 713263f45, need retest)
+- Using dflush in nuengine corrupts data
+- When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it hangs 
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
 
 ## ISA
