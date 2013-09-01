@@ -132,6 +132,11 @@ __builtin_vp_block_loadf_masked(vecf16 *ptr, int mask);
 __builtin_vp_block_storef_masked(vecf16 *ptr, vecf16 value, int mask);
 </pre>
 
+Inline assembler must use 's' (for scalar) and 'v' (for vector) in register constraints, for example:
+<pre>
+asm("dflush %0" : : "s" (address));
+</pre>
+
 ## ABI/Code Generation Notes
 
 * The first 5 scalar parameters are passed in registers. Any subsequent ones are pushed on the stack.
