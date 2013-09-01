@@ -1,4 +1,4 @@
-Although adding an instruction isn't a common task, this is a good way to introduce the tools in lieu of comprehensive documentation.
+Although adding an instruction isn't a common task, this is a good way to get an overview of the various components of this project.
 
 We will add an instruction setbit(x, y), which returns the value of X with the bit at offset Y set.
 
@@ -19,6 +19,8 @@ https://github.com/jbush001/GPGPU/wiki/Instruction-Reference
 Since this is an integer instruction and will take a single cycle to execute, we must chose an instruction below index 32. This is required in order for immediate instructions to work (which only have 5 bits in the opcode field), and the also signals to the execute unit that this should go into the short arithmetic pipeline.  We'll chose 0x1d.
 
 ### Implement instruction in assembler
+_Note: I plan on migrating to the LLVM assembler, so this will go away.  More information is later in this document._
+
 First, we update the enumeration of opcode types in the header file for the assembler back-end.  Add the new entry to the end of the list.  Order is important, as will be described shortly.
 
 <pre>
@@ -103,7 +105,7 @@ PASS
 
 ### Add a test case to the directed harness
 
-We'll add a new test 'setbit' to the operator tests.  [[Directed Test Harness]] describes the format of this test in more detail.
+We'll add a new test 'setbit' to the operator tests.  [Directed Verification](https://github.com/jbush001/GPGPU/blob/master/tests/directed_verification/README.md) describes the format of this test in more detail.
 
 <pre>
 --- a/tests/directed_verification/operator_test.py
@@ -320,7 +322,7 @@ Note that the 4th line of the instruction pattern above is the instruction DAG p
 
 ## Exposing instruction to compiler
 
-We'd like to have access to this from C/C++ code ideally. There are two apporaches:
+At this point, the instruction is available from assembly.  However, we'd like to have easier access to this from C/C++ code. There are two approaches:
 
 ### Matching implicitly with lowering code
 
@@ -371,3 +373,8 @@ At this point, the instruction can be generated from C code like this:
 <pre>
     int i = __builtin_vp_setbit(j, 7);
 </pre>
+
+## Testing in whole program test
+
+Should also add a test to the whole program test, which will compile the program, execute in the simulator, then check the output.  More details here: [https://github.com/jbush001/GPGPU/blob/master/tests/compiler/README.txt](compiler tests)
+
