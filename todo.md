@@ -10,8 +10,7 @@
 - JTAG Debugger (http://lldb.llvm.org/)
 
 ## Bugs
-- Using dflush in nuengine corrupts data
-- When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it hangs 
+- When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it behaves strangely 
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
 
 ## ISA
@@ -86,7 +85,7 @@
 
 ## Simulator
 - Merge directed tests into co-simulator.
-- To properly simulate interleaved memory accesses, need to simluate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
+- To properly simulate interleaved memory accesses, need to simulate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
 - Make simulator take the number of instructions to run as a command line parameter
 - Display framebuffer output from C simulator in a window (Use libSDL?)
