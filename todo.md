@@ -10,6 +10,7 @@
 - JTAG Debugger (http://lldb.llvm.org/)
 
 ## Bugs
+- Verilator doesn't work correctly when multiple cores are instantiated (trips assertion)
 - When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it behaves strangely 
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
 
