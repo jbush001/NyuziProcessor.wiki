@@ -14,8 +14,11 @@ A module tracks counts of discrete performance related events.  These are printe
  <tr><td>store<td>Total number of store instructions executed
  <tr><td>instruction_issue<td>Number of instructions that are sent to decode stage of pipeline.
  <tr><td>instruction_retire<td>Number of instructions that run to completion without being rolled back.
+ <tr><td>memory_ins_issue<td>Number of memory access instructions issued
+ <tr><td>vector_ins_issue<td>Number of vector instructions issued (memory or arithmetic)
  <tr><td>mispredicted_branch<td>Number of times a branch is not properly followed in the instruction fetch stage and the strand must be rolled back restarted from the proper instruction address.
  <tr><td>uncond_branch<td>Number of issued unconditional branch instructions.
  <tr><td>cond_branch_taken<td>Number of conditional branches that are actually taken (regardless of prediction)
  <tr><td>cond_branch_not_taken<td>Number of conditional branches that are not taken (regardless of prediction)
 </table>
+
