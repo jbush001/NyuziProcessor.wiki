@@ -131,8 +131,4 @@
 - Ability to debug in FPGA (over JTAG?)
 
 ## New 3d engine
-- Geometry phase and vertex shading
-- Z buffer support/early Z optimizations
-- Alpha blending support
-
 (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
