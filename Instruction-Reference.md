@@ -62,7 +62,6 @@
 | 010111 | >= (unsigned int) | Integer greater or equal |
 | 011000 | < (unsigned int) | Integer less than |
 | 011001 | <= (unsigned int) | Integer less than or equal |
-| 011001 | <= (unsigned int) | Integer less than or equal |
 | 011010 | getlane | Copy vector lane into scalar register |
 | 011011 | ftoi | Convert floating point value to integer |
 | 011100 | reciprocal(float) | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
