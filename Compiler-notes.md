@@ -137,6 +137,22 @@ Inline assembler must use 's' (for scalar) and 'v' (for vector) in register cons
 asm("dflush %0" : : "s" (address));
 </pre>
 
+## Disassembler
+
+It is often useful to see a disassembly of the complete executable to debug certain processor issues.  The llvm-objdump command is capable of doing this with the ELF output files from the compiler.  During disassembly, it is common to see a message about invalid instruction encoding:
+<pre>
+     3e8:	e0 03 ff c0                                  	move pc, link
+llvm-objdump: warning: invalid instruction encoding
+     3f0:	f1 f0 f0 f0                                  	load.v.mask v7, fp, 481(s17)
+     3f4:	44 08 00 00                                  	or s2, s4, 2
+llvm-objdump: warning: invalid instruction encoding
+     3fc:	88 08 00 00                                  	or s4, s8, 2
+
+_Z7testKeyPKc:
+     400:	bd 03 01 03                                  	sub.i sp, sp, 64
+ </pre>
+This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool for the next function.  It generally occurs after the 'move pc, link' instruction (which is the end of the last function) and the begin label for the next instruction.
+
 ## ABI/Code Generation Notes
 
 * The first 5 scalar parameters are passed in registers. Any subsequent ones are pushed on the stack.
