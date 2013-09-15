@@ -3,7 +3,6 @@ An [LLVM](http://llvm.org/) backend has been ported to this architecture, which 
 The following features are not yet supported:
 * Exceptions
 * Variable arguments (...)
-* Integer division and modulus (floating point division does work).  This is not yet supported in hardware. Need to decide if I should add an integer divider or make the compiler call software versions of this.
 * Double precision arithmetic (Note that floating point constants are assumed to be double, and this will often lead to errors.  Use the f suffix to force them to be float, e.g. 3.1415f).
 * Thread local storage (__thread variable attribute)
 
