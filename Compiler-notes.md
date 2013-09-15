@@ -150,7 +150,8 @@ llvm-objdump: warning: invalid instruction encoding
 
 _Z7testKeyPKc:
      400:	bd 03 01 03                                  	sub.i sp, sp, 64
- </pre>
+</pre>
+
 This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool for the next function.  It generally occurs after the 'move pc, link' instruction (which is the end of the last function) and the begin label for the next instruction.
 
 ## ABI/Code Generation Notes
