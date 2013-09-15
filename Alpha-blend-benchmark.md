@@ -80,11 +80,6 @@ If we look closely, we can see a repeating pattern that represents each iteratio
 
 Even though there is a lot of latency for the loads (over 130 cycles), we can see from the blue strip at the bottom that there is usually a strand ready.  The strands are doing a good job of hiding latency from main memory.
 
-There are a few obvious choices for optimization in this example:
-
- * Detect RAW hazards dynamically with a scoreboard for loads and long latency instructions like multiplication.  Currently, delays are always inserted regardless of whether a true dependency exists or not.  This would require more logic, but would allow the programmer or compiler to schedule code to avoid these delays.
- * Having more hardware threads available might improve utilization more.
-
 ### Memory bus utilization
 
 There are 4096 pixels in the source and destination bitmaps. For each pixel, we must fetch one pixel each from the source and destination and write the result back to the destination. The memory bus is capable of transferring one pixel per cycle (32 bits wide). This requires 12288 bus cycles. This means we are utilizing about (12288/16621) = 74% of the theoretical memory bus bandwidth .
