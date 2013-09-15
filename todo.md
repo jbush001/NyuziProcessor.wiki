@@ -20,7 +20,7 @@
 - Unsigned integer to floating point (currently signed only)
 - Saturated add/subtract
 - Integer modulus
-- 64 bit multiplication
+- Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - combined bit mask/shift operation to (un)pack color values.
 
 ## Microarchitecture/Verilog
