@@ -54,12 +54,12 @@ We can see the effect of using multi-threading by rerunning the test with fewer 
 
 The visualizer app (tools/visualizer) gives us a better view of what's happening.  In this diagram, the horizontal axis is time, with each vertical line representing a clock cycle.  The rows represent the four strand running on the core.  
 
-* Red indicates a strand that is waiting either on a L1 cache load miss or on a full store buffer.  
-* Yellow marks a strand that is waiting because of a RAW dependency
+* Red indicates a strand that is waiting either on a data cache load miss or on a full store buffer.  
+* Yellow marks a strand that is waiting because of a instruction result (RAW) dependency
 * Green represents a strand that is ready to issue.  
 * Black represents a strand that is waiting for an instruction from the instruction cache
 
-The narrower blue bar at the bottom indicates where instructions from any strand are actually issued.
+The narrower blue bar at the bottom indicates where instructions from any strand are actually issued.  Gaps in the blue bar are idle cycles where no instruction is issued.
 
 <pre>
 java -jar visualizer.jar ../../tests/alpha_benchmark/statetrace.txt
