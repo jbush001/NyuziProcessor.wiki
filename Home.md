@@ -19,8 +19,6 @@ The design runs in Verilog simulation and on FPGA (it requires around 90k LEs on
 
 The processor runs a number of programs, including directed and randomly generated verification tests, a set of microbenchmarks, and a 3D engine that can render a simple object. A C++ compiler port based on LLVM/clang is available here: https://github.com/jbush001/LLVM-GPGPU
 
-![mandelbrot](https://github.com/jbush001/GPGPU/wiki/mandelbrot.png)
-
 ## Documentation 
 
 * [[Instruction Set Overview]]
@@ -48,3 +46,4 @@ The processor runs a number of programs, including directed and randomly generat
 ## Misc
 
 * [[todo]]
+* [[Gallery]]
