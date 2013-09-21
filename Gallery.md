@@ -11,7 +11,7 @@
 ## Phong shaded torus with 128 triangles:
 ![Phong](https://github.com/jbush001/GPGPU/wiki/torus-phong.png)
 
-## Z-Buffering demo on FPGA
+## Z-Buffering on FPGA
 ![Bilinear](https://github.com/jbush001/GPGPU/wiki/z-buffer.JPG)
 
 
