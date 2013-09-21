@@ -1,7 +1,3 @@
-
-## Phong shaded torus with 128 triangles:
-![Phong](https://github.com/jbush001/GPGPU/wiki/torus-phong.png)
-
 ## Texture mapping
 ### nearest neighbor interpolation
 ![Nearest](https://github.com/jbush001/GPGPU/wiki/cube-nearest.png)
@@ -11,6 +7,9 @@
 
 ## Mandelbrot fractal running on FPGA
 ![Bilinear](https://github.com/jbush001/GPGPU/wiki/mandelbrot.JPG)
+
+## Phong shaded torus with 128 triangles:
+![Phong](https://github.com/jbush001/GPGPU/wiki/torus-phong.png)
 
 ## Z-Buffering demo on FPGA
 ![Bilinear](https://github.com/jbush001/GPGPU/wiki/z-buffer.JPG)
