@@ -11,4 +11,5 @@
 ## Z-Buffering on FPGA
 ![Bilinear](https://github.com/jbush001/GPGPU/wiki/z-buffer.JPG)
 
-
+## Phong shaded torus
+![Bilinear](https://github.com/jbush001/GPGPU/wiki/torus-phong.png)
