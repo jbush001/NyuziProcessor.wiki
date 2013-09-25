@@ -2,10 +2,8 @@
 
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
-- Replace homegrown assembler/disassembler with LLVM toolchain
-  * lld seems to be dropping line number info
-  * Convert assembly tests to new format
-  * Need addr2line utility
+- Completely Replace homegrown assembler/disassembler with LLVM toolchain
+  * Convert directed tests/cosimulation assembly tests to new format
 - JTAG Debugger (http://lldb.llvm.org/)
 
 ## Bugs
@@ -45,7 +43,7 @@
 - abs
 
 ### Other
-- Review handling of unordered vs. ordered comparisons for floating point.  Document which is done now, which should be default, and if there should be an instruction option to do the other.
+- Add rounding stage to floating point pipeline
 - Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles)?
 - Fault on invalid instructions
   * getfield or shuffle with scalar operand
@@ -81,10 +79,6 @@
 - A ring bus might be more efficient between L1 caches and L2 cache
 - Possibly replace existing register file with a multi-banked register file/operand collector
 - If store queue in L2 cache fills up, all cores will probably stop running in short order (because they can't write).
-- It's possible to co-issue multiple scalar instructions.  Basically, modify the FIFO so both instructions are accessible. This would also require another scalar bypassing path. It will be possible to issue the instruction down the next vector lane (or possible multiple lanes) if the following conditions are true:
- * Both instructions are scalar arithmetic
- * There is no dependency between the destination of the first instruction and the source of the second.
- * The instructions have one cycle of latency
 
 ## Simulator
 - Merge directed tests into co-simulator.
@@ -98,8 +92,6 @@
 - Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator).  Currently works for cosimulator.  Need:
   * Configuration to simulate FPGA
   * Ability to set/retrieve register values for directed tests
-  * Figure out how to enable tracing cleanly (right now, is a build flag)
-- Investigate CSmith for verifying compiler backend/processor (http://embed.cs.utah.edu/csmith/)
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
   * [PARKBENCH](http://www.netlib.org/parkbench/) (would need to be ported)
@@ -116,7 +108,7 @@
 - Make randomizer generate floating point instructions.
 - Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do this).  
 - Sampling profiler.  
-- directed test harness is hard coded to operate on four strands (because of the way it handles register files).  Fix so it can use an arbitrary number.
+- Directed test harness is hard coded to operate on four strands (because of the way it handles register files).  Fix so it can use an arbitrary number.
 
 ### Old tool chain (will probably be replaced anyway)
 - Support C preprocessor file and line directives in assembler so it creates debug info properly.
