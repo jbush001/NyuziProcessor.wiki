@@ -8,8 +8,6 @@
 
 ## Bugs
 - Doing a setlt.f 1.13418960571, inf results in false.
-- Adding a very small negative number to a positive number results in a bogus answer:
-0.854264914989 + -4.33157119062e-08 returns -1.14573502541
 - Verilator doesn't work correctly when multiple cores are instantiated (trips assertion)
 - When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it behaves strangely 
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
@@ -45,7 +43,8 @@
 - abs
 
 ### Other
-- Add rounding stage to floating point pipeline
+- Use vendor specific blocks for CAM and possibly SRAM
+- Add rounding stage to floating point pipeline (?)
 - Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles)?
 - Fault on invalid instructions
   * getfield or shuffle with scalar operand
