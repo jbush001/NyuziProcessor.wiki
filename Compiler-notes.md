@@ -4,6 +4,7 @@ The following features are not yet supported:
 * Exceptions
 * Variable arguments (...)
 * Double precision arithmetic (Note that floating point constants are assumed to be double, and this will often lead to errors.  Use the f suffix to force them to be float, e.g. 3.1415f).
+* Wide 64 bit integer values
 * Thread local storage (__thread variable attribute)
 
 It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
