@@ -8,7 +8,6 @@
 
 ## Bugs
 - Doing a setlt.f 1.13418960571, inf results in false.
-- When a barrier is added at the bottom of the main loop in texture_c test on FPGA, it behaves strangely 
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
 
 ## ISA
@@ -105,16 +104,7 @@
 - Coverage testing (also verilator?)
 - Better floating point conformance tests (a lot of cases need to be fixed)
 - Make randomizer generate floating point instructions.
-- Synthesis fails on Xilinx tools because they don't like having memories in sensitivity lists (a number of the implied CAMs do this).  
-- Sampling profiler.  
 - Directed test harness is hard coded to operate on four strands (because of the way it handles register files).  Fix so it can use an arbitrary number.
-
-### Old tool chain (will probably be replaced anyway)
-- Support C preprocessor file and line directives in assembler so it creates debug info properly.
-- Doing s0 = 0x1000 will result in assembler error. This is disagreement between code generator and parser about sizes that can be emitted without using literal pool.
-- Make assembler support writing a listing file (instead of post processing using make_listing.py)
-- Disassembler does not bounds check certain fields that do table lookups, so it crashes on invalid instructions or data
-- Merge duplicate literal pool entries in assembler
 
 ## FPGA
 - Flag rx FIFO overruns and framing errors in UART
