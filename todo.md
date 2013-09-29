@@ -43,7 +43,14 @@
 - abs
 
 ### Other
-- Use vendor specific blocks for CAM and possibly SRAM
+- Rename load_miss_queue -> l1_load_miss_queue
+- This is bad in load_miss_queue.v (l2rsp_valid name is maintained, but meaning changes)
+<pre>
+    load_miss_queue #(.UNIT_ID(UNIT_ID)) load_miss_queue(
+        .clk(clk),
+...
+        .l2rsp_valid(l2rsp_valid && l2rsp_core == CORE_ID),	// XXX this is bad
+</pre>
 - Add rounding stage to floating point pipeline (?)
 - Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles)?
 - Fault on invalid instructions
