@@ -57,7 +57,6 @@
 - Performance counters currently only work for first core: think about how to expand to multiple cores.
 
 ### Performance Optimization Ideas
-- l2req_arbiter_mux can only issue one dcache request every other cycle and may be a bottleneck.
 - More sophisticated hardware locking primitives (eg transactional locks)
 - Optimize spinlocks (http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.158.273&rep=rep1&type=pdf)
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
@@ -78,6 +77,7 @@
 - Restructure vector transfers so the strand is suspended and restarted once the transfer is complete with an updated mask.  Aggressively fill as many lanes as possible from each cache result.  This would add more latency, but would ensure using the minimum number of issue cycles possible.
 - Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf Existing benchmarks are almost entirely cache resident, would need new ones to measure impact of this change.
 - There is quite a bit of delay in the l2req path.  There is an arbiter to select strands for load miss queue/store buffer, then another arbiter to select between icache/dcache/store buffer.  These both operate in the same cycle.  This will have a lot of delay. Should somehow collapse these and perhaps add another cycle of latency.
+- l2req_arbiter_mux can only issue one dcache request every other cycle and may be a bottleneck.
 - A ring bus might be more efficient between L1 caches and L2 cache
 - Possibly replace existing register file with a multi-banked register file/operand collector
 - If store queue in L2 cache fills up, all cores will probably stop running in short order (because they can't write).
