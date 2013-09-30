@@ -20,6 +20,9 @@
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - combined bit mask/shift operation to (un)pack color values.
 
+### Other
+- Strided memory access mode is not very useful.  Perhaps eliminate it.
+
 ## Microarchitecture/Verilog
  * Parameterize more microarchitecture options:
    - Number of ways for L1/L2 caches
@@ -54,6 +57,7 @@
 - Performance counters currently only work for first core: think about how to expand to multiple cores.
 
 ### Performance Optimization Ideas
+- l2req_arbiter_mux can only issue one dcache request every other cycle and may be a bottleneck.
 - More sophisticated hardware locking primitives (eg transactional locks)
 - Optimize spinlocks (http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.158.273&rep=rep1&type=pdf)
 - Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
