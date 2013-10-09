@@ -7,10 +7,8 @@ A module tracks counts of discrete performance related events.  These are printe
  <tr><td>l2_miss<td>Number of times an level 2 cache request is made and data is not present.
  <tr><td>l1d_hit<td>Number of times a load request is made to the level 1 data cache and the data is present.
  <tr><td>l1d_miss<td>Number of times a load request is made to the level 1 data cache and the data is absent.
- <tr><td>l1d_collided_load<td>Number of times a load request is made to the data cache and a load for the data from another strand is already pending.
  <tr><td>l1i_hit<td>Number of times a load request is made to the level 1 instruction cache and the data is present.
  <tr><td>l1i_miss<td>Number of times a load request is made to the level 1 instruction cache and the data is absent.
- <tr><td>l1i_collided_load<td>Number of times a load request is made to the level 1 instruction cache and a load for the data from another strand is already pending.
  <tr><td>store<td>Total number of store instructions executed
  <tr><td>instruction_issue<td>Number of instructions that are sent to decode stage of pipeline.
  <tr><td>instruction_retire<td>Number of instructions that run to completion without being rolled back.
