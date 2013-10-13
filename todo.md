@@ -1,9 +1,10 @@
 ## Higher level
 
+- Remove old assembler toolchain and replace with LLVM
+  * Need to rewrite tests to use new assembly format
+  * LLD can't produce flat executables without ELF header.  Find a workaround.
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
-- Completely Replace homegrown assembler/disassembler with LLVM toolchain
-  * Convert directed tests/cosimulation assembly tests to new format
 - JTAG Debugger (http://lldb.llvm.org/)
 - Synthesize using qflow tools to determine area usage/tradeoffs.  Do power simulation with switch level simulator (IRSIM) http://opencircuitdesign.com/qflow/index.html
 - Build GLSL or HLSL compiler front end on top of LLVM. 
@@ -11,10 +12,11 @@
 ## Bugs
 - Doing a setlt.f 1.13418960571, inf results in false.
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
+- Hang in texture_c test when running on FPGA
 
 ## ISA
 
-### Potential Instructions to investigate
+### Instructions to investigate adding
 - Floating point negation
 - Unsigned integer to floating point (currently signed only)
 - Saturated add/subtract
@@ -22,7 +24,7 @@
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - combined bit mask/shift operation to (un)pack color values.
 
-### Other
+### Instructions to investigate removing
 - Strided memory access mode is not very useful.  Perhaps eliminate it.
 
 ## Microarchitecture/Verilog
@@ -31,11 +33,10 @@
    - Vector width/number of execution lanes
 
 ### Caches
+ * dflush/stbar does not (and really cannot currently) wait for the data to be actually be committed to RAM.  It only waits for it to be enqueued into the writeback buffer.
  * XXX_is_restarted_request in L2 cache should probably be renamed to is_fill or something like that.
   There are requests that are technically restarted that aren't fills, and the name is misleading.
- * dflush/dinvalidate don't currently wait for the operation to complete. A stbar is required to do that.  Should make them wait.  Since rollbacks from the store buffer currently always restart at the current instruction, making these block will result in an infinite loop in the current design: need additional signals to indicate which address to roll back to. _On further thought, there is a performance advantage to not blocking.  Perhaps rename stbar to something like 'sync' and update documentation_
  * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
- * dflush/stbar does not (and really cannot currently) wait for the data to be actually be committed to RAM.  It only waits for it to be enqueued into the writeback buffer.
  * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface (ultimately, these will raise an exception). _This can't really work for writebacks_
  * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses). 
 
@@ -56,12 +57,11 @@
 - Need to figure out a way to arbitrate IO bus transactions
 - Split transactions for IO bus? (perhaps related to above)
 - Expose performance counters to software
-- Performance counters currently only work for first core: think about how to expand to multiple cores.
+- Performance counters currently only work for first core: expand to multiple cores.
 
 ### Performance Optimization Ideas
 - More sophisticated hardware locking primitives (eg transactional locks)
 - Optimize spinlocks (http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.158.273&rep=rep1&type=pdf)
-- Floating point add and multiply do not need to share the normalization stage.  The normalizer for multiplication is much simpler and only needs to shift up to two bits.  Separate these out to reduce delay from the extra mux stages.
 - FP add currently converts significands to 2s complement before adding them. This may not be the best implementation. The swap operation can already have put the larger value into the first operand slot (with an additional compare), so the second one can be subtracted if necessary. Experiment to determine which approach is faster/smaller.
 - Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address, which cannot be predicted)
 - Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
@@ -87,7 +87,6 @@
 - Merge directed tests into co-simulator.
 - To properly simulate interleaved memory accesses, need to simulate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
-- Make simulator take the number of instructions to run as a command line parameter
 - Display framebuffer output from C simulator in a window (Use libSDL?)
 
 ## Tools/Misc
