@@ -5,6 +5,7 @@
 - Completely Replace homegrown assembler/disassembler with LLVM toolchain
   * Convert directed tests/cosimulation assembly tests to new format
 - JTAG Debugger (http://lldb.llvm.org/)
+- Synthesize using qflow tools to determine area usage/tradeoffs.  Do power simulation with switch level simulator (IRSIM) http://opencircuitdesign.com/qflow/index.html
 
 ## Bugs
 - Doing a setlt.f 1.13418960571, inf results in false.
