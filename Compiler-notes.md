@@ -158,7 +158,7 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 
 * The first 5 scalar parameters are passed in registers. Any subsequent ones are pushed on the stack.
 * The same is true for vector parameters.
-* Scalar regs 15-27 are callee saved.  Vector reg 15-31 are callee saved.  The others are caller save.
+* Scalar regs 24-27 are callee saved.  Vector reg 26-31 are callee saved.  The others are caller save.
 * This uses a frame pointer for function calls, s28.
 * s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
 * Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
