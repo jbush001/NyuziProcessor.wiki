@@ -7,7 +7,6 @@
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 - JTAG Debugger (http://lldb.llvm.org/)
-- Synthesize using qflow tools to determine area usage/tradeoffs.  Do power simulation with switch level simulator (IRSIM) http://opencircuitdesign.com/qflow/index.html
 - Build GLSL or HLSL compiler front end on top of LLVM. 
 
 ## Bugs
