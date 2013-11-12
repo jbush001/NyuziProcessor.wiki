@@ -92,9 +92,6 @@
 
 ## Tools/Misc
 - Build cache stress test app
-- Switch to using verilator for verilog simulation (http://www.veripool.org/wiki/verilator).  Currently works for cosimulator.  Need:
-  * Configuration to simulate FPGA
-  * Ability to set/retrieve register values for directed tests
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
   * [PARKBENCH](http://www.netlib.org/parkbench/) (would need to be ported)
