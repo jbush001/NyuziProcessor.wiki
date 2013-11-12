@@ -13,7 +13,6 @@
 - Doing a setlt.f 1.13418960571, inf results in false.
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
 - Hang in texture_c test when running on FPGA
-- Converting "(unsigned int) 24" to floating point and back ends up returning 23 when run in compiler test under functional simulator.
 
 ## ISA
 
