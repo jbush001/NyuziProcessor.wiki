@@ -13,6 +13,7 @@
 
 ## Mandelbrot fractal running on FPGA
 (with a really dusty screen)
+
 ![Bilinear](https://github.com/jbush001/GPGPU/wiki/mandelbrot.JPG)
 
 ## Z-Buffering on FPGA
