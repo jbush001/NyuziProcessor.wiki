@@ -15,6 +15,7 @@
 - Hang in texture_c test when running on FPGA
 
 ## ISA
+- Reverse numbering for getfield and shuffle to match compiler
 
 ### Instructions to investigate adding
 - Floating point negation
