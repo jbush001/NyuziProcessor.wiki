@@ -137,6 +137,18 @@ Inline assembler must use 's' (for scalar) and 'v' (for vector) in register cons
 asm("dflush %0" : : "s" (address));
 </pre>
 
+Predicated instruction are supported using two very powerful instructions: __builtin_vp_blendf and __builtin_vp_blendi functions.  Each one takes a mask and two vectors.  Each bit in the mask selects whether the vector lane value comes from the first variable or the second.  If the same variable is used, this will generate predicated instructions automatically.  For example:
+
+<pre>
+   vecf16 a = __builtin_vp_blendf(mask, a + b, a);
+</pre>
+
+Will generate a single instruction:
+
+<pre>
+   add.f.mask v0, s0, v0, v1
+</pre>
+
 ## Disassembler
 
 It is often useful to see a disassembly of the complete executable to debug certain processor issues.  The llvm-objdump command is capable of doing this with the ELF output files from the compiler.  During disassembly, it is common to see a message about invalid instruction encoding:
