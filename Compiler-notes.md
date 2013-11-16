@@ -1,4 +1,4 @@
-An [LLVM](http://llvm.org/) backend has been ported to this architecture, which supports both scalar and vector operations. This includes an integrated assembler, which can assemble files using the llvm-mc command and directly produce ELF binary object files from the compiler. The LLVM infrastructure is very flexible could be used for any language. However, focus so far as been on the clang C/C++ compiler frontend. The port is based on LLVM trunk and supports many bleeding edge features like C++11. It should be noted that, while the homegrown assembler that is checked into the GPGPU tree (and most of the docs and code) use an algebraic syntax (s0 = s0 + s1), the LLVM assembler uses a more traditional mnemonic/operand based syntax.  Eventually, everything will migrate over to the latter.
+An [LLVM](http://llvm.org/) backend has been ported to this architecture, which supports both scalar and vector operations. This includes an integrated assembler. The LLVM infrastructure is very flexible and can be used as a backend for any language. However, focus so far as been on the clang C/C++ compiler. The port is based on LLVM trunk and supports many bleeding edge features like C++11. It should be noted that, while the homegrown assembler that is checked into the GPGPU tree (and most of the docs and code) use an algebraic syntax (s0 = s0 + s1), the LLVM assembler uses a more traditional mnemonic/operand based syntax.  Eventually, everything will migrate over to the latter.
 
 The following features are not yet supported:
 * Exceptions
@@ -75,11 +75,9 @@ However, there are 'makevector' builtins that will allow promoting a scalar to a
     foo = baz + __builtin_vp_makevectori(bar);
 </pre>
 
-The compiler will automatically recognize when mixed vector/scalar instruction forms can be used and generate the following code:
+Note that the makevector builtins are hints to the compiler. The compiler will automatically recognize when mixed vector/scalar instruction forms can be used and generate the appropriate code.  For example:
 
 <pre>
-	load.32 s0, 124(fp)
-	load.v v0, (fp)
 	add.i v0, v0, s0
 </pre>
 
@@ -132,12 +130,12 @@ __builtin_vp_block_loadf_masked(vecf16 *ptr, int mask);
 __builtin_vp_block_storef_masked(vecf16 *ptr, vecf16 value, int mask);
 </pre>
 
-Inline assembler must use 's' (for scalar) and 'v' (for vector) in register constraints, for example:
+Inline assembler is available, but must use 's' (for scalar) and 'v' (for vector) for register constraints, for example:
 <pre>
 asm("dflush %0" : : "s" (address));
 </pre>
 
-Predicated instruction are supported using two very powerful instructions: __builtin_vp_blendf and __builtin_vp_blendi functions.  Each one takes a mask and two vectors.  Each bit in the mask selects whether the vector lane value comes from the first variable or the second.  If the same variable is used, this will generate predicated instructions automatically.  For example:
+Predicated instruction are supported using two very powerful compiler builtins: __builtin_vp_blendf and __builtin_vp_blendi functions.  Each one takes a mask and two vectors.  Each bit in the mask selects whether the vector lane value comes from the first variable or the second. These are pseudo-instructions; they compiler will automatically insert predicated instructions wherever it can (especially if the second source is also the destination of the instruction).  For example:
 
 <pre>
    vecf16 a = __builtin_vp_blendf(mask, a + b, a);
@@ -148,6 +146,8 @@ Will generate a single instruction:
 <pre>
    add.f.mask v0, s0, v0, v1
 </pre>
+
+__builtin_vp_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices into the first.
 
 ## Disassembler
 
