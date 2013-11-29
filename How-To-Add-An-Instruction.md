@@ -50,7 +50,7 @@ Failing Tests (1):
 
 ### Implement the instruction encoding
 
-In llvm/lib/Target/VectorProc/VectorProcInstrInfo.td of the toolchain proejct, add a new instruction forms.  This is scalar only, but you will need forms for each variant (there are some macros that allow this, you may need to define new ones depending on how the instruction is implemented:
+In llvm/lib/Target/VectorProc/VectorProcInstrInfo.td of the toolchain project, add a new instruction forms.  This is scalar only, but you will need forms for each variant (there are some instruction classes that allow this, you may need to define new ones depending on how the instruction is implemented):
 
 <pre>
 def SETBIT : FormatAUnmaskedTwoOpInst&lt;
@@ -98,8 +98,8 @@ SDValue VectorProcTargetLowering::LowerOR(SDValue Op, SelectionDAG &DAG) const
 </pre>
 If LowerOR detects one of the operations described above, it will return a rewritten DAG with a new custom SDNode type, which can be matched in VectorProcInstrInfo.td. An example of this is in VectorProcTargetLowering::LowerBUILD_VECTOR.
 
-### Adding an intrinsic
-It's also possible to expose the instruction directly as an _intrinsic_, which can be done as follows:
+### Adding an intrinsic/builtin function
+It's also possible to expose the instruction directly as an builtin function, which can be done as follows:
 
 * Add an LLVM intrinsic to the backend in include/llvm/IR/IntrinsicsVectorProc.td:
 <pre>
@@ -130,11 +130,11 @@ At this point, the instruction can be generated from C code like this:
 
 ## Testing in whole program test
 
-Should also add a test to the whole program test, which will compile the program, execute in the simulator, then check the output.  More details here: [https://github.com/jbush001/GPGPU/blob/master/tests/compiler/README.txt](compiler tests)
+For completeness, this could also be added to the whole program test, which will compile the program, execute in the simulator, then check the output.  More details here: [https://github.com/jbush001/GPGPU/blob/master/tests/compiler/README.txt](compiler tests)
 
 ### Add a test case to the directed harness
 
-We'll add a new test 'setbit' to the operator tests.  [Directed Verification](https://github.com/jbush001/GPGPU/blob/master/tests/directed_verification/README.md) describes the format of this test in more detail.
+We'll add a new test 'setbit' to the operator tests.  [Directed Verification](https://github.com/jbush001/GPGPU/blob/master/tests/directed_verification/README.md) describes the format of this test in more detail.  Basically, we specify initial register values, some code, and the final register values to validate:
 
 <pre>
 --- a/tests/directed_verification/operator_test.py
@@ -146,12 +146,12 @@ We'll add a new test 'setbit' to the operator tests.  [Directed Verification](ht
 +                       { 's0u3' : 0 }, None, None, None)
 +                       
 +       def test_setbit():
-+               return({'u1' : 0xa000, 'u2' : 0x5000, 'u3' : 7},
-+                       '''u4 = setbit(u1, u3)
-+                       u5 = setbit(u2, 9)''',
++               return({'s1' : 0xa000, 's2' : 0x5000, 's3' : 7},
++                       '''setbit s4, s1, s3
++                       setbit s5, s2, 9''',
 +                       {
-+                               't0u4' : 0xa000 | (1 &lt;&lt; 7),
-+                               't0u5' : 0x5000 | (1 &lt;&lt; 9)
++                               't0s4' : 0xa000 | (1 &lt;&lt; 7),
++                               't0s5' : 0x5000 | (1 &lt;&lt; 9)
 +                       }, None, None, None)
 +
 
@@ -167,12 +167,9 @@ initial state:
   u3 0x7
   u2 0x5000
 source:
-_start: u4 = setbit(u1, u3)
-			u5 = setbit(u2, 9)
-		 ___done: nop nop nop nop nop nop nop nop
-		 		nop nop nop nop nop nop nop nop
-		 		cr31 = s0
-		
+_start: setbit s4, s1, s3
+setbit s5, s2, 9
+...		
 
 expected registers:
   u5 0x5200

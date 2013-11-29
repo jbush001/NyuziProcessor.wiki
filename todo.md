@@ -11,12 +11,9 @@
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
 - Hang in texture_c test when running on FPGA
 
-## ISA
-- Reverse numbering for getfield and shuffle to match compiler
-
 ### Instructions to investigate adding
 - Floating point negation
-- Unsigned integer to floating point (currently signed only)
+- Unsigned integer to floating point.  Hardware is currently signed only, compiler inserts additional code to handle the unsigned case.
 - Saturated add/subtract
 - Integer modulus
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
@@ -46,7 +43,6 @@
 
 ### Other
 - Add rounding stage to floating point pipeline (?)
-- Support multi-cycle arithmetic ops (that is, ones that aren't pipelined but stop the current strand and occupy an execution unit for multiple cycles)?
 - Fault on invalid instructions
   * getfield or shuffle with scalar operand
   * Invalid branch type
@@ -100,7 +96,7 @@
   * Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. Perhaps post process VCD or LXT files.
   * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 
   * See also [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf)
-- Coverage testing (also verilator?)
+- Verilator hardware coverage testing
 - Better floating point conformance tests (a lot of cases need to be fixed)
 - Make randomizer generate floating point instructions.
 - Directed test harness is hard coded to operate on four strands (because of the way it handles register files).  Fix so it can use an arbitrary number.

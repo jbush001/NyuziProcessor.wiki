@@ -83,13 +83,14 @@ Note that there are two other potential hazards, which are also resolved by the 
  
 - A RAW hazard exists (in the same strand) if the result register is used within 4 cycles of the instruction.  This is handled around by suspending the strand for three cycles after a long latency instruction is issued (note that it doesn't explicitly detect the dependency, but always suspends)
 <pre>
-f0 = f1 * f2
-f2 = f0 + f3
+	mul_f s0, s1, s2
+	mul_f s2, s0, s3
 </pre>
-- A WAW hazard exists (in the same strand) if a long and short latency instruction access the same destination.  The delay mechanism above effectively handles this.  For example, the following code sequence would normally write to the f0 register after the s0 register (note that f0 and s0 are the same register).
+- A WAW hazard exists (in the same strand) if a long and short latency instruction access the same destination.  The delay mechanism above effectively handles this.  For example, the following code sequence would normally write the result of the add instruction before the result of the multiplication.
+
 <pre>
-f0 = f1 * f2
-s0 = s1 + s2
+mul_i s0, s1, s2
+add_i s0, s1, s2
 </pre>
 
 ### Memory Access
