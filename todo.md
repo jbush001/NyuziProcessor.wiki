@@ -84,6 +84,7 @@
 - Display framebuffer output from C simulator in a window (Use libSDL?)
 
 ## Tools/Misc
+- Make common startup and runtime modules that are included in all programs.
 - Build cache stress test app
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
