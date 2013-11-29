@@ -36,10 +36,6 @@ The processor runs a number of programs, including directed and randomly generat
 
 ## Performance Analysis
 
-* [[Alpha Blend Benchmark]]
-* [[Dot Product Benchmark]]
-* [[Mandelbrot Benchmark]]
-* [[3D Rendering Performance]]
 * [[Branch Prediction]]
 * [[Performance Counters]]
 

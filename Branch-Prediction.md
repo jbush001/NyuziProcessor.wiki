@@ -28,12 +28,12 @@ Mispredicted Branches:
 The main loop contains six instructions:
 
 <pre>
-loop:   temp = mem_b[source]
-        mem_b[dest] = temp
-        source = source + 1
-        dest = dest + 1
-        count = count - 1
-        if count goto loop
+loop:   load_u8 temp, (source)
+        store_u8 temp, (dest)
+		add_i source, source, 1
+		add_i dest, dest, 1
+		sub_i count, count, 1
+		btrue count, loop
 </pre>
 
 This diagram captures the ID of the strand in the decode and execute stages (which were outputted into a CSV file with $display), with the horizontal axis representing time. Note that this shows the case where we get a cache hit.  Misses will occur periodically as we hit new cache lines.

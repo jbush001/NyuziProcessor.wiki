@@ -4,15 +4,6 @@
 
 ## Format A: Register Arithmetic
 
-### Assembly Forms:
-
-    Sa = Sb op Sc
-    Va{~Sm} = Vb op Vc
-    Va{Sm} = Vc op Sc
-    Sa = op Sb
-    Va{~Sm} = op Vb
-    Va{Sm} = op Sb
-
 ### Description of fields
 
 * __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation will take effect for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain. If this is inverted (also denoted in the fmt field), a zero bit will cause the value to be written back and a one will cause it not to be changed.
@@ -34,60 +25,54 @@
 
 * __opcode__ - Describes which operation to perform
 
-| Opcode | Instruction | Description |
+| Opcode | Mnemonic | Description |
 | ----- | -----| ------------------------------|
-| 000000 | &#124; | Bitwise Logical Or |
-| 000001 | & | Bitwise logical And |
-| 000010 | - | Integer unary minus |
-| 000011 | ^ | Bitwise logical exclusive or |
-| 000100 | ~ | Complement |
-| 000101 | + (int) | Integer addition |
-| 000110 | - (int) | Integer subtraction |
-| 000111 | * (int) | Integer multiplication (signed) |
-| 001000 | / (int) | Integer division (unsigned) |
-| 001001 | >> | Shift right (signed) |
-| 001010 | >> | Shift right (unsigned) |
-| 001011 | << | Shift left |
-| 001100 | clz(reg) | Count leading zeroes |
-| 001101 | shuffle(vector, indices) | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
-| 001110 | ctz(reg) | Count trailing zeroes  |
-| 001111 | _n/a_ | Copy.  Uses op2 as the result.  Can be used for immediate or register transfers. |
-| 010000 | == | Is equal |
-| 010001 | <> | Not equal |
-| 010010 | > (signed int) | Integer greater (signed) |
-| 010011 | >= (signed int) | Integer greater or equal (signed) |
-| 010100 | < (signed int) | Integer less than (signed) |
-| 010101 | <= (signed int) | Integer less than or equal (signed) |
-| 010110 | > (unsigned int) | Integer greater |
-| 010111 | >= (unsigned int) | Integer greater or equal |
-| 011000 | < (unsigned int) | Integer less than |
-| 011001 | <= (unsigned int) | Integer less than or equal |
-| 011010 | getlane | Copy vector lane into scalar register |
+| 000000 | or | Bitwise Logical Or |
+| 000001 | and | Bitwise logical And |
+| 000010 |  | Integer unary minus |
+| 000011 | xor | Bitwise logical exclusive or |
+| 000100 |  | Complement |
+| 000101 | add_i | Integer addition |
+| 000110 | sub_i | Integer subtraction |
+| 000111 | mul_i | Integer multiplication (signed) |
+| 001000 |  | Integer division (unsigned) |
+| 001001 | ashr| Shift right (signed) |
+| 001010 | shr | Shift right (unsigned) |
+| 001011 | shl | Shift left |
+| 001100 | clz | Count leading zeroes |
+| 001101 | shuffle | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
+| 001110 | ctz | Count trailing zeroes  |
+| 001111 | move | Copy.  Uses op2 as the result.  Can be used for immediate or register transfers. |
+| 010000 | seteq_i | Is equal |
+| 010001 | setne_i | Not equal |
+| 010010 | setgt_i | Integer greater (signed) |
+| 010011 | setge_i | Integer greater or equal (signed) |
+| 010100 | setlt_i | Integer less than (signed) |
+| 010101 | setle_i | Integer less than or equal (signed) |
+| 010110 | setgt_u | Integer greater |
+| 010111 | setge_u | Integer greater or equal |
+| 011000 | setlt_u | Integer less than |
+| 011001 | setle_u | Integer less than or equal |
+| 011010 | getfield | Copy vector lane into scalar register |
 | 011011 | ftoi | Convert floating point value to integer |
-| 011100 | reciprocal(float) | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
-| 011101 | sext8(int) | Sign extend an 8 bit value into 32 bits |
-| 011110 | sext16(float) | Sign extend a 16 bit value into 32 bits |
-| 100000 | + (float) | Floating point addition |
-| 100001 | - (float) | Floating point subtraction |
-| 100010 | * (float) | Floating point multiplication |
-| 100110 | floor(float) | Ra = float(int(rB)) |
-| 100111 | frac(float) | Ra = Rb – int(Rb) |
-| 101001 | abs(float) |  | Floating point absolute value
-| 101010 | itof(i) | Convert floating point to integer.  Note that the integer is always treated as signed.  |
-| 101100 | > (float) |  |
-| 101101 | >= (float) |  |
-| 101110 | < (float) |  |
-| 101111 | <= (float) |  |
+| 011100 | reciprocal | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
+| 011101 | sext8 | Sign extend an 8 bit value into 32 bits |
+| 011110 | sext16 | Sign extend a 16 bit value into 32 bits |
+| 100000 | add_f | Floating point addition |
+| 100001 | sub_f | Floating point subtraction |
+| 100010 | mul_f | Floating point multiplication |
+| 100110 |  | Ra = float(int(rB)) |
+| 100111 |  | Ra = Rb – int(Rb) |
+| 101001 |  |  | Floating point absolute value
+| 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
+| 101100 | setgt_f  |  | Floating point comparisons return false if either operand is NaN
+| 101101 | setge_f_ |  |
+| 101110 | setlt_f |  |
+| 101111 | setle_f |  |
 
 Note that only round-toward-zero mode (truncation) is supported
 
 ## Format B: Immediate Arithmetic
-
-### Assembly Forms
-
-    Sa = Sb op immediate
-    Va{~Sm} = Vb op immediate
-    Va{Sm} = Vc op immediate    
 
 ### Description of fields
 
@@ -105,34 +90,9 @@ Note that only round-toward-zero mode (truncation) is supported
 | 101 | Vector | Scalar | Y | N |
 | 110 | Vector | Scalar | Y | Y |
 
-* __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.  For example:
-
-<pre>
-s0 = s1 + s2
-s0 = s1 + 34
-</pre>
-
-In this case, the opcode would be the same for both types.  Format B only supports integer immediate values.
-
-The 'copy' instruction can be used for register copies or loading immediate values into registers.  The operation looks like:
-
-    Sa = Sb 
-    Va{~Sm} = Vb 
-    Va{Sm} = Vc
+* __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.
 
 ## Format C: Memory reference instructions
-
-### Assembly Forms:
-
-	mem_s[Sa + imm] = Sn		Scalar Store
-	Sa = mem_s[Sn + imm]		Scalar Load
-	mem_l[Sn + imm]{Sm} = Vn	Block Vector Store
-	Vn{Sm} = mem_l[Sn + imm]	Block Vector Load
-	mem_l[Sn + i * imm]{Sm} = vN	Strided Vector Store
-	Vn{Sm} = mem_l[Sn + i * imm]	Strided Vector Load
-	mem_l[Vn + imm]{Sm} = Vn	Scatter Vector Store
-	CRn = Sn			Control Register Store
-	Sn = CRn			Control Register Load
 
 Where s in this case is a size specifier
 
@@ -194,12 +154,6 @@ The following control registers are defined:
 | cr31 | w | shared | Halt.  In the simulator, a write of any value to this register will cause the current run to end. |
 
 ## Format D: Cache Control
-### Assembly Forms
-    dpreload(Sa + imm)
-    dinvalidate(Sa + imm)
-    dflush(Sa + imm)
-    iinvalidate(Sa + imm)
-    stbar
 
 ### Description of Fields
 
@@ -218,15 +172,6 @@ Note that dinvalidate, dflush, and iinvalidate do not suspend execution of a str
 
 ## Format E: Branch Instructions
 
-### Assembly Forms
-    if Sa goto target
-    if !Sa goto target
-    if all(Sa) goto target
-    if !all(Sa) goto target
-    goto target
-    call target
-    call Sa
-
 Transfer execution to the specified address.
 
 ### Description of fields
@@ -235,12 +180,12 @@ Transfer execution to the specified address.
  * __offset__ - Offset is a twos-complement offset from the address of this instruction + 4.  
  * __op__ – Describes which type of comparison should be performed:
 
-| value | description |
-| ---- |  ---- |
-| 000 | Branch if all low 16 bits are set |
-| 001 | Branch if the source register is zero |
-| 010 | Branch if the source register is not zero |
-| 011 | goto.  Jump to address unconditionally. |
-| 100 | call, use pc + offset as destination.  Save next PC into r30 |
-| 101 | Branch if all low 16 bits are not set (not equal to 0xffff) |
-| 110 | call, use value in src register as destination.  Save next PC into r30 |
+| Value | Mnemonic | Description |
+| ---- | ---- | ---- |
+| 000 | ball | Branch if all low 16 bits are set |
+| 001 | bfalse | Branch if the source register is zero |
+| 010 | btrue | Branch if the source register is not zero |
+| 011 | goto | goto.  Jump to address unconditionally. |
+| 100 | call | call, use pc + offset as destination.  Save next PC into r30 |
+| 101 | bnall | Branch if all low 16 bits are not set (not equal to 0xffff) |
+| 110 | call | call, use value in src register as destination.  Save next PC into r30 |

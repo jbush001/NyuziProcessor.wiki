@@ -1,8 +1,5 @@
 ## Higher level
 
-- Remove old assembler toolchain and replace with LLVM
-  * Need to rewrite tests to use new assembly format
-  * LLD can't produce flat executables without ELF header.  Find a workaround.
 - JTAG loader currently limited to 8k of code.  Need to address this or add a second stage serial loader.
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
