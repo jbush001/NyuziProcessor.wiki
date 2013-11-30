@@ -79,6 +79,7 @@ PASS: LLVM :: MC/VectorProc/assembler-tests.s (3 of 7)
 
 Note that the 4th line of the instruction pattern above is the instruction DAG pattern for selection.  This means it is exposed to the assembler, but not available to the compiler. That will be discussed later.
 
+## Implement Instruction
 ### Add a test case to the directed harness
 
 We'll add a new test 'setbit' to the operator tests.  [Directed Verification](https://github.com/jbush001/GPGPU/blob/master/tests/directed_verification/README.md) describes the format of this test in more detail.  Basically, we specify initial register values, some code, and the final register values to validate:
