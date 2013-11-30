@@ -54,7 +54,7 @@ Failing Tests (1):
 
 ### Implement the instruction encoding
 
-In llvm/lib/Target/VectorProc/VectorProcInstrInfo.td, add a new instruction form.  This is scalar only, but you will need forms for each variant (there are some instruction classes that allow this, you may need to define new ones depending on how the instruction is implemented):
+In llvm/lib/Target/VectorProc/VectorProcInstrInfo.td, add a new instruction form.  For now, we'll just add a simple pattern for the scalar case, but to be complete, it should support all instruction forms:
 
 <pre>
 def SETBIT : FormatAUnmaskedTwoOpInst&lt;
@@ -285,7 +285,7 @@ enum {
 +  if (!C)
 +    return Op;
 +  
-+  uint64_t value = C->getZExtValue();
++  uint64_t value = C-&gt;getZExtValue();
 +  if (value & (value - 1))
 +    return Op;
 +
@@ -299,23 +299,23 @@ enum {
 </pre>
 * Add a new type to VectorProcInstrFormats.td
 <pre>
- def wrapper : SDNode<"VectorProcISD::WRAPPER", SDTIntUnaryOp>;
- def reciprocal : SDNode<"VectorProcISD::RECIPROCAL_EST", SDTFPUnaryOp>;
- def jtwrapper : SDNode<"VectorProcISD::JT_WRAPPER", SDTIntUnaryOp>;
-+def setbit : SDNode<"VectorProcISD::SETBIT", SDTIntBinOp>;
+ def wrapper : SDNode&lt;"VectorProcISD::WRAPPER", SDTIntUnaryOp&gt;;
+ def reciprocal : SDNode&lt;"VectorProcISD::RECIPROCAL_EST", SDTFPUnaryOp&gt;;
+ def jtwrapper : SDNode&lt;"VectorProcISD::JT_WRAPPER", SDTIntUnaryOp&gt;;
++def setbit : SDNode&lt;"VectorProcISD::SETBIT", SDTIntBinOp&gt;;
 </pre>
 * Replace the old instruction pattern with a new one that generates the standard forms:
 <pre>
- defm SUBF   : TwoOpFloatArith<"sub_f", fsub, 0x21>;
- defm MULF   : TwoOpFloatArith<"mul_f", fmul, 0x22>;
- defm RECIP  : OneOpFloatArith<"reciprocal", reciprocal, 0x1c>;
-+defm SETBIT : TwoOpIntArith<"setbit", setbit, 0x1d>;
+ defm SUBF   : TwoOpFloatArith&lt;"sub_f", fsub, 0x21&gt;;
+ defm MULF   : TwoOpFloatArith&lt;"mul_f", fmul, 0x22&gt;;
+ defm RECIP  : OneOpFloatArith&lt;"reciprocal", reciprocal, 0x1c&gt;;
++defm SETBIT : TwoOpIntArith&lt;"setbit", setbit, 0x1d&gt;;
 </pre>
 Once this is in place, we can see it in action:
 <pre>
 int test_setbit(int value)
 {
-	return value | (1 << 10);
+	return value | (1 &lt;&lt; 10);
 }
 </pre>
 Generates the following code:
