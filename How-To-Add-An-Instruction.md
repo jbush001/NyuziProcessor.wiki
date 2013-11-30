@@ -252,82 +252,80 @@ Should detect that a setbit instruction is appropriate.
 We can do this by augmenting the target specific 'lowering' pass, in llvm/lib/Target/VectorProc/VectorProcISelLowering.cpp/h to detect this pattern with the following steps:
 * Add a new instruction node type to VectorProcISelLowering.h:
 <pre>
-namespace VectorProcISD {
-enum {
-   SEL_COND_RESULT,
-   RECIPROCAL_EST,
-   BR_JT,
--  JT_WRAPPER
-+  JT_WRAPPER,
-+  SETBIT
- };
- }
+        namespace VectorProcISD {
+        enum {
+            SEL_COND_RESULT,
+            RECIPROCAL_EST,
+            BR_JT,
+            <b>SETBIT</b>
+        }
+        }
 </pre>
 * Modify VectorProcTargetLowering constructor and make a call to tell the compiler that we want to do special operations on the OR instruction (for now, just matching scalar types):
 <pre>
-@@ -429,6 +429,7 @@ VectorProcTargetLowering::VectorProcTargetLowering(TargetMachine &TM)
-   setOperationAction(ISD::SMUL_LOHI, MVT::i32, Expand);
-   setOperationAction(ISD::FP_TO_UINT, MVT::i32, Expand);
-   setOperationAction(ISD::UINT_TO_FP, MVT::i32, Custom);
-+  setOperationAction(ISD::OR, MVT::i32, Custom);
- 
-   // Hardware does not have an integer divider, so convert these to
-   // library calls
+    VectorProcTargetLowering::VectorProcTargetLowering(TargetMachine &TM)
+        setOperationAction(ISD::SMUL_LOHI, MVT::i32, Expand);
+        setOperationAction(ISD::FP_TO_UINT, MVT::i32, Expand);
+        setOperationAction(ISD::UINT_TO_FP, MVT::i32, Custom);
+        <b>setOperationAction(ISD::OR, MVT::i32, Custom);</b>
 </pre>
 * Dispatch to a custom function in VectorProcTargetLowering::LowerOperation:
 <pre>
-	case ISD::OR: return LowerOR(Op, DAG);
+    SDValue VectorProcTargetLowering::LowerOperation(SDValue Op,
+                                          SelectionDAG &DAG) const &#123;
+        switch (Op.getOpcode()) {
+...
+        <b>case ISD::OR:
+          return LowerOR(Op, DAG);</b>
+
 </pre>
 * Create a new function LowerOR that checks for these conditions and morphs the node:
 <pre>
-+SDValue  VectorProcTargetLowering::LowerOR(SDValue Op, SelectionDAG &DAG) const {
-+  ConstantSDNode *C = dyn_cast&lt;ConstantSDNode&gt;(Op.getOperand(1));
-+  if (!C)
-+    return Op;
-+  
-+  uint64_t value = C-&gt;getZExtValue();
-+  if (value & (value - 1))
-+    return Op;
-+
-+  unsigned int bitIndex = 31 - __builtin_clz((uint32_t) value & 0xffffffff);
-+
-+  SDLoc DL(Op);
-+  return DAG.getNode(VectorProcISD::SETBIT, DL, MVT::i32, Op.getOperand(0),
-+    DAG.getConstant(bitIndex, MVT::i32));
-+}
-+
+    SDValue  VectorProcTargetLowering::LowerOR(SDValue Op, SelectionDAG &DAG) const {
+      ConstantSDNode *C = dyn_cast&lt;ConstantSDNode&gt;(Op.getOperand(1));
+      if (!C)
+        return Op;<br>
+      uint64_t value = C-&gt;getZExtValue();
+      if (value & (value - 1))
+        return Op;<br>
+      unsigned int bitIndex = 31 - __builtin_clz((uint32_t) value & 0xffffffff);<br>
+      SDLoc DL(Op);
+      return DAG.getNode(VectorProcISD::SETBIT, DL, MVT::i32, Op.getOperand(0),
+        DAG.getConstant(bitIndex, MVT::i32));
+    }
+
 </pre>
 * Add a new type to VectorProcInstrFormats.td
 <pre>
  def wrapper : SDNode&lt;"VectorProcISD::WRAPPER", SDTIntUnaryOp&gt;;
  def reciprocal : SDNode&lt;"VectorProcISD::RECIPROCAL_EST", SDTFPUnaryOp&gt;;
  def jtwrapper : SDNode&lt;"VectorProcISD::JT_WRAPPER", SDTIntUnaryOp&gt;;
-+def setbit : SDNode&lt;"VectorProcISD::SETBIT", SDTIntBinOp&gt;;
+ <b>def setbit : SDNode&lt;"VectorProcISD::SETBIT", SDTIntBinOp&gt;;</b>
 </pre>
 * Replace the old instruction pattern with a new one that generates the standard forms:
 <pre>
  defm SUBF   : TwoOpFloatArith&lt;"sub_f", fsub, 0x21&gt;;
  defm MULF   : TwoOpFloatArith&lt;"mul_f", fmul, 0x22&gt;;
  defm RECIP  : OneOpFloatArith&lt;"reciprocal", reciprocal, 0x1c&gt;;
-+defm SETBIT : TwoOpIntArith&lt;"setbit", setbit, 0x1d&gt;;
+ <b>defm SETBIT : TwoOpIntArith&lt;"setbit", setbit, 0x1d&gt;;</b>
 </pre>
 Once this is in place, we can see it in action:
 <pre>
-int test_setbit(int value)
-{
-	return value | (1 &lt;&lt; 10);
-}
+    int test_setbit(int value)
+    &#123;
+        return value | (1 &lt;&lt; 10);
+    &#125;
 </pre>
 Generates the following code:
 <pre>
-test_setbit:                            ; @test_setbit
-	sub_i sp, sp, 64
-	store_32 fp, 60(sp)             ; 4-byte Folded Spill
-	move fp, sp
-	setbit s0, s0, 10
-	load_32 fp, 60(sp)              ; 4-byte Folded Reload
-	add_i sp, sp, 64
-	ret
+    test_setbit:                            ; @test_setbit
+        sub_i sp, sp, 64
+        store_32 fp, 60(sp)             ; 4-byte Folded Spill
+        move fp, sp
+        setbit s0, s0, 10
+        load_32 fp, 60(sp)              ; 4-byte Folded Reload
+        add_i sp, sp, 64
+        ret
 </pre>
 
 ### Adding an intrinsic/builtin function
