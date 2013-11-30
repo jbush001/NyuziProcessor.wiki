@@ -241,8 +241,16 @@ We'd like to have easier access to this from C/C++ code. There are two approache
 
 ### Matching implicitly with lowering code
 
-The 'lowering' pass converts instruction patterns into those that can be implemented by hardware.  In order to do this, we'd need to add code to llvm/lib/Target/VectorProc/VectorProcISelLowering.cpp/h.  The logical way to do this would be to add custom lowering code for the 'OR' operation to check for the special case of single bit loads.  We could check for a constant in the second operand, or if there is a shift in the second operand with 1 as the first operand of the latter.
-* Modify VectorProcTargetLowering constructor, adding a call 
+The LLVM infrastructure has a powerful code generation system that can allow us to emit this instruction automatically where appropriate.  For example, the following code fragment
+<pre>
+    int foo;
+...
+    foo |= (1 << bit);
+</pre>
+Should detect that a setbit instruction is appropriate.
+
+We can do this by augmenting the target specific 'lowering' pass, in llvm/lib/Target/VectorProc/VectorProcISelLowering.cpp/h.  We will add custom lowering code for the 'OR' operation to check for the special case of single bit operands.  We could check for a constant in the second operand, or if there is a shift in the second operand with 1 as the first operand of the latter.
+* Modify VectorProcTargetLowering constructor and make a call to tell the compiler that we want to do special operations on the OR instruction:
 <pre>
 setOperationAction(ISD::OR, MVT::i32, Custom);
 setOperationAction(ISD::OR, MVT::v16i32, Custom);
@@ -283,7 +291,7 @@ CodeGenFunction::EmitVectorProcBuiltinExpr:
         break;
 </pre>
 
-At this point, the instruction can be generated from C code like this:
+At this point, the instruction can be explicitly generated from C code like this:
 
 <pre>
     int i = __builtin_vp_setbit(j, 7);
