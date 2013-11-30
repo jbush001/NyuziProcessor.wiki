@@ -245,7 +245,7 @@ The LLVM infrastructure has a powerful code generation system that can allow us 
 <pre>
     int foo;
 ...
-    foo |= (1 << bit);
+    foo |= (1 &lt;&lt; bit);
 </pre>
 Should detect that a setbit instruction is appropriate.
 
