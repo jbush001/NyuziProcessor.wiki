@@ -53,7 +53,7 @@
 | 010111 | setge_u | Integer greater or equal |
 | 011000 | setlt_u | Integer less than |
 | 011001 | setle_u | Integer less than or equal |
-| 011010 | getfield | Copy vector lane into scalar register |
+| 011010 | getlane | Copy vector lane into scalar register |
 | 011011 | ftoi | Convert floating point value to integer |
 | 011100 | reciprocal | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
 | 011101 | sext8 | Sign extend an 8 bit value into 32 bits |

@@ -44,7 +44,7 @@
 ### Other
 - Add rounding stage to floating point pipeline (?)
 - Fault on invalid instructions
-  * getfield or shuffle with scalar operand
+  * getlane or shuffle with scalar operand
   * Invalid branch type
 - External interrupts
 - Inter-strand/CPU interrupts?
