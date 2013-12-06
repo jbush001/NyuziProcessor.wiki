@@ -1,11 +1,10 @@
-An [LLVM](http://llvm.org/) backend has been ported to this architecture, which supports both scalar and vector operations. This includes an integrated assembler. The LLVM infrastructure is very flexible and can be used as a backend for any language. However, focus so far as been on the clang C/C++ compiler. The port is based on LLVM trunk and supports many bleeding edge features like C++11. It should be noted that, while the homegrown assembler that is checked into the GPGPU tree (and most of the docs and code) use an algebraic syntax (s0 = s0 + s1), the LLVM assembler uses a more traditional mnemonic/operand based syntax.  Eventually, everything will migrate over to the latter.
+An [LLVM](http://llvm.org/) backend has been ported to this architecture, which supports both scalar and vector operations and includes an integrated assembler. The LLVM infrastructure is very flexible and can be used as a backend for any language. However, focus so far as been on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features like C++11. 
 
 The following features are not yet supported:
 * Exceptions
 * Variable arguments (...)
-* Double precision arithmetic (Note that floating point constants are assumed to be double, and this will often lead to errors.  Use the f suffix to force them to be float, e.g. 3.1415f).
-* Wide 64 bit integer values
 * Thread local storage (__thread variable attribute)
+* Wide 64 bit integer values (only partially supported)
 
 It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
 
@@ -65,7 +64,7 @@ error: can't convert between vector values of different size
       ('int' and 'veci16')
 </pre>
 
-However, there are 'makevector' builtins that will allow promoting a scalar to a vector: 
+However, there are 'makevector' builtins that will promote a scalar to a vector: 
 
 <pre>
     veci16 foo;
@@ -92,7 +91,7 @@ It should be noted that there is a little weirdness around conversions.  Conside
 
 If these were scalar types, this would be a conversion.  However, because they are vectors are treated as a bitcast. This is apparently intended behavior. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC.  This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
 
-The GCC syntax supports vector comparisons. This does **not** work in this architecture because the output is, by default, another vector.  This architecture uses a bitmask in the lower 16 bits of an integer type.  Instead, some builtins have been added to do this (f is for floats, i is for ints):
+The GCC syntax supports vector comparisons. This does **not** work in this architecture because the output is, by default, another vector (in fact, it will probably cause a compiler assertion).  This architecture uses a bitmask in the lower 16 bits of an integer type.  Instead, some builtins have been added to do this (f is for floats, i is for ints):
 
 <pre>
 int __builtin_vp_mask_cmpi_ugt(veci16 a, veci16 b);
@@ -170,10 +169,9 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 
 ## ABI/Code Generation Notes
 
-* The first 5 scalar parameters are passed in registers. Any subsequent ones are pushed on the stack.
-* The same is true for vector parameters.
+* The first 8 parameters are passed in registers. Any subsequent ones are pushed on the stack (this is true for both vector and scalar registers)
 * Scalar regs 24-27 are callee saved.  Vector reg 26-31 are callee saved.  The others are caller save.
-* This uses a frame pointer for function calls, s28.
+* s28 is used as a frame pointer for function calls.
 * s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
 * Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
 * Switch statements emit jump tables in-line, after the branch instruction. 
