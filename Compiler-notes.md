@@ -173,6 +173,7 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 * Scalar regs 24-27 are callee saved.  Vector reg 26-31 are callee saved.  The others are caller save.
 * s28 is used as a frame pointer for function calls.
 * s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
+* the 'double' type is defined to be 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision.  While not usual, this is spec compliant.
 * Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
 * Switch statements emit jump tables in-line, after the branch instruction. 
 <pre>
