@@ -241,7 +241,7 @@ We'd like to have easier access to this from C/C++ code. There are two approache
 
 ### Matching implicitly with lowering code
 
-The LLVM infrastructure has a powerful code generation system that can allow us to emit this instruction automatically where appropriate.  For example, the following code fragment
+The LLVM infrastructure has a powerful code generation system that can allow us to emit this instruction automatically where appropriate. For example, the following code fragment
 <pre>
     int foo;
 ...
@@ -309,27 +309,28 @@ We can do this by augmenting the target specific 'lowering' pass, in llvm/lib/Ta
  defm RECIP  : OneOpFloatArith&lt;"reciprocal", reciprocal, 0x1c&gt;;
  <b>defm SETBIT : TwoOpIntArith&lt;"setbit", setbit, 0x1d&gt;;</b>
 </pre>
-Once this is in place, we can see it in action:
+Once this is in place, create a new test in tools/clang/test/CodeGen:
 <pre>
+    // RUN: %clang %s -O3 -S -o - | FileCheck %s
+
     int test_setbit(int value)
     &#123;
-        return value | (1 &lt;&lt; 10);
+        return value | (1 &lt;&lt; 10); ; CHECK: setbit
     &#125;
 </pre>
-Generates the following code:
+
+This should pass.  We can also invoke the compiler manually to see the code:
+
 <pre>
+   ~/src/LLVM-GPGPU/build/bin/clang -O3 -S -o - 
+
     test_setbit:                            ; @test_setbit
-        sub_i sp, sp, 64
-        store_32 fp, 60(sp)             ; 4-byte Folded Spill
-        move fp, sp
         setbit s0, s0, 10
-        load_32 fp, 60(sp)              ; 4-byte Folded Reload
-        add_i sp, sp, 64
         ret
 </pre>
 
 ### Adding an intrinsic/builtin function
-The simplest way to do this is to expose the instruction directly as an builtin function, which can be done as follows:
+Some instructions don't map cleanly to lowering code, or it may be desirable to have more control over when instructions are emitted.  This can be done by exposing the instruction directly as an builtin function, as follows:
 
 * Add an LLVM intrinsic to the backend in include/llvm/IR/IntrinsicsVectorProc.td:
 <pre>
@@ -352,7 +353,7 @@ CodeGenFunction::EmitVectorProcBuiltinExpr:
         break;
 </pre>
 
-At this point, the instruction can be explicitly generated from C code like this:
+At this point, the instruction can be explicitly generated from C code like this.  As above, this can be added to the clang tests.
 
 <pre>
     int i = __builtin_vp_setbit(j, 7);
@@ -360,4 +361,4 @@ At this point, the instruction can be explicitly generated from C code like this
 
 ### Testing in whole program test
 
-For completeness, this could also be added to the whole program test, which will compile the program, execute in the simulator, then check the output.  More details here: [https://github.com/jbush001/GPGPU/blob/master/tests/compiler/README.txt](compiler tests)
+For completeness, this could also be added to the whole program test, which will compile the program, execute it in the simulator, then check the output.  More details here: [https://github.com/jbush001/GPGPU/blob/master/tests/compiler/README.txt](compiler tests)
