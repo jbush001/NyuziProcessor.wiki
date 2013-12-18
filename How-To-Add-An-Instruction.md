@@ -309,17 +309,17 @@ We can do this by augmenting the target specific 'lowering' pass, in llvm/lib/Ta
  defm RECIP  : OneOpFloatArith&lt;"reciprocal", reciprocal, 0x1c&gt;;
  <b>defm SETBIT : TwoOpIntArith&lt;"setbit", setbit, 0x1d&gt;;</b>
 </pre>
-Once this is in place, create a new test in tools/clang/test/CodeGen:
+Once this is in place, create a new test in tools/clang/test/CodeGen, vectorproc-setbit.c:
 <pre>
     // RUN: %clang %s -O3 -S -o - | FileCheck %s
 
     int test_setbit(int value)
     &#123;
-        return value | (1 &lt;&lt; 10); ; CHECK: setbit
+        return value | (1 &lt;&lt; 10); // CHECK: setbit
     &#125;
 </pre>
 
-This should pass.  We can also invoke the compiler manually to see the code:
+This should pass when run with llvm-lit as before.  We can also invoke the compiler manually to see the code:
 
 <pre>
    ~/src/LLVM-GPGPU/build/bin/clang -O3 -S -o - 
