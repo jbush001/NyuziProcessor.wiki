@@ -1,10 +1,12 @@
 ## Higher level
 
 - JTAG loader currently limited to 8k of code.  Need to address this or add a second stage serial loader.
+- Symbolic debugging
+* Modify simulator to support GDB remote debugging protocol (http://www.embecosm.com/appnotes/ean4/embecosm-howto-rsp-server-ean4-issue-2.html#id3083970)
+* Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/)
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
-- Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
-- JTAG Debugger (http://lldb.llvm.org/)
 - Build GLSL or HLSL compiler front end on top of LLVM. 
+- Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 
 ## Bugs
 - Doing a setlt.f 1.13418960571, inf results in false.
