@@ -8,7 +8,7 @@
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Build GLSL or HLSL compiler front end on top of LLVM. 
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
-- Request official EM_ ELF machine type.
+- Request official EM_ ELF machine type (https://groups.google.com/forum/#!forum/generic-abi)
 
 ## Bugs
 - Doing a setlt.f 1.13418960571, inf results in false.
