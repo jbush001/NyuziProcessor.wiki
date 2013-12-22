@@ -9,6 +9,7 @@
 - Build GLSL or HLSL compiler front end on top of LLVM. 
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 - Request official EM_ ELF machine type (https://groups.google.com/forum/#!forum/generic-abi)
+- Synthesize with https://github.com/cliffordwolf/yosys and http://opencircuitdesign.com/qflow/index.html to determine area requirements, perform gate level simulations, and estimate power.
 
 ## Bugs
 - Doing a setlt.f 1.13418960571, inf results in false.
