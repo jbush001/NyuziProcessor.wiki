@@ -18,6 +18,7 @@
  * Hang in texture test: race condition with atomic add in barrier.  Two threads receive the same count.
  * texture source address incorrect in texture test.  Appears that a load returned incorrect value for one thread.
  * in Mandelbrot test, thread ID is incorrect (writes to wrong offset)
+
 ### Instructions to investigate adding
 - Floating point negation
 - Unsigned integer to floating point.  Hardware is currently signed only, compiler inserts additional code to handle the unsigned case.
