@@ -15,8 +15,8 @@
 - Doing a setlt.f 1.13418960571, inf results in false (not handling inf properly)
 - If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
 - Intermittent, possibly related, FPGA bugs:
- * Hang in texture test: count on barrier is 3, threads appear to be in infinite loop waiting.
- * texture source address incorrect in texture test
+ * Hang in texture test: race condition with atomic add in barrier.  Two threads receive the same count.
+ * texture source address incorrect in texture test.  Appears that a load returned incorrect value for one thread.
  * in Mandelbrot test, thread ID is incorrect (writes to wrong offset)
 ### Instructions to investigate adding
 - Floating point negation
