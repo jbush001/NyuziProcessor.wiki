@@ -61,9 +61,9 @@
 | 100000 | add_f | Floating point addition |
 | 100001 | sub_f | Floating point subtraction |
 | 100010 | mul_f | Floating point multiplication |
-| 100110 |  | Ra = float(int(rB)) |
-| 100111 |  | Ra = Rb – int(Rb) |
-| 101001 |  |  | Floating point absolute value
+| 100110 | floor | Ra = float(int(rB)) |
+| 100111 | frac | Ra = Rb – int(Rb) |
+| 101001 | fabs | Floating point absolute value |
 | 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
 | 101100 | setgt_f  |  | Floating point comparisons return false if either operand is NaN
 | 101101 | setge_f_ |  |
