@@ -29,6 +29,7 @@
 
 ### Instructions to investigate removing
 - Strided memory access mode is not very useful.  Perhaps eliminate it.
+- Complement instruction can be emulated by xoring with constant -1.  Probably redundant.
 
 ## Microarchitecture/Verilog
  * Parameterize more microarchitecture options:
