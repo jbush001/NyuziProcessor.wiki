@@ -11,13 +11,6 @@
 - Request official EM_ ELF machine type (https://groups.google.com/forum/#!forum/generic-abi)
 - Synthesize with https://github.com/cliffordwolf/yosys and http://opencircuitdesign.com/qflow/index.html to determine area requirements, perform gate level simulations, and estimate power.
 
-## Bugs
-- Doing a setlt.f 1.13418960571, inf results in false (not handling inf properly)
-- If a branch is made to the error label in tests/fpga/memory_test, the LEDs will not light up.  It appears IO writes are getting dropped.
-- Intermittent, possibly related, FPGA bugs:
- * texture source address incorrect in texture test.  Appears that a load returned incorrect value for one thread.
- * in Mandelbrot test, thread ID is incorrect (writes to wrong offset)
-
 ### Instructions to investigate adding
 - Floating point negation
 - Unsigned integer to floating point.  Hardware is currently signed only, compiler inserts additional code to handle the unsigned case.
