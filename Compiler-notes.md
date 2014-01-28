@@ -171,7 +171,7 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 
 * The first 8 parameters are passed in registers. Any subsequent ones are pushed on the stack (this is true for both vector and scalar registers)
 * Scalar regs 24-27 are callee saved.  Vector reg 26-31 are callee saved.  The others are caller save.
-* s28 is used as a frame pointer for function calls.
+* s28 is used as a frame pointer for function calls (when needed)
 * s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
 * the 'double' type is defined to be 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision.  While not usual, this is spec compliant.
 * The backend does not support position independent code
@@ -188,3 +188,5 @@ LJTI0_0:               ; This is the jump table.
   .word LBB0_3
   .word LBB0_4
 </pre>
+* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, which must be defined in the target executable when used (there isn't yet a compiler runtime library that is automatically linked in).
+* Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 7 instructions total. 
