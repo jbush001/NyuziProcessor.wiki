@@ -31,7 +31,6 @@
 | 000001 | and | Bitwise logical And |
 | 000010 |  | Integer unary minus |
 | 000011 | xor | Bitwise logical exclusive or |
-| 000100 |  | Complement |
 | 000101 | add_i | Integer addition |
 | 000110 | sub_i | Integer subtraction |
 | 000111 | mul_i | Integer multiplication (signed) |
