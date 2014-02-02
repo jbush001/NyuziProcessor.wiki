@@ -8,7 +8,7 @@
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Build GLSL or HLSL compiler front end on top of LLVM. 
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
-- Request official EM_ ELF machine type (https://groups.google.com/forum/#!forum/generic-abi)
+- Request official EM_ ELF machine type (https://groups.google.com/forum/#!topic/generic-abi/5AgoxZ_VVw0)
 - Synthesize with https://github.com/cliffordwolf/yosys and http://opencircuitdesign.com/qflow/index.html to determine area requirements, perform gate level simulations, and estimate power.
 
 ### Instructions to investigate adding
@@ -21,7 +21,6 @@
 
 ### Instructions to investigate removing
 - Strided memory access mode is not very useful.  Perhaps eliminate it.
-- Complement instruction can be emulated by xoring with constant -1.  Probably redundant.
 
 ## Microarchitecture/Verilog
  * Parameterize more microarchitecture options:
@@ -83,6 +82,7 @@
 - To properly simulate interleaved memory accesses, need to simulate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
 - Display framebuffer output from C simulator in a window (Use libSDL?)
+- Allow simulation in QEMU
 
 ## Tools/Misc
 - Unify so programs that run in functional simulator also run unmodified on FPGA
@@ -100,7 +100,7 @@
   * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 
   * See also [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf)
 - Verilator hardware coverage testing
-- Better floating point conformance tests (a lot of cases need to be fixed)
+- Better floating point conformance tests (a lot of edge cases probably need to be fixed)
 - Make randomizer generate floating point instructions.
 - Directed test harness is hard coded to operate on four strands (because of the way it handles register files).  Fix so it can use an arbitrary number.
 
@@ -110,5 +110,5 @@
 - Add register to disable VGA controller for performance testing
 - Ability to debug in FPGA (over JTAG?)
 
-## New 3d engine
+## 3d engine
 (Interesting ideas [here](http://graphics.stanford.edu/papers/gramps-tog/))
