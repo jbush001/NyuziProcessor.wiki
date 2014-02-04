@@ -4,7 +4,6 @@ The following features are not yet supported:
 * Exceptions
 * Variable arguments (...)
 * Thread local storage (__thread variable attribute)
-* Wide 64 bit integer values (only partially supported)
 
 It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
 
