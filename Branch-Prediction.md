@@ -4,7 +4,7 @@ The current implementation supports two basic forms of branch prediction:
 
 The preprocessor define DISABLE_BRANCH_PREDICTION in instruction_fetch_stage.v will select 'predict never' if set, otherwise static prediction is used.
 
-The following graph shows a run of the copy benchmark (benchmarks/copy), which does a bytewise copy of 2k of data from one memory area to another. One variant copies the entire area with a single hardware thread (strand).  The second breaks the area into four equal sized chunks and uses one of the hardware strands for each. Using multiple threads will outperform a single thread because they help hide memory latency--this is discussed in more depth in the analysis of [[Alpha Blend Benchmark]]. _lower is better_:
+The following graph shows a run of the copy benchmark (benchmarks/copy), which does a bytewise copy of 2k of data from one memory area to another. One variant copies the entire area with a single hardware thread (strand).  The second breaks the area into four equal sized chunks and uses one of the hardware strands for each. Using multiple threads will outperform a single thread because they help hide memory latency. _lower is better_:
 
 ![branch prediction](branch-prediction-perf.png)
 
