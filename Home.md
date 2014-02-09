@@ -38,6 +38,7 @@ The processor runs a number of programs, including directed and randomly generat
 
 * [[Branch Prediction]]
 * [[Performance Counters]]
+* [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
 
 ## Misc
 
