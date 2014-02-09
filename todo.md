@@ -81,11 +81,11 @@
 - Merge directed tests into co-simulator.
 - To properly simulate interleaved memory accesses, need to simulate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
-- Display framebuffer output from C simulator in a window (Use libSDL?)
 - Allow simulation in QEMU
 
 ## Tools/Misc
-- Unify so programs that run in functional simulator also run unmodified on FPGA
+- Get state trace working again in verilator_tb.v
+- Unify so programs that run in functional simulator also run unmodified on FPGA (same memory layout)
 - Make common startup and runtime modules that are included in all programs.
 - Build cache stress test app
 - Improved/more sophisticated benchmarks.  Here are some examples:
