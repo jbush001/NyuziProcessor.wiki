@@ -56,8 +56,8 @@ Failing Tests (1):
 
 The first thing we will do is add what is known as an intrinsic to represent this instruction.  An intrinsic in LLVM is something that is called like a function from LLVM intermediate code, but can be matched like an instruction by the code generator.  We won't fully utilize this until later, but it is necessary to have a name in order to create the instruction form. We add this by introducing a new entry in include/llvm/IR/IntrinsicsVectorProc.td:
 <pre>
-def int_vp_setbit : Intrinsic<[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty], 
-	[], "llvm.vectorproc.__builtin_vp_setbit">;
+def int_vp_setbit : Intrinsic&lt;[llvm_i32_ty], [llvm_i32_ty, llvm_i32_ty], 
+	[], "llvm.vectorproc.__builtin_vp_setbit"&gt;;
 </pre>
 
 Now, in llvm/lib/Target/VectorProc/VectorProcInstrInfo.td, we can add a new instruction encoding. The TwoOpIntArith multiclass does the heavy lifting of creating the various instruction forms for us (it is defined in llvm/lib/Target/VectorProc/VectorProcInstructionFormats.td).  We specify the name of the intrinsic as the second paraemter and the instruction code that we chose above (0x1d):
