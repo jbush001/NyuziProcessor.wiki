@@ -64,7 +64,7 @@ Now, in llvm/lib/Target/VectorProc/VectorProcInstrInfo.td, we can add a new inst
 
 <pre>
 defm SETBIT  : TwoOpIntArith<"setbit", int_vp_setbit, 0x1d>;
-
+</pre>
 If you run the test now, it should pass:
 
 <pre>
