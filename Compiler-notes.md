@@ -1,4 +1,4 @@
-An [LLVM](http://llvm.org/) backend has been ported to this architecture, which supports both scalar and vector operations and includes an integrated assembler. The LLVM infrastructure is very flexible and can be used as a backend for any language. However, focus so far as been on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features like C++11. 
+A port of the [LLVM](http://llvm.org/) backend targets this architecture and supports both scalar and vector operations. The LLVM infrastructure is flexible and can be used as a backend for any language. However, focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features like C++11. 
 
 The following features are not yet supported:
 * Exceptions
@@ -7,14 +7,15 @@ The following features are not yet supported:
 
 It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
 
-The basic philosophy of this port is to expose low level vector functionality rather directly. Clang already has fairly robust vector support, which is syntactically similar to that of GCC [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors may be declared using the vector_size attribute, like so:
+The compiler exposes low level vector instructions directly using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors may be declared using the 'vector_size attribute':
 
 <pre>
 typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
 typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
 </pre>
 
-These variables may be used anywhere a normal primitive types may, as local variables, global variables, parameters, or struct/class members. If these are used as local variables, they will automatically use registers.
+
+Like other primitive types, vectors can be used as local variables, global variables, parameters, or struct/class members, and will utilize registers wherever possible.
 
 Basic operations may be performed directly on these values.  For example, two vectors may be added:
 
