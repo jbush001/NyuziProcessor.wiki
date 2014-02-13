@@ -7,7 +7,7 @@ The following features are not yet supported:
 
 It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
 
-The basic philosophy of this port is to expose low level vector functionality rather directly. Clang already has fairly robust vector support, which is syntactically similar to that of GCC.  Vectors may be declared using the vector_size attribute, like so:
+The basic philosophy of this port is to expose low level vector functionality rather directly. Clang already has fairly robust vector support, which is syntactically similar to that of GCC [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors may be declared using the vector_size attribute, like so:
 
 <pre>
 typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
@@ -90,7 +90,7 @@ It should be noted that there is a little weirdness around conversions.  Conside
 
 If these were scalar types, this would be a conversion.  However, because they are vectors are treated as a bitcast. This is apparently intended behavior. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC.  This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
 
-The GCC syntax supports vector comparisons. This does **not** work in this architecture because the output is, by default, another vector (in fact, it will probably cause a compiler assertion).  This architecture uses a bitmask in the lower 16 bits of an integer type.  Instead, some builtins have been added to do this (f is for floats, i is for ints):
+The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers.  However, it is emulated by emitting masked move instructions. Instead, some builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints):
 
 <pre>
 int __builtin_vp_mask_cmpi_ugt(veci16 a, veci16 b);
