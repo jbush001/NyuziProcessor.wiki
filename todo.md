@@ -95,6 +95,7 @@
   * [PARSEC](http://parsec.cs.princeton.edu/download.htm) Seems pretty heavy, but paper is interesting
   * Barnes-Hut.
   * Parallel radix sort
+  * Bitcoin hashing
 - Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc). 
   * Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. Perhaps post process VCD or LXT files.
   * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 
