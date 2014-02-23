@@ -134,10 +134,10 @@ Inline assembler is available, but must use 's' (for scalar) and 'v' (for vector
 asm("dflush %0" : : "s" (address));
 </pre>
 
-Predicated instruction are supported using two very powerful compiler builtins: __builtin_vp_blendf and __builtin_vp_blendi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These are pseudo-instructions; they compiler will automatically insert predicated instructions wherever it can (especially if the second source is also the destination of the instruction).  For example:
+Predicated instruction are supported using two very powerful compiler builtins: __builtin_vp_vector_mixf and __builtin_vp_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These are pseudo-instructions; they compiler will automatically insert predicated instructions wherever it can (especially if the second source is also the destination of the instruction).  For example:
 
 <pre>
-   vecf16 a = __builtin_vp_blendf(mask, a + b, a);
+   vecf16 a = __builtin_vp_vector_mixf(mask, a + b, a);
 </pre>
 
 Will generate a single instruction:
