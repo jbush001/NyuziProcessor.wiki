@@ -6,7 +6,7 @@ This project was inspired by Intel's Larrabee, although the instruction set and 
 
 "...in general, dedicated hardware will be able to perform any specific task more efficiently than software; this is true by definition because dedicated hardware requires no multifunction capability, so in the limit, it can be like a general-purpose core with the extraneous parts removed. However, by the same token, hardware lacks the flexibility of CPUs, and that flexibility can allow CPUs to close some or all of the performance gap. Hardware needs worst-case capacity for each component, so it often sits at least partly idle; CPUs, on the other hand, can just switch to doing something different, so ALUs are never idle. CPUs can also implement flexible, adaptive approaches, and that can make a big difference..." -- Michael Abrash
 
-"General computing power, whatever its purpose, should come from the central resources of the system. If these resources should prove inadequate, then it is the system, not the display, that needs more computing power. This decision let us finally escape from the wheel of reincarnation." -- _On the Design of Display Processors__, T.H. Myer and I.E. Sutherland, Communications of the ACM, June 1968.
+"General computing power, whatever its purpose, should come from the central resources of the system. If these resources should prove inadequate, then it is the system, not the display, that needs more computing power. This decision let us finally escape from the wheel of reincarnation." -- _On the Design of Display Processors_, T.H. Myer and I.E. Sutherland, Communications of the ACM, June 1968.
 
 The aim of this project is to explore the performance of this type of architecture using a cycle accurate hardware model.
 
