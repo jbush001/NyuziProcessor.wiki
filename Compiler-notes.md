@@ -2,7 +2,6 @@ A port of the [LLVM](http://llvm.org/) backend targets this architecture and sup
 
 The following features are not yet supported:
 * Exceptions
-* Variable arguments (...)
 * Thread local storage (__thread variable attribute)
 
 It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
@@ -170,6 +169,7 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 ## ABI/Code Generation Notes
 
 * The first 8 parameters are passed in registers. Any subsequent ones are pushed on the stack (this is true for both vector and scalar registers)
+* If a function is variadic (has variable number of arguments), then all arguments are pushed on the stack.
 * Scalar regs 24-27 are callee saved.  Vector reg 26-31 are callee saved.  The others are caller save.
 * s28 is used as a frame pointer for function calls (when needed)
 * s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
