@@ -13,7 +13,6 @@ typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
 typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
 </pre>
 
-
 Like other primitive types, vectors can be used as local variables, global variables, parameters, or struct/class members, and will utilize registers wherever possible.
 
 Basic operations may be performed directly on these values.  For example, two vectors may be added:
@@ -88,9 +87,9 @@ It should be noted that there is a little weirdness around conversions.  Conside
     f = i;
 </pre>
 
-If these were scalar types, this would be a conversion.  However, because they are vectors are treated as a bitcast. This is apparently intended behavior. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC.  This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
+If these were scalar types, this would be an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors are treated as a bitcast. This is apparently intended behavior. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
 
-The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers.  However, it is emulated by emitting masked move instructions. Instead, some builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints):
+The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers (the native operator behavior is emulated by emitting masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
 
 <pre>
 int __builtin_vp_mask_cmpi_ugt(veci16 a, veci16 b);
@@ -111,7 +110,7 @@ int __builtin_vp_mask_cmpf_eq(vecf16 a, vecf16 b);
 int __builtin_vp_mask_cmpf_ne(vecf16 a, vecf16 b);
 </pre>
 
-Basic block load/stores can be performed automatically using C/C++ syntax just like one would do with scalar types. Some builtins have been added to support more advanced vector modes:
+Basic vector load/stores can be performed just like one would do with any other POD type. Some builtins have been added to support more advanced vector modes, including predicated and scatter/gather:
 
 <pre>
 __builtin_vp_gather_loadi(veci16 ptr);
@@ -128,9 +127,9 @@ __builtin_vp_block_loadf_masked(vecf16 *ptr, int mask);
 __builtin_vp_block_storef_masked(vecf16 *ptr, vecf16 value, int mask);
 </pre>
 
-Inline assembler is available, but must use 's' (for scalar) and 'v' (for vector) for register constraints, for example:
+Inline assembler statements are available, with the 'v' constraint used for vector operands, for example:
 <pre>
-asm("dflush %0" : : "s" (address));
+asm("dflush %0" : : "r" (address));
 </pre>
 
 Predicated instruction are supported using two very powerful compiler builtins: __builtin_vp_vector_mixf and __builtin_vp_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These are pseudo-instructions; they compiler will automatically insert predicated instructions wherever it can (especially if the second source is also the destination of the instruction).  For example:
@@ -145,9 +144,9 @@ Will generate a single instruction:
    add.f.mask v0, s0, v0, v1
 </pre>
 
-__builtin_vp_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices into the first.
+__builtin_vp_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices (0-15) into the first.
 
-The LLVM toolchain does have some support for auto-vectorization.  However, the backend for this processor doesn't enable it for the most part. The focus is more on explicit vectorization in code.
+The LLVM toolchain does have support for auto-vectorization.  However, the backend for this processor doesn't enable it for the most part. The focus is more on explicit vectorization in code.
 
 ## Disassembler
 
@@ -168,13 +167,13 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 
 ## ABI/Code Generation Notes
 
-* The first 8 parameters are passed in registers. Any subsequent ones are pushed on the stack (this is true for both vector and scalar registers)
-* If a function is variadic (has variable number of arguments), then all arguments are pushed on the stack.
+* The first 8 function arguments are passed in registers. Any subsequent ones are pushed on the stack (this is true for both vector and scalar arguments)
+* If a function is has variable number of arguments, then **all** arguments will be pushed on the stack. Many ABIs define variadic functions in such a way that it will work even if the caller doesn't know it is variadic (when a function is implicitly declared). For example, the MIPS ABI will still pass the first _n_ values in registers, but the called function will copy them into stack slots.  Unfortunately, we can't do something like that with this architecture because we don't know whether the parameters are scalar or vector when generating the prologue of the callee. Variadic functions are kind of a hack anyway in my opinion, so this is available for printf, but not encouraged for general use.
 * Scalar regs 24-27 are callee saved.  Vector reg 26-31 are callee saved.  The others are caller save.
-* s28 is used as a frame pointer for function calls (when needed)
+* s28 is used as a frame pointer for function calls when needed (most of the time it isn't; it only is if the frame or return address is taken with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations)
 * s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
-* the 'double' type is defined to be 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision.  While not usual, this is spec compliant.
-* The backend does not support position independent code
+* the 'double' type is defined to be 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point.  While not usual, this is technically spec compliant.
+* The backend does not support position independent code. PIC code is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is not really necessary.
 * Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
 * Switch statements emit jump tables in-line, after the branch instruction. 
 <pre>
