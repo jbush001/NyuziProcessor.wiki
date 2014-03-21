@@ -1,6 +1,5 @@
 ## Higher level
 
-- JTAG loader currently limited to 8k of code.  Need to address this or add a second stage serial loader.
 - Symbolic debugging
  * Modify simulator to support GDB remote debugging protocol (http://www.embecosm.com/appnotes/ean4/embecosm-howto-rsp-server-ean4-issue-2.html#id3083970)
  * Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/)
@@ -29,8 +28,6 @@
 
 ### Caches
  * dflush/stbar does not (and really cannot currently) wait for the data to be actually be committed to RAM.  It only waits for it to be enqueued into the writeback buffer.
- * XXX_is_restarted_request in L2 cache should probably be renamed to is_fill or something like that.
-  There are requests that are technically restarted that aren't fills, and the name is misleading.
  * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
  * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface (ultimately, these will raise an exception). _This can't really work for writebacks_
  * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses). 
@@ -84,9 +81,8 @@
 - Allow simulation in QEMU
 
 ## Tools/Misc
-- Get state trace working again in verilator_tb.v
 - Unify so programs that run in functional simulator also run unmodified on FPGA (same memory layout)
-- Make common startup and runtime modules that are included in all programs.
+- Make common startup and runtime modules that are included in all programs (integer division/modulus, etc)
 - Build cache stress test app
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
@@ -96,6 +92,8 @@
   * Barnes-Hut.
   * Parallel radix sort
   * Bitcoin hashing
+  * Image filtering/processing (dilation, erosion, canny edge detection, Hough transform, etc)
+  * FFT/Wavelet transform 
 - Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc). 
   * Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. Perhaps post process VCD or LXT files.
   * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 
