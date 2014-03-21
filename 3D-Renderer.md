@@ -1,3 +1,7 @@
+Test run rendering Phong shaded teapot in Verilog simulation:
+
+![Bilinear](https://github.com/jbush001/GPGPU/wiki/teapot.png)<br>
+
 <pre>
 ran for    23594066 cycles
 strand states:
@@ -24,6 +28,7 @@ performance counters:
  cond_branch_not_taken          452720
 </pre>
 
+Currently, this achieves around 85% issue utilization: about 15% of cycles do not have an instruction ready to issue. Increasing the number of threads does not appear to improve this.
 
 |cycles|%total|function
 |-----|-----|-----
@@ -58,3 +63,5 @@ performance counters:
 |12| 0.0%| render::Rasterizer::Rasterizer()
 |9| 0.0%| runtime::Core::addFiber(runtime::Fiber*)
 |4| 0.0%| operator delete(void*)
+
+The majority of time is spent in main. This is probably mostly related to bin assignment. For each bin, it walks through all of the triangles and does two checks: a bounding box check to determine if the triangle potentially overlaps the bin and a backface culling check.  There is quite a bit of redundancy here.  This would probably be the first place to optimize.
