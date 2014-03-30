@@ -45,5 +45,5 @@ The processor runs a number of programs, including directed and randomly generat
 
 ## Misc
 
-* [[todo]]
 * [[Gallery]]
+* [[todo]]
