@@ -7,8 +7,6 @@
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Build GLSL or HLSL compiler front end on top of LLVM. 
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
-- Request official EM_ ELF machine type (https://groups.google.com/forum/#!topic/generic-abi/5AgoxZ_VVw0)
-- Synthesize with https://github.com/cliffordwolf/yosys and http://opencircuitdesign.com/qflow/index.html to determine area requirements, perform gate level simulations, and estimate power.
 
 ### Instructions to investigate adding
 - Floating point negation
@@ -33,7 +31,7 @@
  * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses). 
 
 ### Instructions (speced but) not implemented
-- Integer division
+- Integer division (?)
 - floor
 - frac
 - abs
@@ -81,7 +79,7 @@
 - Allow simulation in QEMU
 
 ## Tools/Misc
-- Unify so programs that run in functional simulator also run unmodified on FPGA (same memory layout)
+- Unify so programs that run in functional simulator can also run unmodified on FPGA (same memory layout)
 - Make common startup and runtime modules that are included in all programs (integer division/modulus, etc)
 - Build cache stress test app
 - Improved/more sophisticated benchmarks.  Here are some examples:
