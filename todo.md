@@ -37,6 +37,7 @@
 - abs
 
 ### Other
+- control_registers.v hard codes the number of strands
 - Add rounding stage to floating point pipeline (?)
 - Fault on invalid instructions
   * getlane or shuffle with scalar operand
