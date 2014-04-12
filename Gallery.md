@@ -2,7 +2,7 @@
 ![teapot](https://github.com/jbush001/GPGPU/wiki/teapot.png)<br>
 https://github.com/jbush001/GPGPU/tree/master/firmware/3D-renderer
 
-## Teapot, phong shaded, FPGA
+## Teapot, "toon" shaded, FPGA
 ![teapot](https://github.com/jbush001/GPGPU/wiki/teapot-fpga.png)<br>
 https://github.com/jbush001/GPGPU/tree/master/firmware/3D-renderer
 
