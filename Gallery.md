@@ -10,7 +10,7 @@ https://github.com/jbush001/GPGPU/tree/master/firmware/3D-renderer
 ![Bilinear](https://github.com/jbush001/GPGPU/wiki/torus-phong.png)<br>
 https://github.com/jbush001/GPGPU/tree/master/firmware/3D-renderer
 
-### Bilinear Texture mapping
+### Bilinear Filtered, Perspective Correct Texture mapping
 ![Bilinear](https://github.com/jbush001/GPGPU/wiki/cube-bilinear.png)<br>
 https://github.com/jbush001/GPGPU/tree/master/firmware/3D-renderer
 
