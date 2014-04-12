@@ -18,8 +18,5 @@ https://github.com/jbush001/GPGPU/tree/master/firmware/3D-renderer
 ![Mandelbrot](https://github.com/jbush001/GPGPU/wiki/mandelbrot.JPG)<br>
 https://github.com/jbush001/GPGPU/tree/master/tests/fpga/mandelbrot
 
-## Z-Buffering on FPGA
-![Bilinear](https://github.com/jbush001/GPGPU/wiki/z-buffer.JPG)
-
 
 
