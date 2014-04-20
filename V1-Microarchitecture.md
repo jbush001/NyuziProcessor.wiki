@@ -9,14 +9,14 @@ This design also uses a unified pipeline. Vector and scalar operations use the s
 
 The core pipeline has six stages:
 
-<center>![Pipeline Diagram](pipeline-diagram.png)</center>
+<center>![Pipeline Diagram](v1-pipeline-diagram.png)</center>
 
 ### Instruction Fetch
 Maintains program counters for four hardware threads (which the rest of this document will refer to as strands). Each strand has a small FIFO of instructions which the instruction fetch stage attempts to keep full. Each cycle, the instruction fetch stage issues a program counter from one strand to the instruction cache. 
 
 Each strand logically looks like a separate processor to software. It has an independent program counter and set of architectural registers.
 
-<center>![Instruction Fetch](instruction-fetch.png)</center>
+<center>![Instruction Fetch](v1-instruction-fetch.png)</center>
 
 This stage tracks instruction cache misses on a per strand basis.  When a miss occurs, it will set a flag to mark it waiting and will stop issuing its PC to the instruction cache.  When the miss is fulfilled, the instruction cache will assert a signal which will clear the waiting flag and allow the instruction fetch stage to continue fetching instructions for that strand.
 
@@ -38,7 +38,7 @@ The strand select stage is also responsible for handling of strided and scatter/
 
 Each strand has a finite state machine that tracks its current state:
 
-<center>![Strand FSM](strand-fsm.png)</center>
+<center>![Strand FSM](v1-strand-fsm.png)</center>
 
 * __READY__ The strand can be scheduled, assuming there is an instruction available from
 the fetch stage.
@@ -62,7 +62,7 @@ _Note that sequences of scalar instructions would by default use more power in t
 
 There are two paths through the execute stage. Simple instructions (integer addition, logical operations) run through a single stage ALU. Memory access instructions also run through this path, using the ALU to compute the memory address. More complex floating point instructions and integer multiply run through a 4 stage pipeline. At the end of these pipelines, a mux selects a result from one of the pipelines to send to the next stage. 
 
-![Pipeline Diagram](ex-stage.png)
+![Pipeline Diagram](v1-ex-stage.png)
 
 This presents a structural hazard. Imagine the following scenario:
 
@@ -121,7 +121,7 @@ Since the cores will all be working on the same task at a time, and there is a s
 
 This will introduce a problem with cache homonyms if the same physical page frame is mapped into multiple virtual addresses, but it is expected that a single host side driver will control virtual address space allocation and mapping and will explicitly prevent this from happening by tracking and reusing existing mappings.
 
-![Pipeline Diagram](memory-architecture.png)
+![Pipeline Diagram](v1-memory-architecture.png)
 
 The design does not support memory protection, but could by adding additional permission bits to each cache line.
 
@@ -181,7 +181,7 @@ Multiple transactions may be pending and transactions may be completed out of or
 Here is an example of L2 handshaking (for simplicity, the control signals are grouped
 together).
 
-![Waveform](l2req-waveform.png)
+![Waveform](v1-l2req-waveform.png)
 
 * In cycle 2, a request packet a presented on the bus and l2req&#95;valid is asserted, but l2req&#95;ready is not, so the transfer has not occurred.
 * The requestor continues to transmit the packet until the ready signal goes high in cycle 4.  On the next clock edge, the packet is transferred (each station will assume the packet has been sent when (l2req&#95;ready &amp;&amp; l2req&#95;valid) is true).  
@@ -207,7 +207,7 @@ Currently, the L2 cache uses the AMBA AXI protocol to talk to main memory, but t
 
 The L2 cache is pipelined and has six stages:
 
-<center>![L2 cache pipeline](l2-cache-pipeline.png)</center>
+<center>![L2 cache pipeline](v1-l2-cache-pipeline.png)</center>
 
 <ul>
 <li><b>Arbitrate</b><br>
@@ -285,7 +285,7 @@ Most signals in the L2 response interface are broadcast to all cores. However, t
 
 The following simulation trace illustrates this in action:
 
-![Coherence Waveform](coherence.png)
+![Coherence Waveform](v1-coherence.png)
 
 At marker 1, a store is sent from core 1 to the L2 cache. At marker 2, the response comes back from the L2 cache.  In this case, the l2rsp_update signal (which has a bit for each core) sets bit 0 to indicate that core0 needs to update its L2 cache.  l2rsp_way (which contains two bits for each core) is set to zero because that is the way where the data happens to be stored in this case.  Core 1 does not contain this data in its L1 cache (which is possible because this architecture is 'no write allocate'), so the corresponding bit 1 in l2rsp_update is not set.
 

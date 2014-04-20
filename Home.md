@@ -22,26 +22,29 @@ The design runs in Verilog simulation and on FPGA (it requires around 90k LEs on
 The processor runs a number of programs, including directed and randomly generated verification tests, a set of microbenchmarks, and a 3D engine that can render a simple object.
 
 ## Documentation 
-
 * [[Instruction Set Overview]]
 * [[Instruction Reference]]
-* [[Microarchitecture]]
 * [[How To Add an Instruction]]
-* [[FPGA Implementation Notes]]
 * [[Compiler Notes]]
 * [[Test Environments]]
+
+### V1 Microarchitecture
+
+* [[V1 Microarchitecture]]
+* [[V1 FPGA Implementation Notes]]
+* [[V1 Branch Prediction Performance]]
+* [[V1 Performance Counters]]
+* [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
+* [[V1 3D Renderer]]
+
+### V2 Microarchitecture
+
 
 ## Verification Tools
 
 * [Directed Test Harness](https://github.com/jbush001/GPGPU/blob/master/tests/directed_verification/README.md)
 * [Cosimulation](https://github.com/jbush001/GPGPU/blob/master/tests/cosimulation/README.md)
 
-## Performance Analysis
-
-* [[Branch Prediction]]
-* [[Performance Counters]]
-* [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
-* [[3D Renderer]]
 
 ## Misc
 

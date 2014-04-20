@@ -6,7 +6,7 @@ The preprocessor define DISABLE_BRANCH_PREDICTION in instruction_fetch_stage.v w
 
 The following graph shows a run of the copy benchmark (benchmarks/copy), which does a bytewise copy of 2k of data from one memory area to another. One variant copies the entire area with a single hardware thread (strand).  The second breaks the area into four equal sized chunks and uses one of the hardware strands for each. Using multiple threads will outperform a single thread because they help hide memory latency. _lower is better_:
 
-![branch prediction](branch-prediction-perf.png)
+![branch prediction](v1-branch-prediction-perf.png)
 
 Branch prediction doesn't make a large improvement when multiple strands are in use. There are two reasons for this:
  * There is a two cycle restart penalty for a mis-predicted branch. With a single strand, no instruction can be issued during this time and the execution units will be idle. When there are multiple threads, another thread is usually ready to issue during the reload.
@@ -14,7 +14,7 @@ Branch prediction doesn't make a large improvement when multiple strands are in 
 
 We can see that by looking at the number of squashed instructions in each scenario:
 
-![branch prediction](branch-prediction-squash.png)
+![branch prediction](v1-branch-prediction-squash.png)
 
 It should be noted that the number of mispredicted branches are roughly the same whether one or four threads are used, so the difference in performance is solely the cost of a mispredicted branch:
 
@@ -38,7 +38,7 @@ loop:   load_u8 temp, (source)
 
 This diagram captures the ID of the strand in the decode and execute stages (which were outputted into a CSV file with $display), with the horizontal axis representing time. Note that this shows the case where we get a cache hit.  Misses will occur periodically as we hit new cache lines.
 
-![branch prediction](branch-predict-trace.png)
+![branch prediction](v1-branch-prediction-trace.png)
 
 Three different scenarios are shown here. The black rectangle shows a single iteration through the copy loop.  
 
