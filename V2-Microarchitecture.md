@@ -1,7 +1,7 @@
 The version 2 microarchitecture is a complete redesign, implementation of which is currently in progress.  Goals were:
 - Improve clock rate (currently about 3.7 times faster)
 - Scale up to larger core counts
-- Improve pipeline utilization and cycle performance
+- Improve pipeline utilization and improve performance/cycle
 
 ## Execution Pipeline
 <center>![Pipeline Diagram](https://github.com/jbush001/GPGPU/wiki/v2-pipeline-diagram.png)</center>
@@ -38,16 +38,19 @@ register dependencies.
 * Select a thread in a round robin fashion to issue an instruction from. 
 * A scoreboard tracks read-after-write dependencies and write-after-write dependencies.
 One bit is reserved for each register. Each time this stage issues an instruction, the bit 
-corresponding to the destination register for that instruction is set. If the 
-destination or one of the source operands of the next instruction is set in the
-scoreboard, that strand will not be issued that cycle.
+corresponding to the destination register for that instruction is set to indicate it is busy. 
+If the destination or one of the source operands of the next instruction is set in the
+scoreboard, that strand will not be issued that cycle (the former handles WAW and WAR dependencies,
+the latter RAW).
 * When a rollback occurs, destinations for squashed instructions must be cleared in 
 the scoreboard.
 * When the instruction completes in the writeback stage, a signal goes back to
 the scoreboard to clear the pending bit. 
 * There is a hazard at the writeback stage because execution units have pipelines of 
-different lengths. This stage schedules around that by keeping a shift register that 
-tracks instructions in the pipeline.
+different lengths. This means instructions issued in different cycles can arrive in the same 
+cycle.  Since there is only one write port on the register file, only one instruction can
+be retired per cycle. This stage schedules around that by keeping a shift register that 
+tracks instructions in the pipeline and avoids issuing instructions that would conflict.
 * The schedule stage also maintains a finite state machine for each thread. If the
 thread blocks on a data cache access, it will be marked unrunnnable until the
 cache signals it has gotten the data.
@@ -64,26 +67,20 @@ one cycle of latency.
 The results then go to one of the following pipelines.
 
 ### Long latency arithmetic pipeline
-Used for floating point operations and integer multiply. Deeply pipelined 6-8 stages.
+Used for floating point operations and integer multiply.
 Addition:
-* Compare Exponents
-* Swap significands
-* Align exponent
-* Add/subtract
-* Count leading zeroes
-* Normalize
-* Round
-* Normalize
+* Compare exponents
+* Align significand
+* Add/subtract (invert the significand for logical subtraction)
+* Leading zero detection
+* Normalize/Round (these can be done in parallel)
 
 Multiplication
 * Multiply stage 1/Subtract exponents
 * Multiply stage 2
 * Multiply stage 3
 * Multiply stage 4
-* Multiply stage 5
-* Normalize
-* Round
-* Normalize
+* Normalize/Round (shared with addition pipeline)
 
 ### Short latency arithmetic pipeline
 Simple operations (integer, logical) that can execute in one stage.
