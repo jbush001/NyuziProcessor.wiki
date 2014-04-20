@@ -35,7 +35,7 @@ The processor runs a number of programs, including directed and randomly generat
 * [[V1 Branch Prediction Performance]]
 * [[V1 Performance Counters]]
 * [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
-* [[V1 3D Renderer]]
+* [[V1 3D Renderer Performance]]
 
 ### V2 Microarchitecture
 
