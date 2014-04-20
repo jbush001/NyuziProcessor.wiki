@@ -1,5 +1,3 @@
-## Higher level
-
 - Symbolic debugging
  * Modify simulator to support GDB remote debugging protocol (http://www.embecosm.com/appnotes/ean4/embecosm-howto-rsp-server-ean4-issue-2.html#id3083970)
  * Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/)
@@ -8,74 +6,29 @@
 - Build GLSL or HLSL compiler front end on top of LLVM. 
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 
-### Instructions to investigate adding
+### ISA/programming model improvements to investigate
 - Floating point negation
 - Unsigned integer to floating point.  Hardware is currently signed only, compiler inserts additional code to handle the unsigned case.
 - Saturated add/subtract
 - Integer modulus
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - combined bit mask/shift operation to (un)pack color values.
+- External interrupts
+- Inter-strand/CPU interrupts?
 
 ### Instructions to investigate removing
 - Strided memory access mode is not very useful.  Perhaps eliminate it.
 
-## Microarchitecture/Verilog
- * Parameterize more microarchitecture options:
-   - Number of ways for L1/L2 caches
-   - Vector width/number of execution lanes
-
-### Caches
- * dflush/stbar does not (and really cannot currently) wait for the data to be actually be committed to RAM.  It only waits for it to be enqueued into the writeback buffer.
- * Implement dpreload - Should presumably be similar to a normal data cache miss, but there are a few notable differences (especially handling subsequent misses to outstanding requests)
- * Handle errors from the system memory interface.  Need to propagate error in restarted L2 request and add additional error fields in l2rsp interface (ultimately, these will raise an exception). _This can't really work for writebacks_
- * Currently, the system memory queue (l2cache_smi) always prioritizes writes over reads to avoid a hazard.  If it could dynamically detect collisions, it could allow them to run in any order and even have multiple transactions active (which would hide main memory latency better) and process responses out of order (which could reduce SDRAM page misses). 
-
-### Instructions (speced but) not implemented
+### Instructions (speced but) not implemented (V1 microarchitecture)
 - Integer division (?)
 - floor
 - frac
 - abs
-
-### Other
-- control_registers.v hard codes the number of strands
-- Add rounding stage to floating point pipeline (?)
-- Fault on invalid instructions
-  * getlane or shuffle with scalar operand
-  * Invalid branch type
-- External interrupts
-- Inter-strand/CPU interrupts?
-- Need to figure out a way to arbitrate IO bus transactions
-- Split transactions for IO bus? (perhaps related to above)
-- Expose performance counters to software
-- Performance counters currently only work for first core: expand to multiple cores.
-
-### Performance Optimization Ideas
-- More sophisticated hardware locking primitives (eg transactional locks)
-- Optimize spinlocks (http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.158.273&rep=rep1&type=pdf)
-- FP add currently converts significands to 2s complement before adding them. This may not be the best implementation. The swap operation can already have put the larger value into the first operand slot (with an additional compare), so the second one can be subtracted if necessary. Experiment to determine which approach is faster/smaller.
-- Suspend in strand select stage automatically when an instruction that will take a compulsory rollback is issued (for example, branch to a register address, which cannot be predicted)
-- Multi-cycle pipeline has a lot of delay in the 4th stage (normalize):
-   mux selects from multiplier/adder pipeline
-   priority encoder finds leading bit in unnormalized significand
-   barrel shifter/adder to adjust exponent and significand
-   another mux to select result of multi-cycle pipeline
-   another mux to select between single and multi-cycle pipelines
-- Making L1D cache have two stages (tag check then data) could improve things in a few ways:
- * Remove the large 512x4 mux that selects the hit way, decreasing gate count and delay in the writeback stage
- * Lower power usage because fewer data banks are accessed.
-- A rollback occurs for each lane for strided and scatter stores.  Should improve somehow.
-- Write combining in store buffer (may help with above).
-- Use a scoreboard (or other mechanism) to track RAW dependencies for multi-cycle instructions or loads instead of always suspending strand.
-- Restructure vector transfers so the strand is suspended and restarted once the transfer is complete with an updated mask.  Aggressively fill as many lanes as possible from each cache result.  This would add more latency, but would ensure using the minimum number of issue cycles possible.
-- Investigate MPLRU: http://www.ece.iupui.edu/~johnlee/ECE565/papers/ModifiedPseudoLRU.pdf Existing benchmarks are almost entirely cache resident, would need new ones to measure impact of this change.
-- Multiple, banked L2 caches
-- A ring bus might be more efficient between L1 caches and L2 cache
-- Possibly replace existing register file with a multi-banked register file/operand collector
-- If store queue in L2 cache fills up, all cores will probably stop running in short order (because they can't write).
+- dpreload
 
 ## Simulator
 - Merge directed tests into co-simulator.
-- To properly simulate interleaved memory accesses, need to simulate store buffer C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
+- To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator (V1 microarchitecture) and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
 - Allow simulation in QEMU
 
@@ -90,7 +43,6 @@
   * [PARSEC](http://parsec.cs.princeton.edu/download.htm) Seems pretty heavy, but paper is interesting
   * Barnes-Hut.
   * Parallel radix sort
-  * Bitcoin hashing
   * Image filtering/processing (dilation, erosion, canny edge detection, Hough transform, etc)
   * FFT/Wavelet transform 
 - Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc). 
