@@ -31,6 +31,7 @@ The processor runs a number of programs, including directed and randomly generat
 
 ### V1 Microarchitecture
 
+_This version is located in the rtl/v1 directory. It is basically functionally complete and is used by default by all of the tools and test programs_
 * [[V1 Microarchitecture]]
 * [[V1 FPGA Implementation Notes]]
 * [[V1 Branch Prediction Performance]]
@@ -38,9 +39,9 @@ The processor runs a number of programs, including directed and randomly generat
 * [[V1 3D Renderer Performance]]
 
 ### V2 Microarchitecture
+_This version is located in the rtl/v2 directory and is in the early phases of implementation_
 
 * [[V2 Microarchitecture]]
-
 
 ## Verification Tools
 
