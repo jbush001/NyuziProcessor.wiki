@@ -1,0 +1,343 @@
+## Execution Pipeline
+<center>![Pipeline Diagram](https://github.com/jbush001/GPGPUv2/wiki/v2-pipeline-diagram.png)</center>
+
+### Instruction Fetch
+- Maintains a program counter for each thread.
+- Each cycle, it selects a thread using a round robin algorithm and issues 
+its program counter to the instruction cache. It skips threads that are 
+already waiting on an instruction cache miss or if the corresponding 
+instruction FIFO is almost full.
+- The tag stage contains four tag banks (one for each way in the
+instruction cache). The low bits of the instruction address (set) index 
+into the memories. Tag banks have one cycle of latency.
+- In the next stage, combinational logic compares each of the results read from the tag memories
+to the requested tag. If there is a cache hit, the instruction cache data
+address (formed from the way index and the set index) is issued
+to the instruction cache memory, which also has one cycle of latency.
+- Data memory is naturally updated a cycle after tag memory because of the way
+the ring interface is structured.  This ensures there isn't a hazard in this implementation
+that reads from data memory a cycle after checking the tag.
+
+### Decode
+- Depending on instruction format, determine which operands are present, use multiplexers 
+to extract them from the proper location within the instruction and map them to register 
+file ports.
+- Determine the latency of the instruction (number of execution stages in the pipeline), 
+which later stages will use. Enqueue the returned instruction in the corresponding
+instruction FIFO.
+
+Decode must occur before schedule is because the latter uses this information to track 
+register dependencies.
+
+### Schedule
+* Select a thread in a round robin fashion to issue an instruction from. 
+* A scoreboard tracks read-after-write dependencies and write-after-write dependencies.
+One bit is reserved for each register. Each time this stage issues an instruction, the bit 
+corresponding to the destination register for that instruction is set. If the 
+destination or one of the source operands of the next instruction is set in the
+scoreboard, that strand will not be issued that cycle.
+* When a rollback occurs, destinations for squashed instructions must be cleared in 
+the scoreboard.
+* When the instruction completes in the writeback stage, a signal goes back to
+the scoreboard to clear the pending bit. 
+* There is a hazard at the writeback stage because execution units have pipelines of 
+different lengths. This stage schedules around that by keeping a shift register that 
+tracks instructions in the pipeline.
+* The schedule stage also maintains a finite state machine for each thread. If the
+thread blocks on a data cache access, it will be marked unrunnnable until the
+cache signals it has gotten the data.
+* There is general support for multi-cycle instructions. When one is encountered,
+the same instruction will be issued multiple times with an additional signal that indicates
+which cycle this is. This includes:
+  * Scatter/gather memory transfers, which need a separate cycle per lane
+  * If the number of execution units is configured to be less than the vector width.
+
+### Operand fetch
+The source register indices are issued to the register file, which has
+one cycle of latency.
+
+The results then go to one of the following pipelines.
+
+### Long latency arithmetic pipeline
+Used for floating point operations and integer multiply. Deeply pipelined 6-8 stages.
+Addition:
+* Compare Exponents
+* Swap significands
+* Align exponent
+* Add/subtract
+* Count leading zeroes
+* Normalize
+* Round
+* Normalize
+
+Multiplication
+* Multiply stage 1/Subtract exponents
+* Multiply stage 2
+* Multiply stage 3
+* Multiply stage 4
+* Multiply stage 5
+* Normalize
+* Round
+* Normalize
+
+### Short latency arithmetic pipeline
+Simple operations (integer, logical) that can execute in one stage.
+This also checks for branches and dispatches them.
+
+### L1 data cache
+Similar to the instruction cache, the first stage performs a tag lookup and the
+second stage does the data access, which can be either a read or a write. The
+cache is write-back/write-allocate.
+
+### Changes from previous architecture
+- It is more deeply pipelined to improve clock rate. The instruction and data caches 
+now have two stages, and the floating point arithmetic pipeline is longer.
+- A scoreboard is used to track RAW and WAW dependencies. The previous implementation
+would stall a thread whenever a long latency instruction was issued. The new design allows
+multiple non-dependent, long latency instructions from the same thread to be in the 
+pipeline. Part of this is to compensate for the longer arithmetic pipeline without
+having to add more threads, but it is also an attempt to improve utilization in general.
+This also necessitated moving the decode stage before the schedule stage.
+- The arithmetic and memory pipelines are now parallel instead of being end-to-end.
+- The bypass network is gone. This was a timing critical path in the previous design.
+Because the arithmetic and memory stages are now parallel, there are no places where
+an intermediate result can be forwarded.
+- Because of the way the pipeline is laid out, there is now only one point where rollbacks
+can be triggered from (the writeback stage). This simplifies the rollback logic 
+because it no longer needs to reconcile simultaneous rollbacks for multiple threads. There 
+is simply a  'rollback_thread' signal that goes to all stages. Each can check the current 
+thread  against it and rollback if there is a match. This reduces combinational delay.
+
+## Interconnect
+### Design
+- Unidirectional ring bus for high clock speeds and scalability
+- Write back/write allocate L1 data caches
+- The ring is wide enough to contain an entire cache line
+- Snoop based cache coherence protocol
+- Non exclusive/non inclusive L2 cache
+
+![Ring Overview](https://github.com/jbush001/GPGPUv2/wiki/v2-ring-diagram.png)
+
+The cache coherence prototol is a 3 state (MSI) snooping protocol. It is based on the 
+ideas described in this paper: "Cache Coherence on a Slotted Ring" Luiz A. Barroso and Michel Dubois 
+http://barroso.org/publications/ring_coherence.pdf. This is a "greedy order" algorithm.
+
+There are two types of coherence messages that traverse the ring: probes and block
+- Probe:
+ - A broadcast message that is removed by the sender after traversing the entire ring
+ - There is an ack field in the message which is modified by a responding station to indicate success
+ - The sending station never populates the data field, but the responding station may
+- Block:
+ - A point-to-point message from one node to another.
+ - Are removed by the receiver 
+ 
+Packet fields
+
+| Name | Size | Description
+| ---- | ----- | ---- |
+| Valid | 1 | True if this has a message, false if it is availble to insert a message
+| Packet Type | 3 | Describes contents of rest of packet (table below)
+| Ack | 1 | Indicates success for INVALIDATE and READ_EXCLUSIVE messages
+| Cache Miss | 1 | Set if the L2 cache sees a cache miss
+| Dest Node | _n_ | Which node should remove the message from the ring. For probe messages, address of source, for block messages, address of recipient.
+| Atomic | 1 | True if this is an atomic transaction
+| Address | 32 | Memory address of cache line
+| Data | 512 | Cache line contents
+
+Coherence Packet types:
+
+| Name | Type | Meaning |
+| ---- | ----- | ---- |
+| read_shared | Probe | Request a cache line in the shared (read only) state
+| write_invalidate | Probe | Request from a processor to set a cache line to the modified state
+| l2_writeback | Block | Copies dirty data back to the L2 cache
+
+### Cache Line State Machine
+
+![State Machine](https://github.com/jbush001/GPGPU/wiki/v2-state-machine.png)
+
+### Message Transfer
+* A probe request always goes all the way around the ring and is removed by the sender.  
+* All nodes on the ring will snoop the message, doing a tag lookup based on the address
+in the message to determine if the data is in their cache, which state it is in, and
+if there are pending transactions for that cache line.
+* A node responds to a probe message by setting the ack and data fields in the
+message.
+* For every cache line sized memory block, there is always one node that is considered
+the "owner," which is the one that has the most recent version of the data. 
+This can either be an L1 cache that has the line in the modified state, or, more
+commonly the L2 cache (even if the L2 cache doesn't have a copy of the line, it 
+represents system memory still effectively owns it).  
+* Only the owning node may respond to probe requests. By this manner, the owning node 
+implicitly arbitrates requests to make a line exclusive for writing. In any cycle, there
+is never more than one node that considers itself the owning node (however, when a message
+is in transit, there may be temporary situations where no node considers itself an owner)
+* If the sending node receives its probe message and it does not have the ack bit
+set, it will resend the request.
+  * If it is in the write pending state, it will invalidate the currently cached data
+    if present (since another node won the arbitration and has modified a line)
+* There are scenarios where the owning node will get reset before a probe 
+message reaches it. In this case, the ack field will not be set when the 
+probe reaches the sender and the sender will retry.
+* The instruction cache is simpler because it never does writebacks.  It does snoop
+invalidate requests and will evict its own cache lines in response, just like the data 
+cache
+
+### Write Invalidation
+* When a processor wants to write and the cache line is not in the `modified` state 
+it will send a `write_invalidate` request.  This will occur both if the data is already
+stored in the `shared` state or if it is not present in the cache.
+* When the owning node snoops a `write_invalidate` probe, it will invalidate 
+its own copy, set the ack bit, and insert the contents of the cache line into the data 
+field of the probe packet. __In this manner, it transfers ownership to the requesting node.__  A fresh copy of the data is always included with `write_invalidate` requests.
+* When the owning node snoops a `read_shared` probe, it will set its own state
+back to `shared` and send a `l2_writeback` message to the L2 cache. It will not respond to the
+message directly.  __It transfers ownership back to the L2 cache.__
+* If a node has a write pending and it receives a `write_invalidate` probe,
+it ignores it.  The owning node will determine who wins.
+* Any non-owning caches that snoop a `write_invalidate` probe and have the line cached 
+will invalidate it. 
+* If a processor is in the `read_pending` state and snoops a `write_invalidate` message,
+it will set the state of the cache line to `invalidated`.  When it receives the acknowledgement, 
+it will resend the original request to prevent a race condition where another read request comes in and sets the state to `read_pending`
+before the original response is received_
+* The L2 cache tracks which processor nodes caches own cache lines and will update this 
+directory when it snoops `write_invalidate`
+* Whenever the L2 cache receives a `l2_writeback` message, it will clear its ownership
+directory for that line.
+* If a cache with an `modified` line must evict that line to make space, it sends a 
+`l2_writeback` message to the L2 cache with the updated contents of the line.  Since
+this occurs when a response is received, and the response is consumed by the receiving 
+node, the node will simply replace the message with the writeback (this eliminating
+special cases when it must wait for an empty slot)
+* When a cache receives a response to the `write_invalidate` message, it must update
+the cache line in the same cycle (the next message could be another `write_invalidate`
+that would require the cache to remove the dirty line)
+
+### L2 Cache Misses
+* In the case the L2 request misses the cache, it will acknowledge the response, but 
+set the cache miss bit. 
+  * When the requestor receives an ack with the cache miss bit, it will not resend the message.
+It will keep the cache line in its original state, but record that an L2 miss is pending. 
+Any other attempts to interact with that line will block the processor thread until a response 
+is received. 
+  * The L2 cache will enqueue the request, but will not update its state. 
+  * When the L2 miss is satisfied, the L2 cache will restart the request in its own pipeline as if
+    it came from the ring. 
+
+### Atomic Transactions
+* An atomic load is piggybacked on a `write_invalidate`. When it reaches the L2 cache, 
+it will mark the cache line as pending an atomic transaction and record the owning node. 
+If any other node attempts to request that cache line in an exclusive state, the L2 
+cache will invalidate the atomic transaction on that line.
+* When a processor performs an atomic store, it will send a `l2_writeback` message with
+the atomic flag set. It will not update its local cached copy. When the message reaches 
+the L2 cache, it will set the ack flag depending on whether the atomic transaction was 
+successful (atomic transaction bit was not invalidated), If ack is set, the source will 
+update its own cache. If it is not set, it will return an error for the atomic store 
+instruction and will not update its cache line.
+
+### Implementation
+
+![Ring Station](https://github.com/jbush001/GPGPUv2/wiki/v2-dcache-ring.png)
+
+Note that the cache tag memory only tracks states `invalid`, `read_shared`, and `modified`.  The
+read and write pending states are implicit states that are inferred by the presence
+of entries in the miss queue.
+
+Each processor node on the bus has a three stage pipeline that bus packets go through:
+- The first stage performs the snoop.  The address is forwarded to cache tag memory (which
+has one cycle of latency; the result will be ready in the next stage).  This stage also
+checks to see if the requested address is pending in the miss queue.
+- The second stage gets the result from cache tag memory.  The state machine for the 
+line is updated (both with writeback signals to tag memory and to the miss queue).  If needed,
+the address of is issued to cache data memory.  This may be either:
+  - The contents of the line to be replaced if this is an acknowledgment and an eviction is required.
+  - The contents of the existing line if this node is the owner and is being invalidated
+- In the third stage, the contents of cache memory are returned.  At this point, the 
+ outgoing packet is composed, which may be either:
+  - Forwarded packet from a previous node
+  - A forwared packet with the ack and data fields filled in by this node
+  - A newly inserted packet if the slot was empty or consumed by this node.
+
+The processor pipeline access the cache with two pipeline stages:
+- The first stage does a tag check to see if the tag is present and in the correct state.
+- In the second state, if this was a cache miss, a result is put into the miss queue.
+  If it was not a cache miss, data memory is accessed.
+  
+Tag and data memory have forwarding logic that automatically returns the newly written data
+when the same address is written and read in the same cycle, which avoids update hazards.
+
+The pending miss queue tracks which transactions are outstanding.  It contains the following
+information:
+
+|  Field | Description |
+|--------|-------------|
+| Waiting thread | A bitmask that keeps track of which threads are waiting on this entry |
+| Type | Write or read
+| Address | Memory address
+| Write Mask | Write mask which indicates which byte lanes are to be written
+| Write Data | Cache line sized block of data to be written
+| State  | State of this entry
+
+Entry states can be:
+* Not pending
+* Entry is valid but not sent on ring
+* Entry sent but not acknowledged
+* Entry acknowledged
+* Entry invalidated
+* Entry is waiting on L2 miss
+
+### Examples
+
+#### Read Miss
+1. A read request comes in the processor pipeline.  It queries both the cache tag RAM and
+checks the miss queue.
+2. In the next cycle, it sees that it is not present or pending a load.  It writes the
+request into the miss queue.  The thread is rolled back and put into an unrunnable state.
+3. The ring pipeline detects that there is a slot available in the ring and that there is
+a request pending.  It inserts a new probe packet in the ring.
+4. The response for the probe packet comes in some cycles later.  It goes into the first
+stage of the ring pipeline that checks both tag memory and the miss queue.
+5. In the second stage, finding that this miss entry was pending, it clears the pending flags
+on the cache entry (which also asserts the wakeup signal to restart the thread) and 
+updates tag ram to reflect that the line is now present and in the `shared` state.
+  - If this needs to evict a modified cache line, it also sets up a read to cache memory
+    for the line that is about to be evicted.
+6. In the third stage, the data from the ring is written into cache data memory and the ack
+packet is removed from the ring.
+  - If a modified cache line is being evicted, the contents of the old line appear in this
+    cycle. The probe ack packet is replaced with a `l2_writeback` packet
+    with the old contents of the data line.  This goes to the L2 cache.
+
+#### Collided read miss
+
+1. A read request comes in the processor pipeline.  It queries both the cache tag RAM and
+checks the miss queue.
+2. In the next cycle, it sees that the line not present but is pending a load. It sets 
+a bit in the strand waiting bitmask in the miss queue entry.
+3. When the response comes in for the original request, the thread will be woken as above.
+
+#### Write Miss
+1. A write request comes in the processor pipeline.  It queries both the cache tag RAM and
+checks the miss queue.
+2. In the next cycle, it sees that the line is not in the `modified` state.  It writes the
+request into the miss queue, including the data to be updated and write mask.
+3. The ring pipeline detects that there is a slot available in the ring and that there is
+a request pending.  It inserts a new probe packet in the ring.
+4. The response for the probe packet comes in some cycles later.  It goes into the first
+stage of the ring pipeline that checks both tag memory and the miss queue.
+5. In the second stage, finding that this miss entry was pending, it clears the pending flags
+on the cache entry and updates tag ram to reflect that the line is now present and in the
+`shared` state.
+6. In the third stage it will set up a write to cache memory.  This will a mixture of 
+the cache data in the packet and the data to be written from the miss queue (a bytewise
+multiplexer combines them)
+
+Writeback behaves as described above.
+
+### Open questions
+- How to efficiently represent cache line ownership in L2 cache
+ - An inclusive cache could have it associated with l2 cache lines, but this would 
+ result in extra traffic to remove lines and retain inclusion
+ - Shadow entries for all processor L1 caches that have one dirty bit (larger)
