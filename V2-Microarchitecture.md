@@ -1,5 +1,5 @@
 ## Execution Pipeline
-<center>![Pipeline Diagram](https://github.com/jbush001/GPGPUv2/wiki/v2-pipeline-diagram.png)</center>
+<center>![Pipeline Diagram](https://github.com/jbush001/GPGPU/wiki/v2-pipeline-diagram.png)</center>
 
 ### Instruction Fetch
 - Maintains a program counter for each thread.
@@ -116,7 +116,7 @@ thread  against it and rollback if there is a match. This reduces combinational 
 - Snoop based cache coherence protocol
 - Non exclusive/non inclusive L2 cache
 
-![Ring Overview](https://github.com/jbush001/GPGPUv2/wiki/v2-ring-diagram.png)
+![Ring Overview](https://github.com/jbush001/GPGPU/wiki/v2-ring-diagram.png)
 
 The cache coherence prototol is a 3 state (MSI) snooping protocol. It is based on the 
 ideas described in this paper: "Cache Coherence on a Slotted Ring" Luiz A. Barroso and Michel Dubois 
@@ -239,7 +239,7 @@ instruction and will not update its cache line.
 
 ### Implementation
 
-![Ring Station](https://github.com/jbush001/GPGPUv2/wiki/v2-dcache-ring.png)
+![Ring Station](https://github.com/jbush001/GPGPU/wiki/v2-dcache-ring.png)
 
 Note that the cache tag memory only tracks states `invalid`, `read_shared`, and `modified`.  The
 read and write pending states are implicit states that are inferred by the presence
