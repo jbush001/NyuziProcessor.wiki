@@ -1,3 +1,8 @@
+The version 2 microarchitecture is a complete redesign, implementation of which is currently in progress.  Goals were:
+- Improve clock rate (currently about 3.7 times faster)
+- Scale up to larger core counts
+- Improve pipeline utilization and cycle performance
+
 ## Execution Pipeline
 <center>![Pipeline Diagram](https://github.com/jbush001/GPGPU/wiki/v2-pipeline-diagram.png)</center>
 
