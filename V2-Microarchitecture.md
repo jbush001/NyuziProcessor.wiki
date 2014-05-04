@@ -1,5 +1,5 @@
 The version 2 microarchitecture is a complete redesign, implementation of which is currently in progress.  Goals were:
-- Improve clock rate (currently about 3.7 times faster)
+- Improve clock rate
 - Scale up to larger core counts
 - Improve pipeline utilization and improve performance/cycle
 
@@ -70,10 +70,10 @@ The results then go to one of the following pipelines.
 Used for floating point operations and integer multiply.
 Addition:
 * Compare exponents
-* Align significand
-* Add/subtract (invert the significand for logical subtraction)
+* Align smaller significand by shifting
+* Add/subtract (invert the significand for logical subtraction).  Rounding occurs here.
 * Leading zero detection
-* Normalize/Round (these can be done in parallel)
+* Normalize/Round.  Post normalization rounding is only necessary for overflows.
 
 Multiplication
 * Multiply stage 1/Subtract exponents
@@ -100,7 +100,7 @@ multiple non-dependent, long latency instructions from the same thread to be in 
 pipeline. Part of this is to compensate for the longer arithmetic pipeline without
 having to add more threads, but it is also an attempt to improve utilization in general.
 This also necessitated moving the decode stage before the schedule stage.
-- The arithmetic and memory pipelines are now parallel instead of being end-to-end.
+- The arithmetic and memory pipelines are now structured in parallel instead of being end-to-end.
 - The bypass network is gone. This was a timing critical path in the previous design.
 Because the arithmetic and memory stages are now parallel, there are no places where
 an intermediate result can be forwarded.
