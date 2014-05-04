@@ -142,7 +142,6 @@ Packet fields
 | Ack | 1 | Indicates success for INVALIDATE and READ_EXCLUSIVE messages
 | Cache Miss | 1 | Set if the L2 cache sees a cache miss
 | Dest Node | _n_ | Which node should remove the message from the ring. For probe messages, address of source, for block messages, address of recipient.
-| Atomic | 1 | True if this is an atomic transaction
 | Address | 32 | Memory address of cache line
 | Data | 512 | Cache line contents
 
@@ -228,16 +227,12 @@ is received.
     it came from the ring. 
 
 ### Atomic Transactions
-* An atomic load is piggybacked on a `write_invalidate`. When it reaches the L2 cache, 
-it will mark the cache line as pending an atomic transaction and record the owning node. 
-If any other node attempts to request that cache line in an exclusive state, the L2 
-cache will invalidate the atomic transaction on that line.
-* When a processor performs an atomic store, it will send a `l2_writeback` message with
-the atomic flag set. It will not update its local cached copy. When the message reaches 
-the L2 cache, it will set the ack flag depending on whether the atomic transaction was 
-successful (atomic transaction bit was not invalidated), If ack is set, the source will 
-update its own cache. If it is not set, it will return an error for the atomic store 
-instruction and will not update its cache line.
+* Atomic transactions leverage the existing coherence protocol. There is no need for special handling in the ring protocol.
+* Each core tracks an latched atomic address per core
+* An atomic load will acquire the cache line for write access and update the latched atomic address.
+* If a cache line is invalidated by a bus tranaction, it will clear the latched atomic address
+* If another thread on the same core writes to the latched atomic address, it will be cleared.
+* When an atomic store is performed, it will check if the latched atomic address is valid and matches the store address.  If so, it will perform the store. If not, it will set 0 as the result of the instruction and won't perform the store.
 
 ### Implementation
 
