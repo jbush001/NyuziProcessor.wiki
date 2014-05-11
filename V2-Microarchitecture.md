@@ -287,6 +287,8 @@ Entry states can be:
 * Entry invalidated
 * Entry is waiting on L2 miss
 
+_Need to figure out how to implement flush (L1 & L2)_
+
 ### Examples
 
 #### Read Miss
