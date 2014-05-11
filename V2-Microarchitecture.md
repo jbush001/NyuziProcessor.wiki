@@ -157,6 +157,8 @@ Coherence Packet types:
 
 ![State Machine](https://github.com/jbush001/GPGPU/wiki/v2-state-machine.png)
 
+XXX need to have a transition from read pending -> write pending
+
 ### Message Transfer
 * A probe request always goes all the way around the ring and is removed by the sender.  
 * All nodes on the ring will snoop the message, doing a tag lookup based on the address
