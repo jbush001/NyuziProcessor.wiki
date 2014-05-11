@@ -6,12 +6,14 @@ digraph strand_fsm {
 
   invalid -> write_pending [ label = "write request\nsend write_invalidate"];
   write_pending -> modified [ label = "ack"];
-  write_pending -> write_pending [ label = "nack\nsend write_invalidate"]
+  write_pending -> write_pending [ label = "nack\nsend write_invalidate"];
+  write_pending -> write_pending [ label = "recv read ack"];
   modified -> invalid [ label = "evict or\nrecv write_invalidate"];
   modified -> shared [ label = "recv read_shared"]
   
   invalid -> read_pending [ label = "read request\nsend read_shared"];
   read_pending->invalidated [ label = "recv write_invalidate"];
+  read_pending->write_pending [ label = "write request\nsend write invalidate"];
 
   invalidated->read_pending [ label = "recv read ack"]
 

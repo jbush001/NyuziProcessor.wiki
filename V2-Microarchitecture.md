@@ -157,8 +157,6 @@ Coherence Packet types:
 
 ![State Machine](https://github.com/jbush001/GPGPU/wiki/v2-state-machine.png)
 
-XXX need to have a transition from read pending -> write pending
-
 ### Message Transfer
 * A probe request always goes all the way around the ring and is removed by the sender.  
 * All nodes on the ring will snoop the message, doing a tag lookup based on the address
@@ -216,6 +214,8 @@ special cases when it must wait for an empty slot)
 * When a cache receives a response to the `write_invalidate` message, it must update
 the cache line in the same cycle (the next message could be another `write_invalidate`
 that would require the cache to remove the dirty line)
+* If a write request occurs while a read request is pending, the write invalidate will
+be sent.  The response to the read request will be ignored.
 
 ### L2 Cache Misses
 * In the case the L2 request misses the cache, it will acknowledge the response, but 
