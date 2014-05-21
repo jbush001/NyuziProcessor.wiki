@@ -140,7 +140,6 @@ Packet fields
 | Valid | 1 | True if this has a message, false if it is availble to insert a message
 | Packet Type | 3 | Describes contents of rest of packet (table below)
 | Ack | 1 | Indicates success for INVALIDATE and READ_EXCLUSIVE messages
-| Cache Miss | 1 | Set if the L2 cache sees a cache miss
 | Dest Node | _n_ | Which node should remove the message from the ring. For probe messages, address of source, for block messages, address of recipient.
 | Address | 32 | Memory address of cache line
 | Data | 512 | Cache line contents
@@ -152,10 +151,8 @@ Coherence Packet types:
 | read_shared | Probe | Request a cache line in the shared (read only) state
 | write_invalidate | Probe | Request from a processor to set a cache line to the modified state
 | l2_writeback | Block | Copies dirty data back to the L2 cache
-| flush | Block | Copies dirty data back to the L2 cache and cause it to flush its own data to main memory
+| flush | Probe | Copies dirty data back to the L2 cache and cause it to flush its own data to main memory
 | invalidate | Probe | Removes a specific address from all L1 caches.
-
-_Should flush be a probe message that is acknowledged by the L2 cache?_
 
 ### Cache Line State Machine
 
@@ -221,17 +218,6 @@ that would require the cache to remove the dirty line)
 * If a write request occurs while a read request is pending, the write invalidate will
 be sent.  The response to the read request will be ignored.
 
-### L2 Cache Misses
-* In the case the L2 request misses the cache, it will acknowledge the response, but 
-set the cache miss bit. 
-  * When the requestor receives an ack with the cache miss bit, it will not resend the message.
-It will keep the cache line in its original state, but record that an L2 miss is pending. 
-Any other attempts to interact with that line will block the processor thread until a response 
-is received. 
-  * The L2 cache will enqueue the request, but will not update its state. 
-  * When the L2 miss is satisfied, the L2 cache will restart the request in its own pipeline as if
-    it came from the ring. 
-
 ### Atomic Transactions
 * Atomic transactions leverage the existing coherence protocol. There is no need for special handling in the ring protocol.
 * Each core tracks an latched atomic address per thread
@@ -239,6 +225,7 @@ is received.
 * If a cache line is invalidated by a bus transaction, it will clear the latched atomic address
 * If another thread on the same core writes to the latched atomic address, it will be cleared.
 * When an atomic store is performed, it will check if the latched atomic address is valid and matches the store address.  If so, it will perform the store. If not, it will set 0 as the result of the instruction and won't perform the store. The software in most cases will then retry with a new atomic load/store.
+
 
 ### Implementation
 
@@ -294,6 +281,16 @@ Entry states can be:
 There is a separate queue for flush requests.  These must originate in the first stage of the ring controller and can only if there is an empty slot in the ring.  The first stage does a tag lookup in the L1 data cache to determine if the data is present and dirty. The second stage clears the dirty bit. The third fills in the data field of the outgoing packet.  A `flush` message is sent, which is similar to a `writeback`, but causes the L2 cache to also perform a flush.
 
 Invalidates are similar except stage 2 clears the valid state of the line if present. There is no writeback.  An `invalidate` probe message is sent which causes the L2 cache and all other L1 data caches to clear the contents.
+
+The L2 cache is pipelined as well. When an L2 miss occurs, it will enqueue the request packet into an internal queue. A state machine will fulfill the request from the system memory interface.  When the request is complete, it will reissue the original request into the beginning of the L2 pipeline along with the data that was fetched from system memory (this arbitrates with incoming requests from the ring, with the latter taking priority).  As the request moves through the queue, it updates the state of the L2 cache.  Finally, the response for that request will be sent onto the ring.
+
+If the L2 miss queue is full, the L2 miss will nack incoming miss requests. (_what to do with writeback requests, which do not have a retry mechanism_?)
+
+A separate queue is used for l2 writebacks, which occur when a L2 fill is in the pipeline. The system memory interface arbitrates between writebacks and miss requests.
+* The simplest implementation would be to have writebacks take priority. This avoids a few edge cases: 
+ - A entry is in the writeback queue and a read miss occurs subsequently. Without some kind of bypass logic, stale old data would be potentially fetched for that line.
+ - The writeback queue fills up.
+* A more sophisticated implementation would allow multiple misses to be outstanding, which would better cover system bus latency.
 
 ### Examples
 
