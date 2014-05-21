@@ -152,6 +152,10 @@ Coherence Packet types:
 | read_shared | Probe | Request a cache line in the shared (read only) state
 | write_invalidate | Probe | Request from a processor to set a cache line to the modified state
 | l2_writeback | Block | Copies dirty data back to the L2 cache
+| flush | Block | Copies dirty data back to the L2 cache and cause it to flush its own data to main memory
+| invalidate | Probe | Removes a specific address from all L1 caches.
+
+_Should flush be a probe message that is acknowledged by the L2 cache?_
 
 ### Cache Line State Machine
 
@@ -180,9 +184,10 @@ set, it will resend the request.
 * There are scenarios where the owning node will get reset before a probe 
 message reaches it. In this case, the ack field will not be set when the 
 probe reaches the sender and the sender will retry.
-* The instruction cache is simpler because it never does writebacks.  It does snoop
-invalidate requests and will evict its own cache lines in response, just like the data 
-cache
+* The instruction cache is simpler because it never does writebacks or snoops.  It must be manually
+invalidated.
+* When a node consumes a response from the ring, it will leave that slot empty rather than
+attempting to insert a new request into that slot. This helps ensure fairness and avoids starvation.
 
 ### Write Invalidation
 * When a processor wants to write and the cache line is not in the `modified` state 
@@ -200,8 +205,7 @@ it ignores it.  The owning node will determine who wins.
 will invalidate it. 
 * If a processor is in the `read_pending` state and snoops a `write_invalidate` message,
 it will set the state of the cache line to `invalidated`.  When it receives the acknowledgement, 
-it will resend the original request to prevent a race condition where another read request comes in and sets the state to `read_pending`
-before the original response is received_
+it will resend the original request to prevent a race condition where another read request comes in and sets the state to `read_pending` before the original response is received_
 * The L2 cache tracks which processor nodes caches own cache lines and will update this 
 directory when it snoops `write_invalidate`
 * Whenever the L2 cache receives a `l2_writeback` message, it will clear its ownership
@@ -209,7 +213,7 @@ directory for that line.
 * If a cache with an `modified` line must evict that line to make space, it sends a 
 `l2_writeback` message to the L2 cache with the updated contents of the line.  Since
 this occurs when a response is received, and the response is consumed by the receiving 
-node, the node will simply replace the message with the writeback (this eliminating
+node, the node will simply replace the message with the writeback (thus eliminating
 special cases when it must wait for an empty slot)
 * When a cache receives a response to the `write_invalidate` message, it must update
 the cache line in the same cycle (the next message could be another `write_invalidate`
@@ -230,11 +234,11 @@ is received.
 
 ### Atomic Transactions
 * Atomic transactions leverage the existing coherence protocol. There is no need for special handling in the ring protocol.
-* Each core tracks an latched atomic address per core
-* An atomic load will acquire the cache line for write access and update the latched atomic address.
-* If a cache line is invalidated by a bus tranaction, it will clear the latched atomic address
+* Each core tracks an latched atomic address per thread
+* An atomic load will acquire the cache line for **write** access and update the latched atomic address.
+* If a cache line is invalidated by a bus transaction, it will clear the latched atomic address
 * If another thread on the same core writes to the latched atomic address, it will be cleared.
-* When an atomic store is performed, it will check if the latched atomic address is valid and matches the store address.  If so, it will perform the store. If not, it will set 0 as the result of the instruction and won't perform the store.
+* When an atomic store is performed, it will check if the latched atomic address is valid and matches the store address.  If so, it will perform the store. If not, it will set 0 as the result of the instruction and won't perform the store. The software in most cases will then retry with a new atomic load/store.
 
 ### Implementation
 
@@ -256,12 +260,12 @@ the address of is issued to cache data memory.  This may be either:
 - In the third stage, the contents of cache memory are returned.  At this point, the 
  outgoing packet is composed, which may be either:
   - Forwarded packet from a previous node
-  - A forwared packet with the ack and data fields filled in by this node
+  - A forwarded packet with the ack and data fields filled in by this node
   - A newly inserted packet if the slot was empty or consumed by this node.
 
 The processor pipeline access the cache with two pipeline stages:
 - The first stage does a tag check to see if the tag is present and in the correct state.
-- In the second state, if this was a cache miss, a result is put into the miss queue.
+- In the second stage, if this was a cache miss, a result is put into the miss queue.
   If it was not a cache miss, data memory is accessed.
   
 Tag and data memory have forwarding logic that automatically returns the newly written data
@@ -287,7 +291,9 @@ Entry states can be:
 * Entry invalidated
 * Entry is waiting on L2 miss
 
-_Need to figure out how to implement flush (L1 & L2)_
+There is a separate queue for flush requests.  These must originate in the first stage of the ring controller and can only if there is an empty slot in the ring.  The first stage does a tag lookup in the L1 data cache to determine if the data is present and dirty. The second stage clears the dirty bit. The third fills in the data field of the outgoing packet.  A `flush` message is sent, which is similar to a `writeback`, but causes the L2 cache to also perform a flush.
+
+Invalidates are similar except stage 2 clears the valid state of the line if present. There is no writeback.  An `invalidate` probe message is sent which causes the L2 cache and all other L1 data caches to clear the contents.
 
 ### Examples
 
