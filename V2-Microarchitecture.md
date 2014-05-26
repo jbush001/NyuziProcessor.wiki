@@ -124,11 +124,12 @@ The cache coherence prototol is a 3 state (MSI) snooping protocol. It is based o
 ideas described in this paper: "Cache Coherence on a Slotted Ring" Luiz A. Barroso and Michel Dubois 
 http://barroso.org/publications/ring_coherence.pdf. This is a "greedy order" algorithm.
 
+Implementing cache coherence on a ring bus has challenges that a shared bus doesn't have. Messages cannot be atomically, simultaneously broadcast to all nodes and messages will be received in different orders by different nodes based on the position in the ring. The central concept in this protocol is that each physical cache line address has an owner. The protocol guarantees that there is never more than one owner at a time. The owner always has the most up-to-date version of a cache line. The owner also acts as an arbiter for any read or write requests for the line. By default, the L2 cache owns all cache lines.
+
 There are two types of coherence messages that traverse the ring: probes and block
 - Probe:
  - A broadcast message that is removed by the sender after traversing the entire ring
- - There is an ack field in the message which is modified by a responding station to indicate success
- - The sending station never populates the data field, but the responding station may
+ - Responses are piggybacked in the request. There are fields reserved in a request packet that are modified by the responding node ('ack' and 'data').
 - Block:
  - A point-to-point message from one node to another.
  - Are removed by the receiver 
@@ -159,17 +160,9 @@ Coherence Packet types:
 ![State Machine](https://github.com/jbush001/GPGPU/wiki/v2-state-machine.png)
 
 ### Message Transfer
-* A probe request always goes all the way around the ring and is removed by the sender.  
-* All nodes on the ring will snoop the message, doing a tag lookup based on the address
+* All nodes on the ring will snoop probe messages, doing a tag lookup based on the address
 in the message to determine if the data is in their cache, which state it is in, and
 if there are pending transactions for that cache line.
-* A node responds to a probe message by setting the ack and data fields in the
-message.
-* For every cache line sized memory block, there is always one node that is considered
-the "owner," which is the one that has the most recent version of the data. 
-This can either be an L1 cache that has the line in the modified state, or, more
-commonly the L2 cache (even if the L2 cache doesn't have a copy of the line, it 
-represents system memory still effectively owns it).  
 * Only the owning node may respond to probe requests. By this manner, the owning node 
 implicitly arbitrates requests to make a line exclusive for writing. In any cycle, there
 is never more than one node that considers itself the owning node (however, when a message
@@ -189,7 +182,7 @@ attempting to insert a new request into that slot. This helps ensure fairness an
 ### Write Invalidation
 * When a processor wants to write and the cache line is not in the `modified` state 
 it will send a `write_invalidate` request.  This will occur both if the data is already
-stored in the `shared` state or if it is not present in the cache.
+stored in the `shared` state or if it is not present in the cache.  This might more properly be called 'request ownership'.
 * When the owning node snoops a `write_invalidate` probe, it will invalidate 
 its own copy, set the ack bit, and insert the contents of the cache line into the data 
 field of the probe packet. __In this manner, it transfers ownership to the requesting node.__  A fresh copy of the data is always included with `write_invalidate` requests.
@@ -226,7 +219,6 @@ be sent.  The response to the read request will be ignored.
 * If another thread on the same core writes to the latched atomic address, it will be cleared.
 * When an atomic store is performed, it will check if the latched atomic address is valid and matches the store address.  If so, it will perform the store. If not, it will set 0 as the result of the instruction and won't perform the store. The software in most cases will then retry with a new atomic load/store.
 
-
 ### Implementation
 
 ![Ring Station](https://github.com/jbush001/GPGPU/wiki/v2-dcache-ring.png)
@@ -238,17 +230,15 @@ of entries in the miss queue.
 Each processor node on the bus has a three stage pipeline that bus packets go through:
 - The first stage performs the snoop.  The address is forwarded to cache tag memory (which
 has one cycle of latency; the result will be ready in the next stage).  This stage also
-checks to see if the requested address is pending in the miss queue.
-- The second stage gets the result from cache tag memory.  The state machine for the 
-line is updated (both with writeback signals to tag memory and to the miss queue).  If needed,
-the address of is issued to cache data memory.  This may be either:
+checks to see if the requested address is pending in the miss queue. 
+- The second stage interprets the result from cache tag memory.  The state machine for the 
+line is updated (both with writeback signals to tag memory and to the miss queue). This stage may
+insert new messages into empty slots. If needed, the address of is issued to cache data memory. 
+This may be either:
   - The contents of the line to be replaced if this is an acknowledgment and an eviction is required.
   - The contents of the existing line if this node is the owner and is being invalidated
-- In the third stage, the contents of cache memory are returned.  At this point, the 
- outgoing packet is composed, which may be either:
-  - Forwarded packet from a previous node
-  - A forwarded packet with the ack and data fields filled in by this node
-  - A newly inserted packet if the slot was empty or consumed by this node.
+- In the third stage, the contents of cache memory become available and may be inserted into the outgoing
+packet.
 
 The processor pipeline access the cache with two pipeline stages:
 - The first stage does a tag check to see if the tag is present and in the correct state.
@@ -258,13 +248,13 @@ The processor pipeline access the cache with two pipeline stages:
 Tag and data memory have forwarding logic that automatically returns the newly written data
 when the same address is written and read in the same cycle, which avoids update hazards.
 
-The pending miss queue tracks which transactions are outstanding.  It contains the following
-information:
+The pending miss queue tracks which transactions are outstanding. Note that there are a number 
+intermediate cache line states that are not actually stored in the cache metadata. This unit tracks
+these states while transactions are outstanding. It contains the following information:
 
 |  Field | Description |
 |--------|-------------|
 | Waiting thread | A bitmask that keeps track of which threads are waiting on this entry |
-| Type | Write or read
 | Address | Memory address
 | Write Mask | Write mask which indicates which byte lanes are to be written
 | Write Data | Cache line sized block of data to be written
