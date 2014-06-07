@@ -16,9 +16,6 @@
 - External interrupts
 - Inter-strand/CPU interrupts?
 
-### Instructions to investigate removing
-- Strided memory access mode is not very useful.  Perhaps eliminate it.
-
 ### Instructions (speced but) not implemented (V1 microarchitecture)
 - Integer division (?)
 - floor
