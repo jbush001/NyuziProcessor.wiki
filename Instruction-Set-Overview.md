@@ -43,12 +43,6 @@ For example:
 
 ![Instruction Ref](predication.png)
 
-It is also possible to invert the meaning of the mask bits it by using the _invmask prefix character:
-
-    move_invmask v1, s1, v2
-
-In this case, only lanes where the mask has a zero bit will be written.
-
 The processor does not have a condition codes register. Instead, scalar registers are used to store comparison results.  Note that vector comparisons are a bit different than other types of vector arithmetic operations because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
 
     setgt_i s1, v1, v2

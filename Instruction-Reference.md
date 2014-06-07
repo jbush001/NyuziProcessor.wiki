@@ -6,22 +6,19 @@
 
 ### Description of fields
 
-* __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation will take effect for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain. If this is inverted (also denoted in the fmt field), a zero bit will cause the value to be written back and a one will cause it not to be changed.
+* __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation will take effect for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain. 
 * __dest__ - Destination register.  The result of the operation will be stored here. The type (vector or scalar) is determined by the fmt field and will be the same as op1 type except for comparison instructions.  Comparisons are a bit special in that they always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register will correspond to a lane of the vector registers. Comparison instructions also do not support a mask register.  
 * __src1__ -  First source register index.  A value will be fetched from the register indexed by this field and this will be used as the first source operand.  The fmt field denotes whether this is a vector or scalar register.
 * __src2__ - Second source register index.  A value will be fetched from the register indexed by this field and this will be used as the second source operand.  Note that if this is a binary operation (single operand), 'src2' is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
 * __fmt__ - Describes operand types and mask usage:
 
-|value|dest type|op1 type|op2 type|mask|invert mask|
+|value|dest type|op1 type|op2 type|mask|
 |-----|-----|-----|-----|-----|-----|
-| 000 | Scalar | Scalar | Scalar | N | N |
-| 001 | Vector | Vector | Scalar | N | N |
-| 010 | Vector | Vector | Scalar | Y | N |
-| 011 | Vector | Vector | Scalar | Y | Y |
-| 100 | Vector | Vector | Vector | N | N |
-| 101 | Vector | Vector | Vector | Y | N |
-| 110 | Vector | Vector | Vector | Y | Y |
-| 111 |  Reserved |
+| 000 | Scalar | Scalar | Scalar | N |
+| 001 | Vector | Vector | Scalar | N |
+| 010 | Vector | Vector | Scalar | Y |
+| 100 | Vector | Vector | Vector | N |
+| 101 | Vector | Vector | Vector | Y |
 
 * __opcode__ - Describes which operation to perform
 
@@ -79,15 +76,13 @@ Note that only round-toward-zero mode (truncation) is supported
 * __imm__ -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask, format b' is used, which has a larger immediate field.
 * __fmt__ - describes operand types:
 
-| value | dest type | operand1 type | masked | invert mask |
-| ---- | ---- | ---- | ---- | ---- |
-| 000 | Scalar | Scalar | N | N |
-| 001 | Vector | Vector | N | N |
-| 010 | Vector | Vector | Y | N |
-| 011 | Vector | Vector | Y | Y |
-| 100 | Vector | Scalar | N | N |
-| 101 | Vector | Scalar | Y | N |
-| 110 | Vector | Scalar | Y | Y |
+| value | dest type | operand1 type | masked |
+| ---- | ---- | ---- | ---- |
+| 000 | Scalar | Scalar | N |
+| 001 | Vector | Vector | N |
+| 010 | Vector | Vector | Y |
+| 100 | Vector | Scalar | N |
+| 101 | Vector | Scalar | Y |
 
 * __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.
 
@@ -122,24 +117,21 @@ We number the lanes from 15-0.  Each bit in the mask register corresponds to the
 
 Memory accesses in the address range 0xffff0000 to 0xffffffff will perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception will be raised.
 
-| value | Scalar/Vector | Masked | Invert Mask | Size | Description |
-| ---- | ---- | ---- | ---- | ---- | ---- |
-| 0000 | scalar | n/a | n/a | 8 bit | |
-| 0001 | scalar | n/a | n/a | 8 bit ext |  loads sign extended to 32-bit |
-| 0010 | scalar | n/a | n/a | 16 bit | |
-| 0011 | scalar | n/a | n/a | 16 bit ext |  loads sign extended to 32-bit |
-| 0100 | scalar | n/a | n/a | 32 bit | 
-| 0101 | scalar | n/a | n/a | 32 bit | synchronized load/store |
-| 0110 | scalar | n/a | n/a | 32 bit | load/store control register |
-| 0111 | vector | N | N | 32 bit | Block vector access |
-| 1000 | vector | Y | N | 32 bit | |
-| 1001 | vector | Y | Y | 32 bit | |
-| 1010 | vector | N | N | 32 bit | Strided Access |
-| 1011 | vector | Y | N | 32 bit | |
-| 1100 | vector | Y | Y | 32 bit | |
-| 1101 | vector | N | N | 32 bit |  Scatter Gather Access |
-| 1110 | vector | Y | N | 32 bit | |
-| 1111 | vector | Y | Y | 32 bit | |
+| value | Scalar/Vector | Masked| Size | Description |
+| ---- | ---- | ---- | ---- | ---- | 
+| 0000 | scalar | n/a | 8 bit | |
+| 0001 | scalar | n/a | 8 bit ext |  loads sign extended to 32-bit |
+| 0010 | scalar | n/a | 16 bit | |
+| 0011 | scalar | n/a | 16 bit ext |  loads sign extended to 32-bit |
+| 0100 | scalar | n/a | 32 bit | 
+| 0101 | scalar | n/a | 32 bit | synchronized load/store |
+| 0110 | scalar | n/a | 32 bit | load/store control register |
+| 0111 | vector | N | 32 bit | Block vector access |
+| 1000 | vector | Y | 32 bit | |
+| 1010 | vector | N | 32 bit | Strided Access |
+| 1011 | vector | Y | 32 bit | |
+| 1101 | vector | N | 32 bit |  Scatter Gather Access |
+| 1110 | vector | Y | 32 bit | |
 
 The following control registers are defined:
 
