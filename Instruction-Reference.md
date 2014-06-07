@@ -110,10 +110,9 @@ The type of the destination register will be used to decide whether to sign exte
 There are three types of vector accesses:
 
 - A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  The pointer must be 64 byte aligned. Given a cache hit, this can perform a load in a single cycle, and thus is the most efficient way to access memory.
-- A strided load will load starting from a scalar base register and add the immediate value as an offset between each lane.  This is useful for an array of structures. Note that, if the offset is zero, the same memory location will be loaded into all elements of the vector.  This will require 16 cycles, regardless of which mask bits are set or whether elements are cache-line adjacent. The offset is multiplied by 4 bytes and is treated as unsigned.
 - A scatter gather load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register.  This is useful for indirected pointers in structures. This will require 16 cycles, regardless of which mask bits are set or whether elements are cache-line adjacent.
 
-We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane (with the LSB of the mask being lane 0).  Strided and block memory references access the register starting at lane 15 to lane 0.
+We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane (with the LSB of the mask being lane 0).
 
 Memory accesses in the address range 0xffff0000 to 0xffffffff will perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception will be raised.
 
@@ -128,8 +127,6 @@ Memory accesses in the address range 0xffff0000 to 0xffffffff will perform memor
 | 0110 | scalar | n/a | 32 bit | load/store control register |
 | 0111 | vector | N | 32 bit | Block vector access |
 | 1000 | vector | Y | 32 bit | |
-| 1010 | vector | N | 32 bit | Strided Access |
-| 1011 | vector | Y | 32 bit | |
 | 1101 | vector | N | 32 bit |  Scatter Gather Access |
 | 1110 | vector | Y | 32 bit | |
 
