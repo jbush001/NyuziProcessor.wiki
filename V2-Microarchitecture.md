@@ -176,7 +176,8 @@ probe reaches the sender and the sender will retry.
 * The instruction cache is simpler because it never does writebacks or snoops.  It must be manually
 invalidated.
 * When a node consumes a response from the ring, it will leave that slot empty rather than
-attempting to insert a new request into that slot. This helps ensure fairness and avoids starvation.
+attempting to insert a new request into that slot (the exception to this is a writeback packet if the filled
+cache line was dirty). This helps ensure fairness and avoids starvation.
 
 ### Write Invalidation
 * When a processor wants to write and the cache line is not in the `modified` state 
@@ -186,8 +187,7 @@ stored in the `shared` state or if it is not present in the cache.  This might m
 its own copy, set the ack bit, and insert the contents of the cache line into the data 
 field of the probe packet. __In this manner, it transfers ownership to the requesting node.__  A fresh copy of the data is always included with `write_invalidate` requests.
 * When the owning node snoops a `read_shared` probe, it will set its own state
-back to `shared` and send a `l2_writeback` message to the L2 cache. It will not respond to the
-message directly.  __It transfers ownership back to the L2 cache.__
+back to `shared` and send a `l2_writeback` message to the L2 cache. It will not acknowledge the message (it passes it on without the ack bit set).  __It transfers ownership back to the L2 cache.__ _Where is the writeback message buffered until a free slot becomes available?_
 * If a node has a write pending and it receives a `write_invalidate` probe,
 it ignores it.  The owning node will determine who wins.
 * Any non-owning caches that snoop a `write_invalidate` probe and have the line cached 
