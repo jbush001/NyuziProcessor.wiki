@@ -140,6 +140,7 @@ Packet fields
 | Valid | 1 | True if this has a message, false if it is availble to insert a message
 | Packet Type | 3 | Describes contents of rest of packet (table below)
 | Ack | 1 | Indicates success for INVALIDATE and READ_EXCLUSIVE messages
+| Need Writeback | 1 | Indicates the receiving node should writeback to the L2 cache.
 | Dest Node | _n_ | Which node should remove the message from the ring. For probe messages, address of source, for block messages, address of recipient.
 | Address | 32 | Memory address of cache line
 | Data | 512 | Cache line contents
@@ -187,7 +188,7 @@ stored in the `shared` state or if it is not present in the cache.  This might m
 its own copy, set the ack bit, and insert the contents of the cache line into the data 
 field of the probe packet. __In this manner, it transfers ownership to the requesting node.__  A fresh copy of the data is always included with `write_invalidate` requests.
 * When the owning node snoops a `read_shared` probe, it will set its own state
-back to `shared` and send a `l2_writeback` message to the L2 cache. It will not acknowledge the message (it passes it on without the ack bit set).  __It transfers ownership back to the L2 cache.__ _Where is the writeback message buffered until a free slot becomes available?_
+back to `shared`.  It will acknowledge the message and respond to the sending node. The `need_writeback` bit in the packet will be set. When the sending node receives the response, it will update its own cache and send a writeback packet to the L2 cache.  __This transfers ownership back to the L2 cache.__ 
 * If a node has a write pending and it receives a `write_invalidate` probe,
 it ignores it.  The owning node will determine who wins.
 * Any non-owning caches that snoop a `write_invalidate` probe and have the line cached 
