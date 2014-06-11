@@ -133,6 +133,8 @@ There are two types of coherence messages that traverse the ring: probes and blo
  - A point-to-point message from one node to another.
  - Are removed by the receiver 
  
+The protocol is structured so responses never need to be buffered.  They will either be piggy-backed onto the request packet or will replace a packet that was removed from the ring.  This simplifies the implementation.
+
 Packet fields
 
 | Name | Size | Description
