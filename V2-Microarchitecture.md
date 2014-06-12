@@ -189,12 +189,13 @@ stored in the `shared` state or if it is not present in the cache.  This might m
 * When the owning node snoops a `write_invalidate` probe, it will invalidate 
 its own copy, set the ack bit, and insert the contents of the cache line into the data 
 field of the probe packet. __In this manner, it transfers ownership to the requesting node.__  A fresh copy of the data is always included with `write_invalidate` requests.
+* Whenever the L2 cache receives a `l2_writeback` message, it will clear its ownership
+directory for that line.
 * When the owning node snoops a `read_shared` probe, it will set the state of the cache line
 back to `shared`.  It will acknowledge the message and respond to the sending node. The `need_writeback` bit in the packet will be set. When the sending node receives the response, it will do one of two things:
- * If it does not have a dirty line that requires writeback, it will cache the new line in the `shared` state. It will send a `writeback` packet to the L2 cache with the same data, __transferring ownership back to the L2 cache.__ 
- * If it does have a dirty line that requires `writeback`, there is a conflict because it can only send one message (there is no way to buffer messages).  As such, it will send a `writeback` for the old line that is being replaced and will cache the new line to the `exclusive` state, __transferring ownership to the requesting node.__
-* If a node has a write pending and it receives a `write_invalidate` probe,
-it ignores it.  The owning node will determine who wins.
+ - If it does not have a dirty line that requires writeback, it will cache the new line in the `shared` state. It will send a `writeback` packet to the L2 cache with the same data, __transferring ownership back to the L2 cache.__ 
+ - If it does have a dirty line that requires `writeback`, there is a conflict because it can only send one message (there is no way to buffer messages).  As such, it will send a `writeback` for the old line that is being replaced and will cache the new line to the `modified` state, __transferring ownership to the requesting node.__
+* If a node has a write pending and it receives a `write_invalidate` probe, it ignores it.  The owning node will determine who wins.
 * Any non-owning caches that snoop a `write_invalidate` probe and have the line cached 
 will invalidate it. 
 * If a processor is in the `read_pending` state and snoops a `write_invalidate` message,
@@ -202,14 +203,6 @@ it will set the state of the cache line to `invalidated`.  When it receives the 
 it will resend the original request to prevent a race condition where another read request comes in and sets the state to `read_pending` before the original response is received_
 * The L2 cache tracks which processor nodes caches own cache lines and will update this 
 directory when it snoops `write_invalidate`
-* Whenever the L2 cache receives a `l2_writeback` message, it will clear its ownership
-directory for that line.
-* If a cache with an `modified` line must evict that line to make space, it sends a 
-`l2_writeback` message to the L2 cache with the updated contents of the line.  Since
-this occurs when a response is received, and the response is consumed by the receiving 
-node, the node will replace the message with the writeback (thus eliminating
-special cases when it must wait for an empty slot) _However, this does not handle the case 
-where a writeback is required because the existing line is dirty_
 * When a cache receives a response to the `write_invalidate` message, it must update
 the cache line in the same cycle (the next message could be another `write_invalidate`
 that would require the cache to remove the dirty line)
