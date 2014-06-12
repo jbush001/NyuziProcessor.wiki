@@ -205,8 +205,9 @@ directory for that line.
 * If a cache with an `modified` line must evict that line to make space, it sends a 
 `l2_writeback` message to the L2 cache with the updated contents of the line.  Since
 this occurs when a response is received, and the response is consumed by the receiving 
-node, the node will simply replace the message with the writeback (thus eliminating
-special cases when it must wait for an empty slot)
+node, the node will replace the message with the writeback (thus eliminating
+special cases when it must wait for an empty slot) _However, this does not handle the case 
+where a writeback is required because the existing line is dirty_
 * When a cache receives a response to the `write_invalidate` message, it must update
 the cache line in the same cycle (the next message could be another `write_invalidate`
 that would require the cache to remove the dirty line)
