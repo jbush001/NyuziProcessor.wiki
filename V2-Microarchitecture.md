@@ -189,8 +189,10 @@ stored in the `shared` state or if it is not present in the cache.  This might m
 * When the owning node snoops a `write_invalidate` probe, it will invalidate 
 its own copy, set the ack bit, and insert the contents of the cache line into the data 
 field of the probe packet. __In this manner, it transfers ownership to the requesting node.__  A fresh copy of the data is always included with `write_invalidate` requests.
-* When the owning node snoops a `read_shared` probe, it will set its own state
-back to `shared`.  It will acknowledge the message and respond to the sending node. The `need_writeback` bit in the packet will be set. When the sending node receives the response, it will update its own cache and send a writeback packet to the L2 cache.  __This transfers ownership back to the L2 cache.__ 
+* When the owning node snoops a `read_shared` probe, it will set the state of the cache line
+back to `shared`.  It will acknowledge the message and respond to the sending node. The `need_writeback` bit in the packet will be set. When the sending node receives the response, it will do one of two things:
+ * If it does not have a dirty line that requires writeback, it will cache the new line in the `shared` state. It will send a `writeback` packet to the L2 cache with the same data, __transferring ownership back to the L2 cache.__ 
+ * If it does have a dirty line that requires `writeback`, there is a conflict because it can only send one message (there is no way to buffer messages).  As such, it will send a `writeback` for the old line that is being replaced and will cache the new line to the `exclusive` state, __transferring ownership to the requesting node.__
 * If a node has a write pending and it receives a `write_invalidate` probe,
 it ignores it.  The owning node will determine who wins.
 * Any non-owning caches that snoop a `write_invalidate` probe and have the line cached 
