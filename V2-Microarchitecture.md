@@ -328,7 +328,11 @@ multiplexer combines them)
 
 Writeback behaves as described above.
 
-### Open questions
+### Open issues
+- When the L2 fills a miss, there are a few cycles before the restarted thread can access it.  During this time, the line could be replaced. In the worst case, this could cause a livelock. It seems very likely spinlocks would run into this issue. A few solutions:
+  * When a write miss is queued, store the write data in the miss entry. When the miss is filled, mux the write data with the data from the ring bus and store it in the L1 cache. If an invalidate occurs in the next cycle, it will get the updated data.
+  * For missed reads, the fact that there are multiple cache ways mitigates this somewhat (can it be proven that it cannot lock up?  What happens if the number of threads increases?).  
+  * Considered a lock bit on a cache line that prevents replacement until the suspended thread has accessed it, but it seems like this could cause deadlocks.
 - How to efficiently represent cache line ownership in L2 cache
  - An inclusive cache could have it associated with l2 cache lines, but this would 
  result in extra traffic to remove lines and retain inclusion
