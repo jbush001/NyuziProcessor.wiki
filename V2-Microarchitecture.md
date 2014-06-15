@@ -2,6 +2,13 @@ The version 2 microarchitecture is a complete redesign, implementation of which 
 - Improve clock rate
 - Scale up to larger core counts
 
+## Status
+- Floating point execution pipeline working (add/sub/mul/reciprocal)
+- L1 instruction and data caches implemented
+- Ring bus protocol implemented and tested for single core
+- Cache coherence protocol implemented but not tested
+- L2 cache not implemented
+
 ## Execution Pipeline
 <center>![Pipeline Diagram](https://github.com/jbush001/GPGPU/wiki/v2-pipeline-diagram.png)</center>
 
