@@ -91,41 +91,46 @@ If these were scalar types, this would be an integer to floating point conversio
 
 The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers (the native operator behavior is emulated by emitting masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
 
-<pre>
-int __builtin_vp_mask_cmpi_ugt(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_uge(veci16 a, veci16 b); 
-int __builtin_vp_mask_cmpi_ult(veci16 a, veci16 b); 
-int __builtin_vp_mask_cmpi_ule(veci16 a, veci16 b); 
-int __builtin_vp_mask_cmpi_sgt(veci16 a, veci16 b); 
-int __builtin_vp_mask_cmpi_sge(veci16 a, veci16 b); 
-int __builtin_vp_mask_cmpi_slt(veci16 a, veci16 b); 
-int __builtin_vp_mask_cmpi_sle(veci16 a, veci16 b); 
-int __builtin_vp_mask_cmpi_eq(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_ne(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpf_gt(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_ge(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_lt(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_le(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_eq(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_ne(vecf16 a, vecf16 b);
-</pre>
-
-Basic vector load/stores can be performed just like one would do with any other POD type. Some builtins have been added to support more advanced vector modes, including predicated and scatter/gather:
-
-<pre>
-__builtin_vp_gather_loadi(veci16 ptr);
-__builtin_vp_gather_loadi_masked(veci16 ptr, int mask);
-__builtin_vp_scatter_storei(veci16 ptr, veci16 value);
-__builtin_vp_scatter_storei_masked(veci16 ptr, veci16 value, int mask);
-__builtin_vp_block_loadi_masked(veci16 *ptr, int mask);
-__builtin_vp_block_storei_masked(veci16 *ptr, veci16 value, int mask);
-__builtin_vp_gather_loadf(vecf16 ptr);
-__builtin_vp_gather_loadf_masked(vecf16 ptr, int mask);
-__builtin_vp_scatter_storef(vecf16 ptr, vecf16 value);
-__builtin_vp_scatter_storef_masked(vecf16 ptr, vecf16 value, int mask);
-__builtin_vp_block_loadf_masked(vecf16 *ptr, int mask);
-__builtin_vp_block_storef_masked(vecf16 *ptr, vecf16 value, int mask);
-</pre>
+<table>
+<tr><td>int __builtin_vp_read_control_reg(int index);<td>Read control register
+<tr><td>void __builtin_vp_write_control_reg(int index, int value);<td>Write control register
+<tr><td>veci16 __builtin_vp_vector_mixi(int mask, veci16 a, veci16 b);<td>Used for predicated operations.  Mix lanes according to mask.
+<tr><td>vecf16 __builtin_vp_vector_mixf(int mask, vecf16 a, vecf16 b);<td>Same as above for floating point
+<tr><td>veci16 __builtin_vp_shufflei(veci16 sourceVector, veci16 laneIndices);<td>Shuffle vector lanes
+<tr><td>vecf16 __builtin_vp_shufflef(vecf16 sourceVector, veci16 laneIndices);
+<tr><td>veci16 __builtin_vp_gather_loadi(veci16 sourcePtrs); 
+<tr><td>veci16 __builtin_vp_gather_loadi_masked(veci16 sourcePtrs, int mask);
+<tr><td>veci16 __builtin_vp_gather_loadf(veci16 pointers);
+<tr><td>veci16 __builtin_vp_gather_loadf_masked(veci16 pointers, int mask);
+<tr><td>void __builtin_vp_scatter_storei(veci16 destPtrs, veci16 sourceValue);
+<tr><td>void __builtin_vp_scatter_storei_masked(veci16 destPtrs, veci16 sourceValue, int mask);
+<tr><td>void __builtin_vp_scatter_storef(veci16 destPtrs, vecf16 sourceValue);
+<tr><td>void __builtin_vp_scatter_storef_masked(veci16 destPtrs, vecf16 sourceValue, int mask);
+<tr><td>veci16 __builtin_vp_block_loadi_masked(veci16 *source, int mask);
+<tr><td>vecf16 __builtin_vp_block_loadf_masked(vecf16 *source, int mask);
+<tr><td>void __builtin_vp_block_storei_masked(veci16 *dest, veci16 values, int mask);
+<tr><td>void __builtin_vp_block_storef_masked(vecf16 *dest, vecf16 values, int mask);
+<tr><td>veci16 __builtin_vp_makevectori(int scalarVal);<td>Expand scalar to vector, integer
+<tr><td>vecf16 __builtin_vp_makevectorf(float scalarVal);<td>Expand scalar to vector, floating point
+<tr><td>int __builtin_vp_mask_cmpi_ugt(veci16 a, veci16 b);<td>Unsigned int vector greater than.  Sets bitmask.
+<tr><td>int __builtin_vp_mask_cmpi_uge(veci16 a, veci16 b);<td>Unsigned int vector greater or equal
+<tr><td>int __builtin_vp_mask_cmpi_ult(veci16 a, veci16 b);<td>Unsigned int vector less than
+<tr><td>int __builtin_vp_mask_cmpi_ule(veci16 a, veci16 b);<td>Unsigned int vector less or equal
+<tr><td>int __builtin_vp_mask_cmpi_sgt(veci16 a, veci16 b);<td>Signed int vector greater
+<tr><td>int __builtin_vp_mask_cmpi_sge(veci16 a, veci16 b);<td>Signed int vector greater or equal
+<tr><td>int __builtin_vp_mask_cmpi_slt(veci16 a, veci16 b);<td>Signed int vector less than
+<tr><td>int __builtin_vp_mask_cmpi_sle(veci16 a, veci16 b);<td>Signed int vector less than or equal
+<tr><td>int __builtin_vp_mask_cmpi_eq(veci16 a, veci16 b);<td>Integer Vector equal
+<tr><td>int __builtin_vp_mask_cmpi_ne(veci16 a, veci16 b);<td>Integer Vector not equal
+<tr><td>int __builtin_vp_mask_cmpf_gt(vecf16 a, vecf16 b);<td>Floating point vector greater than
+<tr><td>int __builtin_vp_mask_cmpf_ge(vecf16 a, vecf16 b);<td>Floating point vector greater or equal
+<tr><td>int __builtin_vp_mask_cmpf_lt(vecf16 a, vecf16 b);<td>Floating point vector less than
+<tr><td>int __builtin_vp_mask_cmpf_le(vecf16 a, vecf16 b);<td>Floating point vector less than or equal
+<tr><td>int __builtin_vp_mask_cmpf_eq(vecf16 a, vecf16 b);<td>Floating point equal
+<tr><td>int __builtin_vp_mask_cmpf_ne(vecf16 a, vecf16 b);<td>Floating point not equal
+<tr><td>vecf16 __builtin_vp_vitof(veci16 src);<td>Vector convert floating point to integer
+<tr><td>veci16 __builtin_vp_vftoi(vecf16 src);<td>Vector convert integer to floating point
+</table>
 
 Inline assembler statements are available, with the 'v' constraint used for vector operands, for example:
 <pre>
