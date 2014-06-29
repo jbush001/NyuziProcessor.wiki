@@ -220,9 +220,10 @@ be sent.  The response to the read request will be ignored.
 * Atomic transactions leverage the existing coherence protocol. There is no need for special handling in the ring protocol.
 * Each core tracks an latched atomic address per thread
 * An atomic load will acquire the cache line for **write** access and update the latched atomic address.
-* If a cache line is invalidated by a bus transaction, it will clear the latched atomic address
+* If a cache line is invalidated by a bus transaction (that is, transitions from the exclusive state), it will clear the latched atomic address
 * If another thread on the same core writes to the latched atomic address, it will be cleared.
 * When an atomic store is performed, it will check if the latched atomic address is valid and matches the store address.  If so, it will perform the store. If not, it will set 0 as the result of the instruction and won't perform the store. The software in most cases will then retry with a new atomic load/store.
+* Note that atomic stores cannot miss the cache (as a consequence of the rules above).
 
 ### Implementation
 
