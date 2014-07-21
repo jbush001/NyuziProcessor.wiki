@@ -39,16 +39,16 @@
 | 001101 | shuffle | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
 | 001110 | ctz | Count trailing zeroes  |
 | 001111 | move | Copy.  Uses op2 as the result.  Can be used for immediate or register transfers. |
-| 010000 | seteq_i | Is equal |
-| 010001 | setne_i | Not equal |
-| 010010 | setgt_i | Integer greater (signed) |
-| 010011 | setge_i | Integer greater or equal (signed) |
-| 010100 | setlt_i | Integer less than (signed) |
-| 010101 | setle_i | Integer less than or equal (signed) |
-| 010110 | setgt_u | Integer greater |
-| 010111 | setge_u | Integer greater or equal |
-| 011000 | setlt_u | Integer less than |
-| 011001 | setle_u | Integer less than or equal |
+| 010000 | cmpeq_i | Is equal |
+| 010001 | cmpne_i | Not equal |
+| 010010 | cmpgt_i | Integer greater (signed) |
+| 010011 | cmpge_i | Integer greater or equal (signed) |
+| 010100 | cmplt_i | Integer less than (signed) |
+| 010101 | cmple_i | Integer less than or equal (signed) |
+| 010110 | cmpgt_u | Integer greater |
+| 010111 | cmpge_u | Integer greater or equal |
+| 011000 | cmplt_u | Integer less than |
+| 011001 | cmple_u | Integer less than or equal |
 | 011010 | getlane | Copy vector lane into scalar register |
 | 011011 | ftoi | Convert floating point value to integer |
 | 011100 | reciprocal | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
@@ -61,10 +61,10 @@
 | 100111 | frac | Ra = Rb – int(Rb) |
 | 101001 | fabs | Floating point absolute value |
 | 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
-| 101100 | setgt_f  |  | Floating point comparisons return false if either operand is NaN
-| 101101 | setge_f_ |  |
-| 101110 | setlt_f |  |
-| 101111 | setle_f |  |
+| 101100 | cmpgt_f  |  | Floating point comparisons return false if either operand is NaN
+| 101101 | cmpge_f_ |  |
+| 101110 | cmplt_f |  |
+| 101111 | cmple_f |  |
 
 Note that only round-toward-zero mode (truncation) is supported
 
