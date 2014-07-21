@@ -45,7 +45,7 @@ For example:
 
 The processor does not have a condition codes register. Instead, scalar registers are used to store comparison results.  Note that vector comparisons are a bit different than other types of vector arithmetic operations because they have a scalar destination register.  Each bit in the destination corresponds to one lane.  For example:
 
-    setgt_i s1, v1, v2
+    cmpgt_i s1, v1, v2
 
 Conveniently, the results of comparisons can be used as masks, which allows SPMD (single program, multiple data) parallel execution of computation kernels.  For example, say we have the following high level construct:
 
@@ -56,7 +56,7 @@ Conveniently, the results of comparisons can be used as masks, which allows SPMD
 
 If we want to run 16 instances of this in parallel (with each lane of the vector register holding a single instance of the program), we can do the following:
 
-    setgt_i s1, v1, v2
+    cmpgt_i s1, v1, v2
 	 mul_i_mask v3, s1, v2, 2
 	 mul_i_invmask v2, s1, v3, 2
 
