@@ -7,6 +7,7 @@
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 
 ### ISA/programming model improvements to investigate
+- Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
 - Floating point negation
 - Unsigned integer to floating point.  Hardware is currently signed only, compiler inserts additional code to handle the unsigned case.
 - Saturated add/subtract
