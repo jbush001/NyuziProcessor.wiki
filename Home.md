@@ -1,6 +1,6 @@
-## Philosophy and Goals
+## Background
 
-This project was inspired by Intel's Larrabee, though the instruction set and microarchitecture are very different. The basic philosophy is to distribute work across many cache coherent cores, each with multiple hardware threads and a wide vector arithmetic unit. While traditional GPUs use fixed function hardware to coordinate execution, this design is more general and software focused. Software control gives increased flexibility for complex workloads that are becoming more common.
+This project was inspired by Intel's Larrabee, though the instruction set and microarchitecture are different. The philosophy behind it is to distribute work across many cache coherent cores, each with multiple hardware threads and a wide vector arithmetic unit. While traditional GPUs use fixed function hardware to coordinate execution, this design controls that using software. This gives increased flexibility for complex workloads that are becoming more common.
 
 "Today's GPU programming models are too limited to support large-scale software, such as a complete physics engine, or a next-generation graphics pipeline implemented in software... No quantity of Teraflops can compensate for a lack of support for dynamic dispatch, a full C++ programming model, a coherent memory space, etc." -- Tim Sweeney
 
@@ -8,18 +8,16 @@ This project was inspired by Intel's Larrabee, though the instruction set and mi
 
 "General computing power, whatever its purpose, should come from the central resources of the system. If these resources should prove inadequate, then it is the system, not the display, that needs more computing power. This decision let us finally escape from the wheel of reincarnation." -- _On the Design of Display Processors_, T.H. Myer and I.E. Sutherland, Communications of the ACM, June 1968.
 
-The aim of this project is to explore the performance of this type of architecture using a cycle accurate hardware model.
-
 ## Status
 
-The design runs in Verilog simulation and on FPGA (it requires around 90k LEs on Cyclone IV), and has full C/C++ toolchain based on LLVM.  The following high level features are currently tested and working:
+The CPU runs in Verilog simulation and on FPGA (utilizing around 90k logic elements on an Altera Cyclone IV chip), and includes a C/C++ toolchain based on LLVM. It includes the following features:
  * 4-way set associative, nonblocking L1 instruction and data caches.
  * 4-way set associative, nonblocking L2 cache, supporting split transactions and out-of-order responses.
  * Fine grained hardware multi-threading with a configurable number of threads per core (four by default) and atomic load/store primitives.
  * Pipelined, predicated vector floating point and integer arithmetic
  * Symmetric multi-processing, directory based cache coherence protocol (simulation only)
 
-The processor runs a number of programs, including directed and randomly generated verification tests, a set of microbenchmarks, and a 3D engine that can render a simple object.
+This project also contains directed and random verification tests, a set of microbenchmarks, and a 3D engine that can render a simple object.
 
 ## Documentation 
 * [[Instruction Set Overview]]
@@ -31,7 +29,7 @@ The processor runs a number of programs, including directed and randomly generat
 
 ### V1 Microarchitecture
 
-_This version is located in the rtl/v1 directory. It is basically functionally complete and is used by default by all of the tools and test programs_
+_This version is located in the rtl/v1 directory. It is functionally complete and is used by default by all of the tools and test programs_
 * [[V1 Microarchitecture]]
 * [[V1 FPGA Implementation Notes]]
 * [[V1 Branch Prediction Performance]]
@@ -39,7 +37,7 @@ _This version is located in the rtl/v1 directory. It is basically functionally c
 * [[V1 3D Renderer Performance]]
 
 ### V2 Microarchitecture
-_This version is located in the rtl/v2 directory and is in the early phases of implementation_
+_This version is located in the rtl/v2 directory and is currently being implemented_
 
 * [[V2 Microarchitecture]]
 

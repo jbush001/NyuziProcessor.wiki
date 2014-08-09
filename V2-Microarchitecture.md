@@ -1,11 +1,11 @@
-The version 2 microarchitecture is a complete redesign, implementation of which is currently in progress.  Goals were:
+The version 2 microarchitecture is a complete redesign, currently in progress.  Goals were:
 - Improve clock rate
 - Scale up to larger core counts
 
 ## Status
 - Floating point execution pipeline working (add/sub/mul/reciprocal)
 - L1 instruction and data caches implemented
-- L2 cache not implemented
+- L2 cache implemented
 
 ## Execution Pipeline
 <center>![Pipeline Diagram](https://github.com/jbush001/GPGPU/wiki/v2-pipeline-diagram.png)</center>
