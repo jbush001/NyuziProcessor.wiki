@@ -1,4 +1,4 @@
-The version 2 microarchitecture is a complete redesign, currently in progress.  Goals were:
+The version 2 microarchitecture is a complete redesign, in progress.  Goals were:
 - Improve clock rate
 - Scale up to larger core counts
 
