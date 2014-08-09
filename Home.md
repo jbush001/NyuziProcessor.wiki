@@ -1,6 +1,6 @@
 ## Background
 
-This project was inspired by Intel's Larrabee, though the instruction set and microarchitecture are different. The philosophy behind it is to distribute work across many cache coherent cores, each with multiple hardware threads and a wide vector arithmetic unit. While traditional GPUs use fixed function hardware to coordinate execution, this design controls that using software. This gives increased flexibility for complex workloads that are becoming more common.
+This project was inspired by Intel's Larrabee, though the instruction set and microarchitecture are different. The philosophy behind it is to distribute work across many cache coherent cores, each with multiple hardware threads and a wide vector arithmetic unit. While traditional GPUs use fixed function hardware to coordinate execution, this design controls it using software. This gives increased flexibility for complex workloads that are becoming more common.
 
 "Today's GPU programming models are too limited to support large-scale software, such as a complete physics engine, or a next-generation graphics pipeline implemented in software... No quantity of Teraflops can compensate for a lack of support for dynamic dispatch, a full C++ programming model, a coherent memory space, etc." -- Tim Sweeney
 
@@ -10,7 +10,7 @@ This project was inspired by Intel's Larrabee, though the instruction set and mi
 
 ## Status
 
-The CPU runs in Verilog simulation and on FPGA (utilizing around 90k logic elements on an Altera Cyclone IV chip), and includes a C/C++ toolchain based on LLVM. It includes the following features:
+The CPU runs in Verilog simulation and on FPGA (utilizing around 90k logic elements on an Altera Cyclone IV chip), and includes a C/C++ toolchain based on LLVM. It supports the following features:
  * 4-way set associative, nonblocking L1 instruction and data caches.
  * 4-way set associative, nonblocking L2 cache, supporting split transactions and out-of-order responses.
  * Fine grained hardware multi-threading with a configurable number of threads per core (four by default) and atomic load/store primitives.
