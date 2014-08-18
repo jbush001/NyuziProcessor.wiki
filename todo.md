@@ -18,7 +18,8 @@
 - External interrupts
 - Inter-strand/CPU interrupts?
 
-### Instructions (speced but) not implemented (V1 microarchitecture)
+### Instructions (speced but) not implemented 
+- dinvalidate/iinvalidate not implemented yet in V2 architecture
 - Integer division (?)
 - floor
 - frac
