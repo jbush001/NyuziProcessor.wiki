@@ -2,6 +2,10 @@ This repository contains the second generation microarchitecture (the last chang
 
 <center>![Pipeline Diagram](v1-pipeline-diagram.png)</center>
 
+And here is the version 2:
+
+<center>![Pipeline Diagram](https://github.com/jbush001/GPGPU/wiki/v2-pipeline-diagram.png)</center>
+
 Version 2 made the following changes:
 - The instruction and data caches now have two stages (one to check the tag and one to fetch the data). The appropriate data address can be generated, which removes the need to fetch all four ways in parallel and have a big mux to pull the appropriate line. This improves clock speed and reduces area.
 - The floating point arithmetic pipeline has 5 cycles of latency instead of 3.  There are additional rounding stages to support proper IEEE 754 round-towards-nearest mode, and the pipeline supports higher a clock rate.
