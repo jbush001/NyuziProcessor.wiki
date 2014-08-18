@@ -22,17 +22,12 @@ This project also contains directed and random verification tests, a set of micr
 ## Documentation 
 * [[Instruction Set Overview]]
 * [[Instruction Reference]]
-* [[Compiler Notes]]
-* [[Test Environments]]
-* [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
 * [[Microarchitecture]]
-* [[FPGA Implementation Notes]]
 * [[V2 Microarchitecture Changes]]
-
-## Verification Tools
-
-* [Cosimulation](https://github.com/jbush001/GPGPU/blob/master/tests/cosimulation/README.md)
-
+* [[Compiler Notes]]
+* [[FPGA Implementation Notes]]
+* [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
+* Verification by [Cosimulation](https://github.com/jbush001/GPGPU/blob/master/tests/cosimulation/README.md)
 
 ## Misc
 
