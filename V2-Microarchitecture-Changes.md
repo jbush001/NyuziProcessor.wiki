@@ -12,3 +12,4 @@ would stall a thread whenever a long latency instruction was issued. Now, all in
 - V2 does not have result forwarding logic like V1. This was a timing critical path in the previous design.  Because the arithmetic and memory stages are now parallel, there are no places where an intermediate result can be forwarded anyway.
 - The central cache directory is removed from the L2. Instead, each core has a second read port on its tag memory and snoops broadcasts from the L2 cache.  This potentially reduces area (having one triple ported SRAM instead of two dual ported) and allows allocate-on-fill instead of allocate-on-miss, which should improve hit rate by having more recent LRU information.
 - There is no longer branch prediction in this design, because of the way the fetch pipeline is implemented.
+- The store buffer supports write combining in the new design
