@@ -2,11 +2,6 @@ The GPGPU module is designed as an IP core that can be integrated into a larger 
 
 _It should be noted that this is not exemplary code for an AXI interconnect, and is really just hacked together to be able to display rendered content on the screen. Specifically, there are hacks throughout to guarantee prioritization for the VGA controller, since memory bandwidth is somewhat tight overall._
 
-Here is a block diagram:
-
-![FPGA Config](v1-fpga-config.png)
-
-There are two clock domains.  The core clock domain runs at 25 Mhz, because the core has an Fmax of ~30 Mhz.  The memory clock domain runs at 50 Mhz to ensure there is enough memory bandwidth to service the display contoller.
 Both the CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: The SDRAM controller and an internal SRAM that can be loaded over JTAG (using Altera's virtual JTAG via their USBBlaster interface).  The processor boots out of this SRAM.
 
 Physical Address space:
@@ -28,4 +23,6 @@ Physical Address space:
  <tr><td>FFFF001C<td>Serial RX register
  <tr><td>FFFF0020<td>Serial TX register
  <tr><td>FFFF0024<td>Timer: number of clock cycles since reset
+ <tr><td>FFFF002C<td>VGA controller base address 
+ <tr><td>FFFF0028<td>VGA frame toggle bit: low bit flips every frame
 </table>

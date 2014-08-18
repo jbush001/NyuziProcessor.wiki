@@ -10,12 +10,12 @@ This project was inspired by Intel's Larrabee, though the instruction set and mi
 
 ## Status
 
-The CPU runs in Verilog simulation and on FPGA (utilizing around 90k logic elements on an Altera Cyclone IV chip), and includes a C/C++ toolchain based on LLVM. It supports the following features:
- * 4-way set associative, nonblocking L1 instruction and data caches.
- * 4-way set associative, nonblocking L2 cache, supporting split transactions and out-of-order responses.
+The CPU runs in Verilog simulation and on FPGA (utilizing around 70k logic elements on an Altera Cyclone IV chip), and includes a C/C++ toolchain based on LLVM. It supports the following features:
+ * Set-associative, nonblocking L1 instruction and data caches
+ * Set-associative, nonblocking L2 cache, supporting split transactions and out-of-order responses
  * Fine grained hardware multi-threading with a configurable number of threads per core (four by default) and atomic load/store primitives.
  * Pipelined, predicated vector floating point and integer arithmetic
- * Symmetric multi-processing, directory based cache coherence protocol (simulation only)
+ * Symmetric multi-processing, snooping write-update protocol
 
 This project also contains directed and random verification tests, a set of microbenchmarks, and a 3D engine that can render a simple object.
 
@@ -26,24 +26,12 @@ This project also contains directed and random verification tests, a set of micr
 * [[Compiler Notes]]
 * [[Test Environments]]
 * [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
-
-### V1 Microarchitecture
-
-_This version is located in the rtl/v1 directory. It is functionally complete and is used by default by all of the tools and test programs_
-* [[V1 Microarchitecture]]
-* [[V1 FPGA Implementation Notes]]
-* [[V1 Branch Prediction Performance]]
-* [[V1 Performance Counters]]
-* [[V1 3D Renderer Performance]]
-
-### V2 Microarchitecture
-_This version is located in the rtl/v2 directory and is currently being implemented_
-
-* [[V2 Microarchitecture]]
+* [[Microarchitecture]]
+* [[FPGA Implementation Notes]]
+* [[V2 Microarchitecture Changes]]
 
 ## Verification Tools
 
-* [Directed Test Harness](https://github.com/jbush001/GPGPU/blob/master/tests/directed_verification/README.md)
 * [Cosimulation](https://github.com/jbush001/GPGPU/blob/master/tests/cosimulation/README.md)
 
 

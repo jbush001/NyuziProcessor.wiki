@@ -26,7 +26,6 @@
 - dpreload
 
 ## Simulator
-- Merge directed tests into co-simulator.
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator (V1 microarchitecture) and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
 - Allow simulation in QEMU
@@ -34,7 +33,7 @@
 ## Tools/Misc
 - Unify so programs that run in functional simulator can also run unmodified on FPGA (same memory layout)
 - Make common startup and runtime modules that are included in all programs (integer division/modulus, etc)
-- Build cache stress test app
+- Cache stress test app
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
   * [PARKBENCH](http://www.netlib.org/parkbench/) (would need to be ported)
@@ -50,12 +49,10 @@
   * See also [Visualizing Complex Dynamics in Many-Core Accelerator Architectures (Ariel et. al.)](http://www.ece.ubc.ca/~aamodt/papers/aerialvision.ispass2010.pdf)
 - Verilator hardware coverage testing
 - Better floating point conformance tests (a lot of edge cases probably need to be fixed)
-- Make randomizer generate floating point instructions.
-- Directed test harness is hard coded to operate on four strands (because of the way it handles register files).  Fix so it can use an arbitrary number.
+- Turn on floating point instructions in randomizer
 
 ## FPGA
 - Flag rx FIFO overruns and framing errors in UART
-- Allow polling for vsync from VGA and setting framebuffer base address
 - Add register to disable VGA controller for performance testing
 - Ability to debug in FPGA (over JTAG?)
 

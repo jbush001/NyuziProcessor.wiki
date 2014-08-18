@@ -1,3 +1,5 @@
+_This is largely out of date and needs to be updated_
+
 Although adding an instruction isn't a common task, this is a good way to get an overview of the various components of this project.
 
 We will add an instruction setbit(x, y), which returns the value of X with the bit at offset Y set.
