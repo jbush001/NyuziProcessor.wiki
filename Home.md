@@ -22,7 +22,6 @@ This project also contains directed and random verification tests, a set of micr
 ## Documentation 
 * [[Instruction Set Overview]]
 * [[Instruction Reference]]
-* [[How To Add an Instruction]]
 * [[Compiler Notes]]
 * [[Test Environments]]
 * [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
