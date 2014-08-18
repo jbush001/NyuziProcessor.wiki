@@ -14,8 +14,8 @@ The CPU runs in Verilog simulation and on FPGA, utilizing around 70k logic eleme
 
 It supports the following features:
  * Fine grained hardware multi-threading (four threads per core by default) and atomic load/store primitives.
- * Set-associative, nonblocking L1 instruction and data caches
- * Set-associative, nonblocking L2 cache, supporting split transactions and out-of-order responses
+ * Set-associative (4-way default), nonblocking L1 instruction and data caches
+ * Set-associative (8-way default), nonblocking L2 cache, supporting split transactions and out-of-order responses
  * Pipelined, predicated vector IEEE-754 compliant floating point and integer arithmetic operations
  * Symmetric multi-processing, snooping write-update protocol
 
