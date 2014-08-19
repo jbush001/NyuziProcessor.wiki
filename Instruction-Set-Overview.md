@@ -99,7 +99,7 @@ Masks may also be used for vector loads and stores, which work similar to arithm
 
 ### Atomic operations
 
-The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the processor will record the address of the load. When a synchronized store is performed, it checks that the cache line has not been written to by any other strands since the load instruction.  If it has been modified, synchronized store will not perform the store and will put 0 in the 'source' register.  Otherwise, it will store to the cache and put a 1 into the source register.  The synchronized load instruction uses the _sync prefix
+The synchronized load/store instructions are used for multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the processor will record the address of the load. When a synchronized store is performed, it checks that the cache line has not been written to by any other threads since the load instruction.  If it has been modified, synchronized store will not perform the store and will put 0 in the 'source' register.  Otherwise, it will store to the cache and put a 1 into the source register.  The synchronized load instruction uses the _sync prefix
 
     load_sync s0, 12(s1) 
 
@@ -116,7 +116,7 @@ A control register move behaves similar to a memory reference. Control registers
     setcr s10, 12
     getcr s8, 30
 
-Control registers have special, system specific functions like getting the currently running strand ID. 
+Control registers have special, system specific functions like getting the currently running thread ID. 
 
 ## Control Flow
 

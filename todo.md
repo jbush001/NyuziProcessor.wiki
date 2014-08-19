@@ -16,7 +16,7 @@
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - combined bit mask/shift operation to (un)pack color values.
 - External interrupts
-- Inter-strand/CPU interrupts?
+- Inter-thread/CPU interrupts?
 
 ### Instructions (speced but) not implemented 
 - dinvalidate/iinvalidate not implemented yet in V2 architecture

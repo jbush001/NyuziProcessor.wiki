@@ -111,7 +111,7 @@ Let's try to run our new test.  This should fail since we haven't actually imple
 
 <pre>
  ./runtest.py setbit
-running setbit FAIL: Strand 0 register u4 should be 0xa080 actual 0x0
+running setbit FAIL: Thread 0 register u4 should be 0xa080 actual 0x0
 initial state:
   u1 0xa000
   u3 0x7
