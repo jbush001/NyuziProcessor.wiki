@@ -5,6 +5,7 @@
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Build GLSL or HLSL compiler front end on top of LLVM. 
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
+- MMU?
 
 ### ISA/programming model improvements to investigate
 - Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
