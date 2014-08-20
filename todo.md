@@ -33,6 +33,7 @@
 - Allow simulation in QEMU
 
 ## Tools/Misc
+- Add tests to validate fault/exception handling
 - Unify so programs that run in functional simulator can also run unmodified on FPGA (same memory layout)
 - Make common startup and runtime modules that are included in all programs (integer division/modulus, etc)
 - Cache stress test app
