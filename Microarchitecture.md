@@ -2,13 +2,13 @@
 
 ## Execution Pipeline
 
-This processor uses a single-issue and in-order execution pipeline, which supports multiple hardware threads to hide pipeline and memory latency. The highly parallel workloads this processor is intended for break down easily between threads.
+This processor uses a single-issue, in-order execution pipeline with multiple hardware threads to hide pipeline and memory latency. The highly parallel workloads this processor is intended for break down easily between threads, which allows keeping the execution units highly utilized. It has a wide (16 lane) SIMD vector execution pipeline, supporting both floating point and integer operations. Vector and scalar share the same arithmetic unit. Scalar operands are duplicated across all pipelines, which allows mixing scalar and vector operands. When there is a scalar result, the value from the lowest pipeline is used. 
 
-Vector and scalar operations use the same arithmetic unit, with 16 independent scalar lanes. When a vector operand is processed, its values are split to each lane. Scalar operands are duplicated across all pipelines. When there is a scalar result, the value from the lowest pipeline is used. This design allows mixing scalar and vector operands. 
+When a data cache miss, branch misprediction, or exception occurs, a thread is 'rolled back'. Subsequent instructions in the pipeline that were speculatively executed are squashed (removed) and the program counter is reset to the offending instruction. 
 
-When a data cache miss, branch misprediction, or exception occurs, the thread is 'rolled back'. Subsequent instructions in the pipeline that were speculatively executed are squashed (removed) and the program counter is reset to the offending instruction. 
+This processor supports a single, unified, coherent physical memory space shared across all threads and cores to simplify software.  Each core has L1 instruction and data caches, and all the cores share a L2 cache via a switched interconnect.
 
-The execution pipeline is shown in this diagram:
+Here is a diagram of the execution pipeline for a single core:
 
 <center>![Pipeline Diagram](https://github.com/jbush001/GPGPU/wiki/v2-pipeline-diagram.png)</center>
 
@@ -39,7 +39,7 @@ The point of having hardware multithreading is to keep the pipeline utilized in 
  - Instruction cache misses.
  - Result dependencies between instructions (that is, one instruction depends on the result of another)
 
-The schedule stage detects and schedules around operand dependencies using scoreboards. There is a separate scoreboard for each thread, which contains a pending bit for each register. When the schedule stage issues an instruction, it sets the pending bit corresponding to the destination register. It delays issuing instructions for a thread if the the source and destination operand pending bits are not clear. When the result of an instruction is written back to the register file by the writeback stage, the destination pending bit is cleared in the scoreboard. Pending bits are also cleared for squashed instructions in the pipeline when a rollback occurs. 
+The schedule stage detects and dynamically schedules around operand dependencies using scoreboards. There is a separate scoreboard for each thread, which contains a pending bit for each register. When the schedule stage issues an instruction, it sets the pending bit corresponding to the destination register. It delays issuing instructions for a thread if the the source and destination operand pending bits are not clear. When the result of an instruction is written back to the register file by the writeback stage, the destination pending bit is cleared in the scoreboard. Pending bits are also cleared for squashed instructions in the pipeline when a rollback occurs. 
 
 There is a hazard because there are execution pipelines of different lengths. If not scheduled properly, multiple instructions could arrive at the writeback stage during the same cycle. This must be avoided because only one instruction can be retired per cycle. The schedule stage prevents this by not issuing instructions that would conflict. A shift register tracks which stages have active instructions and each thread checks the shift register position corresponding to the latency of the next instruction.
 
@@ -78,9 +78,9 @@ Simple operations (integer, logical) that can execute in one stage. This also ch
 Like the instruction cache, the first stage performs a tag lookup on all ways in parallel.
 
 ### Data Cache Data
-If there is a cache hit, look up the data.  The data cache is write through and does not allocate on store misses.  Stores go into a request queue to be sent to the L2 cache.
+If there is a cache hit, read the data from cache SRAM.  The data cache is write through and does not allocate on store misses.  Stores go into a request queue to be sent to the L2 cache.
 
-Like the L1 and L2 cache interfaces, the store queue is 64 bytes wide. The memory access unit will align smaller writes and set a 64 bit write mask (which has a single bit for each 8 bit lane). 
+Data SRAM has a 512 bit wide interface. This allows performing a vector load operation in a single cycle.  The store queue is also 512 bits wide. This stage will align smaller writes and set a 64 bit write mask (which has a single bit for each 8 bit lane). 
 
 If there is a data cache read miss or a write occurs to a full store queue, the writeback stage will issue a rollback signal for the current thread and the thread select stage will mark the thread as un-runnable. 
 
@@ -88,7 +88,7 @@ When a load miss occurs, a parallel lookup occurs on all valid entries in the lo
 
 When a load miss is filled (specifically, when an acknowledgement is received from the L2 cache), the load miss queue will check with threads are waiting on that request and will issue a signal to the thread schedule stage to wake them up.
 
-The processor uses a relaxed consistency model. Because the pipelines issue and retire instructions in-order, R->R, and W->W ordering is consistent. However, W->R ordering is relaxed between threads because execution of a thread can proceed while a write is pending in the store queue. This is technically known as "processor consistency" (PC). The stbar instruction can be used to provide explicit ordering. If there is an unacknowledged write in the store queue, the stbar instruction will suspend the current thread until the L2 cache acknowledges the write, which guarantees all other L1 caches reflect the store.
+The processor uses a relaxed consistency model. Because the pipelines issue and retire instructions in-order, R->R, and W->W ordering is consistent. However, W->R ordering is relaxed between threads because execution of a thread can proceed while a write is pending in the store queue. This is technically known as "processor consistency" (PC). The membar instruction can be used to provide explicit ordering. If there is an unacknowledged write in the store queue, the membar instruction will suspend the current thread until the L2 cache acknowledges the write, which guarantees all other L1 caches reflect the store.
 
 Any pending writes in the store queue will be visible to the thread that issued them via bypass logic from the store queue. However, other threads running on the same core will not see the value until the L2 cache acknowledges it. 
 
