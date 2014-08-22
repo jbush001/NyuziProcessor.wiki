@@ -1,6 +1,6 @@
 ## Background
 
-This project was inspired by Intel's Larrabee, though the instruction set and microarchitecture are substantially different. The philosophy behind it is to distribute work across many cache coherent cores, each with multiple hardware threads and a wide vector arithmetic unit. While traditional GPUs use fixed function hardware to coordinate execution, this design controls it using software. This gives increased flexibility for complex workloads that are becoming more common.
+This project was inspired by Intel's Larrabee, although the instruction set and microarchitecture are substantially different. The design philosophy is to distribute work across many cache coherent cores, each with multiple hardware threads and a wide vector arithmetic unit. While traditional GPUs use fixed function hardware to coordinate execution, this design controls it using software. This gives increased flexibility for complex workloads that are becoming more common.
 
 "Today's GPU programming models are too limited to support large-scale software, such as a complete physics engine, or a next-generation graphics pipeline implemented in software... No quantity of Teraflops can compensate for a lack of support for dynamic dispatch, a full C++ programming model, a coherent memory space, etc." -- Tim Sweeney
 
@@ -10,16 +10,16 @@ This project was inspired by Intel's Larrabee, though the instruction set and mi
 
 ## Status
 
-The CPU runs in Verilog simulation and on FPGA, utilizing around 70k logic elements on an Altera Cyclone IV chip. The RTL mode is highly parameterized, and allows configuring design aspects such as the number of cores, hardware threads, as well as cache sets and ways. A C/C++ toolchain based on LLVM has been ported.
+The CPU runs in Verilog simulation and on FPGA, utilizing around 70k logic elements on an Altera Cyclone IV chip. The RTL mode is highly parameterized, and allows configuring design aspects such as the number of cores, hardware threads, cache sets and ways. A C/C++ toolchain based on LLVM has been ported.
 
 It supports the following features:
  * Fine grained hardware multi-threading (four threads per core by default) and atomic load/store primitives.
  * Set-associative (4-way default), nonblocking L1 instruction and data caches
- * Set-associative (8-way default), nonblocking L2 cache, supporting split transactions and out-of-order responses
- * Pipelined, predicated vector IEEE-754 compliant floating point and integer arithmetic operations
- * Symmetric multi-processing, snooping write-update protocol
+ * Set-associative (8-way default), nonblocking shared L2 cache, supporting split transactions and out-of-order responses
+ * Pipelined, predicated SIMD IEEE-754 compliant floating point and integer arithmetic operations
+ * Cache coherent symmetric multi-processing, snooping write-update protocol
 
-This project also contains directed and random verification tests, some microbenchmarks, and a simple 3D engine with programmable vertex and pixel shaders.
+This project also contains directed and random verification tests, microbenchmarks, and a simple 3D engine with programmable vertex and pixel shaders.
 
 ## Documentation 
 * [[Instruction Set Overview]]
