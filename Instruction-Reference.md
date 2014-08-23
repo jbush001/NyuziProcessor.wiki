@@ -66,9 +66,9 @@
 | 101110 | cmplt_f |  |
 | 101111 | cmple_f |  |
 
-<sup>1</sup>Only the low 5 bits of the shift amount are used, so it will wrap if the shift amount exceeds 31.
-<sup>2</sup>If the the parameter is zero, this will currently return 32.
-<sup>3</sup>Not implemented
+<sup>1</sup>Only the low 5 bits of the shift amount are used, so it will wrap if the shift amount exceeds 31.<br>
+<sup>2</sup>If the the parameter is zero, this will currently return 32.<br>
+<sup>3</sup>Not implemented<br>
 
 ## Format B: Immediate Arithmetic
 
