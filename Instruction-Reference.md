@@ -31,13 +31,13 @@
 | 000101 | add_i | Integer addition |
 | 000110 | sub_i | Integer subtraction |
 | 000111 | mul_i | Integer multiplication (signed) |
-| 001000 |  | Integer division (unsigned) |
-| 001001 | ashr| Shift right (signed) |
-| 001010 | shr | Shift right (unsigned) |
-| 001011 | shl | Shift left |
-| 001100 | clz | Count leading zeroes |
+| 001000 |    | Integer division (unsigned)<sup>3</sup> |
+| 001001 | ashr| Shift right (signed)<sup>1</sup> |
+| 001010 | shr | Shift right (unsigned)<sup>1</sup> |
+| 001011 | shl | Shift left<sup>1</sup> |
+| 001100 | clz | Count leading zeroes<sup>2</sup> |
 | 001101 | shuffle | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
-| 001110 | ctz | Count trailing zeroes  |
+| 001110 | ctz | Count trailing zeroes<sup>2</sup>  |
 | 001111 | move | Copy.  Uses op2 as the result.  Can be used for immediate or register transfers. |
 | 010000 | cmpeq_i | Is equal |
 | 010001 | cmpne_i | Not equal |
@@ -57,16 +57,18 @@
 | 100000 | add_f | Floating point addition |
 | 100001 | sub_f | Floating point subtraction |
 | 100010 | mul_f | Floating point multiplication |
-| 100110 | floor | Ra = float(int(rB)) |
-| 100111 | frac | Ra = Rb – int(Rb) |
-| 101001 | fabs | Floating point absolute value |
+| 100110 | floor | Ra = float(int(rB))<sup>3</sup> |
+| 100111 | frac | Ra = Rb – int(Rb)<sup>3</sup> |
+| 101001 | fabs | Floating point absolute value<sup>3</sup> |
 | 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
 | 101100 | cmpgt_f  |  | Floating point comparisons return false if either operand is NaN
 | 101101 | cmpge_f_ |  |
 | 101110 | cmplt_f |  |
 | 101111 | cmple_f |  |
 
-Note that only round-toward-zero mode (truncation) is supported
+<sup>1</sup>Only the low 5 bits of the shift amount are used, so it will wrap if the shift amount exceeds 31.
+<sup>2</sup>If the the parameter is zero, this will currently return 32.
+<sup>3</sup>Not implemented
 
 ## Format B: Immediate Arithmetic
 
