@@ -6,7 +6,6 @@
 - Build GLSL or HLSL compiler front end on top of LLVM. 
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 - MMU?
-- External interrupts
 - Inter-thread/CPU interrupts?
 
 ### ISA/programming model improvements to investigate
