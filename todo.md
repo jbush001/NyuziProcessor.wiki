@@ -20,17 +20,12 @@
 
 ### Instructions (speced but) not implemented 
 - dinvalidate/iinvalidate not implemented yet in V2 architecture
-- Integer division (?)
-- floor
-- frac
-- abs
 - dpreload
-- fabs (pretty easy, just strip the top bit)
 
 ## Simulator
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator (V1 microarchitecture) and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
-- Allow simulation in QEMU
+- Allow simulation in QEMU?
 
 ## Tools/Misc
 - Add tests to validate fault/exception handling
