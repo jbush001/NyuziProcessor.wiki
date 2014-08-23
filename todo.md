@@ -6,17 +6,17 @@
 - Build GLSL or HLSL compiler front end on top of LLVM. 
 - Could [LLVM Pipe](http://www.mesa3d.org/llvmpipe.html) target this LLVM backend?
 - MMU?
+- External interrupts
+- Inter-thread/CPU interrupts?
 
 ### ISA/programming model improvements to investigate
 - Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
 - Floating point negation
 - Unsigned integer to floating point.  Hardware is currently signed only, compiler inserts additional code to handle the unsigned case.
-- Saturated add/subtract
+- Saturated integer add/subtract
 - Integer modulus
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - combined bit mask/shift operation to (un)pack color values.
-- External interrupts
-- Inter-thread/CPU interrupts?
 
 ### Instructions (speced but) not implemented 
 - dinvalidate/iinvalidate not implemented yet in V2 architecture
@@ -25,6 +25,7 @@
 - frac
 - abs
 - dpreload
+- fabs (pretty easy, just strip the top bit)
 
 ## Simulator
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator (V1 microarchitecture) and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
