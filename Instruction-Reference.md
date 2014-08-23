@@ -26,12 +26,10 @@
 | ----- | -----| ------------------------------|
 | 000000 | or | Bitwise Logical Or |
 | 000001 | and | Bitwise logical And |
-| 000010 |  | Integer unary minus |
 | 000011 | xor | Bitwise logical exclusive or |
 | 000101 | add_i | Integer addition |
 | 000110 | sub_i | Integer subtraction |
 | 000111 | mul_i | Integer multiplication (signed) |
-| 001000 |    | Integer division (unsigned)<sup>3</sup> |
 | 001001 | ashr| Shift right (signed)<sup>1</sup> |
 | 001010 | shr | Shift right (unsigned)<sup>1</sup> |
 | 001011 | shl | Shift left<sup>1</sup> |
@@ -57,9 +55,6 @@
 | 100000 | add_f | Floating point addition |
 | 100001 | sub_f | Floating point subtraction |
 | 100010 | mul_f | Floating point multiplication |
-| 100110 | floor | Ra = float(int(rB))<sup>3</sup> |
-| 100111 | frac | Ra = Rb – int(Rb)<sup>3</sup> |
-| 101001 | fabs | Floating point absolute value<sup>3</sup> |
 | 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
 | 101100 | cmpgt_f  |  | Floating point comparisons return false if either operand is NaN
 | 101101 | cmpge_f_ |  |
@@ -68,7 +63,6 @@
 
 <sup>1</sup>Only the low 5 bits of the shift amount are used, so it will wrap if the shift amount exceeds 31.<br>
 <sup>2</sup>If the the parameter is zero, this will currently return 32.<br>
-<sup>3</sup>Not implemented<br>
 
 ## Format B: Immediate Arithmetic
 
