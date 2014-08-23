@@ -25,6 +25,6 @@ Physical Address space:
  <tr><td>FFFF001C<td>Serial RX register
  <tr><td>FFFF0020<td>Serial TX register
  <tr><td>FFFF0024<td>Timer: number of clock cycles since reset
- <tr><td>FFFF002C<td>VGA controller base address 
- <tr><td>FFFF0028<td>VGA frame toggle bit: low bit flips every frame
+ <tr><td>FFFF0028<td>VGA controller base address 
+ <tr><td>FFFF002C<td>VGA frame toggle bit: low bit flips every frame
 </table>
