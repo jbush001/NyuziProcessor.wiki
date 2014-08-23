@@ -4,7 +4,7 @@
 
 This processor uses a single-issue, in-order execution pipeline with multiple hardware threads to hide pipeline and memory latency. The highly parallel workloads this processor is intended for break down easily between threads, which allows keeping the execution units highly utilized. It has a wide (16 lane) SIMD vector execution pipeline, supporting both floating point and integer operations. Vector and scalar share the same arithmetic unit. Scalar operands are duplicated across all pipelines, which allows mixing scalar and vector operands. When there is a scalar result, the value from the lowest pipeline is used. 
 
-When a data cache miss, branch misprediction, or exception occurs, a thread is 'rolled back'. Subsequent instructions in the pipeline that were speculatively executed are squashed (removed) and the program counter is reset to the offending instruction. 
+When a data cache miss, branch, or exception occurs, a thread is 'rolled back'. Subsequent instructions in the pipeline that were speculatively executed are squashed (removed) and the program counter is reset to the offending instruction. 
 
 This processor supports a single, unified, coherent physical memory space shared across all threads and cores to simplify software.  Each core has L1 instruction and data caches, and all the cores share a L2 cache via a switched interconnect.
 
@@ -60,7 +60,7 @@ Used for floating point operations and integer multiplication.
 Addition:
 * Compare exponents
 * Align smaller significand by shifting
-* Add/subtract (invert the significand for logical subtraction).  Rounding occurs here.
+* Add/subtract (invert the significand for logical subtraction).  Pre-normalization rounding occurs here.
 * Leading zero detection
 * Normalize/Round.  Post normalization rounding is only necessary for overflows.
 

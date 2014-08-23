@@ -8,7 +8,7 @@
 
 * __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation will take effect for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain. 
 * __dest__ - Destination register.  The result of the operation will be stored here. The type (vector or scalar) is determined by the fmt field and will be the same as op1 type except for comparison instructions.  Comparisons are a bit special in that they always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register will correspond to a lane of the vector registers. Comparison instructions also do not support a mask register.  
-* __src1__ -  First source register index.  A value will be fetched from the register indexed by this field and this will be used as the first source operand.  The fmt field denotes whether this is a vector or scalar register.
+* __src1__ -  First source register index.  A value will be fetched from the register indexed by this field and this will be used as the first source operand.  The fmt field indicates whether this is a vector or scalar register.
 * __src2__ - Second source register index.  A value will be fetched from the register indexed by this field and this will be used as the second source operand.  Note that if this is a binary operation (single operand), 'src2' is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
 * __fmt__ - Describes operand types and mask usage:
 
@@ -62,7 +62,7 @@
 | 101111 | cmple_f |  |
 
 <sup>1</sup>Only the low 5 bits of the shift amount are used, so it will wrap if the shift amount exceeds 31.<br>
-<sup>2</sup>If the the parameter is zero, this will currently return 32.<br>
+<sup>2</sup>If the the parameter is zero, this will return 32.<br>
 
 ## Format B: Immediate Arithmetic
 

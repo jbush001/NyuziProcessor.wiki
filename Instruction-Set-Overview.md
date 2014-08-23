@@ -73,16 +73,7 @@ Which is equivalent to the following pseudocode:
     for lane = 15 to 0
          v1[lane] = mem[s6 + (15 - lane) * 4 + immediate offset]
 
-Strided loads allow specifying a distance between each element:
-
-    load_strd v1, 12(s6)
-
-Which is equivalent to:
-
-    for lane = 15 to 0
-         v1[lane] = mem[s6 + (15 - lane) * immediate offset]
-
-Finally, a scatter/gather memory access will use each lane of a source vector as a pointer for the equivalent lane in the src/dest register.  An immediate offset may be added to each one:
+A scatter/gather memory access will use each lane of a source vector as a pointer for the equivalent lane in the src/dest register.  An immediate offset may be added to each one:
 
     load_gath v1, 12(v2)
 
@@ -90,10 +81,6 @@ Which is equivalent to:
 
     for lane = 15 to 0
          v1[lane] = mem[v2[lane] + immediate offset]
-
-(also support store_scat)
-
-Strided and scatter/gather accesses require multiple machine cycles to complete.
 
 Masks may also be used for vector loads and stores, which work similar to arithmetic instructions above.  
 
