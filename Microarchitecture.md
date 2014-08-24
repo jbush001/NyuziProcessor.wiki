@@ -2,9 +2,10 @@
 
 ## Execution Pipeline
 
-This processor uses a single-issue, in-order execution pipeline with multiple hardware threads to hide pipeline and memory latency. The highly parallel workloads this processor is intended for break down easily between threads, which allows keeping the execution units highly utilized. It has a wide (16 lane) SIMD vector execution pipeline, supporting both floating point and integer operations. Vector and scalar share the same arithmetic unit. Scalar operands are duplicated across all pipelines, which allows mixing scalar and vector operands. When there is a scalar result, the value from the lowest pipeline is used. 
+Each core uses a single-issue, in-order execution pipeline with multiple hardware threads to hide pipeline and memory latency. The highly parallel workloads this processor is intended for break down easily between threads, which allows keeping the execution units highly utilized. It has a wide (16 lane) SIMD vector execution pipeline, supporting both floating point and integer operations. Vector and scalar share the same arithmetic unit. Scalar operands are duplicated across all pipelines, which allows mixing scalar and vector operands. When there is a scalar result, the value from the lowest lane is used. 
 
-When a data cache miss, branch, or exception occurs, a thread is 'rolled back'. Subsequent instructions in the pipeline that were speculatively executed are squashed (removed) and the program counter is reset to the offending instruction. 
+When a data cache miss, branch, or exception occurs, a thread is 'rolled back'. Subsequent instructions in the pipeline that were speculatively executed are squashed (removed) and the program counter is reset to the offending instruction. A pipeline stage can
+trigger a rollback by setting a signal that will move down the pipeline and be handled by the writeback stage.
 
 This processor supports a single, unified, coherent physical memory space shared across all threads and cores to simplify software.  Each core has L1 instruction and data caches, and all the cores share a L2 cache via a switched interconnect.
 
@@ -59,10 +60,10 @@ The results then go to one of the following pipelines:
 Used for floating point operations and integer multiplication.
 Addition:
 * Compare exponents
-* Align smaller significand by shifting
-* Add/subtract (invert the significand for logical subtraction).  Pre-normalization rounding occurs here.
-* Leading zero detection
-* Normalize/Round.  Post normalization rounding is only necessary for overflows.
+* Align smaller significand by shifting. This stage collects guard, round, and sticky bits from the shifted out bits for rounding.
+* Add/subtract (invert the significand for logical subtraction). Pre-normalization rounding occurs here.
+* Leading zero detection on significant for normalization.
+* Normalize/Post normalization rounding (only necessary for overflows).
 
 Multiplication
 * Multiply stage 1/Subtract exponents
@@ -94,7 +95,8 @@ Any pending writes in the store queue will be visible to the thread that issued 
 
 ### Writeback
 
-Generates signals to update the register file. This also detects and raises signals to indicate a rollback is required.
+Generates signals to update the register file. Extracts the appropriate values out of the cache line for memory loads. 
+asserts the rollback control signals. Interrupts are also triggered from this stage.
 
 ## L2 Cache and Interconnect
 The L1 data cache uses a write-through, snooping write-update design.  The L2 cache is non-inclusive/non-exclusive (NINE). This means lines in the L1 cache may or may not have corresponding lines in the L2 cache (and vice versa). 
