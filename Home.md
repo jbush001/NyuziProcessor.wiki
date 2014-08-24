@@ -25,7 +25,7 @@ This project also contains directed and random verification tests, microbenchmar
 * [[Instruction Set Overview]]
 * [[Instruction Reference]]
 * [[Microarchitecture]]
-* Verification by [Cosimulation](https://github.com/jbush001/GPGPU/blob/master/tests/cosimulation/README.md)
+* [Cosimulation Verification](https://github.com/jbush001/GPGPU/blob/master/tests/cosimulation/README.md)
 * [[Compiler Notes]]
 * [[FPGA Implementation Notes]]
 * [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
@@ -34,4 +34,4 @@ This project also contains directed and random verification tests, microbenchmar
 ## Misc
 
 * [[Gallery]]
-* [[todo]]
+* [[Backlog]]
