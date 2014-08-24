@@ -9,9 +9,9 @@ We will add an instruction to branch if the number of set bits in a word is odd 
 
 Example:
 
-<pre>
+```asm
     boddp s0, loop
-</pre>
+```
 
 Here are the steps:
 
@@ -34,10 +34,10 @@ Note the 111 in the first encoding byte. We can look at the instruction encoding
 should be.  This is a little endian machine, so the bytes in brackets will be backward.  The A values represent
 the offset bits (or bytes) in the instruction that will be patched when the program is linked.
 
-<pre>
-		boddp s5, target5 ; CHECK: encoding: [0bAAA00111,A,A,0b1111101A]
-		; CHECK: ; 	fixup A - offset: 0, value: target4, kind: fixup_VectorProc_PCRel_Branch
-</pre>
+```asm
+    boddp s5, target5 ; CHECK: encoding: [0bAAA00111,A,A,0b1111101A]
+    ; CHECK: fixup A - offset: 0, value: target4, kind: fixup_VectorProc_PCRel_Branch
+```
 
 Run the test (in a separate shell, because we need to modify the environment) and ensure it fails, since the instruction has not been implemented yet.
 
@@ -57,16 +57,16 @@ Failing Tests (1):
 
 In llvm/lib/Target/VectorProc/VectorProcInstrInfo.td, add a new instruction form in the section with the other branches:
 
-<pre>
+```c
 let isTerminator = 1 in {
 ...
-	def BODDP: ConditionalBranchInst&lt;
+	def BODDP: ConditionalBranchInst<;
 		(outs),
 		(ins GPR32:$test, brtarget:$dest),
 		"boddp $test, $dest",
 		[],	// Assembler only
-		BT_All&gt;;
-</pre>
+		BT_All>;
+```
 
 If you run the test now, it should pass:
 
@@ -85,7 +85,7 @@ PASS: LLVM :: MC/VectorProc/branch.s
 We need the functional simulator to support this instruction for testing and verification.  In the GPGPU tree,
 tools/simulator/core.c:
 
-<pre>
+```c
 void executeEInstruction(Strand *strand, unsigned int instr)
 {
 	int branchTaken;
@@ -98,13 +98,13 @@ void executeEInstruction(Strand *strand, unsigned int instr)
         case 7: // boddp
             branchTaken = __builtin_popcount(getStrandScalarReg(strand, srcReg)) & 1;
             break;
-</pre>
+```
 
 ### Add a cosimulation test 
 
 In the GPGPU tree, tests/cosimulation/branch.s:
 
-<pre>
+```asm
 # bodd, taken
 2:			ball s1, 1f
 			move s10, 1
@@ -116,7 +116,7 @@ In the GPGPU tree, tests/cosimulation/branch.s:
 			move s10, 1
 			goto 2f
 1:			move s10, 2
-</pre>
+```
 
 If we run this now, it should fail because the instruction is not implemented in hardware yet:
 <pre>
@@ -127,24 +127,24 @@ FAIL
 ### Implement RTL.  
 In rtl/core/defines.v:
 
-<pre>
+```verilog
 // Instruction format E operation types
 typedef enum logic[2:0] {
     BRANCH_ALL           = 3'b000,
 ...
     BRANCH_ODDP          = 3'b111
-</pre>
+```
 
 In rtl/core/single_cycle_execute_stage.v:
 
-<pre>
+```verilog
     if (of_instruction.is_branch)
     begin
         unique case (of_instruction.branch_type)
-            BRANCH_ALL:  sx_rollback_en &lt;= of_operand1[0][15:0] == 16'hffff;
+            BRANCH_ALL:  sx_rollback_en <= of_operand1[0][15:0] == 16'hffff;
 ...
-            BRANCH_ODDP: sx_rollback_en &lt;= ^of_operand1;
-</pre>
+            BRANCH_ODDP: sx_rollback_en <= ^of_operand1;
+```
 
 Rebuild the verilog model by typing 'make' in the rtl/ directory.  Re-run the test from tests/cosimulation:
 
@@ -158,11 +158,11 @@ Ran 1 tests total. All tests passed.
 
 In generate_random.py:
 
-<pre>
+```python
 BRANCH_TYPES = [
-	('bfalse', True),
+    ('bfalse', True),
 ...
     ('boddp', True)
-</pre>
+```
 
 
