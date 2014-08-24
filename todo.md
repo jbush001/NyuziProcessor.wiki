@@ -10,16 +10,17 @@
 
 ### ISA/programming model improvements to investigate
 - Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
-- Floating point negation
 - Unsigned integer to floating point.  Hardware is currently signed only, compiler inserts additional code to handle the unsigned case.
 - Saturated integer add/subtract
-- Integer modulus
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - combined bit mask/shift operation to (un)pack color values.
 
 ### Instructions (speced but) not implemented 
 - dinvalidate/iinvalidate not implemented yet in V2 architecture
 - dpreload
+
+### Other bugs
+-  -inf <= -inf returns false.  Should return true.
 
 ## Simulator
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator (V1 microarchitecture) and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
