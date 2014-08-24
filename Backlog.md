@@ -1,7 +1,5 @@
 - BUG: -inf <= -inf returns false.  Should return true.
-- Add tests to validate fault/exception handling. 
-  * Add fault logic to simulator
-  * Need to switch to new linker to allow setting up interupt vector table
+- Add tests to validate interrupt handling. 
 - dinvalidate/iinvalidate not implemented yet in V2 architecture
 - Better floating point conformance tests (a lot of edge cases probably need to be fixed)
 - Need to handle FP addition overflow
