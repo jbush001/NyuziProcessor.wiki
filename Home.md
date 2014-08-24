@@ -30,6 +30,7 @@ This project also contains directed and random verification tests, microbenchmar
 * [[FPGA Implementation Notes]]
 * [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
 * [[V2 Microarchitecture Changes]]
+* [[How To Add An Instruction]]
 
 ## Misc
 
