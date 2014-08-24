@@ -131,10 +131,10 @@ The following control registers are defined:
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
 | 0 | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (four per core). |
-| 1 | w | shared | Exception Handler Address. When an exception or interrupt occurs, the processor will jump to this address |
+| 1 | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor will jump to this address |
 | 2 | r | thread | Fault PC.  When an exception occurs, this contains the PC of the instruction that generated the fault. |
 | 3 | r | thread | Reason last fault occurred, see table below |
-| 4 | w | thread | Interrupt enable.  If this is 0, interrupts won't be raised on the thread.  This gets automatically set to 0 when an interrupt is triggered. |
+| 4 | rw | thread | Interrupt enable.  If this is 0, interrupts won't be raised on the thread.  This gets automatically set to 0 when an interrupt is triggered. |
 | 29 | w | thread | When written, halts the current thread |
 | 30 | rw | shared | Thread enable.  There is one bit per thread on this core.  A one bit enables issuing instructions from a thread. |
 | 31 | w | shared | Halt.  In the simulator, a write of any value to this register will cause the current run to end. |
