@@ -60,12 +60,12 @@ In llvm/lib/Target/VectorProc/VectorProcInstrInfo.td, add a new instruction form
 <pre>
 let isTerminator = 1 in {
 ...
-	def BODDP: ConditionalBranchInst<
+	def BODDP: ConditionalBranchInst&lt;
 		(outs),
 		(ins GPR32:$test, brtarget:$dest),
 		"boddp $test, $dest",
 		[],	// Assembler only
-		BT_All>;
+		BT_All&gt;;
 </pre>
 
 If you run the test now, it should pass:
@@ -98,7 +98,7 @@ void executeEInstruction(Strand *strand, unsigned int instr)
         case 7: // boddp
             branchTaken = __builtin_popcount(getStrandScalarReg(strand, srcReg)) & 1;
             break;
-<pre>
+</pre>
 
 ### Add a cosimulation test 
 
@@ -130,7 +130,7 @@ In rtl/core/defines.v:
 <pre>
 // Instruction format E operation types
 typedef enum logic[2:0] {
-	BRANCH_ALL           = 3'b000,
+    BRANCH_ALL           = 3'b000,
 ...
     BRANCH_ODDP          = 3'b111
 </pre>
@@ -138,12 +138,12 @@ typedef enum logic[2:0] {
 In rtl/core/single_cycle_execute_stage.v:
 
 <pre>
-		if (of_instruction.is_branch)
-		begin
-			unique case (of_instruction.branch_type)
-				BRANCH_ALL:            sx_rollback_en <= of_operand1[0][15:0] == 16'hffff;
+    if (of_instruction.is_branch)
+    begin
+        unique case (of_instruction.branch_type)
+            BRANCH_ALL:  sx_rollback_en &lt;= of_operand1[0][15:0] == 16'hffff;
 ...
-                BRANCH_ODDP:           sx_rollback_en <= ^of_operand1;
+            BRANCH_ODDP: sx_rollback_en &lt;= ^of_operand1;
 </pre>
 
 Rebuild the verilog model by typing 'make' in the rtl/ directory.  Re-run the test from tests/cosimulation:
