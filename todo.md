@@ -21,11 +21,14 @@
 
 ### Other bugs
 -  -inf <= -inf returns false.  Should return true.
+- Need to handle FP addition overflow
+- Need to handle FP multiplication exponent underflow
 
 ## Simulator
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator (V1 microarchitecture) and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Add ability to generate memory reference traces from instruction set simulator and run through simulations of various cache architectures (count compulsory/capacity/conflict misses, etc)
 - Allow simulation in QEMU?
+- Add support for faults (make behavior same as processor)
 
 ## Tools/Misc
 - Add tests to validate fault/exception handling
