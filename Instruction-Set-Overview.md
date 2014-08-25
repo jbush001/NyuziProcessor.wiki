@@ -23,14 +23,12 @@ Standard arithmetic operations have a destination and one or two source operatio
     add_i s1, s2, s3
 ```
 
-It is possible to perform operations on two vectors.  The operation will be applied independently to each of the 16 lanes of the registers. A vector operation may also use a scalar for the second operand:
+Vector operations are also possible. The operation will be applied independently to each of the 16 lanes of the registers. A vector operation may also use a scalar for the second operand. In that case, the scalar value will be duplicated across all 16 elements. This avoids requiring a separate instruction to broadcast scalar registers to vectors and also doesn't require allocating another vector register to hold the intermediate result:
 
 ```asm  
     add_i v1, v2, v3
     add_i v4, v5, s2
 ```
-
-In this case, the scalar value will be duplicated across all 16 elements. This avoids requiring a separate instruction to broadcast scalar registers to vectors and also doesn't require allocating another vector register to hold the intermediate result.
 
 An immediate value may be used as the second operand for integer operations:
 
@@ -79,7 +77,7 @@ We run both clauses of the if construct, using masks to selectively apply the re
 
 ## Memory access
 
-Vectors do not allow loading 8 or 16 bit values into lanes.  There are three vector addressing modes.  The first is a block load, which uses a scalar base pointer and will load 16 contiguous 32-bit values from the memory address specified.  An offset may be specified which will be added to the scalar register before load.  The memory address must be aligned on a multiple of the vector size (64 bytes), but the access will complete in a single cycle. For example:
+There are two vector addressing modes. The first is a block load, which uses a scalar base pointer and will load 16 contiguous 32-bit values from the memory address specified.  An offset may be specified which will be added to the scalar register before load.  The memory address must be aligned on a multiple of the vector size (64 bytes), but the access will complete in a single cycle. For example:
 
 ```asm   
     load_v v1, 4(s6)
@@ -105,7 +103,7 @@ Which is equivalent to:
         v1[lane] = mem[v2[lane] + immediate offset]
 ```
 
-Masks may also be used for vector loads and stores, which work similar to arithmetic instructions above.  
+Vectors do not allow loading 8 or 16 bit values into lanes. Masks may be used for vector loads and stores, similar to arithmetic instructions above.  
 
 ### Atomic operations
 
