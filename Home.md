@@ -16,7 +16,7 @@ It supports the following features:
  * Fine grained hardware multi-threading (four threads per core by default) and atomic load/store primitives.
  * Set-associative (4-way default), nonblocking L1 instruction and data caches
  * Set-associative (8-way default), nonblocking shared L2 cache, supporting split transactions and out-of-order responses
- * Pipelined, predicated SIMD IEEE-754 compliant floating point and integer arithmetic operations
+ * Pipelined, predicated SIMD (16 lanes) IEEE-754 compliant floating point and integer arithmetic operations
  * Cache coherent symmetric multi-processing, snooping write-update protocol
 
 This project also contains directed and random verification tests, microbenchmarks, and a simple 3D engine with programmable vertex and pixel shaders.
