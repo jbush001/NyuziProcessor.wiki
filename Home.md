@@ -10,7 +10,7 @@ This project was inspired by Intel's Larrabee, although the instruction set and 
 
 ## Status
 
-The CPU runs in Verilog simulation and on FPGA, utilizing around 70k logic elements on an Altera Cyclone IV chip. The RTL model is highly parameterized, and allows configuring options such as the number of cores, hardware threads, cache sets and ways. A C/C++ toolchain based on LLVM targets this architecture.
+The CPU runs in Verilog simulation and on FPGA, utilizing around 70k logic elements (for a single core) on an Altera Cyclone IV chip. The RTL model is highly parameterized, and allows configuring options such as the number of cores, hardware threads, cache sets and ways. A C/C++ toolchain based on LLVM targets this architecture.
 
 It supports the following features:
  * Fine grained hardware multi-threading (four threads per core by default) and atomic load/store primitives.
@@ -19,7 +19,7 @@ It supports the following features:
  * Pipelined, predicated SIMD (16 lanes) IEEE-754 compliant floating point and integer arithmetic operations
  * Cache coherent symmetric multi-processing, snooping write-update protocol
 
-This project also contains directed and random verification tests, microbenchmarks, and a simple 3D engine with programmable vertex and pixel shaders.
+This project also contains a functional simulator, directed and random verification tests, microbenchmarks, and a simple 3D engine with programmable vertex and pixel shaders.
 
 ## Documentation 
 * [[Instruction Set Overview]]
