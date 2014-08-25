@@ -1,4 +1,5 @@
 - BUG: -inf <= -inf returns false.  Should return true.
+- Clean up exception/interrupt instruction handling.  Need a return from exception instruction. Restore interrupts on return from interrupt handler. 
 - Add tests to validate interrupt handling. 
 - dinvalidate/iinvalidate not implemented yet in V2 architecture
 - Better floating point conformance tests (a lot of edge cases probably need to be fixed)
