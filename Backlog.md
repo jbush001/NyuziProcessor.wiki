@@ -1,10 +1,10 @@
 - BUG: -inf <= -inf returns false.  Should return true.
 - Clean up exception/interrupt instruction handling.  Need a return from exception instruction. Restore interrupts on return from interrupt handler. 
-- Add tests to validate interrupt handling. 
+- Add tests to validate interrupt handling (add new cosimulator event to indicate interrupt has been raised)
 - dinvalidate/iinvalidate not implemented yet in V2 architecture
 - Better floating point conformance tests (a lot of edge cases probably need to be fixed)
-- Need to handle FP addition overflow
-- Need to handle FP multiplication exponent underflow
+- Handle FP addition overflow
+- Handle FP multiplication exponent underflow
 - Turn on floating point instructions in randomizer
 - Symbolic debugging
  * Modify simulator to support GDB remote debugging protocol (http://www.embecosm.com/appnotes/ean4/embecosm-howto-rsp-server-ean4-issue-2.html#id3083970)
@@ -14,6 +14,7 @@
 - Virtual Memory Support 
   * Add TLBs to ifetch_tag_stage and dcache_tag_stage, perform virtual to physical mapping in parallel with
     tag lookup. The L1 cache will be virtually mapped, physically tagged.
+  * Each TLB is an instance of 'cam' module, as well as a LRU to control replacement.
   * Queue TLB misses in load_miss_queue. Add an additional flag to each entry to mark as such.
   * Add logic to the L2 bus interface state machine to walk page tables and satisfy TLB misses.  The L2 cache
     is physically mapped/physically tagged.
