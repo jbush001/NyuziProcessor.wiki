@@ -4,7 +4,7 @@ The following features are not yet supported:
 * Exceptions
 * Thread local storage (__thread variable attribute)
 
-It should also be noted that there is not a standard library (STL or otherwise) port yet, so any needed functions needed to be written directly.
+There is not a standard library (STL or otherwise) port yet, so any needed functions needed to be specifically included.
 
 The compiler exposes low level vector instructions directly using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors may be declared using the 'vector_size attribute':
 
@@ -195,3 +195,9 @@ LJTI0_0:               ; This is the jump table.
 ```
 * Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, which must be defined in the target executable when used (there isn't yet a compiler runtime library that is automatically linked in).
 * Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 7 instructions total. 
+
+## Other toolchain notes
+
+The elf2hex tool builds images that can be loaded by the Verilog simulator:
+- It creates a flag memory representation with the segments at their proper addresses, memory cleared out appropriately, etc.
+- The linker in the toolchain (LLD) does not support linker scripts, and consequently doesn't have the ability to directly build a boot image with a reset vector at address zero.  The elf2hex tool hacks around this by inserting a jump instruction at address 0 to the address of the program. This clobbers part of the ELF header, which is unused in this configuration.
