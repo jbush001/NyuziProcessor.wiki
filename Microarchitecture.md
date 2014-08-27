@@ -41,6 +41,7 @@ The point of having hardware multithreading is to keep the pipeline utilized in 
  - Data dependencies between instructions (that is, one instruction depends on the result of another)
 
 The schedule stage detects and dynamically schedules around operand dependencies using scoreboards. Each thread has its own scoreboard, which in turn contains a pending bit for each register. 
+
 1. When the schedule stage issues an instruction, it sets the pending bit corresponding to the destination register. 
 2. When the result of an instruction is written back to the register file by the writeback stage, the destination pending bit is cleared in the scoreboard. Pending bits are also cleared for squashed instructions in the pipeline when a rollback occurs. 
 3. Before issuing an instruction, the schedule stage checks the pending bit for the sources and destination registers of that instruction.  If they are not clear, it delay issuing that thread.
