@@ -50,26 +50,28 @@
 | 011010 | getlane | Copy vector lane into scalar register |
 | 011011 | ftoi | Convert floating point value to integer |
 | 011100 | reciprocal | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
-| 011101 | sext8 | Sign extend an 8 bit value into 32 bits |
-| 011110 | sext16 | Sign extend a 16 bit value into 32 bits |
-| 100000 | add_f | Floating point addition |
-| 100001 | sub_f | Floating point subtraction |
-| 100010 | mul_f | Floating point multiplication |
+| 011101 | sext8 | Sign extend an 8 bit value to 32 bits |
+| 011110 | sext16 | Sign extend a 16 bit value to 32 bits |
+| 100000 | add_f | Floating point add<sup>3</sup> |
+| 100001 | sub_f | Floating point subtract<sup>3</sup> |
+| 100010 | mul_f | Floating point multiply<sup>3</sup> |
 | 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
-| 101100 | cmpgt_f  |  | Floating point comparisons return false if either operand is NaN
-| 101101 | cmpge_f_ |  |
-| 101110 | cmplt_f |  |
-| 101111 | cmple_f |  |
+| 101100 | cmpgt_f  |  | Floating point greater than<sup>4</sup> 
+| 101101 | cmpge_f_ |  | Floating point greater or equal<sup>4</sup>
+| 101110 | cmplt_f |  | Floating point less than<sup>4</sup>
+| 101111 | cmple_f |  | Floating point less than or equal<sup>4</sup>
 
 <sup>1</sup>Only the low 5 bits of the shift amount are used, so it will wrap if the shift amount exceeds 31.<br>
 <sup>2</sup>If the the parameter is zero, this will return 32.<br>
+<sup>3</sup>Floating point operations are hard coded to use round towards nearest, ties to even
+<sup>4</sup>Floating point comparisons return false if unordered (either operand is NaN)
 
 ## Format B: Immediate Arithmetic
 
 ### Description of fields
 
 * __mask__, __dest__, __src1__ - Same as format A
-* __imm__ -  Immediate second operand.  This value is signed extended to a  full 32 bits and used directly as the operand. If this is a form that does not have a mask, format b' is used, which has a larger immediate field.
+* __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, format b' is used, which has a larger immediate field.
 * __fmt__ - describes operand types:
 
 | value | dest type | operand1 type | masked |
@@ -103,12 +105,12 @@ The type of the destination register will be used to decide whether to sign exte
 * __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it will be used as part of the offset (format c').  
 * __op__ – This field encodes a number of different aspects of the access type.
 
-There are three types of vector accesses:
+There are two types of vector accesses:
 
-- A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  The pointer must be 64 byte aligned. Given a cache hit, this can perform a load in a single cycle, and thus is the most efficient way to access memory.
-- A scatter gather load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register.  This is useful for indirected pointers in structures. This will require 16 cycles, regardless of which mask bits are set or whether elements are cache-line adjacent.
+- A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  The pointer must be 64 byte aligned. The lowest memory address is lane 15 and the highest is lane 0.
+- A scatter/gather store/load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register. 
 
-We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane (with the LSB of the mask being lane 0).
+We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane.
 
 Memory accesses in the address range 0xffff0000 to 0xffffffff will perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception will be raised.
 
@@ -133,13 +135,13 @@ The following control registers are defined:
 | 0 | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (four per core). |
 | 1 | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor will jump to this address |
 | 2 | r | thread | Fault PC.  When an exception occurs, this contains the PC of the instruction that generated the fault. |
-| 3 | r | thread | Reason last fault occurred, see table below |
+| 3 | r | thread | Reason last fault occurred<sup>1</sup> |
 | 4 | rw | thread | Interrupt enable.  If this is 0, interrupts won't be raised on the thread.  This gets automatically set to 0 when an interrupt is triggered. |
 | 29 | w | thread | When written, halts the current thread |
 | 30 | rw | shared | Thread enable.  There is one bit per thread on this core.  A one bit enables issuing instructions from a thread. |
 | 31 | w | shared | Halt.  In the simulator, a write of any value to this register will cause the current run to end. |
 
-Fault reasons:
+<sup>1</sup>Fault reasons:
 - 0 No fault (reset)
 - 1 Illegal instruction
 - 2 Invalid access
