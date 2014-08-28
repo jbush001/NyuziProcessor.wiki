@@ -93,7 +93,7 @@ When a load miss occurs, a parallel lookup occurs on all valid entries in the lo
 
 When a load miss is filled (specifically, when an acknowledgement is received from the L2 cache), the load miss queue will check with threads are waiting on that request and will issue a signal to the thread schedule stage to wake them up.
 
-The processor uses a relaxed consistency model. Because the pipelines issue and retire instructions in-order, R->R, and W->W ordering is consistent. However, W->R ordering is relaxed between threads because execution of a thread can proceed while a write is pending in the store queue. This is technically known as "processor consistency" (PC). The membar instruction can be used to provide explicit ordering. If there is an unacknowledged write in the store queue, the membar instruction will suspend the current thread until the L2 cache acknowledges the write, which guarantees all other L1 caches reflect the store.
+The processor uses a relaxed consistency model. Because the pipelines issue and retire memory instructions in-order, R->R, and W->W ordering is consistent. However, W->R ordering is relaxed between threads because execution of a thread can proceed while a write is pending in the store queue. This is technically known as "processor consistency" (PC). The membar instruction can be used to provide explicit ordering. If there is an unacknowledged write in the store queue, the membar instruction will suspend the current thread until the L2 cache acknowledges the write, which guarantees all other L1 caches reflect the store.
 
 Any pending writes in the store queue will be visible to the thread that issued them via bypass logic from the store queue. However, other threads running on the same core will not see the value until the L2 cache acknowledges it. 
 
@@ -110,23 +110,28 @@ The L1 data cache uses a write-through, snooping write-update design.  The L2 ca
 
 The cores communicate with the L2 cache using a split transaction protocol. Each message placed on the bus is referred to as a packet. When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss), the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). Each packet contains an entire 64 byte cache line for loads and stores. The 64 bit store mask is also contained in store packets.
 
-Multiple transactions may be pending and transactions may be completed out of order. When the L2 cache has finished processing a request, it will put a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is associated with.
+Multiple transactions may be pending and transactions may be completed out of order (they are reordered by the restart mechanism described below). When the L2 cache has finished processing a request, it will put a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is associated with.
 
 When a cache miss occurs, the L2 cache places the request in a request queue. A state machine loads the data from external memory. When the transaction finishes, the packet is restarted at the beginning of the L2 cache pipeline (along with the loaded data).  There is also a separate writeback queue for data that must be stored back to main memory.  The writeback queue takes precedence over the load miss queue to avoid loading stale data.
 
 The L2 cache uses the AMBA AXI protocol to talk to main memory, but this is entirely encapsulated in one Verilog module and could be easily replaced.
 
 The L2 cache is pipelined and has four stages:
-* Arbitrate
-* Tag
-* Read
-* Update
+* Arbitrate - Pick one request to process from all of the cores and the restarted request  (the latter always takes priority)
+* Tag - Issue memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
+* Read - If this is an L2 cache hit, read the existing data in the cache line.  If it is a fill, read data that should be written back in a dirty evicted line.  Assert signals that will update tag memory if needed.
+* Update - issue signals that will update cache memory, combining with previously read data per byte based on the store mask. 
 
 ### Cache Coherence
 
 Because this system uses a write-through cache, there is no notion of 'dirty' or 'exclusive' cache line states as there would be in a system with a write-back cache. As such, we don't need a complex coherence protocol to obtain exclusive access to a line. However, we do still need a way of updating L1 data cache lines when a write occurs. 
 
-Writes are not applied directly to the L1 cache but are instead latched into a store queue and eventually sent to the L2 cache. The L2 cache updates its own internal cache line (the L2 cache is write-back and allocates both on read and write misses). The L2 then broadcasts the update to all cores.  Each core snoops the L2 responses.  It takes three cycles to process an L2 response.  The first stage sends the address from the response to tag memory to determine if it is the cache.  A cycle later, the result comes back from tag ram.  If it has the cache line in its data cache, it will update it. Data memory is updated a cycle after tag memory.  This ensures there isn't a hazard in this implementation that reads from data memory a cycle after checking the tag.
+Writes are not applied directly to the L1 cache but are instead latched into a store queue and eventually sent to the L2 cache. The L2 cache updates its own internal cache line (the L2 cache is write-back and allocates both on read and write misses). The L2 then broadcasts the update to all cores.  Each core snoops the L2 responses.  It takes three cycles to process an L2 response.  
+- The first stage sends the address from the response to tag memory to determine if it is the cache.  
+- A cycle later, the result comes back from tag RAM.  If this is a new cache line fill, it will assert signals that will update tag RAM.
+- Data memory is updated a cycle after tag memory.  This ensures there isn't a hazard in this implementation that reads from data memory a cycle after checking the tag.
+
+There is an optimization in the L2 cache where, if a full line is written as a block vector store and the line is not cache resident, it won't bother to try to load it from memory; it will just put the new data into the line.
 
 ### Synchronized load/stores
 
