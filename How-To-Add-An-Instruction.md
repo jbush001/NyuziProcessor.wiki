@@ -1,11 +1,10 @@
-Although adding an instruction isn't a common task, walking through the process is a good way to get an overview of the various components of this project. Implemention of instructions will vary by their functionality, so many details here 
-would vary for other types of instructions.
+Although adding an instruction isn't a common task, walking through the process is a good way to get an overview of the various components of this project. Implementation of instructions will, of course, vary by their functionality.
 
-Much of this work involves changes to the LLVM compiler backend.  Being familiar with LLVM is useful, but it has a pretty steep learning curve and much can be probably done by looking at other instructions that have already been implemented.
+Much of this work involves changes to the LLVM compiler backend.  Having a good understanding of LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot just by copying how other instructions are implemented. http://www.llvm.org/docs/TableGen/index.html
 
-http://www.llvm.org/docs/TableGen/index.html
+To start, you'll need to have the toolchain repository (In the toolchain repository (https://github.com/jbush001/LLVM-GPGPU) checked out and built according to the instructions in the README in its top level directory.
 
-We will add an instruction to branch if the number of set bits in a word is odd (odd parity)
+For this tutorial, we will add an instruction to branch if the number of set bits in a word is odd (odd parity).
 
 Example:
 
@@ -29,7 +28,7 @@ The assembler is built into the LLVM toolchain (https://github.com/jbush001/LLVM
 
 ### Add an instruction encoding test
 
-In the toolchain repository, llvm/test/MC/VectorProc contains tests for the assembler.  We'll update 'branch.s'.
+In the toolchain repository (https://github.com/jbush001/LLVM-GPGPU), test/MC/VectorProc contains tests for the assembler.  We'll update 'branch.s'.
 Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits
 should be.  This is a little endian machine, so the bytes in brackets will be backward.  The A values represent
 the offset bits (or bytes) in the instruction that will be patched when the program is linked.
