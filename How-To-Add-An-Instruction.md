@@ -59,7 +59,7 @@ In llvm/lib/Target/VectorProc/VectorProcInstrInfo.td, add a new instruction form
 ```c
 let isTerminator = 1 in {
 ...
-	def BODDP: ConditionalBranchInst<;
+	def BODDP: ConditionalBranchInst<
 		(outs),
 		(ins GPR32:$test, brtarget:$dest),
 		"boddp $test, $dest",
