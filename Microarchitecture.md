@@ -1,11 +1,8 @@
-# Microarchitecture
-
 ## Execution Pipeline
 
-Each core uses a single-issue, in-order execution pipeline with multiple hardware threads to hide pipeline and memory latency. The highly parallel workloads this processor is designed are easy to divide between threads, which allows keeping the execution units highly utilized. It has a wide (16 lane) SIMD vector execution pipeline, supporting both floating point and integer operations. Vector and scalar share the same arithmetic unit. Scalar operands are duplicated across all pipelines, which allows mixing scalar and vector operands. When there is a scalar result, the value from the lowest lane is used. 
+Each core uses a single-issue, in-order execution pipeline with multiple hardware threads to hide pipeline and memory latency. The highly parallel workloads this processor is designed are easy to divide between threads, which allows keeping the execution units highly utilized. There are 16 independent vector arithmetic lanes. Vector and scalar instructions share the same arithmetic unit and instruction can mix scalar and vector operands. Scalar operands are duplicated across all pipelines. When there is a scalar result, the value from the lowest lane is used. 
 
-When a data cache miss, branch, or exception occurs, a thread is 'rolled back'. Subsequent instructions in the pipeline that were speculatively executed are squashed (removed) and the program counter is reset to the offending instruction. A pipeline stage can
-trigger a rollback by setting a signal that will move down the pipeline and be handled by the writeback stage.
+When a data cache miss, branch, or exception occurs, a thread is 'rolled back'. Subsequent instructions in the pipeline that were speculatively executed are squashed (removed) and the program counter is reset to the offending instruction. A pipeline stage can trigger a rollback by setting a signal that will move down the pipeline and be handled by the writeback stage.
 
 This processor supports a single, unified, coherent physical memory space shared across all threads and cores to simplify software.  Each core has L1 instruction and data caches, and all the cores share a L2 cache via a switched interconnect.
 
