@@ -1,6 +1,6 @@
 # Instruction Set Overview
 
-The processor has two sets of registers. 
+The processor has two sets of registers: 
 
 <ul>
   <li>32 scalar registers, each which can hold either a single precision floating point value or a 32-bit two's complement signed integer. 
@@ -10,8 +10,6 @@ The processor has two sets of registers.
   </ul>
   <li>32 vector registers, each holding 16 32-bit values, which, like the scalar registers can hold a floating point or integer value.  
 </ul>
-
-The hardware does not track whether a register contains a floating point or integer value.  Rather, instructions implicitly denote operand types. 
 
 The hardware does not track whether a register contains a floating point or integer value. Rather, instructions implicitly denote operand types.
 
