@@ -28,7 +28,7 @@ The assembler is built into the LLVM toolchain (https://github.com/jbush001/LLVM
 
 ### Add an instruction encoding test
 
-In the toolchain repository (https://github.com/jbush001/LLVM-GPGPU), test/MC/VectorProc contains tests for the assembler.  We'll update 'branch.s'.
+The toolchain repository (https://github.com/jbush001/LLVM-GPGPU), test/MC/VectorProc contains tests for the assembler.  We'll update 'branch.s'.
 Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits
 should be.  This is a little endian machine, so the bytes in brackets will be backward.  The A values represent
 the offset bits (or bytes) in the instruction that will be patched when the program is linked.
