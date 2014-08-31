@@ -184,3 +184,4 @@ Transfer execution to the specified address.
 | 100 | call | call, use pc + offset as destination.  Save next PC into r30 |
 | 101 | bnall | Branch if all low 16 bits are not set (not equal to 0xffff) |
 | 110 | call | call, use value in src register as destination.  Save next PC into r30 |
+| 111 | eret | Return from exception.  Jumps to address in cr2 and enables interrupts |
