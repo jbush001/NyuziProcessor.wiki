@@ -149,7 +149,12 @@ The following control registers are defined:
 - 3 Interrupt
 
 <sup>2</sup>Flags:
-- Bit 0: If this is 0, interrupts won't be raised on the thread.  This gets automatically set to 0 when an interrupt is triggered.
+
+| Bit | Usage  |
+|-----|----------|
+| 0 | Interrupt enable. If this is 0, interrupts won't be raised on the thread. This is cleared automatically when an exception occurs. |
+| 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When a eret instruction is executed, this gets copied back to the interrupt flag |
+
 
 ## Format D: Cache Control
 
