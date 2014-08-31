@@ -1,10 +1,10 @@
-The GPGPU module is designed as an IP core that can be integrated into a larger SoC design. The FPGA project creates a simple test environment that includes a VGA controller and memory interface. The AMBA AXI bus protocol is used to connect functional units.
+The GPGPU module is designed as an IP core that can be integrated into a larger SoC design. The FPGA project creates a simple test environment that includes a VGA controller and memory interface. The internal memory bus uses the AMBA AXI protocol.
 
 <center>![FPGA Architecture Diagram](fpga-config.png)</center>
 
-_It should be noted that this is not exemplary code for an AXI interconnect, and is really just hacked together to be able to display rendered content on the screen. Specifically, there are hacks throughout to guarantee prioritization for the VGA controller, since memory bandwidth is somewhat tight overall._
+_This is not exemplary code for an AXI interconnect. It's just hacked together to display rendered content on a screen. There are hacks throughout to guarantee prioritization for the VGA controller, since memory bandwidth is somewhat tight with these clock speeds._
 
-Both the CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: The SDRAM controller and an internal SRAM that can be loaded over JTAG (using Altera's virtual JTAG via their USBBlaster interface).  The processor boots out of this SRAM.
+The CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: The SDRAM controller and an internal SRAM that can be loaded over JTAG using Altera's virtual JTAG via their USBBlaster interface.  The processor boots out of this SRAM.
 
 Physical Address space:
 <table>
