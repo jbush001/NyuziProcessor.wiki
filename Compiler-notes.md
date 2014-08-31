@@ -4,7 +4,7 @@ The following features are not yet supported:
 * Exceptions
 * Thread local storage (__thread variable attribute)
 
-There is not a standard library (STL or otherwise) port yet, so any needed functions needed to be specifically included.
+There is not a standard library (STL, libc, etc) port yet.
 
 The compiler exposes low level vector instructions directly using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors may be declared using the 'vector_size attribute':
 
@@ -13,9 +13,9 @@ typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
 typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
 ```
 
-Like other primitive types, vectors can be used as local variables, global variables, parameters, or struct/class members, and will utilize registers wherever possible.
+Vectors are first class types that can be used as local variables, global variables, parameters, or struct/class members. They will utilize registers wherever possible.
 
-Basic operations may be performed directly on these values.  For example, two vectors may be added:
+Many arithmetic operations may be performed directly on these values.  For example, two vectors may be added:
 
 ```c++
     veci16 foo;
@@ -79,7 +79,7 @@ Note that the makevector builtins are hints to the compiler. The compiler will a
 	add.i v0, v0, s0
 ```
 
-It should be noted that there is a little weirdness around conversions.  Consider the following code:
+There is weirdness around conversions.  Consider the following code:
 
 ```c++
     veci16 i;
@@ -88,9 +88,9 @@ It should be noted that there is a little weirdness around conversions.  Conside
     f = i;
 ```
 
-If these were scalar types, this would be an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors are treated as a bitcast. This is apparently intended behavior. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
+If these were scalar types, this would be an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors are treated as a bitcast. This is apparently intended. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
 
-The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers (the native operator behavior is emulated by emitting masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
+The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers (the compiler will emulate this behavior with masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
 
 Built-in functions
 ```c++
@@ -139,7 +139,7 @@ Inline assembler statements are available, with the 'v' constraint used for vect
 asm("dflush %0" : : "r" (address));
 ```
 
-Predicated instruction are supported using two very powerful compiler builtins: __builtin_vp_vector_mixf and __builtin_vp_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These are pseudo-instructions; they compiler will automatically insert predicated instructions wherever it can (especially if the second source is also the destination of the instruction).  For example:
+Predicated instructions are supported using two very powerful compiler builtins: __builtin_vp_vector_mixf and __builtin_vp_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These are pseudo-instructions; they compiler will automatically insert predicated instructions where possible.  For example:
 
 ```c++
    vecf16 a = __builtin_vp_vector_mixf(mask, a + b, a);
@@ -152,7 +152,7 @@ Will generate a single instruction:
 ```
 __builtin_vp_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices (0-15) into the first.
 
-The LLVM toolchain does have support for auto-vectorization.  However, the backend for this processor doesn't enable it for the most part. The focus is more on explicit vectorization in code.
+The LLVM toolchain does support auto-vectorization, but the backend for this processor mostly doesn't. The focus is more on explicit vectorization in code.
 
 ## Disassembler
 
@@ -169,17 +169,17 @@ _Z7testKeyPKc:
      400:	bd 03 01 03                                  	sub.i sp, sp, 64
 </pre>
 
-This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool for the next function.  It generally occurs after the 'move pc, link' instruction (which is the end of the last function) and the begin label for the next instruction.
+This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function.  It generally occurs after the 'move pc, link' instruction (which is the end of the last function) and the begin label for the next instruction.
 
 ## ABI/Code Generation Notes
 
 * The first 8 function arguments are passed in registers. Any subsequent ones are pushed on the stack (this is true for both vector and scalar arguments)
 * If a function is has variable number of arguments, then **all** arguments will be pushed on the stack. Many ABIs define variadic functions so that they will work even if the caller doesn't know they are variadic (when a function is implicitly declared). For example, the MIPS ABI will still pass the first _n_ values in registers, but the called function will copy them into stack slots.  Unfortunately, we can't do something like that with this architecture because we don't know whether the parameters are scalar or vector when generating the prologue of the callee. Variadic functions are a messy hack anyway, in my opinion, so this is available for printf, but not encouraged for general use.
-* Scalar regs 24-27 are callee saved.  Vector reg 26-31 are callee saved.  The others are caller save.
+* Scalar regs 24-27 are callee saved.  Vector regs 26-31 are callee saved.  The others are caller save.
 * s28 is used as a frame pointer for function calls when needed (most of the time it isn't; it only is if the frame or return address is taken with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations)
 * s29 is used as the stack pointer, which is 64 byte (vector width) aligned.
 * the 'double' type is defined to be 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point.  While not usual, this is technically spec compliant.
-* The backend does not support position independent code. PIC code is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is not really necessary.
+* The backend does not support position independent code(PIC). PIC code is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is not necessary.
 * Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
 * Switch statements emit jump tables in-line, after the branch instruction. 
 ```asm
@@ -193,11 +193,11 @@ LJTI0_0:               ; This is the jump table.
   .word LBB0_3
   .word LBB0_4
 ```
-* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, which must be defined in the target executable when used (there isn't yet a compiler runtime library that is automatically linked in).
+* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, which must be defined in the target executable when used. There isn't yet a stanard compiler runtime library that is linked by default.
 * Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 7 instructions total. 
 
 ## Other toolchain notes
 
 The elf2hex tool builds images that can be loaded by the Verilog simulator:
 - It creates a flag memory representation with the segments at their proper addresses, memory cleared out appropriately, etc.
-- The linker in the toolchain (LLD) does not support linker scripts, and consequently doesn't have the ability to directly build a boot image with a reset vector at address zero.  The elf2hex tool hacks around this by inserting a jump instruction at address 0 to the address of the program. This clobbers part of the ELF header, which is unused in this configuration.
+- The linker in the toolchain (LLD) does not support linker scripts, and consequently doesn't have the ability to directly build a boot image at address zero.  The elf2hex tool hacks around this by inserting a jump instruction at address 0 to the address of the program. This clobbers part of the ELF header, which is unused in this configuration.
