@@ -1,6 +1,6 @@
 - BUG: -inf <= -inf returns false.  Should return true.
 - Illegal instruction tests.  Many places don't qualify with 'invalid' field in instruction, which will cause odd effects.
-- Clean up exception/interrupt instruction handling.  Need a return from exception instruction. Restore interrupts on return from interrupt handler. 
+- Clean up exception/interrupt instruction handling.  Add old flags and new flags.
 - dinvalidate/iinvalidate not implemented yet in V2 architecture
 - Better floating point conformance tests (a lot of edge cases probably need to be fixed)
 - Handle FP addition overflow
