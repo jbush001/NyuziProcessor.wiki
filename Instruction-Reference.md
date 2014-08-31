@@ -136,7 +136,7 @@ The following control registers are defined:
 | 1 | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor will jump to this address |
 | 2 | r | thread | Fault PC.  When an exception occurs, this contains the PC of the instruction that generated the fault.  For an interrupt, it contains the next PC after the instruction that just completed |
 | 3 | r | thread | Reason last fault occurred<sup>1</sup> |
-| 4 | rw | thread | Interrupt enable.  If this is 0, interrupts won't be raised on the thread.  This gets automatically set to 0 when an interrupt is triggered. |
+| 4 | rw | flags | Interrupt enable<sup>2</sup> |
 | 5 | r | thread | Access address of last memory fault |
 | 29 | w | thread | When written, halts the current thread |
 | 30 | rw | shared | Thread enable.  There is one bit per thread on this core.  A one bit enables issuing instructions from a thread. |
@@ -147,6 +147,8 @@ The following control registers are defined:
 - 1 Illegal instruction
 - 2 Invalid access
 - 3 Interrupt
+<sup>2</sup>Flags:
+- Bit 0: If this is 0, interrupts won't be raised on the thread.  This gets automatically set to 0 when an interrupt is triggered.
 
 ## Format D: Cache Control
 
