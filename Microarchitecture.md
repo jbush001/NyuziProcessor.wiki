@@ -1,6 +1,6 @@
 ## Execution Pipeline
 
-Each core uses a single-issue, in-order execution pipeline with hardware threads to hide pipeline and memory latency. The highly parallel workloads for which this processor is designed divide easily between threads, which allows it to keep the execution units busy. There are 16 independent vector arithmetic lanes. Vector and scalar instructions share the same arithmetic unit.  Instructions can mix scalar and vector operands. Scalar operands are duplicated across all pipelines. Instructions with a scalar result use the value from the lowest lane.
+Each core uses a single-issue, in-order execution pipeline with hardware threads to hide pipeline and memory latency. The highly parallel workloads for which this processor is designed divide easily between threads, which allows it to keep the execution units busy. There are 16 independent vector arithmetic lanes, shared by vector and scalar instructions. Instructions can mix scalar and vector operands. Scalar operands are duplicated across all pipelines. Instructions with a scalar result use the value from the lowest lane.
 
 When a data cache miss, branch, or exception occurs, a thread is 'rolled back'. Subsequent speculatively issued instructions in the pipeline are squashed (removed) and the program counter is reset to the offending instruction. A pipeline stage can trigger a rollback by setting a signal that will move down the pipeline and be handled by the writeback stage.
 
@@ -12,7 +12,7 @@ Here is a diagram of the execution pipeline for a single core:
 
 ### Instruction Fetch Tag
 
-The tag stage contains a program counter for each hardware thread. Each cycle, it selects a thread and issues its program counter to the instruction cache tag memory. It tracks threads that are waiting on an instruction cache misses and avoids requesting them. It will also avoid making a request if its instruction FIFO in the thread select stage is full. This stage always predicts that branches are not taken, fetching the next sequential instruction address.
+The tag stage contains a program counter for each hardware thread. Each cycle, it selects a thread and issues its program counter to tag memory. It tracks threads that are waiting on an instruction cache misses and avoids requesting them. It also avoids making a request if its instruction FIFO in the thread select stage is full. This stage always predicts that branches are not taken, fetching the next sequential instruction address.
 
 There is a separate bank of tag memory and valid bits for each way of the instruction cache. The cache reads these in parallel, using the low bits of the instruction address (set) to address tag memory. These memories have one cycle of latency, so the next stage will handle the result.
 
@@ -20,11 +20,11 @@ The pipeline is designed so a TLB could be inserted into this stage to support v
 
 ### Instruction Fetch Data
 
-This stage compares each of the way tags read in the last stage to the requested tag. If there is a cache hit, the instruction cache data address (formed from the way and the set indices) is issued to the instruction cache data memory, which also has one cycle of latency.  If there is a miss, it will enqueue a fill request in the instruction cache load miss queue.
+This stage compares each of the way tags read in the last stage to the requested tag. If there is a cache hit, the instruction cache data address--formed from the way and the set indices--is issued to the instruction cache data memory, which also has one cycle of latency.  If there is a miss, it will enqueue a fill request in the instruction cache load miss queue.
 
 ### Instruction Decode
 
-This stage determines which instruction operands are present, uses multiplexers to extract them from the proper location within the instruction and maps them to register file ports. It determine the latency of the instruction (number of execution stages in the pipeline), which later stages will use. 
+This stage determines which instruction operands are present, uses multiplexers to extract them from the proper location within the instruction, and maps them to register file ports. It determine the latency of the instruction (number of execution stages in the pipeline), which later stages will use. 
 
 Decode must occur before thread selection is because the latter uses this information to update its scoreboard.
 
