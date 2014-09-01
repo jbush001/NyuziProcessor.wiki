@@ -1,12 +1,12 @@
 A port of the [LLVM](http://llvm.org/) backend targets this architecture and supports both scalar and vector operations. The LLVM infrastructure is flexible and can be used as a backend for any language. However, focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features like C++11. 
 
-The following features are not yet supported:
+It does not support the following features:
 * Exceptions
 * Thread local storage (__thread variable attribute)
 
 There is not a standard library (STL, libc, etc) port yet.
 
-The compiler exposes low level vector instructions directly using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors may be declared using the 'vector_size attribute':
+The compiler exposes low level vector instructions directly using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors are declared using the 'vector_size attribute':
 
 ```c++
 typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
@@ -15,7 +15,7 @@ typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
 
 Vectors are first class types that can be used as local variables, global variables, parameters, or struct/class members. They will utilize registers wherever possible.
 
-Many arithmetic operations may be performed directly on these values.  For example, two vectors may be added:
+Many arithmetic operations are performed on these values.  For example, two vectors are are added:
 
 ```c++
     veci16 foo;
@@ -25,7 +25,7 @@ Many arithmetic operations may be performed directly on these values.  For examp
     foo = bar + baz;
 ```
 
-Individual elements of a vector can be set/read using the array operator.  
+Individual elements of a vector are set/read using the array operator:  
 
 ```c++
     veci16 foo;
@@ -36,7 +36,7 @@ Individual elements of a vector can be set/read using the array operator.
         foo[i] += i;
     }
 ```
-Vectors may initialized using curly bracket syntax. These will either be allocated in the constant pool or built automatically using masked transfers by the compiler.
+Vectors are initialized using curly bracket syntax. These are either allocated in the constant pool or built using masked transfers by the compiler.
 
 ```c++
 
@@ -48,7 +48,7 @@ Vectors may initialized using curly bracket syntax. These will either be allocat
   veci16 values = { a, b, c, d, a, b, c, d, a, b, c, d, a, b, c, d };
 ```
 
-The GCC syntax supports mixing scalar and vector values, but clang will return an error if you try this:
+The GCC syntax supports mixing scalar and vector values, but clang returns an error if you try this:
 
 ```c++
     veci16 foo;
@@ -63,7 +63,7 @@ error: can't convert between vector values of different size
       ('int' and 'veci16')
 </pre>
 
-However, there are 'makevector' builtins that will promote a scalar to a vector: 
+However, 'makevector' builtins promote a scalar to a vector: 
 
 ```c++
     veci16 foo;
@@ -73,7 +73,7 @@ However, there are 'makevector' builtins that will promote a scalar to a vector:
     foo = baz + __builtin_vp_makevectori(bar);
 ```
 
-Note that the makevector builtins are hints to the compiler. The compiler will automatically recognize when mixed vector/scalar instruction forms can be used and generate the appropriate code.  For example:
+Note that the makevector builtins are hints to the compiler. The compiler recognizes when mixed vector/scalar instruction forms can be used and generates appropriate code.  For example:
 
 ```asm
 	add.i v0, v0, s0
@@ -88,7 +88,7 @@ There is weirdness around conversions.  Consider the following code:
     f = i;
 ```
 
-If these were scalar types, this would be an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors are treated as a bitcast. This is apparently intended. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
+If these were scalar types, this would cause an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors are treated as a bitcast. This is apparently intended. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
 
 The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers (the compiler will emulate this behavior with masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
 
@@ -139,7 +139,7 @@ Inline assembler statements are available, with the 'v' constraint used for vect
 asm("dflush %0" : : "r" (address));
 ```
 
-Predicated instructions are supported using two very powerful compiler builtins: __builtin_vp_vector_mixf and __builtin_vp_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These are pseudo-instructions; they compiler will automatically insert predicated instructions where possible.  For example:
+Predicated instructions are supported using two very powerful compiler builtins: __builtin_vp_vector_mixf and __builtin_vp_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These are pseudo-instructions; they compiler automatically inserts predicated instructions where possible.  For example:
 
 ```c++
    vecf16 a = __builtin_vp_vector_mixf(mask, a + b, a);
@@ -152,7 +152,7 @@ Will generate a single instruction:
 ```
 __builtin_vp_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices (0-15) into the first.
 
-The LLVM toolchain does support auto-vectorization, but the backend for this processor mostly doesn't. The focus is more on explicit vectorization in code.
+The LLVM toolchain supports auto-vectorization, but the backend for this processor mostly doesn't. The focus is more on explicit vectorization in code.
 
 ## Disassembler
 
@@ -174,8 +174,8 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 ## ABI/Code Generation Notes
 
 * The first 8 function arguments are passed in registers. Any subsequent ones are pushed on the stack (this is true for both vector and scalar arguments)
-* If a function is has variable number of arguments, then **all** arguments will be pushed on the stack. Many ABIs define variadic functions so that they will work even if the caller doesn't know they are variadic (when a function is implicitly declared). For example, the MIPS ABI will still pass the first _n_ values in registers, but the called function will copy them into stack slots.  Unfortunately, we can't do something like that with this architecture because we don't know whether the parameters are scalar or vector when generating the prologue of the callee. Variadic functions are a messy hack anyway, in my opinion, so this is available for printf, but not encouraged for general use.
-* Scalar regs 24-27 are callee saved.  Vector regs 26-31 are callee saved.  The others are caller save.
+* If a function is has variable number of arguments, then **all** arguments are pushed on the stack. Many ABIs define variadic functions so that they will work even if the caller doesn't know they are variadic (when a function is implicitly declared). For example, the MIPS ABI passes the first _n_ values in registers, but the called function copies them into stack slots.  Unfortunately, we can't do something like that with this architecture because we don't know whether the parameters are scalar or vector when generating the prologue of the callee. Variadic functions are a messy hack anyway, in my opinion, so this is available for printf, but not encouraged for general use.
+* Scalar regs 24-27 are callee saved.  Vector regs 26-31 are callee save.  The others are caller save.
 * s28 is used as a frame pointer for function calls when needed (most of the time it isn't; it only is if the frame or return address is taken with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations)
 * s29 is used as the stack pointer, which is 64 byte (vector width) aligned.
 * the 'double' type is defined to be 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point.  While not usual, this is technically spec compliant.
