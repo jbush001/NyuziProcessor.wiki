@@ -12,7 +12,7 @@ Here is a diagram of the execution pipeline for a single core:
 
 ### Instruction Fetch Tag
 
-The tag stage contains a program counter for each hardware thread. Each cycle, it selects a thread and issues its program counter to the instruction cache tag memory. It tracks threads that are waiting on an instruction cache misses and avoids requesting them. It will also avoid making a request if its instruction FIFO in the schedule stage is full. This stage always predicts that branches are not taken, fetching the next sequential instruction address.
+The tag stage contains a program counter for each hardware thread. Each cycle, it selects a thread and issues its program counter to the instruction cache tag memory. It tracks threads that are waiting on an instruction cache misses and avoids requesting them. It will also avoid making a request if its instruction FIFO in the thread select stage is full. This stage always predicts that branches are not taken, fetching the next sequential instruction address.
 
 There is a separate bank of tag memory and valid bits for each way of the instruction cache. These are read in parallel, with the low bits of the instruction address (set) addressing tag memory. These memories have one cycle of latency, so the next stage will handle the result.
 
@@ -22,15 +22,15 @@ The pipeline is designed so a TLB could be inserted into this stage to support v
 
 This stage compares each of the way tags read in the last stage to the requested tag. If there is a cache hit, the instruction cache data address (formed from the way and the set indices) is issued to the instruction cache data memory, which also has one cycle of latency.  If there is a miss, it will enqueue a fill request in the instruction cache load miss queue.
 
-### Decode
+### Instruction Decode
 
 This stage determines which instruction operands are present, uses multiplexers to extract them from the proper location within the instruction and maps them to register file ports. It determine the latency of the instruction (number of execution stages in the pipeline), which later stages will use. 
 
-Decode must occur before schedule is because the latter uses this information to update its scoreboard.
+Decode must occur before thread selection is because the latter uses this information to update its scoreboard.
 
-### Schedule
+### Thread Select
 
-Each cycle, the schedule stage picks an instruction from one of the threads to issue.
+Each cycle, the thread select stage picks an instruction from one of the threads to issue.
 
 The point of hardware multithreading is to keep the pipeline utilized in a situation where an instruction cannot be issued for a thread, because of:
 
@@ -38,18 +38,18 @@ The point of hardware multithreading is to keep the pipeline utilized in a situa
  - Instruction cache misses.
  - Data dependencies between instructions (that is, one instruction depends on the result of another)
 
-The schedule stage detects and dynamically schedules around operand dependencies using scoreboards. Each thread has its own scoreboard, which in turn contains a pending bit for each register. 
+The thread select stage detects and dynamically schedules around operand dependencies using scoreboards. Each thread has its own scoreboard, which in turn contains a pending bit for each register. 
 
-1. When the schedule stage issues an instruction, it sets the pending bit for the destination register. 
+1. When the thread select stage issues an instruction, it sets the pending bit for the destination register. 
 2. When the result of an instruction is written back to the register file by the writeback stage, the destination pending bit is cleared in the scoreboard. Pending bits are also cleared for squashed instructions in the pipeline when a rollback occurs. 
-3. Before issuing an instruction, the schedule stage checks the pending bit for the sources and destination registers of that instruction.  If they are not clear, it won't issue the thread that cycle.
+3. Before issuing an instruction, the thread select stage checks the pending bit for the sources and destination registers of that instruction.  If they are not clear, it won't issue the thread that cycle.
 
-There is a hazard at the writeback stage because the execution pipeline have different lengths. If not scheduled properly, multiple instructions could arrive at the writeback stage during the same cycle. This must be avoided because only one instruction can be retired per cycle. The schedule stage avoids this by delaying issuing instructions that would conflict. A shift register--shared between all threads--tracks which stages have active instructions. Each thread checks the shift register position corresponding to the latency of the next instruction.
+There is a hazard at the writeback stage because the execution pipeline have different lengths. If not scheduled properly, multiple instructions could arrive at the writeback stage during the same cycle. This must be avoided because only one instruction can be retired per cycle. The thread select stage avoids this by delaying issuing instructions that would conflict. A shift register--shared between all threads--tracks which stages have active instructions. Each thread checks the shift register position corresponding to the latency of the next instruction.
 
-The schedule stage also tracks if a thread is waiting because the store queue is full or a data cache miss has occurred. It will stop issuing instructions from that thread until a signal from the data cache marks the thread runnable again.
+The thread select stage also tracks if a thread is waiting because the store queue is full or a data cache miss has occurred. It will stop issuing instructions from that thread until a signal from the data cache marks the thread runnable again.
 
-Some instructions need more than one cycle to complete. For example, scatter/gather vector memory operations perform a separate cache access for each lane. The schedule stage supports this by
-issuing these instructions several times with a separate subcycle counter signal. When a rollback occurs, the schedule stage will reset the subcycle to the one which triggered the rollback. 
+Some instructions need more than one cycle to complete. For example, scatter/gather vector memory operations perform a separate cache access for each lane. The thread select stage supports this by
+issuing these instructions several times with a separate subcycle counter signal. When a rollback occurs, the thread select stage will reset the subcycle to the one which triggered the rollback. 
 
 The subcycle mechanism is generic and could also be used to support having fewer execution units than vector lanes or other complex instructions.
 
@@ -58,7 +58,7 @@ The source register indices are issued to the register file, which has one cycle
 
 It then directs the operands to one of the following pipelines:
 
-### Long latency arithmetic pipeline
+### Multi-cycle arithmetic pipeline
 Used for floating point operations and integer multiplication.
 Addition:
 * Compare exponents
@@ -74,7 +74,7 @@ Multiplication
 * Multiply stage 4
 * Normalize/Round
 
-### Short latency arithmetic pipeline
+### Single-cycle arithmetic pipeline
 Simple operations (integer, logical) that can execute in one stage. This also checks for branches.
 
 ### Data Cache Tag
@@ -85,7 +85,7 @@ If there is a cache hit, read the data from cache SRAM.  The data cache is write
 
 Data SRAM has a 512 bit wide interface. This allows a vector load to occur in a single cycle.  The store queue is also 512 bits wide. This stage will align smaller writes and set a 64 bit write mask (which has a single bit for each 8 bit lane). 
 
-If there is a data cache read miss or a write occurs to a full store queue, the writeback stage will assert a rollback signal for the current thread and the thread select stage will mark the thread as un-runnable. When a load miss is filled (an acknowledgement is received from the L2 cache), the load miss queue will check with threads are waiting on that request and will issue a signal to the thread schedule stage to wake them up.
+If there is a data cache read miss or a write occurs to a full store queue, the writeback stage will assert a rollback signal for the current thread and the thread select stage will mark the thread as un-runnable. When a load miss is filled (an acknowledgement is received from the L2 cache), the load miss queue will check with threads are waiting on that request and will issue a signal to the thread thread select stage to wake them up.
 
 When a load miss occurs, a parallel lookup occurs on all valid entries in the load miss queue (keying on tag/line). If there is a match, the appropriate bit in the thread mask are set to indicate multiple threads are waiting on the entry. If there is not a hit, a new load miss queue entry is allocated.
 
