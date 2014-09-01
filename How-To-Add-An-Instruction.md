@@ -1,4 +1,4 @@
-Although adding an instruction isn't a common task, walking through the process is a good way to get an overview of the various components of this project. Implementation of instructions will, of course, vary by their functionality.
+Although adding an instruction isn't a common task, walking through the process is a good way to get an overview of the various components of this project. Implementation of instructions, of course, vary by their functionality.
 
 Much of this work involves changes to the LLVM compiler backend.  Having a good understanding of LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot just by copying how other instructions are implemented. http://www.llvm.org/docs/TableGen/index.html
 
@@ -32,8 +32,8 @@ The assembler is built into the LLVM toolchain (https://github.com/jbush001/LLVM
 
 The toolchain repository (https://github.com/jbush001/LLVM-GPGPU), test/MC/VectorProc contains tests for the assembler.  We'll update 'branch.s'.
 Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits
-should be.  This is a little endian machine, so the bytes in brackets will be backward.  The A values represent
-the offset bits (or bytes) in the instruction that will be patched when the program is linked.
+should be.  This is a little endian machine, so the bytes in brackets are reversed.  The A values represent
+the offset bits (or bytes) in the instruction that are patched when the program is linked.
 
 ```asm
     boddp s5, target5 ; CHECK: encoding: [0bAAA00111,A,A,0b1111101A]

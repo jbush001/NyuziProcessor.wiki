@@ -94,7 +94,7 @@ Interrupts cause a rollback to ensure that any pending instructions that could c
 To simplify software, this processor supports a unified coherent physical memory space shared across all threads and cores. Each core has L1 instruction and data caches, and all the cores share a L2 cache via a switched interconnect.
 
 ### Interconnect
-The cores communicate with the L2 cache using a split transaction protocol (this document will refer to the message placed on the bus as a packet). When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss) the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). Each packet contains an entire 64 byte cache line for loads and stores. The 64 bit store mask is also contained in store packets.
+The cores communicate with the L2 cache using a split transaction protocol (this document refers to the message placed on the bus as a packet). When there is a packet to send from the core to the L2 cache (for example, a L1 data cache miss) the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). Each packet contains an entire 64 byte cache line for loads and stores. The 64 bit store mask is also contained in store packets.
 
 When a load miss occurs, a parallel lookup occurs on all valid entries in the load miss queue (keyed by tag/line). If there is a match, the appropriate bit in the thread bitmap are set to indicate the thread is waiting on the entry. If there is not a hit, a new load miss queue entry is allocated.
 

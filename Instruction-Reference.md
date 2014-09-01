@@ -6,7 +6,7 @@
 
 ### Description of fields
 
-* __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation is written back for.  If the bit is set, the result will be written.  If not, the previous value of the register will remain. 
+* __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation is written back for.  If the bit is set, the result is written.  If not, the previous value of the register remains. 
 * __dest__ - Destination register. The result of the operation is stored in this register. The type (vector or scalar) is determined by the fmt field and is the same as op1 type except for comparison instructions.  Comparisons  always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register  corresponds to a lane of the vector registers. Comparison instructions do not support a mask register.  
 * __src1__ -  First source register index.  A value is fetched from the register indexed by this field and be used as the first source operand.  The fmt field indicates whether this is a vector or scalar register.
 * __src2__ - Second source register index.  A value is fetched from the register indexed by this field and used as the second source operand.  Note that if this is a binary operation (single operand), 'src2' is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
@@ -61,8 +61,8 @@
 | 101110 | cmplt_f |  | Floating point less than<sup>4</sup>
 | 101111 | cmple_f |  | Floating point less than or equal<sup>4</sup>
 
-<sup>1</sup>Only the low 5 bits of the shift amount are used, so it will wrap if the shift amount exceeds 31.<br>
-<sup>2</sup>If the the parameter is zero, this will return 32.<br>
+<sup>1</sup>Only the low 5 bits of the shift amount are used, so it wraps if the shift amount exceeds 31.<br>
+<sup>2</sup>If the the parameter is zero, this returns 32.<br>
 <sup>3</sup>Floating point operations are hard coded to use round towards nearest, ties to even
 <sup>4</sup>Floating point comparisons return false if unordered (either operand is NaN).
 
@@ -100,27 +100,27 @@ The following instructions are supported.
 * store_v
 * store_scat
 
-The u suffix in load instructions specifies the value is unsigned and should not be sign extended.  s will cause it to sign extend.  The number specifies the width in bits.
+The u suffix in load instructions specifies the value is unsigned and should not be sign extended.  's' sign extends the value.  The number specifies the width in bits.
 
 The mask description is optional and acts similar to above.  Note that memory order is little endian.  Also, vector forms only support loading full 32-bit words.  Only scalar accesses can perform accesses that are smaller than a word.
 
 ### Description of fields
 
 * __L__ - specifies if this is a load.  If it is set, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a normal register.
-* __dest/src__ – For loads, this is the register into which the fetched value is stored.  For stores, it is the value that should be stored.  Note that for the synchronized store instruction, this field has two meanings: the value that is in this register will be stored in the location.  After the instruction is complete, it will contain 1 if the store was successful or 0 if not.
+* __dest/src__ – For loads, this is the register into which the fetched value is stored.  For stores, it is the value that should be stored.  Note that for the synchronized store instruction, this field has two meanings: the value that is in this register is stored in the location.  After the instruction is complete, it contains 1 if the store was successful or 0 if not.
 * __ptr__ – Base pointer.  For control register accesses, this is the index of the control register.  For normal memory transfers, this is used to compute addresses based on the access type (more about this below).
-* __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask will not generate memory access cycles.
-* __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it will be used as part of the offset (format c').  
+* __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask do not generate memory access cycles.
+* __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it is used as part of the offset (format c').  
 * __op__ – This field encodes a number of different aspects of the access type.
 
 There are two types of vector accesses:
 
-- A scalar block load will add the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  The pointer must be 64 byte aligned. The lowest memory address is lane 15 and the highest is lane 0.
+- A scalar block load adds the immediate value to the value in the pointer register and load 16 contiguous values from that address.  It is useful for loading immediate values.  The pointer must be 64 byte aligned. The lowest memory address is lane 15 and the highest is lane 0.
 - A scatter/gather store/load uses a vector as the pointer register and loads each lane using the corresponding lane of the pointer vector register. 
 
 We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane.
 
-Memory accesses in the address range 0xffff0000 to 0xffffffff will perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception will be raised.
+Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception is raised.
 
 | value | Scalar/Vector | Masked| Size | Description |
 | ---- | ---- | ---- | ---- | ---- | 
