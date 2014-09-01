@@ -22,6 +22,8 @@ https://github.com/jbush001/GPGPU/wiki/Instruction-Reference
 
 We'll use an unused code '111':
 
+_Actually it is used now, I added an instruction eret.  However, let's pretend it isn't for now._ :)
+
 ## Implement support in assembler
 
 The assembler is built into the LLVM toolchain (https://github.com/jbush001/LLVM-GPGPU).
