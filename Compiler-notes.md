@@ -187,5 +187,5 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 ## Other toolchain notes
 
 The elf2hex tool builds images that can be loaded by the Verilog simulator:
-- It creates a flag memory representation with the segments at their proper addresses, memory cleared out appropriately, etc.
+- It unpacks the ELF file into a flat memory representation with the segments at their proper addresses, memory cleared out appropriately, etc.
 - The linker in the toolchain (LLD) does not support linker scripts, and consequently doesn't have the ability to directly build a boot image at address zero.  The elf2hex tool hacks around this by clobbering the first word of the ELF header with a jump instruction to the start address.
