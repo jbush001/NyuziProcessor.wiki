@@ -1,6 +1,6 @@
 # Overview
 
-This processor uses a custom RISC instruction set designed for parallel processing. It is a load-store architecture. Arithmetic operations only take place on register values, and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers and 32 vector registers, each with 16 lanes. Each lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers a reserved: register 30 stores the return address when a function call is made, and register 31 represents the current program counter. It is used for PC relative addressing and causes a branch when used as a destination.
+This processor uses a custom RISC instruction set designed for parallel processing. It is a load-store architecture: arithmetic operations only take place on register values, and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 SIMD vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved. Register 30 stores the return address when a function call is made. Register 31 represents the current program counter and is used for PC relative addressing.  It will also causes a branch when used as a destination of an instruction.
 
 Instructions are 32-bit fixed length and must be 32-bit aligned. 
 
@@ -26,7 +26,7 @@ An immediate value may be used as the second operand for integer operations:
     add_i v1, v2, 13
 ```
 
-A mask register may be specified to control which lanes a vector operation updates. This is done by adding the _mask suffix to the instruction and specifying the mask register as the second parameter. Scalar registers are used as mask sources.
+A mask register may be specified to control which lanes a vector operation updates. The mask register is specified as the second parameter. Scalar registers are used as mask sources.
 
 ```asm
     add_i_mask v1, s2, v2, v3
@@ -64,7 +64,7 @@ If we want to run 16 instances of this in parallel (with each lane of the vector
 
 This runs both clauses of the if construct, using masks to selectively apply the results.  Conditionals can be nested by using multiple mask registers.
 
-### Register Encoding
+### Register/Register Arithmetic Encoding
 
 ![Instruction Ref](fmta.png)
 
@@ -154,6 +154,8 @@ Memory accesses use little-endian byte order. Scalar memory operations can acces
 
 The u suffix in load instructions specifies the value is unsigned and should not be sign extended.  's' sign extends the value.  The number specifies the width in bits.
 
+Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception is raised.
+
 There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values from the memory address specified.  An optional offset is added to the scalar register before load.  The memory address must be aligned on a multiple of the vector size (64 bytes). For example:
 
 ```asm   
@@ -203,7 +205,7 @@ A control register move behaves like a memory reference. Control registers can o
     getcr s8, 30
 ```
 
-Control registers have special, system specific functions like getting the currently running thread ID. These are described on the [[Instruction Reference]] page.
+Control registers have special, system specific functions which are described in more detail below.
 
 ### Encoding
 
@@ -216,14 +218,12 @@ Control registers have special, system specific functions like getting the curre
 * __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it is used as part of the offset (variant B).  
 * __op__ – This field encodes a number of different aspects of the access type.
 
-Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception is raised.
-
 | value | Size | Mnemonic | Description |
 | ---- | ---- | ---- | ---- |
-| 0000 | 8 bit | load_8/store_8 |
-| 0001 | 8 bit ext | load_u8 |  loads sign extended to 32-bit |
-| 0010 | 16 bit | load_16/store_16 |
-| 0011 | 16 bit ext | load_u16 | loads sign extended to 32-bit |
+| 0000 | 8 bit | load_u8/store_8 |
+| 0001 | 8 bit ext | load_s8 |  loads sign extended to 32-bit |
+| 0010 | 16 bit | load_u16/store_16 |
+| 0011 | 16 bit ext | load_s16 | loads sign extended to 32-bit |
 | 0100 | 32 bit | load_32/store_32 |
 | 0101 | 32 bit | load_sync/store_sync |synchronized load/store |
 | 0110 | 32 bit | getcr/setcr | load/store control register |
@@ -278,11 +278,11 @@ The following control registers are defined:
 
 Note that dinvalidate, dflush, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. If that is required, a membar instruction can be used to do that.
 
-## Control Flow
+## Branch
 
 ### Description 
 
-The processor uses a source scalar register to determine behavior for conditional branches. Moving any value to the program counter causes a branch to that address.
+The processor uses a source scalar register to determine behavior for conditional branches. 
 
 ball/bnall are useful for performing parallel conditional execution.  They can skip clauses that would otherwise execute in parallel with predication. 
 
@@ -303,4 +303,4 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 | 100 | call | calls function, uses pc + offset as destination.  Saves next PC into r30 |
 | 101 | bnall | Branches if all low 16 bits are not set (not equal to 0xffff) |
 | 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
-| 111 | eret | Return from exception.  Jumps to address in cr2 and enables interrupts |
+| 111 | eret | Return from exception.  Jumps to address in control register 2 and copies last interrupt state in control register 4 into interrupt state. |
