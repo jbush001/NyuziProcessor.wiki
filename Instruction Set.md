@@ -125,7 +125,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 <sup>1</sup>Only the low 5 bits of the shift amount are used, so it wraps if the shift amount exceeds 31.<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
-<sup>3</sup>Floating point operations are hard coded to use round towards nearest, ties to even
+<sup>3</sup>Floating point operations are hard coded to use round towards nearest, ties to even<br>
 <sup>4</sup>Floating point comparisons return false if unordered (either operand is NaN).
 
 ### Immediate Encoding
