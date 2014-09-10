@@ -1,0 +1,306 @@
+# Overview
+
+This processor uses a custom RISC instruction set designed for parallel processing. It is a load-store architecture. Arithmetic operations only take place on register values, and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers and 32 vector registers, each with 16 lanes. Each lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers a reserved: register 30 stores the return address when a function call is made, and register 31 represents the current program counter. It is used for PC relative addressing and causes a branch when used as a destination.
+
+Instructions are 32-bit fixed length and must be 32-bit aligned. 
+
+## Register Arithmetic
+
+Arithmetic operations specify a destination register and one or two source registers.  For example, to add scalar register 2 to scalar register 3 and store the result in register 1:
+
+```asm
+    add_i s1, s2, s3
+```
+
+Vector operations are applied independently to each of the 16 lanes. A vector operation may use a scalar for the second operand. In that case, the scalar value is duplicated across all 16 lanes. 
+
+```asm  
+    add_i v1, v2, v3
+    add_i v4, v5, s2
+```
+
+An immediate value may be used as the second operand for integer operations:
+
+```asm
+    add_i s1, s2, 27
+    add_i v1, v2, 13
+```
+
+A mask register may be specified to control which lanes a vector operation updates. This is done by adding the _mask suffix to the instruction and specifying the mask register as the second parameter. Scalar registers are used as mask sources.
+
+```asm
+    add_i_mask v1, s2, v2, v3
+```
+
+Each bit in the mask valid corresponds to one lane in the vector register (only the lowest 16 bits of the register are used).  A 1 bit in the mask causes the result to be written to the corresponding lane in the destination register.  A 0 bit causes it not to be written: the register lane retains the value it had before the operation was performed.  
+
+For example:
+
+![Instruction Ref](predication.png)
+
+Comparison results are stored in scalar registers. This is also true for vector comparisons, where each bit in the destination corresponds to one lane.  For example:
+
+```asm
+    cmpgt_i s1, v1, v2
+```
+
+The results of comparisons can be used as masks, which allows SPMD (single program, multiple data) parallel execution of computation kernels.  For example, say we have the following high level construct:
+
+```c
+    if (a > b)
+       b = a * 2
+    else
+       a = b * 2 
+```
+
+If we want to run 16 instances of this in parallel (with each lane of the vector register representing a single instance of the program), we can do the following:
+
+```asm
+    cmpgt_i    s1, v1, v2
+    mul_i_mask v3, s1, v2, 2
+    xor        s1, s1, -1
+    mul_i_mask v2, s1, v3, 2
+```
+
+This runs both clauses of the if construct, using masks to selectively apply the results.  Conditionals can be nested by using multiple mask registers.
+
+### Register Encoding
+
+![Instruction Ref](fmta.png)
+
+* __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation is written back for.  If the bit is set, the result is written.  If not, the previous value of the register remains. 
+* __dest__ - Destination register. The result of the operation is stored in this register. The type (vector or scalar) is determined by the fmt field and is the same as op1 type except for comparison instructions.  Comparisons  always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register  corresponds to a lane of the vector registers. Comparison instructions do not support a mask register.  
+* __src1__ -  First source register index.  A value is fetched from the register indexed by this field and be used as the first source operand.  The fmt field indicates whether this is a vector or scalar register.
+* __src2__ - Second source register index.  A value is fetched from the register indexed by this field and used as the second source operand.  Note that if this is a binary operation (single operand), 'src2' is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
+* __fmt__ - Describes operand types and mask usage:
+
+|value|dest type|op1 type|op2 type|mask|
+|-----|-----|-----|-----|-----|-----|
+| 000 | Scalar | Scalar | Scalar | N |
+| 001 | Vector | Vector | Scalar | N |
+| 010 | Vector | Vector | Scalar | Y |
+| 100 | Vector | Vector | Vector | N |
+| 101 | Vector | Vector | Vector | Y |
+
+* __opcode__ - Describes which operation to perform
+
+| Opcode | Mnemonic | Description |
+| ----- | -----| ------------------------------|
+| 000000 | or | Bitwise Logical Or |
+| 000001 | and | Bitwise logical And |
+| 000011 | xor | Bitwise logical exclusive or |
+| 000101 | add_i | Integer addition |
+| 000110 | sub_i | Integer subtraction |
+| 000111 | mul_i | Integer multiplication (signed) |
+| 001001 | ashr| Shift right (signed)<sup>1</sup> |
+| 001010 | shr | Shift right (unsigned)<sup>1</sup> |
+| 001011 | shl | Shift left<sup>1</sup> |
+| 001100 | clz | Count leading zeroes<sup>2</sup> |
+| 001101 | shuffle | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
+| 001110 | ctz | Count trailing zeroes<sup>2</sup>  |
+| 001111 | move | Copy.  Uses op2 as the result.  Can be used for immediate or register transfers. |
+| 010000 | cmpeq_i | Is equal |
+| 010001 | cmpne_i | Not equal |
+| 010010 | cmpgt_i | Integer greater (signed) |
+| 010011 | cmpge_i | Integer greater or equal (signed) |
+| 010100 | cmplt_i | Integer less than (signed) |
+| 010101 | cmple_i | Integer less than or equal (signed) |
+| 010110 | cmpgt_u | Integer greater |
+| 010111 | cmpge_u | Integer greater or equal |
+| 011000 | cmplt_u | Integer less than |
+| 011001 | cmple_u | Integer less than or equal |
+| 011010 | getlane | Copy vector lane into scalar register |
+| 011011 | ftoi | Convert floating point value to integer |
+| 011100 | reciprocal | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
+| 011101 | sext8 | Sign extend an 8 bit value to 32 bits |
+| 011110 | sext16 | Sign extend a 16 bit value to 32 bits |
+| 100000 | add_f | Floating point add<sup>3</sup> |
+| 100001 | sub_f | Floating point subtract<sup>3</sup> |
+| 100010 | mul_f | Floating point multiply<sup>3</sup> |
+| 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
+| 101100 | cmpgt_f  |  | Floating point greater than<sup>4</sup> 
+| 101101 | cmpge_f |  | Floating point greater or equal<sup>4</sup>
+| 101110 | cmplt_f |  | Floating point less than<sup>4</sup>
+| 101111 | cmple_f |  | Floating point less than or equal<sup>4</sup>
+
+<sup>1</sup>Only the low 5 bits of the shift amount are used, so it wraps if the shift amount exceeds 31.<br>
+<sup>2</sup>If the the parameter is zero, this returns 32.<br>
+<sup>3</sup>Floating point operations are hard coded to use round towards nearest, ties to even
+<sup>4</sup>Floating point comparisons return false if unordered (either operand is NaN).
+
+### Immediate Encoding
+
+![Instruction Ref](fmtb.png)
+
+* __mask__, __dest__, __src1__ - Same as format A
+* __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, format b' is used, which has a larger immediate field.
+* __fmt__ - describes operand types:
+
+| value | dest type | operand1 type | masked |
+| ---- | ---- | ---- | ---- |
+| 000 | Scalar | Scalar | N |
+| 001 | Vector | Vector | N |
+| 010 | Vector | Vector | Y |
+| 100 | Vector | Scalar | N |
+| 101 | Vector | Scalar | Y |
+
+* __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.
+
+## Memory access
+
+### Description
+
+Memory accesses use little-endian byte order. Scalar memory operations can access 8, 16, or 32 bit values. Each must be aligned on its size.  Values smaller than 32 bits can be optionally sign extended on load. 
+
+The u suffix in load instructions specifies the value is unsigned and should not be sign extended.  's' sign extends the value.  The number specifies the width in bits.
+
+There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values from the memory address specified.  An optional offset is added to the scalar register before load.  The memory address must be aligned on a multiple of the vector size (64 bytes). For example:
+
+```asm   
+    load_v v1, 4(s6)
+```
+
+Which is equivalent to the following pseudocode:
+
+```c
+    for lane = 15 to 0
+         v1[lane] = mem[s6 + (15 - lane) * 4 + immediate offset]
+```
+
+A scatter/gather memory access uses each lane of a source vector as a pointer for the equivalent lane in the src/dest register. We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane. An immediate offset may be added to each one:
+
+```asm
+    load_gath v1, 12(v2)
+```
+
+Which is equivalent to:
+
+```c   
+    for lane = 15 to 0
+        v1[lane] = mem[v2[lane] + immediate offset]
+```
+
+Vectors do not allow loading values smaller than 32 bits into lanes. Masks may be used for vector loads and stores, similar to arithmetic instructions above. 
+
+Synchronized load/store instructions support multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the L2 cache records the address of the load. A subsequent synchronized store checks that the cache line has not been written to by any other threads since the load instruction.  If it has, the store doesn't occur and 0 is put into in the 'source' register.  Otherwise, it updates the cache and puts a 1 into the source register.  The synchronized load instruction uses the _sync suffix
+
+```asm
+    load_sync s0, 12(s1) 
+```
+
+And the synchronized store instruction looks like this:
+
+```asm
+    store_sync s3, (s1)
+```
+
+In this case, s3 is updated as a side effect of this instruction depending on success.
+
+A control register move behaves like a memory reference. Control registers can only be moved directly into or out of a scalar register and cannot be used as parameters for other instruction types.  There are 32 control registers.
+
+```asm
+    setcr s10, 12
+    getcr s8, 30
+```
+
+Control registers have special, system specific functions like getting the currently running thread ID. These are described on the [[Instruction Reference]] page.
+
+### Encoding
+
+![Instruction Ref](fmtc.png)
+
+* __L__ - specifies if this is a load.  If it is set, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a normal register.
+* __dest/src__ – For loads, this is the register into which the fetched value is stored.  For stores, it is the value that should be stored.  Note that for the synchronized store instruction, this field has two meanings: the value that is in this register is stored in the location.  After the instruction is complete, it contains 1 if the store was successful or 0 if not.
+* __ptr__ – Base pointer.  For control register accesses, this is the index of the control register.  For normal memory transfers, this is used to compute addresses based on the access type (more about this below).
+* __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask do not generate memory access cycles.
+* __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it is used as part of the offset (format c').  
+* __op__ – This field encodes a number of different aspects of the access type.
+
+Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception is raised.
+
+| value | Size | Mnemonic | Description |
+| ---- | ---- | ---- | ---- |
+| 0000 | 8 bit | load_8/store_8 |
+| 0001 | 8 bit ext | load_u8 |  loads sign extended to 32-bit |
+| 0010 | 16 bit | load_16/store_16 |
+| 0011 | 16 bit ext | load_u16 | loads sign extended to 32-bit |
+| 0100 | 32 bit | load_32/store_32 |
+| 0101 | 32 bit | load_sync/store_sync |synchronized load/store |
+| 0110 | 32 bit | getcr/setcr | load/store control register |
+| 0111 | 32 bit | load_v/store_v | Block vector access |
+| 1000 | 32 bit | load_v_mask/store_v_mask | Masked Block vector access |
+| 1101 | 32 bit | load_gath/store_scat | Scatter/Gather Access |
+| 1110 | 32 bit | load_gath_mask/store_scat_mask | Masked Scatter/Gather Access
+
+The following control registers are defined:
+
+| Index | Read/Write | Shared/Per-Thread | Description |
+| ---- | ---- | ---- | ---- |
+| 0 | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (four per core). |
+| 1 | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor jumps to this address |
+| 2 | r | thread | Fault PC.  When an exception occurs, this contains the PC of the instruction that generated the fault.  For an interrupt, it contains the next PC after the instruction that just completed |
+| 3 | r | thread | Reason last fault occurred<sup>1</sup> |
+| 4 | rw | flags | Processor flags<sup>2</sup> |
+| 5 | r | thread | Access address of last memory fault |
+| 29 | w | thread | When written, halts the current thread |
+| 30 | rw | shared | Thread enable.  There is one bit per thread on this core.  A one bit enables issuing instructions from a thread. |
+| 31 | w | shared | Halt.  In the simulator, a write of any value to this register causes the current run to end. |
+
+<sup>1</sup>Fault reasons:
+- 0 No fault (reset)
+- 1 Illegal instruction
+- 2 Invalid access
+- 3 Interrupt
+
+<sup>2</sup>Flags:
+
+| Bit | Usage  |
+|-----|----------|
+| 0 | Interrupt enable. If this is 0, interrupts won't be raised on the thread. This is cleared automatically when an exception occurs. |
+| 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When a eret instruction is executed, this is copied back to the interrupt flag |
+
+## Cache Control
+
+### Encoding
+
+![Instruction Ref](fmtd.png)
+
+* __ptr__ – Base pointer, scalar register
+* __op__ - cache operation
+
+| Opcode | Instruction | Description  |
+| ---- | ---- | ---- |
+| 000 | dpreload | If a line is currently not in the data cache, it is loaded from memory |
+| 001 | dinvalidate | Removes a line from the L1 data cache and the L2 cache. If there is dirty data in the L2 cache, it is discarded without being written back and changes are lost. |
+| 010 | dflush | A line in the data cache is written back to memory if resident and dirty, but is not evicted from the cache.  |
+| 011 | iinvalidate | Removes lines from the instruction cache. This can be used to allow dynamically loaded code, either from an external host processor or generated by this core.  Instruction cache lines are not automatically updated or invalidated when the processor writes to those addresses. |
+| 100 | membar | Memory barrier. Waits for outstanding stores for the current thread to be committed to the L2 cache and pushed to L1 caches of all cores before continuing execution. This also waits until other cache operations like flush/invalidate are complete. |
+
+Note that dinvalidate, dflush, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. If that is required, a membar instruction can be used to do that.
+
+## Control Flow
+
+### Description 
+
+The processor uses a source scalar register to determine behavior for conditional branches. Moving any value to the program counter causes a branch to that address.
+
+ball/bnall are useful for performing parallel conditional execution.  They can skip clauses that would otherwise execute in parallel with predication. 
+
+### Format E Encoding
+
+![Instruction Ref](fmte.png)
+
+ * __src__ – Register that determines if the branch should occur
+ * __offset__ - Offset is a twos-complement offset from the address of this instruction + 4.  
+ * __op__ – Describes which type of comparison should be performed:
+
+| Value | Mnemonic | Description |
+| ---- | ---- | ---- |
+| 000 | ball | Branches if all low 16 bits are set |
+| 001 | bfalse | Branches if the source register is zero |
+| 010 | btrue | Branches if the source register is not zero |
+| 011 | goto | goto.  Jumps to address unconditionally. |
+| 100 | call | calls function, uses pc + offset as destination.  Saves next PC into r30 |
+| 101 | bnall | Branches if all low 16 bits are not set (not equal to 0xffff) |
+| 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
+| 111 | eret | Return from exception.  Jumps to address in cr2 and enables interrupts |
