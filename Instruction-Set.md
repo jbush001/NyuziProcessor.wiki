@@ -132,8 +132,8 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 ![Instruction Ref](fmtb.png)
 
-* __mask__, __dest__, __src1__ - Same as format A
-* __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, format b' is used, which has a larger immediate field.
+* __mask__, __dest__, __src1__ - Same as register arithmetic
+* __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, variant B is used, which has a larger immediate field.
 * __fmt__ - describes operand types:
 
 | value | dest type | operand1 type | masked |
@@ -144,7 +144,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 | 100 | Vector | Scalar | N |
 | 101 | Vector | Scalar | Y |
 
-* __opcode__ - Format B instructions share the same opcode as format A instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.
+* __opcode__ - Immediate instructions share the same opcode as register arithmetic instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.
 
 ## Memory access
 
@@ -212,8 +212,8 @@ Control registers have special, system specific functions like getting the curre
 * __L__ - specifies if this is a load.  If it is set, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a normal register.
 * __dest/src__ – For loads, this is the register into which the fetched value is stored.  For stores, it is the value that should be stored.  Note that for the synchronized store instruction, this field has two meanings: the value that is in this register is stored in the location.  After the instruction is complete, it contains 1 if the store was successful or 0 if not.
 * __ptr__ – Base pointer.  For control register accesses, this is the index of the control register.  For normal memory transfers, this is used to compute addresses based on the access type (more about this below).
-* __mask__ - Occurs similarly to format A instructions.  Lanes that are disabled via the mask do not generate memory access cycles.
-* __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it is used as part of the offset (format c').  
+* __mask__ - Similar to usage in register arithmetic.  Lanes that are disabled via the mask do not generate memory access cycles.
+* __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it is used as part of the offset (variant B).  
 * __op__ – This field encodes a number of different aspects of the access type.
 
 Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception is raised.
@@ -286,7 +286,7 @@ The processor uses a source scalar register to determine behavior for conditiona
 
 ball/bnall are useful for performing parallel conditional execution.  They can skip clauses that would otherwise execute in parallel with predication. 
 
-### Format E Encoding
+### Encoding
 
 ![Instruction Ref](fmte.png)
 
