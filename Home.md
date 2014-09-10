@@ -22,8 +22,7 @@ It supports the following features:
 This project also contains a functional simulator, directed and random verification tests, microbenchmarks, and a simple 3D engine with programmable vertex and pixel shaders.
 
 ## Documentation 
-* [[Instruction Set Overview]]
-* [[Instruction Reference]]
+* [[Instruction Set]]
 * [[Microarchitecture]]
 * [Cosimulation Verification](https://github.com/jbush001/GPGPU/blob/master/tests/cosimulation/README.md)
 * [[Compiler Notes]]
