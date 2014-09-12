@@ -1,17 +1,19 @@
-- BUG: -inf <= -inf returns false.  Should return true.
-- Illegal instruction tests.  Many places don't qualify with 'invalid' field in instruction, which could cause odd effects.
-- More sophisticated Interrupt controller
+- Simple RTOS for dispatching jobs to multiple cores
+- More sophisticated interrupt controller
 - Implement dinvalidate/iinvalidate 
-- Better floating point conformance tests (a lot of edge cases probably need to be fixed)
-- Handle FP addition overflow
-- Handle FP multiplication exponent underflow
-- Turn on floating point instructions in randomizer
+- Floating point
+ * Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
+ * BUG: -inf <= -inf returns false.  Should return true.
+ * Better floating point conformance tests (a lot of edge cases probably need to be fixed)
+ * Handle FP addition overflow
+ * Handle FP multiplication exponent underflow
+ * Turn on floating point instructions in randomizer
+- Illegal instruction tests.  Many places don't qualify with 'invalid' field in instruction, which could cause odd effects.
 - Symbolic debugging
  * Modify simulator to support GDB remote debugging protocol (http://www.embecosm.com/appnotes/ean4/embecosm-howto-rsp-server-ean4-issue-2.html#id3083970)
  * Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/)
  * Add debugging support to hardware pipeline (JTAG)
  * Single step trap
-- Simple RTOS for dispatching jobs to multiple cores
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Virtual Memory Support?
   * Add TLBs to ifetch_tag_stage and dcache_tag_stage, perform virtual to physical mapping in parallel with
@@ -25,12 +27,10 @@
     pass through from instruction fetch
 - Inter-thread/CPU interrupts
 - Port glslang to this architecture.
-- Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - Implement dpreload
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator (V1 microarchitecture) and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Unify so programs that run in functional simulator can also run unmodified on FPGA (same memory layout)
-- libc/runtime library (integer division/modulus, etc)
 - Cache stress test app
 - Improved/more sophisticated benchmarks.  Here are some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
