@@ -1,4 +1,8 @@
+- ROM bootloader
 - Simple RTOS for dispatching jobs to multiple cores
+- Filesystem access to allow loading larger data files  
+  * SD card hardware interface
+  * Filesystem software library
 - More sophisticated interrupt controller
 - Implement dinvalidate/iinvalidate 
 - Floating point
