@@ -12,7 +12,7 @@ Here is a diagram of the execution pipeline for a single core:
 
 ### Instruction Fetch Tag
 
-This stage contains a program counter for each hardware thread. Each cycle, it selects a thread and issues its program counter to tag memory. This stage tracks threads that are waiting on an instruction cache misses and skips requesting them. It also avoids making a request if its instruction FIFO in the thread select stage is full. This stage always predicts that branches are not taken, incrementing the program counter when an instruction is requested.
+This stage contains a program counter for each hardware thread. Each cycle, it selects a thread and issues its program counter to tag memory. It tracks threads that are waiting on an instruction cache misses and skips requesting them. It also avoids making a request if its instruction FIFO in the thread select stage is full. This stage always predicts that branches are not taken, incrementing the program counter when an instruction is requested.
 
 There is a separate bank of tag memory and valid bits for each way of the instruction cache. The cache reads these in parallel, using the low bits of the instruction address (set) as the tag memory address. These memories have one cycle of latency, so the next stage handles the result.
 
@@ -31,7 +31,7 @@ The decode stage determines which register operands are needed for the instructi
 Each cycle, the thread select stage picks an instruction from one of the threads to issue. It handles operand dependencies by dynamically scheduling using **scoreboards**. An operand dependency occurs when an instruction depends on the result of a previous one.  It takes several cycles for the result of an instruction to be computed, so if the dependent instruction is issued too soon after, it will not get the proper value. Each thread has its own scoreboard, which contains a pending bit for each register. The scoreboard operates as follows:
 
 1. When the thread select stage issues an instruction, it sets the pending bit for the destination register. 
-2. When the result of an instruction is written back to the register file by the writeback stage, the scoreboard clears the destination pending bit.  It also clears pending bits for squashed instructions in the pipeline when a rollback occurs. 
+2. When the result of an instruction is written back to the register file by the writeback stage, the scoreboard clears the destination pending bit.  It also clears pending bits for squashed instructions in the pipeline when a rollback occurs.
 3. Before issuing an instruction, the thread select stage checks the pending bit for the sources and destination registers of that instruction. If they are not clear, it won't issue the thread that cycle.
 
 There is another hazard at the writeback stage because the execution pipelines have different lengths. If not scheduled properly, multiple instructions could arrive at the writeback stage during the same cycle. This must be avoided because the writeback stage can only retire one instruction per cycle. The thread select stage avoids this by delaying issuing instructions that would conflict. A shift register--shared between all threads--tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction to be issued.
@@ -49,7 +49,8 @@ In the operand fetch stage, the source register indices are issued to the regist
 It then directs the operands to one of the following pipelines:
 
 ### Multi-cycle arithmetic pipeline
-Used for floating point operations and integer multiplication.
+This pipeline has 5 stages and is used for floating point operations and integer multiplication.
+
 Addition:
 * Compare exponents
 * Align smaller significand by shifting. This stage collects guard, round, and sticky bits from the shifted out bits for rounding.
@@ -82,6 +83,8 @@ This stage performs the following functions
 - Generates signals to update the register file. For vector results, a mask signal with one bit per lane indicates which lanes should be updated.
 - Extract and align cache line data for memory loads. 
 - Assert the rollback control signals, which either be raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity.  Because instructions are serialized before arriving here, this ensures only one rollback needs to be handled at a time.
+
+Exceptions are **precise** in this architecture. When an exception occurs, the processor guarantees that all instructions before the instruction that caused the exception will be retired, and no instructions after it will be. Although instructions are issued in-order, because the execution pipelines have different lengths, they will not necessarily be retired in-order. The rollback logic must handle this to keep exceptions precise.
 
 Interrupts cause a rollback to ensure that any pending instructions that could cause rollbacks for the previous code path have been squashed. If a thread is currently blocked (waiting for a memory access), the interrupt resets its program counter, but the thread remains blocked until the previous wait was satisfied.  This avoids race conditions that would occur when the wakeup was signaled.
 
