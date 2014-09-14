@@ -1,6 +1,6 @@
 ## Execution Pipeline
 
-Each core has a single-issue, in-order execution pipeline. Hardware multithreading keeps the arithmetic units busy when instructions cannot be issued because of cache misses or data dependencies between instructions. When a data cache miss, branch, or exception occurs, the thread is "rolled back." The pipeline squashes (removes) subsequent, speculatively issued instructions and resets the program counter to the offending instruction. 
+Each core has a single-issue, in-order execution pipeline. Hardware multithreading keeps the arithmetic units busy when instructions cannot be issued because of cache misses or data dependencies between instructions. When a data cache miss, branch, or exception occurs, the thread is "rolled back." The core squashes (removes) subsequent, speculatively issued instructions in the pipeline and resets the program counter to the offending instruction. 
 
 There are 16 independent vector arithmetic lanes, shared by vector and scalar instructions. Instructions can mix scalar and vector operands. Scalar operands are duplicated across all pipelines. Instructions with a scalar result use the value from the lowest lane.
 
@@ -10,7 +10,7 @@ Here is a diagram of the execution pipeline for a single core:
 
 ### Instruction Fetch Tag
 
-The tag stage contains a program counter for each hardware thread. Each cycle, it selects a thread and issues its program counter to tag memory. It tracks threads that are waiting on an instruction cache misses and avoids requesting them. It also avoids making a request if its instruction FIFO in the thread select stage is full. This stage always predicts that branches are not taken, incrementing the program counter when an instruction is requested.
+This stage contains a program counter for each hardware thread. Each cycle, it selects a thread and issues its program counter to tag memory. It tracks threads that are waiting on an instruction cache misses and avoids requesting them. It also avoids making a request if its instruction FIFO in the thread select stage is full. This stage always predicts that branches are not taken, incrementing the program counter when an instruction is requested.
 
 There is a separate bank of tag memory and valid bits for each way of the instruction cache. The cache reads these in parallel, using the low bits of the instruction address (set) as the tag memory address. These memories have one cycle of latency, so the next stage handles the result.
 
