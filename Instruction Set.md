@@ -70,11 +70,6 @@ This runs both clauses of the if construct, using masks to selectively apply the
 ### Register/Register Arithmetic Encoding
 
 ![Instruction Ref](fmta.png)
-
-* __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation is written back for.  If the bit is set, the result is written.  If not, the previous value of the register remains. 
-* __dest__ - Destination register. The result of the operation is stored in this register. The type (vector or scalar) is determined by the fmt field and is the same as op1 type except for comparison instructions.  Comparisons  always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register  corresponds to a lane of the vector registers. Comparison instructions do not support a mask register.  
-* __src1__ -  First source register index.  A value is fetched from the register indexed by this field and be used as the first source operand.  The fmt field indicates whether this is a vector or scalar register.
-* __src2__ - Second source register index.  A value is fetched from the register indexed by this field and used as the second source operand.  Note that if this is a binary operation (single operand), 'src2' is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
 * __fmt__ - Describes operand types and mask usage:
 
 |value|dest type|op1 type|op2 type|mask|
@@ -84,6 +79,12 @@ This runs both clauses of the if construct, using masks to selectively apply the
 | 010 | Vector | Vector | Scalar | Y |
 | 100 | Vector | Vector | Vector | N |
 | 101 | Vector | Vector | Vector | Y |
+
+* __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation is written back for.  If the bit is set, the result is written.  If not, the previous value of the register remains. 
+* __dest__ - Destination register. The result of the operation is stored in this register. The type (vector or scalar) is determined by the fmt field and is the same as op1 type except for comparison instructions.  Comparisons  always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register  corresponds to a lane of the vector registers. Comparison instructions do not support a mask register.  
+* __src1__ -  First source register index.  A value is fetched from the register indexed by this field and be used as the first source operand.  The fmt field indicates whether this is a vector or scalar register.
+* __src2__ - Second source register index.  A value is fetched from the register indexed by this field and used as the second source operand.  Note that if this is a binary operation (single operand), 'src2' is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
+
 
 * __opcode__ - Describes which operation to perform
 
@@ -121,10 +122,10 @@ This runs both clauses of the if construct, using masks to selectively apply the
 | 100001 | sub_f | Floating point subtract<sup>3</sup> |
 | 100010 | mul_f | Floating point multiply<sup>3</sup> |
 | 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
-| 101100 | cmpgt_f  |  | Floating point greater than<sup>4</sup> 
-| 101101 | cmpge_f |  | Floating point greater or equal<sup>4</sup>
-| 101110 | cmplt_f |  | Floating point less than<sup>4</sup>
-| 101111 | cmple_f |  | Floating point less than or equal<sup>4</sup>
+| 101100 | cmpgt_f  |  Floating point greater than<sup>4</sup> 
+| 101101 | cmpge_f |  Floating point greater or equal<sup>4</sup>
+| 101110 | cmplt_f |  Floating point less than<sup>4</sup>
+| 101111 | cmple_f |  Floating point less than or equal<sup>4</sup>
 
 <sup>1</sup>Only the low 5 bits of the shift amount are used, so it wraps if the shift amount exceeds 31.<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
@@ -135,8 +136,6 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 ![Instruction Ref](fmtb.png)
 
-* __mask__, __dest__, __src1__ - Same as register arithmetic
-* __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, variant B is used, which has a larger immediate field.
 * __fmt__ - describes operand types:
 
 | value | dest type | operand1 type | masked |
@@ -147,6 +146,8 @@ This runs both clauses of the if construct, using masks to selectively apply the
 | 100 | Vector | Scalar | N |
 | 101 | Vector | Scalar | Y |
 
+* __mask__, __dest__, __src1__ - Same as register arithmetic
+* __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, variant B is used, which has a larger immediate field.
 * __opcode__ - Immediate instructions share the same opcode as register arithmetic instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.
 
 ## Memory access
