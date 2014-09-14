@@ -67,7 +67,7 @@ If we want to run 16 instances of this in parallel (with each lane of the vector
 
 This runs both clauses of the if construct, using masks to selectively apply the results.  Conditionals can be nested by using multiple mask registers.
 
-### Register/Register Arithmetic Encoding
+### Register/Register Encoding
 
 ![Instruction Ref](fmta.png)
 * __fmt__ - Describes operand types and mask usage:
@@ -152,13 +152,9 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 ## Memory access
 
-### Description
+Memory accesses use little-endian byte order. Scalar memory operations can access 8, 16, or 32 bit values. Each must be aligned on its size.  Values smaller than 32 bits can be optionally sign extended on load.  The u suffix in a load instruction smaller than 32 bits specifies the value is unsigned and should not be sign extended. 's' sign extends the value.
 
-Memory accesses use little-endian byte order. Scalar memory operations can access 8, 16, or 32 bit values. Each must be aligned on its size.  Values smaller than 32 bits can be optionally sign extended on load. 
-
-The u suffix in load instructions specifies the value is unsigned and should not be sign extended.  's' sign extends the value.  The number specifies the width in bits.
-
-Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, or an exception is raised.
+Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores.
 
 There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values from the memory address specified.  An optional offset is added to the scalar register before load.  The memory address must be aligned on a multiple of the vector size (64 bytes). For example:
 
@@ -173,7 +169,7 @@ Which is equivalent to the following pseudocode:
          v1[lane] = mem[s6 + (15 - lane) * 4 + immediate offset]
 ```
 
-A scatter/gather memory access uses each lane of a source vector as a pointer for the equivalent lane in the src/dest register. We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane. An immediate offset may be added to each one:
+A scatter/gather memory access uses each lane of a source vector as a pointer for the equivalent lane in the src/dest register. We number the lanes from 15-0.  Each bit in the mask register corresponds to the like numbered lane (lane 0 corresponds to the least significant lane). An immediate offset may be added to each one:
 
 ```asm
     load_gath v1, 12(v2)
@@ -188,7 +184,7 @@ Which is equivalent to:
 
 Vectors do not allow loading values smaller than 32 bits into lanes. Masks may be used for vector loads and stores, similar to arithmetic instructions above. 
 
-Synchronized load/store instructions support multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures).  When a synchronized load is performed, the L2 cache records the address of the load. A subsequent synchronized store checks that the cache line has not been written to by any other threads since the load instruction.  If it has, the store doesn't occur and 0 is put into in the 'source' register.  Otherwise, it updates the cache and puts a 1 into the source register.  The synchronized load instruction uses the _sync suffix
+Synchronized load/store instructions support multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures). They can be used to implement atomic arithmetic operations and spinlocks. When a synchronized load is performed, the L2 cache records the address of the load. A subsequent synchronized store checks that the cache line has not been written to by any other threads since the load instruction.  If it has, the store doesn't occur and 0 is put into in the 'source' register.  Otherwise, it updates the cache and puts a 1 into the source register.  The synchronized load instruction uses the _sync suffix
 
 ```asm
     load_sync s0, 12(s1) 
@@ -202,14 +198,12 @@ And the synchronized store instruction looks like this:
 
 In this case, s3 is updated as a side effect of this instruction depending on success.
 
-A control register move behaves like a memory reference. Control registers can only be moved directly into or out of a scalar register and cannot be used as parameters for other instruction types.  There are 32 control registers.
+Control registers have special, system specific functions which are described in more detail below. Control registers values only be transferred to or from a scalar register and cannot be used as parameters for other instruction types.  There are 32 control registers.
 
 ```asm
     setcr s10, 12
     getcr s8, 30
 ```
-
-Control registers have special, system specific functions which are described in more detail below.
 
 ### Encoding
 
@@ -284,9 +278,7 @@ Note that dinvalidate, dflush, and iinvalidate do not suspend execution of a thr
 
 ## Branch
 
-### Description 
-
-The processor uses a source scalar register to determine behavior for conditional branches. 
+Branch instructions cause the current program counter to point to another part of the program. Conditional branches use the value in source scalar register to determine whether the branch should be taken. 
 
 ball/bnall are useful for performing parallel conditional execution.  They can skip clauses that would otherwise execute in parallel with predication. 
 
