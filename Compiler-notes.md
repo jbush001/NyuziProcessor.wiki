@@ -76,7 +76,7 @@ However, 'makevector' builtins promote a scalar to a vector:
 Note that the makevector builtins are hints to the compiler. The compiler recognizes when mixed vector/scalar instruction forms can be used and generates appropriate code.  For example:
 
 ```asm
-	add.i v0, v0, s0
+	add_i v0, v0, s0
 ```
 
 There is weirdness around conversions.  Consider the following code:
@@ -148,7 +148,7 @@ Predicated instructions are supported using two very flexible compiler builtins:
 Generates a single instruction:
 
 ```asm
-   add.f.mask v0, s0, v0, v1
+   add_f_mask v0, s0, v0, v1
 ```
 __builtin_vp_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices (0-15) into the first.
 
@@ -160,13 +160,13 @@ It is often useful to see a disassembly of the complete executable to debug cert
 <pre>
      3e8:	e0 03 ff c0                                  	move pc, link
 llvm-objdump: warning: invalid instruction encoding
-     3f0:	f1 f0 f0 f0                                  	load.v.mask v7, fp, 481(s17)
+     3f0:	f1 f0 f0 f0                                  	load_v_mask v7, fp, 481(s17)
      3f4:	44 08 00 00                                  	or s2, s4, 2
 llvm-objdump: warning: invalid instruction encoding
      3fc:	88 08 00 00                                  	or s4, s8, 2
 
 _Z7testKeyPKc:
-     400:	bd 03 01 03                                  	sub.i sp, sp, 64
+     400:	bd 03 01 03                                  	sub_i sp, sp, 64
 </pre>
 
 This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function.  It generally occurs after the 'move pc, link' instruction (which is the end of the last function) and the begin label for the next instruction.
