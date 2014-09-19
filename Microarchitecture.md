@@ -81,7 +81,7 @@ If there is a cache hit, this stage reads the data from cache SRAM.  Data SRAM h
 
 The data cache is write through and doesn't load a cache line on store misses (it is "write-no-allocate").  Stores are inserted into a request queue to be sent to the L2 cache. The store queue is also 512 bits wide. This stage aligns smaller writes and sets a 64 bit write mask (which has a single bit for each 8 bit lane).
 
-If there is a load miss or a store occurs and the store queue is full, it roll back the thread and suspend it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the threads up.
+If there is a load miss or a store occurs and the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the threads up.
 
 ### Writeback
 This stage performs the following functions:
@@ -132,7 +132,7 @@ Each core "snoops" L2 responses for store updates.  It takes three cycles to pro
 
 This processor uses a relaxed consistency model. Because the pipelines issue memory instructions in-order, read-to-read, and write-to-write ordering is consistent. However, write-to-read ordering is relaxed between threads because execution of a thread can proceed while a write is pending in the store queue. This is known as "processor consistency" (PC). The **membar** (memory barrier) instruction enforces explicit ordering. If there is an pending store in the store queue, the membar instruction suspends the current thread until the L2 cache acknowledges it. This guarantees all other L1 caches reflect the store.
 
-There is an optimization in the L2 cache where, if a full line is written as a block vector store and the line is not cache resident, it doesn't load it from memory but rather puts the new data into the line.
+There is an optimization in the L2 cache: if a full line is written as a block vector store and the line is not cache resident, it doesn't load it from memory but rather puts the new data into the line.
 
 ### Synchronized load/stores
 Synchronized load/stores are used to enable primitives such as spinlocks or atomic counters. When a synchronized load memory instruction is performed, the L2 cache latches the address of the load in an internal register (one register is reserved per thread per core). If a write occurs to that cache line by another thread, it invalidates the internal register. Synchronized store operations check this register: if the address has been invalidated, the synchronized store fails and zero is written back to the source register. If it does match, the store proceeds and a one is written back to the source register.
