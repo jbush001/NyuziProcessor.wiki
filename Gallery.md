@@ -18,5 +18,10 @@ https://github.com/jbush001/GPGPU/tree/master/firmware/3D-renderer
 ![Mandelbrot](https://github.com/jbush001/GPGPU/wiki/mandelbrot.JPG)<br>
 https://github.com/jbush001/GPGPU/tree/master/tests/fpga/mandelbrot
 
+## Animated Torus
+http://youtu.be/qIMMj4Zwqv0
+
+## Animated Teapot
+http://youtu.be/aqpZU8uFUcM
 
 
