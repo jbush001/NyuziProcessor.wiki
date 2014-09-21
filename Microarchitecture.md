@@ -1,8 +1,10 @@
+This processor is optimized for highly parallel, uniform workloads. It uses a number of forms of parallelism: there are multiple cores, each with multiple threads and wide 16-lane SIMD vector arithmetic unit.  It is deeply pipelined, with 13 stages for floating point instructions and 8 stages for integer instructions.
+
 ## Execution Pipeline
 
-Each core has a single-issue, in-order execution pipeline. Multiple hardware threads keep arithmetic units busy when instructions cannot be issued because of cache misses or data dependencies between instructions. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share memory and arithmetic stages, taking turns each cycle.
+Each core has a single-issue, in-order execution pipeline. Multiple hardware threads are used to keep arithmetic units busy. When a thread cannot issue an instruction because of a cache miss or data dependency, the core switches to another thread. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines, alternating access each cycle.
 
-When a data cache miss, branch, or exception occurs, the processor *rolls back* the thread. It *squashes* (removes) instructions in the pipeline that were issued after the offending instruction and resets the program counter to the appropriate location. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there.  If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss and suspends execution of the thread until the miss is satisfied by the memory subsystem. When it has been, it reissues the memory instruction.
+When a data cache miss, branch, or exception occurs, the core *rolls back* the thread. It *squashes* (removes) instructions in the pipeline that were issued after the offending instruction and resets the program counter to the appropriate location. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there.  If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss and suspends execution of the thread until the memory subsystem satisfies it. When it has, it reissues the memory instruction.
 
 There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions can mix scalar and vector operands. Scalar operands are duplicated across all pipelines. Scalar-only instructions use the lowest lane. The processor supports *predication*, which allows writing back results to a subset of vector lanes, specified with a mask register.
 
@@ -12,11 +14,11 @@ Here is a diagram of the execution pipeline for a single core:
 
 ### Instruction Fetch Tag
 
-This stage contains a program counter for each hardware thread. Each cycle, it selects a thread and issues its program counter to tag memory. It tracks threads that are waiting on instruction cache misses and skips them. It also avoids making a request if its instruction FIFO in the thread select stage is full. This stage always predicts that branches are not taken, incrementing the program counter every time an instruction is requested.
+This stage contains a program counter for each hardware thread. It selects one to issue to tag memory each cycle, skipping threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter that was issued, thereby always predicting branches are not taken.
 
-There is a separate bank of tag memory and valid bits for each way of the instruction cache. The cache reads these in parallel, using the low bits of the instruction address (set) as the tag memory address. These memories have one cycle of latency, so the next stage handles the result.
+There is a separate bank of tag memory for each way of the instruction cache. The cache reads these in parallel, using the low bits of the instruction address (the set index) as the tag memory address. These memories have one cycle of latency, so the next stage processes the result.
 
-The pipeline is designed so a TLB can be inserted into this stage to support virtual memory, but that is not currently implemented.
+The pipeline is designed so a TLB could be inserted into this stage to support virtual memory, but that is not currently implemented.
 
 ### Instruction Fetch Data
 
@@ -49,9 +51,15 @@ The thread select stage tracks if a thread is waiting because the store queue is
 
 Some instructions need to be issued more than once to complete. For example, scatter/gather vector memory operations perform a separate cache access for each lane. The thread select stage issues these instructions multiple times with a separate subcycle counter signal. When a rollback occurs, the thread select stage resets the subcycle to the one that triggered the rollback. The subcycle mechanism is generic and could be used to support having fewer execution units than vector lanes or other complex instructions.
 
+This stage has two substages.  The first cycle after an instruction comes out of the instruction FIFO, its scoreboard mask is computed.  In the next cycle the instruction is selected.
+
 ### Operand fetch
 
-In the operand fetch stage, the source register indices are issued to the register file, which has one cycle of latency. This stage contains vector and scalar register files, each with two read ports and one write port. The register file contains a full set of registers for each thread. The thread ID is combined to the register index to form the read address for register memory. It then directs the operands to one of the following pipelines:
+In the operand fetch stage, the source register indices are issued to the register file, which has one cycle of latency. This stage contains vector and scalar register files, each with two read ports and one write port. The register file contains a full set of registers for each thread. The thread ID is combined to the register index to form the read address for register memory. 
+
+There are two substages internally: the first cycle, the operands are fetched and the second cycle multiplexers select steer the results the appropriate operand slots.
+
+It directs the operands to one of the following pipelines:
 
 ### Multi-cycle arithmetic pipeline
 This pipeline has 5 stages and is used for floating point operations and integer multiplication.
