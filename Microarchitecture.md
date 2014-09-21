@@ -10,7 +10,7 @@ There are 16 parallel arithmetic pipelines, one for each vector lane. Instructio
 
 Here is a diagram of the execution pipeline for a single core:
 
-<center>![Pipeline Diagram](https://github.com/jbush001/GPGPU/wiki/v2-pipeline-diagram.png)</center>
+<center>![Execute Pipeline](https://github.com/jbush001/GPGPU/wiki/v2-execute-pipeline.png)</center>
 
 ### Instruction Fetch Tag
 
@@ -117,6 +117,9 @@ The L2 cache is write-back and allocates both on read and write misses. When a c
 Multiple transactions may be pending and the L2 cache may complete transactions out of order; transactions are reordered by the restart mechanism described below. When the L2 cache finishes processing a request, it puts a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is associated with.
 
 The L2 cache is pipelined and has four stages:
+
+<center>![L2 Pipeline](https://github.com/jbush001/GPGPU/wiki/l2-pipeline.png)</center>
+
 * Arbitrate - Picks one request to process from all of the cores and the restarted request (the latter always takes priority to avoid deadlock in the case that the miss queue fills up).
 * Tag - Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
 * Read - If this is an L2 cache hit, reads the existing data in the cache line.  If it is a fill, read data to write back in a dirty evicted line.  Assert signals that update tag memory if needed.
