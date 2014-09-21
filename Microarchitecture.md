@@ -2,9 +2,9 @@
 
 Each core has a single-issue, in-order execution pipeline. Multiple hardware threads keep arithmetic units busy when instructions cannot be issued because of cache misses or data dependencies between instructions. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share memory and arithmetic stages, taking turns each cycle.
 
-When a data cache miss, branch, or exception occurs, the processor **rolls back** the thread. It **squashes** (removes) instructions in the pipeline that were speculatively issued after the offending instruction and resets the program counter to the appropriate location. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there.  If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss and suspends execution of the thread until the miss is satisfied by the memory subsystem. When it has been, it reissues the memory instruction.
+When a data cache miss, branch, or exception occurs, the processor *rolls back* the thread. It *squashes* (removes) instructions in the pipeline that were issued after the offending instruction and resets the program counter to the appropriate location. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there.  If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss and suspends execution of the thread until the miss is satisfied by the memory subsystem. When it has been, it reissues the memory instruction.
 
-There are 16 independent vector arithmetic pipelines, shared by vector and scalar instructions. Instructions can mix scalar and vector operands. Scalar operands are duplicated across all pipelines. Instructions with a scalar result use the value from the lowest lane. The processor supports **predication**, which allows writing back results to a subset of vector lanes.
+There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions can mix scalar and vector operands. Scalar operands are duplicated across all pipelines. Scalar-only instructions use the lowest lane. The processor supports *predication*, which allows writing back results to a subset of vector lanes, specified with a mask register.
 
 Here is a diagram of the execution pipeline for a single core:
 
@@ -30,14 +30,14 @@ The decode stage determines which register operands are needed for the instructi
 
 Each cycle, the thread select stage picks an instruction from one of the threads to issue. It skips threads that are unable to run, which occurs because of operand dependencies, structural hazards, and cache misses. 
 
-It tracks operand dependencies using **scoreboards**. An operand dependency occurs when an operand to an instruction is result of a previous one.  For example, in the following example, the second instruction uses register s0, which is the result of the first instruction:
+It tracks operand dependencies using *scoreboards*. An operand dependency occurs when an operand to an instruction is result of a previous one.  For example, in the following example, the second instruction uses register s0, which is the result of the first instruction. It takes several cycles for the result of an instruction to be computed, so if thread select stage were to issue the dependent instruction issued too soon after, it would not get the proper value:
 
 ```asm
     add_f s0, s1, s2
     add_f s3, s0, s4
 ```
 
-It takes several cycles for the result of an instruction to be computed, so if the dependent instruction is issued too soon after, it will not get the proper value. Each thread has its own scoreboard, which contains a pending bit for each register. The scoreboard operates as follows:
+Each thread has its own scoreboard, which contains a pending bit for each register. The scoreboard operates as follows:
 
 1. When the thread select stage issues an instruction, it sets the pending bit for the destination register. 
 2. When the writeback stage updates the register file with the result of an instruction, it clears the pending bit for the destination register.  The thread select stage also clears pending bits for instructions that are squashed in the pipeline when a rollback occurs.
@@ -89,7 +89,7 @@ This stage performs the following functions:
 - Extracts and aligns cache line data for memory loads. 
 - Asserts the rollback control signals, which either be raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity.  Because instructions are serialized before arriving here, this ensures only one rollback needs to be handled at a time.
 
-Exceptions are "precise" in this architecture. When an exception occurs, the processor guarantees that all instructions before the instruction that caused the exception are retired, and no instructions after it are. Although instructions are issued in-order, because the execution pipelines have different lengths, they may be **retired** (have their results written back to the register file) out of order. The rollback logic must consider this to keep exceptions precise.
+Exceptions are "precise" in this architecture. When an exception occurs, the processor guarantees that all instructions before the instruction that caused the exception are retired, and no instructions after it are. Although instructions are issued in-order, because the execution pipelines have different lengths, they may be *retired* (have their results written back to the register file) out of order. The rollback logic must consider this to keep exceptions precise.
 
 Interrupts cause a rollback to ensure that any pending instructions that can cause rollbacks for the previous code path have been squashed. If a thread is currently blocked (waiting for a memory access), the interrupt resets its program counter, but the thread remains blocked until the previous wait was satisfied.  This avoids race conditions that can occur when the wakeup is signaled.
 
@@ -114,7 +114,7 @@ The L2 cache is pipelined and has four stages:
 * Read - If this is an L2 cache hit, reads the existing data in the cache line.  If it is a fill, read data to write back in a dirty evicted line.  Assert signals that update tag memory if needed.
 * Update - Issues signals that update cache memory, combining with previously read data per byte based on the store mask. 
 
-The L2 cache is not "inclusive" or "exclusive": A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
+The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
 ### Cache Coherence
 The L1 data cache uses a snooping write-update protocol. Because this system uses a write-through cache, there is no notion of 'dirty' or 'exclusive' L1 cache line states as there are with a write-back cache. Therefore it doesn't need a complex coherence protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches when a write occurs. There are three rules that a coherence protocol must adhere to:
