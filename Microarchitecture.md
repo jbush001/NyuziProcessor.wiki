@@ -47,7 +47,7 @@ There is a hazard at the writeback stage because the execution pipelines have di
 
 The thread select stage tracks if a thread is waiting because the store queue is full or a data cache miss has occurred. It doesn't issue instructions from a waiting thread until a signal from the data cache marks it runnable again.
 
-Some instructions need to be issued more than once to complete. For example, scatter/gather vector memory operations perform a separate cache access for each lane. The thread select stage issues these instructions multiple times with a separate subcycle counter signal. When a rollback occurs, the thread select stage resets the subcycle to the one that triggered the rollback. The subcycle mechanism is generic and also supports having fewer execution units than vector lanes or other complex instructions.
+Some instructions need to be issued more than once to complete. For example, scatter/gather vector memory operations perform a separate cache access for each lane. The thread select stage issues these instructions multiple times with a separate subcycle counter signal. When a rollback occurs, the thread select stage resets the subcycle to the one that triggered the rollback. The subcycle mechanism is generic and could be used to support having fewer execution units than vector lanes or other complex instructions.
 
 ### Operand fetch
 
