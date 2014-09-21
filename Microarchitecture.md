@@ -16,13 +16,13 @@ Here is a diagram of the execution pipeline for a single core:
 
 This stage contains a program counter for each hardware thread. It selects one to issue to tag memory each cycle, skipping threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter that was issued, thereby always predicting branches are not taken.
 
-There is a separate bank of tag memory for each way of the instruction cache. The cache reads these in parallel, using the low bits of the instruction address (the set index) as the tag memory address. These memories have one cycle of latency, so the next stage processes the result.
+There is a separate bank of tag memory for each way of the instruction cache. The cache reads these in parallel, using the low bits of the instruction address (the set index) as the tag memory address. These memories have one cycle of latency, so the next stage processes the result. Tag memory has independent read and write ports, so it can process a read the same cycle the memory subsystem is fulfilling a cache miss.
 
 The pipeline is designed so a TLB could be inserted into this stage to support virtual memory, but that is not currently implemented.
 
 ### Instruction Fetch Data
 
-This stage compares each of the way tags read in the last stage to the requested tag. If there is a cache hit, the instruction cache data address--formed from the way and the set indices--is issued to the instruction cache data memory, which also has one cycle of latency.  If there is a miss, it enqueues a fill request in the instruction cache load miss queue.
+This stage compares each of the way tags read in the last stage to the requested tag. If there is a cache hit, the instruction cache data address--formed from the way and the set indices--is issued to the instruction cache data memory, which also has one cycle of latency.  If there is a miss, it enqueues a fill request in the instruction cache load miss queue. Both the L1 instruction and data caches are _lockup free_: they can continue to process cache requests while misses are pending. This allows thread to hide the latency of memory requests.
 
 ### Instruction Decode
 
@@ -30,7 +30,7 @@ The decode stage determines which register operands are needed for the instructi
 
 ### Thread Select
 
-Each cycle, the thread select stage picks an instruction from one of the threads to issue. It skips threads that are unable to run, which occurs because of operand dependencies, structural hazards, and cache misses. 
+Each cycle, the thread select stage picks an instruction from one of the threads to issue. It skips threads that are unable to run, which occurs because of operand dependencies, structural hazards, and cache misses. It uses a round robin selection policy, switching threads each cycle when possible.
 
 It tracks operand dependencies using *scoreboards*. An operand dependency occurs when an operand to an instruction is result of a previous one.  For example, in the following example, the second instruction uses register s0, which is the result of the first instruction. It takes several cycles for the result of an instruction to be computed, so if thread select stage were to issue the dependent instruction issued too soon after, it would not get the proper value:
 
@@ -82,10 +82,10 @@ Multiplication
 Simple operations (integer, logical) that execute in one stage. This also checks for branches.
 
 ### Data Cache Tag
-Like the instruction cache, the first stage performs a tag lookup on all ways in parallel.
+Like the instruction cache, the first stage performs a tag lookup on all ways in parallel. However, tag memory in this stage has two read ports and one write port. The second read port allows cache snoop operations (described in the cache coherence section below) to occur without interrupting normal read accesses.
 
 ### Data Cache Data
-If there is a cache hit, this stage reads the data from cache SRAM.  Data SRAM has a 512 bit wide read interface. A contiguous vector load occurs in one cycle.  
+If there is a cache hit, this stage reads the data from cache SRAM.  Data SRAM has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle.  
 
 The data cache is write through and doesn't load a cache line on store misses (it is "write-no-allocate").  Stores are inserted into a request queue to be sent to the L2 cache. The store queue is also 512 bits wide. This stage aligns smaller writes and sets a 64 bit write mask (which has a single bit for each 8 bit lane).
 
@@ -102,10 +102,10 @@ Exceptions are "precise" in this architecture. When an exception occurs, the pro
 Interrupts cause a rollback to ensure that any pending instructions that can cause rollbacks for the previous code path have been squashed. If a thread is currently blocked (waiting for a memory access), the interrupt resets its program counter, but the thread remains blocked until the previous wait was satisfied.  This avoids race conditions that can occur when the wakeup is signaled.
 
 ## L2 Cache Subsystem
-To simplify software, this processor supports a coherent physical memory space shared across all threads and cores. Each core has its own L1 instruction and data caches, and all the cores share a L2 cache using a switched interconnect.
+To simplify software, this processor supports a coherent physical memory space shared across all threads and cores. Each core has its own L1 instruction and data caches, and all the cores share the L2 cache.
 
 ### L1/L2 Cache Interconnect
-The cores communicate with the L2 cache using a split transaction protocol. This document refers to the message placed on the bus as a packet. When there is a packet to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). Each packet contains an entire 512 bit cache line for loads and stores. The 64 bit store mask is also contained in store packets.
+The cores communicate with the L2 cache using a split transaction protocol. This document refers to the message placed on the bus as a packet. When there is a packet to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). The L2 cache will acknowledge it when it is ready to process it. Each packet contains an entire 512 bit cache line for loads and stores. The 64 bit store mask is also contained in store packets.
 
 When a load miss occurs, a parallel lookup occurs on all valid entries in the load miss queue (keyed by tag/line). If there is a match, the appropriate bit in the thread bitmap are set to indicate the thread is waiting on the entry. If there is a cache miss, a new load miss queue entry is allocated.
 
@@ -134,7 +134,7 @@ The L1 data cache uses a snooping write-update protocol. Because this system use
 Rule 1 is enforced by bypass logic in the store queue that makes a pending write visible to the thread that issued it. The write update mechanism enforces rule 2. Because all writes go first to the L2 cache (without updating the L1D cache), which serializes the results and broadcasts it to all cores, rule 3 is observed. The store bypass logic also does not make writes visible to other threads on the same core to enforce this rule.
 
 Each core "snoops" L2 responses for store updates.  It takes three cycles to process a message from the L2 cache.  The response logic handles both store updates and L1 load miss fills: 
-- The first stage sends the address from the response to L1D tag memory to determine if it is the cache. L1D tag memory is dual ported so this occurs in parallel with accesses from the instruction pipeline. 
+- The first stage sends the address from the response to L1D tag memory to determine if it is the cache. L1D tag memory has two read ports so this occurs in parallel with accesses from the instruction pipeline. 
 - A cycle later, the result comes back from tag RAM.  If this is a new cache line fill, it asserts signals that update tag RAM.
 - Data memory is updated a cycle after tag memory.  This ensures there isn't a race condition, as the CPU pipeline reads data memory a cycle after checking the tag.
 
