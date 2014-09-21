@@ -119,11 +119,11 @@ The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the 
 ### Cache Coherence
 The L1 data cache uses a snooping write-update protocol. Because this system uses a write-through cache, there is no notion of 'dirty' or 'exclusive' L1 cache line states as there are with a write-back cache. Therefore it doesn't need a complex coherence protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches when a write occurs. There are three rules that a coherence protocol must adhere to:
 
-1. If a processor writes to a location and subsequently reads back from it with no intervening writes from any other processors, it must get the same value back. 
-2. When one processor writes to a location other processors must eventually "see" it (read that value if they access the same address). 
-3. All processors must "see" writes in the same order--although not necessarily the order written. If one processor reads A then read B from a memory location, another processor cannot read B then read A. 
+1. If a processor writes to a memory location and later reads back from it, and no other processors writes to that location in between, it must get the same value back. 
+2. When a processor writes to a location other processors must eventually "see" it (read the new value if they access the same address). 
+3. All processors must see writes in the same order--although not necessarily the order written. If one processor reads A then read B from a memory location, another processor cannot read B then read A. 
 
-Rule 1 is enforced by bypass logic in the store queue that makes a pending write visible to the thread that issued it. The write update mechanism follows rule 2. Because all writes go first to the L2 cache (without updating the L1D cache), which serializes the results and broadcasts it to all cores, rule 3 is observed. The store bypass logic also does not make writes visible to other threads on the same core to enforce this rule.
+Rule 1 is enforced by bypass logic in the store queue that makes a pending write visible to the thread that issued it. The write update mechanism enforces rule 2. Because all writes go first to the L2 cache (without updating the L1D cache), which serializes the results and broadcasts it to all cores, rule 3 is observed. The store bypass logic also does not make writes visible to other threads on the same core to enforce this rule.
 
 Each core "snoops" L2 responses for store updates.  It takes three cycles to process a message from the L2 cache.  The response logic handles both store updates and L1 load miss fills: 
 - The first stage sends the address from the response to L1D tag memory to determine if it is the cache. L1D tag memory is dual ported so this occurs in parallel with accesses from the instruction pipeline. 
