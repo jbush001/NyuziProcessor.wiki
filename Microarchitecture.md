@@ -10,7 +10,7 @@ There are 16 parallel arithmetic pipelines, one for each vector lane. Instructio
 
 Here is a diagram of the execution pipeline for a single core:
 
-<center>![Execute Pipeline](https://github.com/jbush001/GPGPU/wiki/v2-execute-pipeline.png)</center>
+[![](https://github.com/jbush001/GPGPU/wiki/v2-execute-pipeline.png)](https://github.com/jbush001/GPGPU/wiki/v2-execute-pipeline.png)
 
 ### Instruction Fetch Tag
 
