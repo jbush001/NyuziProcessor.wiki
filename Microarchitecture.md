@@ -8,7 +8,7 @@ When a data cache miss, branch, or exception occurs, the core *rolls back* the t
 
 There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions can mix scalar and vector operands. Scalar operands are duplicated across all pipelines. Scalar-only instructions use the lowest lane. The processor supports *predication*, which allows writing back results to a subset of vector lanes, specified with a mask register.
 
-Here is a diagram of the execution pipeline for a single core:
+Here is a diagram of the execution pipeline for a single core (click to expand):
 
 [![](https://github.com/jbush001/GPGPU/wiki/v2-execute-pipeline.png)](https://github.com/jbush001/GPGPU/wiki/v2-execute-pipeline.png)
 
@@ -118,7 +118,7 @@ Multiple transactions may be pending and the L2 cache may complete transactions 
 
 The L2 cache is pipelined and has four stages:
 
-<center>![L2 Pipeline](https://github.com/jbush001/GPGPU/wiki/l2-pipeline.png)</center>
+[![](https://github.com/jbush001/GPGPU/wiki/l2-pipeline.png)](https://github.com/jbush001/GPGPU/wiki/l2-pipeline.png)
 
 * Arbitrate - Picks one request to process from all of the cores and the restarted request (the latter always takes priority to avoid deadlock in the case that the miss queue fills up).
 * Tag - Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
