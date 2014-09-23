@@ -1,19 +1,21 @@
-- Inter-thread/CPU interrupts
-- More sophisticated interrupt controller
+- Interrupts/traps
+  * Move rollback logic out of writeback stage into trap control unit.  Allow this to rollback multiple threads in the same cycle. Normal exceptions will be detected in the writeback stage, but interrupts will be raised in the instruction fetch stage and instructions in the pipeline for the squashed thread will be cleared in the same cycle. This fixes a bunch of messy conflicts in the writeback stage.
+  * Add ability to raise inter-thread/inter-CPU interrupts, perhaps with a control register.
+  * Need an interrupt controller that handles prioritizing/identifying external interrupts.
 - Floating point
  * Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
- * BUG: -inf <= -inf returns false.  Should return true.
- * Better floating point conformance tests (a lot of edge cases probably need to be fixed)
+ * BUG: -inf <= -inf returns false.  Should return true.  Special case.
  * Handle FP addition overflow
  * Handle FP multiplication exponent underflow
+ * Better floating point conformance tests (a lot of edge cases probably need to be fixed)
  * Turn on floating point instructions in randomizer
-- Illegal instruction tests.  Many places don't qualify with 'invalid' field in instruction, which could cause odd effects.
+- Illegal instruction tests.  Many places probably don't qualify with 'invalid' field in instruction, which could cause odd effects.
 - Implement dinvalidate/iinvalidate 
 - Symbolic debugging
  * Modify simulator to support GDB remote debugging protocol (http://www.embecosm.com/appnotes/ean4/embecosm-howto-rsp-server-ean4-issue-2.html#id3083970)
  * Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/)
- * Add debugging support to hardware pipeline (JTAG ICE)
- * Single step trap
+ * Add debugging support to hardware pipeline (JTAG ICE).  Allow suspending thread issue from the instruction fetch stage, allow injection of instructions from there.  Expose a control register whos contents can be read/written and are visible as JTAG register.  Instruction sequences can be injected to perform debug actions (read/write registers and memory, etc)
+ * Single step trap?
 - ROM bootloader
 - Simple RTOS for dispatching jobs to multiple cores
 - Filesystem access to allow loading larger data files  
