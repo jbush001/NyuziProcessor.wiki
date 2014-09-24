@@ -2,7 +2,7 @@ This processor is optimized for highly parallel, uniform workloads. It uses a nu
 
 ## Execution Pipeline
 
-Each core has a single-issue, in-order execution pipeline. Multiple hardware threads are used to keep arithmetic units busy. When a thread cannot issue an instruction because of a cache miss or data dependency, the core switches to another thread. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines, alternating access each cycle.
+Each core has a single-issue, in-order execution pipeline. Multiple hardware threads are used to keep arithmetic units busy. When a thread cannot issue an instruction because of a cache miss or data dependency, the core schedules other threads. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines, alternating access each cycle.
 
 When a data cache miss, branch, or exception occurs, the core *rolls back* the thread. It *squashes* (removes) instructions in the pipeline that were issued after the offending instruction and resets the program counter to the appropriate location. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there.  If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss and suspends execution of the thread until the memory subsystem satisfies it. When it has, it reissues the memory instruction.
 
