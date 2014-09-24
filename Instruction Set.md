@@ -145,7 +145,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 | 101 | Vector | Scalar | Y |
 
 * __mask__, __dest__, __src1__ - Same as register arithmetic
-* __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, variant B is used, which has a larger immediate field.
+* __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, the second form is used which has a larger immediate field.
 * __opcode__ - Immediate instructions share the same opcode as register arithmetic instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.
 
 ## Memory access
@@ -211,7 +211,7 @@ Control registers have special, system specific functions which are described in
 * __dest/src__ – For loads, this is the register into which the fetched value is stored.  For stores, it is the value that should be stored.  Note that for the synchronized store instruction, this field has two meanings: the value that is in this register is stored in the location.  After the instruction is complete, it contains 1 if the store was successful or 0 if not.
 * __ptr__ – Base pointer.  For control register accesses, this is the index of the control register.  For normal memory transfers, this is used to compute addresses based on the access type (more about this below).
 * __mask__ - Similar to usage in register arithmetic.  Lanes that are disabled via the mask do not generate memory access cycles.
-* __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it is used as part of the offset (variant B).  
+* __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it is used as part of the offset (the second form).  
 * __op__ – This field encodes a number of different aspects of the access type.
 
 | value | Size | Mnemonic | Description |
