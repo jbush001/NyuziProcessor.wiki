@@ -1,5 +1,9 @@
+- Convert 3D-Render app into a library.
+  * Add support for draw calls with state
+  * More efficient bin assignment algorithm
+  * More generic task dispatcher
 - Interrupts/traps
-  * Move rollback logic out of writeback stage into trap control unit.  Allow this to rollback multiple threads in the same cycle. Normal exceptions will be detected in the writeback stage, but interrupts will be raised in the instruction fetch stage and instructions in the pipeline for the squashed thread will be cleared in the same cycle. This fixes a bunch of messy conflicts in the writeback stage.
+  * Currently limited by ability to only rollback one thread per cycle. Perhaps make a separate trap logic unit that allows multiple rollbacks and reconciles interrupts/exceptions.
   * Add ability to raise inter-thread/inter-CPU interrupts, perhaps with a control register.
   * Need an interrupt controller that handles prioritizing/identifying external interrupts.
 - Floating point
@@ -14,25 +18,28 @@
 - Symbolic debugging
  * Modify simulator to support GDB remote debugging protocol (http://www.embecosm.com/appnotes/ean4/embecosm-howto-rsp-server-ean4-issue-2.html#id3083970)
  * Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/)
- * Add debugging support to hardware pipeline (JTAG ICE).  Allow suspending thread issue from the instruction fetch stage, allow injection of instructions from there.  Expose a control register whos contents can be read/written and are visible as JTAG register.  Instruction sequences can be injected to perform debug actions (read/write registers and memory, etc)
+ * Add debugging support to hardware pipeline (JTAG ICE).  Allow suspending thread issue from the instruction fetch stage, allow injection of instructions from there.  Expose a control register who's contents can be read/written and are visible as JTAG register.  Instruction sequences can be injected to perform debug actions (read/write registers and memory, etc)
  * Single step trap?
-- ROM bootloader
+- Move bootloader into ROM
 - Simple RTOS for dispatching jobs to multiple cores
 - Filesystem access to allow loading larger data files  
   * SD card hardware interface
   * Filesystem software library
 - Hardware texture sampling unit (see [here](http://www-graphics.stanford.edu/papers/texture_prefetch/texture_prefetch_comp.pdf))
 - Virtual Memory Support?
-  * Add TLBs to ifetch_tag_stage and dcache_tag_stage, perform virtual to physical mapping in parallel with tag lookup. The L1 cache will be virtually mapped, physically tagged.
+  * Add TLBs to ifetch_tag_stage and dcache_tag_stage, perform virtual to physical mapping in parallel with tag lookup. The L1 cache would be virtually mapped, physically tagged.
   * Add logic to raise page fault logic. Most already exists for data alignment exceptions, need to pass through from instruction fetch
-  * Allow software management instructions/control registers
+  * Add software TLB management instructions or control registers
 - Port glslang to this architecture.
+  * Front end here: http://www.opengl.org/sdk/tools/glslang/.  The code to output platform specific code
+    is in glslang/MachineIndependent/intermOut.cpp
+  * An example of code that emits parallelized LLVM IR is here: https://github.com/jbush001/LLVM-GPGPU/tree/master/tools/spmd-compile (specifically SPMDBuilder)
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - Implement dpreload
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Unify so programs that run in functional simulator can also run unmodified on FPGA (same memory layout)
 - Cache stress test app
-- Improved/more sophisticated benchmarks.  Here are some examples:
+- Improved/more sophisticated benchmarks.  Some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
   * [PARKBENCH](http://www.netlib.org/parkbench/) (would need to be ported)
   * [NAS Parallel Benchmarks](http://www.nas.nasa.gov/publications/npb.html) 
