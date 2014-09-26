@@ -15,13 +15,14 @@
  * Turn on floating point instructions in randomizer
 - Illegal instruction tests.  Many places probably don't qualify with 'invalid' field in instruction, which could cause odd effects.
 - Implement dinvalidate/iinvalidate 
-- Symbolic debugging
+- Debugging Improvments
  * Modify simulator to support GDB remote debugging protocol (http://www.embecosm.com/appnotes/ean4/embecosm-howto-rsp-server-ean4-issue-2.html#id3083970)
  * Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/)
  * Add debugging support to hardware pipeline (JTAG ICE).  Allow suspending thread issue from the instruction fetch stage, allow injection of instructions from there.  Expose a control register who's contents can be read/written and are visible as JTAG register.  Instruction sequences can be injected to perform debug actions (read/write registers and memory, etc)
  * Single step trap?
 - Move bootloader into ROM
 - Simple RTOS for dispatching jobs to multiple cores
+- Special function unit for square root, trigonometric, etc.
 - Filesystem access to allow loading larger data files  
   * SD card hardware interface
   * Filesystem software library
