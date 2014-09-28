@@ -18,10 +18,10 @@ This project also contains a functional simulator, directed and random verificat
 ## Documentation 
 * [[Instruction Set]]
 * [[Microarchitecture]]
-* [Verification](https://github.com/jbush001/GPGPU/blob/master/tests/cosimulation/README.md)
+* [Verification](https://github.com/jbush001/NyuziProcessor/blob/master/tests/cosimulation/README.md)
 * [[Compiler Notes]]
 * [[FPGA Implementation Notes]]
-* [Visualizer Tool](https://github.com/jbush001/GPGPU/blob/master/tools/visualizer/README.md)
+* [Visualizer Tool](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
 * [[V2 Microarchitecture Changes]]
 * [[How To Add An Instruction]]
 

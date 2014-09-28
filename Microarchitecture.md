@@ -10,7 +10,7 @@ There are 16 parallel arithmetic pipelines, one for each vector lane. Instructio
 
 Here is a diagram of the execution pipeline for a single core (click to expand):
 
-[![](https://github.com/jbush001/GPGPU/wiki/v2-execute-pipeline.png)](https://github.com/jbush001/GPGPU/wiki/v2-execute-pipeline.png)
+[![](https://github.com/jbush001/NyuziProcessor/wiki/v2-execute-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/v2-execute-pipeline.png)
 
 ### Instruction Fetch Tag
 
@@ -118,7 +118,7 @@ Multiple transactions may be pending and the L2 cache may complete transactions 
 
 The L2 cache is pipelined and has four stages:
 
-[![](https://github.com/jbush001/GPGPU/wiki/l2-pipeline.png)](https://github.com/jbush001/GPGPU/wiki/l2-pipeline.png)
+[![](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)
 
 * Arbitrate - Picks one request to process from all of the cores and the restarted request (the latter always takes priority to avoid deadlock in the case that the miss queue fills up).
 * Tag - Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.

@@ -2,7 +2,7 @@ Although adding an instruction isn't a common task, walking through the process 
 
 Much of this work involves changes to the LLVM compiler backend.  Having a good understanding of LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot just by copying how other instructions are implemented. http://www.llvm.org/docs/TableGen/index.html
 
-To start, you'll need to have the toolchain repository (In the toolchain repository (https://github.com/jbush001/LLVM-GPGPU) checked out and built according to the instructions in the README in its top level directory.
+To start, you'll need to have the toolchain repository (In the toolchain repository (https://github.com/jbush001/NyuziToolchain) checked out and built according to the instructions in the README in its top level directory.
 
 For this tutorial, we will add an instruction to branch if the number of set bits in a word is odd (odd parity).
 
@@ -18,7 +18,7 @@ Here are the steps:
 
 Branches are a 'format e' instruction.  There are three bits that define the branch type.  
 
-https://github.com/jbush001/GPGPU/wiki/Instruction-Reference
+https://github.com/jbush001/NyuziProcessor/wiki/Instruction-Reference
 
 We'll use an unused code '111':
 
@@ -26,11 +26,11 @@ _Actually it is used now, I added an instruction eret.  However, let's pretend i
 
 ## Implement support in assembler
 
-The assembler is built into the LLVM toolchain (https://github.com/jbush001/LLVM-GPGPU).
+The assembler is built into the LLVM toolchain (https://github.com/jbush001/NyuziToolchain).
 
 ### Add an instruction encoding test
 
-The toolchain repository (https://github.com/jbush001/LLVM-GPGPU), test/MC/VectorProc contains tests for the assembler.  We'll update 'branch.s'.
+The toolchain repository (https://github.com/jbush001/NyuziToolchain), test/MC/VectorProc contains tests for the assembler.  We'll update 'branch.s'.
 Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits
 should be.  This is a little endian machine, so the bytes in brackets are reversed.  The A values represent
 the offset bits (or bytes) in the instruction that are patched when the program is linked.
@@ -83,7 +83,7 @@ PASS: LLVM :: MC/VectorProc/branch.s
 
 ### Implement instruction in the instruction set simulator
 
-We need the functional simulator to support this instruction for testing and verification.  In the GPGPU tree,
+We need the functional simulator to support this instruction for testing and verification.  In the NyuziProcessor tree,
 tools/simulator/core.c:
 
 ```c
@@ -103,7 +103,7 @@ void executeEInstruction(Strand *strand, unsigned int instr)
 
 ### Add a cosimulation test 
 
-In the GPGPU tree, tests/cosimulation/branch.s:
+In the NyuziProcessor tree, tests/cosimulation/branch.s:
 
 ```asm
 # bodd, taken
