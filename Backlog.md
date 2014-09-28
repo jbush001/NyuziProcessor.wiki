@@ -6,6 +6,7 @@
   * Currently limited by ability to only rollback one thread per cycle. Perhaps make a separate trap logic unit that allows multiple rollbacks and reconciles interrupts/exceptions.
   * Add ability to raise inter-thread/inter-CPU interrupts, perhaps with a control register.
   * Need an interrupt controller that handles prioritizing/identifying external interrupts.
+  * Fix issue that occurs if a synchronized load is pending when an interrupt occurs (dcache_data_stage.sv)
 - Floating point
  * Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
  * BUG: -inf <= -inf returns false.  Should return true.  Special case.
@@ -16,13 +17,12 @@
 - Illegal instruction tests.  Many places probably don't qualify with 'invalid' field in instruction, which could cause odd effects.
 - Implement dinvalidate/iinvalidate 
 - Debugging Improvments
- * Modify simulator to support GDB remote debugging protocol (http://www.embecosm.com/appnotes/ean4/embecosm-howto-rsp-server-ean4-issue-2.html#id3083970)
- * Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/)
+ * Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/).  Add support to drive simulator's debugger.
  * Add debugging support to hardware pipeline (JTAG ICE).  Allow suspending thread issue from the instruction fetch stage, allow injection of instructions from there.  Expose a control register who's contents can be read/written and are visible as JTAG register.  Instruction sequences can be injected to perform debug actions (read/write registers and memory, etc)
  * Single step trap?
 - Move bootloader into ROM
 - Simple RTOS for dispatching jobs to multiple cores
-- Special function unit for square root, trigonometric, etc.
+- Special function unit for square root, trigonometric, etc. ?
 - Filesystem access to allow loading larger data files  
   * SD card hardware interface
   * Filesystem software library
@@ -36,10 +36,9 @@
     is in glslang/MachineIndependent/intermOut.cpp
   * An example of code that emits parallelized LLVM IR is here: https://github.com/jbush001/LLVM-GPGPU/tree/master/tools/spmd-compile (specifically SPMDBuilder)
 - Need a way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
-- Implement dpreload
+- Implement dpreload (simulate to determine if this would be useful)
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Unify so programs that run in functional simulator can also run unmodified on FPGA (same memory layout)
-- Cache stress test app
 - Improved/more sophisticated benchmarks.  Some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
   * [PARKBENCH](http://www.netlib.org/parkbench/) (would need to be ported)
