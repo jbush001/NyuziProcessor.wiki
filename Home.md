@@ -1,6 +1,11 @@
 ## Background
 
-This project is a multicore, SIMD processor designed for highly parallel computation.  It was inspired by Intel's Larrabee, although the instruction set and microarchitecture are substantially different. The design philosophy is to distribute work across many cache coherent cores, each with multiple hardware threads and a wide vector arithmetic unit. While traditional GPUs use fixed function hardware to schedule execution, this design controls it using software. This gives increased flexibility for complex workloads that are becoming more common.
+This project is a multicore, SIMD processor designed for highly parallel computation.  It was inspired by Intel's 
+Larrabee, although the instruction set and microarchitecture are substantially different. It incorporates concepts from 
+GPUs and CPUs.  Like a GPU it has a wide execution unit with predicated execution and multiple hardware threads to hide 
+memory and instruction latency. However, it uses a simpler cache coherent memory space. While GPUs use fixed function 
+hardware to schedule execution, this design controls it using software, which gives increased flexibility for complex 
+workloads that are becoming more common.
 
 ## Status
 
