@@ -70,13 +70,13 @@ This runs both clauses of the if construct, using masks to selectively apply the
 ![Instruction Ref](fmta.png)
 * __fmt__ - Describes operand types and mask usage:
 
-|value|dest type|op1 type|op2 type|mask|
-|-----|-----|-----|-----|-----|-----|
-| 000 | Scalar | Scalar | Scalar | N |
-| 001 | Vector | Vector | Scalar | N |
-| 010 | Vector | Vector | Scalar | Y |
-| 100 | Vector | Vector | Vector | N |
-| 101 | Vector | Vector | Vector | Y |
+   |Value|Destination|Operand 1|Operand 2|Mask|
+   |-----|-----|-----|-----|-----|-----|
+   | 000 | Scalar | Scalar | Scalar | N |
+   | 001 | Vector | Vector | Scalar | N |
+   | 010 | Vector | Vector | Scalar | Y |
+   | 100 | Vector | Vector | Vector | N |
+   | 101 | Vector | Vector | Vector | Y |
 
 * __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation is written back for.  If the bit is set, the result is written.  If not, the previous value of the register remains. 
 * __dest__ - Destination register. The result of the operation is stored in this register. The type (vector or scalar) is determined by the fmt field and is the same as op1 type except for comparison instructions.  Comparisons  always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register  corresponds to a lane of the vector registers. Comparison instructions do not support a mask register.  
@@ -86,44 +86,44 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 * __opcode__ - Describes which operation to perform
 
-| Opcode | Mnemonic | Description |
-| ----- | -----| ------------------------------|
-| 000000 | or | Bitwise Logical Or |
-| 000001 | and | Bitwise logical And |
-| 000011 | xor | Bitwise logical exclusive or |
-| 000101 | add_i | Integer addition |
-| 000110 | sub_i | Integer subtraction |
-| 000111 | mul_i | Integer multiplication (signed) |
-| 001001 | ashr| Shift right (signed)<sup>1</sup> |
-| 001010 | shr | Shift right (unsigned)<sup>1</sup> |
-| 001011 | shl | Shift left<sup>1</sup> |
-| 001100 | clz | Count leading zeroes<sup>2</sup> |
-| 001101 | shuffle | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
-| 001110 | ctz | Count trailing zeroes<sup>2</sup>  |
-| 001111 | move | Copy.  Uses op2 as the result.  Can be used for immediate or register transfers. |
-| 010000 | cmpeq_i | Is equal |
-| 010001 | cmpne_i | Not equal |
-| 010010 | cmpgt_i | Integer greater (signed) |
-| 010011 | cmpge_i | Integer greater or equal (signed) |
-| 010100 | cmplt_i | Integer less than (signed) |
-| 010101 | cmple_i | Integer less than or equal (signed) |
-| 010110 | cmpgt_u | Integer greater |
-| 010111 | cmpge_u | Integer greater or equal |
-| 011000 | cmplt_u | Integer less than |
-| 011001 | cmple_u | Integer less than or equal |
-| 011010 | getlane | Copy vector lane into scalar register |
-| 011011 | ftoi | Convert floating point value to integer |
-| 011100 | reciprocal | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
-| 011101 | sext8 | Sign extend an 8 bit value to 32 bits |
-| 011110 | sext16 | Sign extend a 16 bit value to 32 bits |
-| 100000 | add_f | Floating point add<sup>3</sup> |
-| 100001 | sub_f | Floating point subtract<sup>3</sup> |
-| 100010 | mul_f | Floating point multiply<sup>3</sup> |
-| 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
-| 101100 | cmpgt_f  |  Floating point greater than<sup>4</sup> 
-| 101101 | cmpge_f |  Floating point greater or equal<sup>4</sup>
-| 101110 | cmplt_f |  Floating point less than<sup>4</sup>
-| 101111 | cmple_f |  Floating point less than or equal<sup>4</sup>
+   | Opcode | Mnemonic | Description |
+   | ----- | -----| ------------------------------|
+   | 000000 | or | Bitwise Logical Or |
+   | 000001 | and | Bitwise logical And |
+   | 000011 | xor | Bitwise logical exclusive or |
+   | 000101 | add_i | Integer addition |
+   | 000110 | sub_i | Integer subtraction |
+   | 000111 | mul_i | Integer multiplication (signed) |
+   | 001001 | ashr| Shift right (signed)<sup>1</sup> |
+   | 001010 | shr | Shift right (unsigned)<sup>1</sup> |
+   | 001011 | shl | Shift left<sup>1</sup> |
+   | 001100 | clz | Count leading zeroes<sup>2</sup> |
+   | 001101 | shuffle | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
+   | 001110 | ctz | Count trailing zeroes<sup>2</sup>  |
+   | 001111 | move | Copy.  Uses op2 as the result.  Can be used for immediate or register transfers. |
+   | 010000 | cmpeq_i | Is equal |
+   | 010001 | cmpne_i | Not equal |
+   | 010010 | cmpgt_i | Integer greater (signed) |
+   | 010011 | cmpge_i | Integer greater or equal (signed) |
+   | 010100 | cmplt_i | Integer less than (signed) |
+   | 010101 | cmple_i | Integer less than or equal (signed) |
+   | 010110 | cmpgt_u | Integer greater |
+   | 010111 | cmpge_u | Integer greater or equal |
+   | 011000 | cmplt_u | Integer less than |
+   | 011001 | cmple_u | Integer less than or equal |
+   | 011010 | getlane | Copy vector lane into scalar register |
+   | 011011 | ftoi | Convert floating point value to integer |
+   | 011100 | reciprocal | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
+   | 011101 | sext8 | Sign extend an 8 bit value to 32 bits |
+   | 011110 | sext16 | Sign extend a 16 bit value to 32 bits |
+   | 100000 | add_f | Floating point add<sup>3</sup> |
+   | 100001 | sub_f | Floating point subtract<sup>3</sup> |
+   | 100010 | mul_f | Floating point multiply<sup>3</sup> |
+   | 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
+   | 101100 | cmpgt_f  |  Floating point greater than<sup>4</sup> 
+   | 101101 | cmpge_f |  Floating point greater or equal<sup>4</sup>
+   | 101110 | cmplt_f |  Floating point less than<sup>4</sup>
+   | 101111 | cmple_f |  Floating point less than or equal<sup>4</sup>
 
 <sup>1</sup>Only the low 5 bits of the shift amount are used, so it wraps if the shift amount exceeds 31.<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
@@ -136,13 +136,13 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 * __fmt__ - describes operand types:
 
-| value | dest type | operand1 type | masked |
-| ---- | ---- | ---- | ---- |
-| 000 | Scalar | Scalar | N |
-| 001 | Vector | Vector | N |
-| 010 | Vector | Vector | Y |
-| 100 | Vector | Scalar | N |
-| 101 | Vector | Scalar | Y |
+   | Value | Destination | Operand1 | Masked |
+   | ---- | ---- | ---- | ---- |
+   | 000 | Scalar | Scalar | N |
+   | 001 | Vector | Vector | N |
+   | 010 | Vector | Vector | Y |
+   | 100 | Vector | Scalar | N |
+   | 101 | Vector | Scalar | Y |
 
 * __mask__, __dest__, __src1__ - Same as register arithmetic
 * __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, the second form is used which has a larger immediate field.
@@ -214,33 +214,33 @@ Control registers have special, system specific functions which are described in
 * __offset__ – Offset on bytes to be added to pointer (in a manner dependent on addressing mode).  This is sign extended before addition. If there is no mask field, it is used as part of the offset (the second form).  
 * __op__ – This field encodes a number of different aspects of the access type.
 
-| value | Size | Mnemonic | Description |
-| ---- | ---- | ---- | ---- |
-| 0000 | 8 bit | load_u8/store_8 |
-| 0001 | 8 bit ext | load_s8 |  loads sign extended to 32-bit |
-| 0010 | 16 bit | load_u16/store_16 |
-| 0011 | 16 bit ext | load_s16 | loads sign extended to 32-bit |
-| 0100 | 32 bit | load_32/store_32 |
-| 0101 | 32 bit | load_sync/store_sync |synchronized load/store |
-| 0110 | 32 bit | getcr/setcr | load/store control register |
-| 0111 | 32 bit | load_v/store_v | Block vector access |
-| 1000 | 32 bit | load_v_mask/store_v_mask | Masked Block vector access |
-| 1101 | 32 bit | load_gath/store_scat | Scatter/Gather Access |
-| 1110 | 32 bit | load_gath_mask/store_scat_mask | Masked Scatter/Gather Access
+   | Value | Size | Mnemonic | Description |
+   | ---- | ---- | ---- | ---- |
+   | 0000 | 8 bit | load_u8/store_8 |
+   | 0001 | 8 bit ext | load_s8 |  loads sign extended to 32-bit |
+   | 0010 | 16 bit | load_u16/store_16 |
+   | 0011 | 16 bit ext | load_s16 | loads sign extended to 32-bit |
+   | 0100 | 32 bit | load_32/store_32 |
+   | 0101 | 32 bit | load_sync/store_sync |synchronized load/store |
+   | 0110 | 32 bit | getcr/setcr | load/store control register |
+   | 0111 | 32 bit | load_v/store_v | Block vector access |
+   | 1000 | 32 bit | load_v_mask/store_v_mask | Masked Block vector access |
+   | 1101 | 32 bit | load_gath/store_scat | Scatter/Gather Access |
+   | 1110 | 32 bit | load_gath_mask/store_scat_mask | Masked Scatter/Gather Access
 
 The following control registers are defined:
 
-| Index | Read/Write | Shared/Per-Thread | Description |
-| ---- | ---- | ---- | ---- |
-| 0 | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (four per core). |
-| 1 | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor jumps to this address |
-| 2 | r | thread | Fault PC.  When an exception occurs, this contains the PC of the instruction that generated the fault.  For an interrupt, it contains the next PC after the instruction that just completed |
-| 3 | r | thread | Reason last fault occurred<sup>1</sup> |
-| 4 | rw | flags | Processor flags<sup>2</sup> |
-| 5 | r | thread | Access address of last memory fault |
-| 29 | w | thread | When written, halts the current thread |
-| 30 | rw | shared | Thread enable.  There is one bit per thread on this core.  A one bit enables issuing instructions from a thread. |
-| 31 | w | shared | Halt.  In the simulator, a write of any value to this register causes the current run to end. |
+   | Index | Read/Write | Shared/Per-Thread | Description |
+   | ---- | ---- | ---- | ---- |
+   | 0 | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (four per core). |
+   | 1 | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor jumps to this address |
+   | 2 | r | thread | Fault PC.  When an exception occurs, this contains the PC of the instruction that generated the fault.  For an interrupt, it contains the next PC after the instruction that just completed |
+   | 3 | r | thread | Reason last fault occurred<sup>1</sup> |
+   | 4 | rw | thread | Processor flags<sup>2</sup> |
+   | 5 | r | thread | Access address of last memory fault |
+   | 29 | w | thread | When written, halts the current thread |
+   | 30 | rw | shared | Thread enable.  There is one bit per thread _on this core_.  A one bit enables issuing instructions from a thread. |
+   | 31 | w | shared | Halt.  In the simulator, a write of any value to this register causes the current run to end. |
 
 <sup>1</sup>Fault reasons:
 - 0 No fault (reset)
@@ -264,13 +264,13 @@ The following control registers are defined:
 * __ptr__ – Base pointer, scalar register
 * __op__ - cache operation
 
-| Opcode | Instruction | Description  |
-| ---- | ---- | ---- |
-| 000 | dpreload | If a line is currently not in the data cache, it is loaded from memory |
-| 001 | dinvalidate | Removes a line from the L1 data cache and the L2 cache. If there is dirty data in the L2 cache, it is discarded without being written back and changes are lost. |
-| 010 | dflush | A line in the data cache is written back to memory if resident and dirty, but is not evicted from the cache.  |
-| 011 | iinvalidate | Removes lines from the instruction cache. This can be used to allow dynamically loaded code, either from an external host processor or generated by this core.  Instruction cache lines are not automatically updated or invalidated when the processor writes to those addresses. |
-| 100 | membar | Memory barrier. Waits for outstanding stores for the current thread to be committed to the L2 cache and pushed to L1 caches of all cores before continuing execution. This also waits until other cache operations like flush/invalidate are complete. |
+   | Opcode | Instruction | Description  |
+   | ---- | ---- | ---- |
+   | 000 | dpreload | If a line is currently not in the data cache, it is loaded from memory |
+  | 001 | dinvalidate | Removes a line from the L1 data cache and the L2 cache. If there is dirty data in the L2 cache, it is discarded without being written back and changes are lost. |
+   | 010 | dflush | A line in the data cache is written back to memory if resident and dirty, but is not evicted from the cache.  |
+   | 011 | iinvalidate | Removes lines from the instruction cache. This can be used to allow dynamically loaded code, either from an external host processor or generated by this core.  Instruction cache lines are not automatically updated or invalidated when the processor writes to those addresses. |
+   | 100 | membar | Memory barrier. Waits for outstanding stores for the current thread to be committed to the L2 cache and pushed to L1 caches of all cores before continuing execution. This also waits until other cache operations like flush/invalidate are complete. |
 
 Note that dinvalidate, dflush, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. If that is required, a membar instruction can be used to do that.
 
@@ -288,13 +288,13 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
  * __offset__ - Offset is a twos-complement offset from the address of this instruction + 4.  
  * __op__ – Describes which type of comparison should be performed:
 
-| Value | Mnemonic | Description |
-| ---- | ---- | ---- |
-| 000 | ball | Branches if all low 16 bits are set |
-| 001 | bfalse | Branches if the source register is zero |
-| 010 | btrue | Branches if the source register is not zero |
-| 011 | goto | goto.  Jumps to address unconditionally. |
-| 100 | call | calls function, uses pc + offset as destination.  Saves next PC into r30 |
-| 101 | bnall | Branches if all low 16 bits are not set (not equal to 0xffff) |
-| 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
-| 111 | eret | Return from exception.  Jumps to address in control register 2 and copies last interrupt state in control register 4 into interrupt state. |
+   | Value | Mnemonic | Description |
+   | ---- | ---- | ---- |
+   | 000 | ball | Branches if all low 16 bits are set |
+   | 001 | bfalse | Branches if the source register is zero |
+   | 010 | btrue | Branches if the source register is not zero |
+   | 011 | goto | goto.  Jumps to address unconditionally. |
+   | 100 | call | calls function, uses pc + offset as destination.  Saves next PC into r30 |
+   | 101 | bnall | Branches if all low 16 bits are not set (not equal to 0xffff) |
+   | 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
+   | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies last interrupt state in control register 4 into interrupt state. |
