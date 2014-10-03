@@ -230,17 +230,17 @@ Control registers have special, system specific functions which are described in
 
 The following control registers are defined:
 
-   | Index | Read/Write | Shared/Per-Thread | Description |
-   | ---- | ---- | ---- | ---- |
-   | 0 | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (four per core). |
-   | 1 | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor jumps to this address |
-   | 2 | r | thread | Fault PC.  When an exception occurs, this contains the PC of the instruction that generated the fault.  For an interrupt, it contains the next PC after the instruction that just completed |
-   | 3 | r | thread | Reason last fault occurred<sup>1</sup> |
-   | 4 | rw | thread | Processor flags<sup>2</sup> |
-   | 5 | r | thread | Access address of last memory fault |
-   | 29 | w | thread | When written, halts the current thread |
-   | 30 | rw | shared | Thread enable.  There is one bit per thread _on this core_.  A one bit enables issuing instructions from a thread. |
-   | 31 | w | shared | Halt.  In the simulator, a write of any value to this register causes the current run to end. |
+| Index | Read/Write | Shared/Per-Thread | Description |
+| ---- | ---- | ---- | ---- |
+| 0 | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (four per core). |
+| 1 | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor jumps to this address |
+| 2 | r | thread | Fault PC.  When an exception occurs, this contains the PC of the instruction that generated the fault.  For an interrupt, it contains the next PC after the instruction that just completed |
+| 3 | r | thread | Reason last fault occurred<sup>1</sup> |
+| 4 | rw | thread | Processor flags<sup>2</sup> |
+| 5 | r | thread | Access address of last memory fault |
+| 29 | w | thread | When written, halts the current thread |
+| 30 | rw | shared | Thread enable.  There is one bit per thread _on this core_.  A one bit enables issuing instructions from a thread. |
+| 31 | w | shared | Halt.  In the simulator, a write of any value to this register causes the current run to end. |
 
 <sup>1</sup>Fault reasons:
 - 0 No fault (reset)
