@@ -70,7 +70,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 ![Instruction Ref](fmta.png)
 * __fmt__ - Describes operand types and mask usage:
 
-   |Value|Destination|Operand 1|Operand 2|Mask|
+   |Value|dest|src1|src2|Masked|
    |-----|-----|-----|-----|-----|-----|
    | 000 | Scalar | Scalar | Scalar | N |
    | 001 | Vector | Vector | Scalar | N |
@@ -136,7 +136,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 * __fmt__ - describes operand types:
 
-   | Value | Destination | Operand1 | Masked |
+   | Value | dest | src1 | Masked |
    | ---- | ---- | ---- | ---- |
    | 000 | Scalar | Scalar | N |
    | 001 | Vector | Vector | N |
