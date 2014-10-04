@@ -1,7 +1,7 @@
 - Convert 3D-Render app into a library.
   * Add support for draw calls with state
-  * More efficient bin assignment algorithm
-  * More generic task dispatcher
+  * More efficient bin assignment
+  * More generic task dispatcher.  Allow geometry and pixel phases from different frames to overlap.
 - Interrupts/traps
   * Currently limited by ability to only rollback one thread per cycle. Perhaps make a separate trap logic unit that allows multiple rollbacks and reconciles interrupts/exceptions.
   * Add ability to raise inter-thread/inter-CPU interrupts, perhaps with a control register.
@@ -17,7 +17,7 @@
 - Illegal instruction tests.  Many places probably don't qualify with 'invalid' field in instruction, which could cause odd effects.
 - Implement dinvalidate/iinvalidate 
 - Debugging Improvments
- * Port LLDB (http://lists.cs.uiuc.edu/pipermail/lldb-dev/2012-January/000770.html), (http://lldb.llvm.org/).  Add support to drive simulator's debugger.
+ * Get LLDB working.  Add gdb remote protocol handler for simulator.
  * Add debugging support to hardware pipeline (JTAG ICE).  Allow suspending thread issue from the instruction fetch stage, allow injection of instructions from there.  Expose a control register who's contents can be read/written and are visible as JTAG register.  Instruction sequences can be injected to perform debug actions (read/write registers and memory, etc)
  * Single step trap?
 - Move bootloader into ROM
