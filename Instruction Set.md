@@ -12,7 +12,9 @@
 <li><a href="#cache-control">Cache Control</a></li>
 <ol>
   <li><a href="#encoding">Encoding</a></li>
-  <li><a href="#branch">Branch</a></li>
+</ol>
+<li><a href="#branch">Branch</a></li>
+<ol>
   <li><a href="#encoding">Encoding</a></li>
 </ol>
 <!--- End Auto Generated TOC --->
@@ -292,7 +294,7 @@ The following control registers are defined:
 
 Note that dinvalidate, dflush, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. If that is required, a membar instruction can be used to do that.
 
-## Branch
+# Branch
 
 Branch instructions cause the current program counter to point to another part of the program. Conditional branches use the value in source scalar register to determine whether the branch should be taken. 
 
