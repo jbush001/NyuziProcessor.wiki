@@ -1,5 +1,5 @@
 <!--- Begin Auto Generated TOC --->
-# Contents
+## Contents
 <ol>
   <li><a href="#register-arithmetic">Register Arithmetic</a></li>
   <ol>

@@ -1,5 +1,6 @@
 <!--- Begin Auto Generated TOC --->
-# Contents
+## Contents
+<li><a href="#introduction">Introduction</a></li>
 <ol>
   <li><a href="#execution-pipeline">Execution Pipeline</a></li>
   <ol>
@@ -22,6 +23,9 @@
     <li><a href="#synchronized-loadstores">Synchronized load/stores</a></li>
 </ol>
 <!--- End Auto Generated TOC --->
+
+# Introduction
+
 This processor is optimized for highly parallel, uniform workloads. It uses a number of forms of parallelism: there are multiple cores, each with multiple threads and wide 16-lane SIMD vector arithmetic unit.  It is deeply pipelined, with 13 stages for floating point instructions and 8 stages for integer instructions.
 
 ## Execution Pipeline
