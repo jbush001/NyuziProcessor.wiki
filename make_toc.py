@@ -52,7 +52,7 @@ with open(sys.argv[1], 'w') as file:
 	# Write the new table of contents
 	currentLevel = 0
 	file.write(TOC_COMMENT_BEGIN + '\n')
-	file.write('## Contents\n')
+	file.write('# Contents\n')
 	for level, name in newToc:
 		newLine = ''
 		if level > currentLevel:

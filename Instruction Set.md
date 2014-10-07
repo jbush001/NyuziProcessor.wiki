@@ -1,5 +1,5 @@
 <!--- Begin Auto Generated TOC --->
-## Contents
+# Contents
 <ol>
   <li><a href="#register-arithmetic">Register Arithmetic</a></li>
   <ol>
@@ -26,7 +26,7 @@ This processor uses a custom RISC instruction set. It is a load-store architectu
 
 Instructions are 32-bit fixed length and must be 32-bit aligned. 
 
-## Register Arithmetic
+# Register Arithmetic
 
 Arithmetic operations specify a destination register and one or two source registers.  For example, to add scalar register 2 to scalar register 3 and store the result in register 1:
 
@@ -86,7 +86,7 @@ If we want to run 16 instances of this in parallel (with each lane of the vector
 
 This runs both clauses of the if construct, using masks to selectively apply the results.  Conditionals can be nested by using multiple mask registers.
 
-### Register/Register Encoding
+## Register/Register Encoding
 
 ![Instruction Ref](fmta.png)
 * __fmt__ - Describes operand types and mask usage:
@@ -151,7 +151,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 <sup>3</sup>Floating point operations are hard coded to use round towards nearest, ties to even<br>
 <sup>4</sup>Floating point comparisons return false if unordered (either operand is NaN).
 
-### Immediate Encoding
+## Immediate Encoding
 
 ![Instruction Ref](fmtb.png)
 
@@ -169,7 +169,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 * __imm__ -  Immediate operand.  This value is signed extended to a full 32 bits and used as the second operand. If this is a form that does not have a mask, the second form is used which has a larger immediate field.
 * __opcode__ - Immediate instructions share the same opcode as register arithmetic instructions, but only the lower 5 bits are used.  This is because integer format instructions can have both a register and immediate form.
 
-## Memory access
+# Memory access
 
 Memory accesses use little-endian byte order. Scalar memory operations can access 8, 16, or 32 bit values. Each must be aligned on its size.  Values smaller than 32 bits can be optionally sign extended on load.  The u suffix in a load instruction smaller than 32 bits specifies the value is unsigned and should not be sign extended. 's' sign extends the value.
 
@@ -224,7 +224,7 @@ Control registers have special, system specific functions which are described in
     getcr s8, 30
 ```
 
-### Encoding
+## Encoding
 
 ![Instruction Ref](fmtc.png)
 
@@ -276,9 +276,9 @@ The following control registers are defined:
 | 0 | Interrupt enable. If this is 0, interrupts won't be raised on the thread. This is cleared automatically when an exception occurs. |
 | 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When a eret instruction is executed, this is copied back to the interrupt flag |
 
-## Cache Control
+# Cache Control
 
-### Encoding
+## Encoding
 
 ![Instruction Ref](fmtd.png)
 
@@ -301,7 +301,7 @@ Branch instructions cause the current program counter to point to another part o
 
 ball/bnall are useful for performing parallel conditional execution.  They can skip clauses that would otherwise execute in parallel with predication. 
 
-### Encoding
+## Encoding
 
 ![Instruction Ref](fmte.png)
 
