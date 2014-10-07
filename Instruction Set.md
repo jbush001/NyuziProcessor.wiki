@@ -1,22 +1,19 @@
 <!--- Begin Auto Generated TOC --->
 # Contents
+<li><a href="#register-arithmetic">Register Arithmetic</a></li>
 <ol>
-  <li><a href="#register-arithmetic">Register Arithmetic</a></li>
-  <ol>
-    <li><a href="#registerregister-encoding">Register/Register Encoding</a></li>
-    <li><a href="#immediate-encoding">Immediate Encoding</a></li>
-  </ol>
-  <li><a href="#memory-access">Memory access</a></li>
-  <ol>
-    <li><a href="#encoding">Encoding</a></li>
-  </ol>
-  <li><a href="#cache-control">Cache Control</a></li>
-  <ol>
-    <li><a href="#encoding">Encoding</a></li>
-  </ol>
+  <li><a href="#registerregister-encoding">Register/Register Encoding</a></li>
+  <li><a href="#immediate-encoding">Immediate Encoding</a></li>
+</ol>
+<li><a href="#memory-access">Memory access</a></li>
+<ol>
+  <li><a href="#encoding">Encoding</a></li>
+</ol>
+<li><a href="#cache-control">Cache Control</a></li>
+<ol>
+  <li><a href="#encoding">Encoding</a></li>
   <li><a href="#branch">Branch</a></li>
-  <ol>
-    <li><a href="#encoding">Encoding</a></li>
+  <li><a href="#encoding">Encoding</a></li>
 </ol>
 <!--- End Auto Generated TOC --->
 This processor uses a custom RISC instruction set. It is a load-store architecture: arithmetic operations only take place on register values, and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 SIMD vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved:
