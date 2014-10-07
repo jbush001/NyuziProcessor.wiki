@@ -2,7 +2,7 @@
 # Contents
 <li><a href="#introduction">Introduction</a></li>
 <li><a href="#execution-pipeline">Execution Pipeline</a></li>
-<ol>
+<ul>
   <li><a href="#instruction-fetch-tag">Instruction Fetch Tag</a></li>
   <li><a href="#instruction-fetch-data">Instruction Fetch Data</a></li>
   <li><a href="#instruction-decode">Instruction Decode</a></li>
@@ -13,14 +13,14 @@
   <li><a href="#data-cache-tag">Data Cache Tag</a></li>
   <li><a href="#data-cache-data">Data Cache Data</a></li>
   <li><a href="#writeback">Writeback</a></li>
-</ol>
+</ul>
 <li><a href="#l2-cache-subsystem">L2 Cache Subsystem</a></li>
-<ol>
+<ul>
   <li><a href="#l1l2-cache-interconnect">L1/L2 Cache Interconnect</a></li>
   <li><a href="#l2-cache">L2 cache</a></li>
   <li><a href="#cache-coherence">Cache Coherence</a></li>
   <li><a href="#synchronized-loadstores">Synchronized load/stores</a></li>
-</ol>
+</ul>
 <!--- End Auto Generated TOC --->
 
 # Introduction

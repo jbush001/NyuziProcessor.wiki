@@ -56,15 +56,15 @@ with open(sys.argv[1], 'w') as file:
 	for level, name in newToc:
 		newLine = ''
 		if level > currentLevel:
-			file.write((currentLevel * '  ') + '<ol>\n')
+			file.write((currentLevel * '  ') + '<ul>\n')
 		elif level < currentLevel:
-			file.write((level * '  ') + '</ol>\n')
+			file.write((level * '  ') + '</ul>\n')
 	
 		currentLevel = level
 		file.write((currentLevel * '  ') + '<li><a href="#' + convertToAnchor(name) 
 			+ '">' + name + '</a></li>\n')
 
-	file.write('</ol>\n')
+	file.write('</ul>\n')
 	file.write(TOC_COMMENT_END + '\n')
 
 	# write the old content

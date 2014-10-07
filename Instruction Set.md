@@ -2,22 +2,22 @@
 # Contents
 <li><a href="#introduction">Introduction</a></li>
 <li><a href="#register-arithmetic">Register Arithmetic</a></li>
-<ol>
+<ul>
   <li><a href="#registerregister-encoding">Register/Register Encoding</a></li>
   <li><a href="#immediate-encoding">Immediate Encoding</a></li>
-</ol>
+</ul>
 <li><a href="#memory-access">Memory access</a></li>
-<ol>
+<ul>
   <li><a href="#encoding">Encoding</a></li>
-</ol>
+</ul>
 <li><a href="#cache-control">Cache Control</a></li>
-<ol>
+<ul>
   <li><a href="#encoding">Encoding</a></li>
-</ol>
+</ul>
 <li><a href="#branch">Branch</a></li>
-<ol>
+<ul>
   <li><a href="#encoding">Encoding</a></li>
-</ol>
+</ul>
 <!--- End Auto Generated TOC --->
 
 # Introduction
