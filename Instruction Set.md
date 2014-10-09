@@ -21,7 +21,7 @@
 <!--- End Auto Generated TOC --->
 
 # Introduction
-This processor uses a custom RISC instruction set. It is a load-store architecture: arithmetic operations only take place on register values, and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 SIMD vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved:
+This processor uses a custom RISC instruction set which is designed for parallel programming. It is a load-store architecture: arithmetic operations may only use register operands and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 SIMD vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved:
 
 * Register 30 stores the return address when a function call is made. 
 * Register 31 represents the current program counter and is used for PC relative addressing.  It will also causes a branch when used as a destination of an instruction.
@@ -36,14 +36,14 @@ Arithmetic operations specify a destination register and one or two source regis
     add_i s1, s2, s3
 ```
 
-Vector operations are applied independently to each of the 16 lanes. A vector operation may use a scalar for the second operand. In that case, the scalar value is duplicated across all 16 lanes. 
+Vector operations are applied independently to each of the 16 lanes. A vector operation may use a scalar register for the second operand. In that case, the scalar value is applied to all 16 lanes. 
 
 ```asm  
     add_i v1, v2, v3
     add_i v4, v5, s2
 ```
 
-An immediate value may be used as the second operand for integer operations:
+A small constant can be directly encoded in the instruction as the second operand for integer operations:
 
 ```asm
     add_i s1, s2, 27
@@ -80,10 +80,10 @@ The results of comparisons can be used as masks, which allows SPMD (single progr
 If we want to run 16 instances of this in parallel (with each lane of the vector register representing a single instance of the program), we can do the following:
 
 ```asm
-    cmpgt_i    s1, v1, v2
-    mul_i_mask v3, s1, v2, 2
-    xor        s1, s1, -1
-    mul_i_mask v2, s1, v3, 2
+    cmpgt_i    s1, v1, v2     # s1 stores the result of the comparision v1 > v2
+    mul_i_mask v3, s1, v2, 2  # The first part of if clause: only cases where compare is true
+    xor        s1, s1, -1     # Invert comparison
+    mul_i_mask v2, s1, v3, 2  # Else clause
 ```
 
 This runs both clauses of the if construct, using masks to selectively apply the results.  Conditionals can be nested by using multiple mask registers.
@@ -101,10 +101,10 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 100 | Vector | Vector | Vector | N |
    | 101 | Vector | Vector | Vector | Y |
 
-* __mask__ - When a mask is specified (determined by the fmt field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation is written back for.  If the bit is set, the result is written.  If not, the previous value of the register remains. 
-* __dest__ - Destination register. The result of the operation is stored in this register. The type (vector or scalar) is determined by the fmt field and is the same as op1 type except for comparison instructions.  Comparisons  always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register  corresponds to a lane of the vector registers. Comparison instructions do not support a mask register.  
-* __src1__ -  First source register index.  A value is fetched from the register indexed by this field and be used as the first source operand.  The fmt field indicates whether this is a vector or scalar register.
-* __src2__ - Second source register index.  A value is fetched from the register indexed by this field and used as the second source operand.  Note that if this is a binary operation (single operand), 'src2' is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
+* __mask__ - When a mask is specified (determined by the `fmt` field), a value is fetched from the register indexed by this field. The low 16 bits of the register define which lanes the operation is written back for.  If the bit is set, the result is written.  If not, the previous value of the register remains. 
+* __dest__ - Destination register. The result of the operation is stored in this register. The type (vector or scalar) is determined by the `fmt` field and is the same as `op1` type except for comparison instructions.  Comparisons  always have a scalar destination, regardless of the source operand types.  When a vector comparison is performed, each bit in the result register  corresponds to a lane of the vector registers. Comparison instructions do not support a mask register.  
+* __src1__ -  First source register index.  A value is fetched from the register indexed by this field and be used as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
+* __src2__ - Second source register index.  A value is fetched from the register indexed by this field and used as the second source operand.  Note that if this is a binary operation (single operand), `src2` is used to select the value.  This means you can encode a binary op that has a scalar operand and a vector destination.
 
 
 * __opcode__ - Describes which operation to perform
