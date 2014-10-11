@@ -2,7 +2,7 @@ The GPGPU module is designed as an IP core that can be integrated into a larger 
 
 <center>![FPGA Architecture Diagram](fpga-config.png)</center>
 
-_This is not exemplary code for an AXI interconnect. It's just hacked together to display rendered content on a screen. There are hacks throughout to guarantee prioritization for the VGA controller, since memory bandwidth is somewhat tight with these clock speeds._
+_The AXI interconnect is not great code and is just hacked together to display rendered content on a screen. There are hacks throughout to guarantee prioritization for the VGA controller, since memory bandwidth is somewhat tight with these clock speeds._
 
 The CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: The SDRAM controller and an internal SRAM that can be loaded over JTAG using Altera's virtual JTAG via their USBBlaster interface.  The processor boots out of this SRAM.
 

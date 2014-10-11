@@ -43,17 +43,17 @@ This diagram shows the execution pipeline for a single core (click to expand):
 
 This stage contains a program counter for each hardware thread. It selects one to issue to tag memory each cycle, skipping threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter that was issued, thereby always predicting branches are not taken.
 
-Each way of the instruction cache has a separate bank of tag memory. The cache reads these in parallel, using the low bits of the instruction address (the set index) as the tag memory address. These memories have one cycle of latency, so the next stage processes the result. Tag memory has independent read and write ports, so it can process a read the same cycle the memory subsystem is fulfilling a cache miss.
+The instruction cache is set associative. Each way of the instruction cache has a separate bank of tag memory. The cache reads these in parallel, using the lower bits of the instruction address (the set index) as the address. These memories have one cycle of latency, so the next stage processes the result. Tag memory has independent read and write ports, so it can process a read the same cycle the memory subsystem is fulfilling a cache miss.
 
 A TLB could be inserted into this stage to support virtual memory, but that is not currently implemented.
 
 ## Instruction Fetch Data
 
-This stage compares each of the way tags read in the previous stage to the requested tag. If a cache hit occurs, it issues the instruction cache data address, formed from the way and the set indices, to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. Both the L1 instruction and data caches can continue to process requests while misses are pending, which allows threads to hide the latency of cache misses.
+This stage compares each of the way tags read in the previous stage to the requested tag. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. Both the L1 instruction and data caches can continue to process requests while misses are pending, which allow threads to hide the latency of cache misses.
 
 ## Instruction Decode
 
-The decode stage determines which register operands are needed for the instruction, uses multiplexers to extract the register indices from the proper location within the instruction, and maps them to register file ports. It determines the latency of the instruction (number of execution stages in the pipeline). The thread selection uses this information to update its scoreboard and track register writeback conflicts.
+The decode stage determines which register operands are needed for the instruction, uses multiplexers to extract the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction (number of execution stages in the pipeline). The thread selection uses this information to update its scoreboard and track register writeback conflicts.
 
 ## Thread Select
 
@@ -72,7 +72,7 @@ Each scoreboard contains a pending bit for each register, which are used as foll
 2. When the writeback stage updates the register file with the result of an instruction, it clears the pending bit for the destination register.  The thread select stage also clears pending bits for instructions that are squashed in the pipeline by a rollback.
 3. Before issuing an instruction, the thread select stage checks the pending bit for the sources and destination registers of that instruction. If they are not clear, it doesn't issue the thread that cycle.
 
-There is a hazard at the writeback stage because the execution pipelines have different lengths. This makes it possible for instructions issued in different cycles to arrive at the writeback stage simultaneously. This must be avoided because the writeback stage can only retire one instruction per cycle. The thread select stage delays issuing instructions that conflict to avoid this. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction to be issued.
+Because the execution pipelines have different lengths, it is possible for instructions issued in different cycles to arrive at the writeback stage simultaneously. This must be avoided because the writeback stage can only retire one instruction per cycle. The thread select stage prevents this by delaying issuing instructions that would conflict. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction to be issued.
 
 The thread select stage tracks if a thread is waiting because the store queue is full or a data cache miss has occurred and doesn't issue instructions from the thread until a signal from the data cache marks it runnable again.
 
@@ -82,7 +82,7 @@ This stage has two substages.  The first computes the scoreboard mask for the ne
 
 ## Operand fetch
 
-The operand fetch stage issues the source register indices to the register file, which has one cycle of latency. The vector and scalar register files in this stage contain registers for all of the threads, and form addresses by combining the register index with the thread ID. Both register files have two read ports and one write port. 
+The operand fetch stage issues the source register indices to the register file, which has one cycle of latency. The vector and scalar register files in this stage contain registers for all of the threads, and form addresses by combining the register index with the thread ID. Both register files have two read ports and one write port. The write port is controlled by the writeback stage.
 
 There are two substages internally: the first fetches the operands and the second steers the results the appropriate output ports to the next stages, one of the following:
 
@@ -145,15 +145,15 @@ The L2 cache is pipelined and has four stages:
 
 [![](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)
 
-* Arbitrate - Picks one request to process from all of the cores and the restarted request (the latter always takes priority to avoid deadlock in the case that the miss queue fills up).
+* Arbitrate - Picks one request to process from all of the cores and the restarted request (the latter always takes priority to avoid deadlock when the miss queue fills up).
 * Tag - Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
-* Read - If this is an L2 cache hit, reads the existing data in the cache line.  If it is a fill, read data to write back in a dirty evicted line.  Assert signals that update tag memory if needed.
+* Read - If this is an L2 cache hit, reads the existing data in the cache line.  If it is a fill, reads data to write back in a dirty evicted line.  Assert signals that update tag memory if needed.
 * Update - Issues signals that update cache memory, combining with previously read data per byte based on the store mask. 
 
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
 ## Cache Coherence
-To simplify software, this processor supports a coherent physical address space shared across all threads and cores. The L1 data cache uses a snooping write-update protocol. Because this system uses a write-through cache, there is no notion of 'dirty' or 'exclusive' L1 cache line states as there are with a write-back cache. Therefore it doesn't need a complex coherence protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches whenever a write occurs. There are three rules that a coherence protocol must adhere to:
+To simplify software, this processor supports a coherent physical address space, shared across all threads and cores. The L1 data cache uses a snooping write-update protocol. Because the cache is write-through, there is no notion of 'dirty' or 'exclusive' L1 cache line states as there are with a write-back cache. Therefore it doesn't need a complex coherence protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches whenever a write occurs. There are three rules that a coherence protocol must adhere to:
 
 1. If a processor writes to a memory location and later reads back from it, and no other processors writes to that location in between, it must get the same value back. 
 2. When a processor writes to a location other processors must eventually "see" it (read the new value if they access the same address). 
@@ -166,7 +166,7 @@ Each core "snoops" L2 responses for store updates.  It takes three cycles to pro
 - A cycle later, the result comes back from tag RAM.  If this is a new cache line fill, it asserts signals that update tag RAM.
 - Data memory is updated a cycle after tag memory.  This ensures there isn't a race condition, as the CPU pipeline reads data memory a cycle after checking the tag.
 
-This processor uses a relaxed memory consistency model. Because the pipelines issue memory instructions in-order, read-to-read, and write-to-write ordering is consistent. However, write-to-read ordering is relaxed between threads because execution of a thread can proceed while a write is pending in the store queue. This is known as "processor consistency" (PC). The **membar** (memory barrier) instruction enforces explicit ordering. If there is an pending store in the store queue, the membar instruction suspends the current thread until the L2 cache acknowledges it. This guarantees all other L1 caches reflect the store.
+This processor uses a relaxed memory consistency model. Because the pipelines issue memory instructions in order, read-to-read, and write-to-write ordering is consistent. However, write-to-read ordering is relaxed between threads because execution of a thread can proceed while a write is in the store queue. This is known as "processor consistency" (PC). The **membar** (memory barrier) instruction enforces explicit ordering. If there is an pending store in the store queue, the membar instruction suspends the issuing thread until the L2 cache acknowledges it. This guarantees all other L1 caches reflect the store.
 
 If a full line is written to the L2 cache as a block vector store and the line is not cache resident, it doesn't load it from memory--which is unnecessary--but rather puts the new data into the line.
 
