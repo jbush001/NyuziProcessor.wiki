@@ -2,6 +2,7 @@
   * Add support for draw calls with state
   * More efficient bin assignment
   * Generic task dispatcher.  Allow geometry and pixel phases from different frames to overlap.
+  * Mip mapping in TextureSampler.  Determine pitch between first two samples in 4x4 grid.
 - Interrupts/traps
   * Currently limited by ability to only rollback one thread per cycle. Perhaps make a separate trap logic unit that allows multiple rollbacks and reconciles interrupts/exceptions.
   * Add ability to raise inter-thread/inter-CPU interrupts, perhaps with a control register.
