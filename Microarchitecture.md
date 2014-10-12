@@ -8,8 +8,8 @@
   <li><a href="#instruction-decode">Instruction Decode</a></li>
   <li><a href="#thread-select">Thread Select</a></li>
   <li><a href="#operand-fetch">Operand fetch</a></li>
-  <li><a href="#multi-cycle-arithmetic-pipeline">Multi-cycle arithmetic pipeline</a></li>
-  <li><a href="#single-cycle-arithmetic-pipeline">Single-cycle arithmetic pipeline</a></li>
+  <li><a href="#floating-point-arithmetic-pipeline">Floating Point Arithmetic Pipeline</a></li>
+  <li><a href="#integer-arithmetic-pipeline">Integer Arithmetic Pipeline</a></li>
   <li><a href="#data-cache-tag">Data Cache Tag</a></li>
   <li><a href="#data-cache-data">Data Cache Data</a></li>
   <li><a href="#writeback">Writeback</a></li>
