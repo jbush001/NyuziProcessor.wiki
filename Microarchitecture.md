@@ -90,18 +90,14 @@ There are two substages internally: the first fetches the operands and the secon
 This five stage pipeline is used for floating point operations and integer multiplication.
 
 Addition:
-* Compare exponents
-* Align smaller significand by shifting. This stage collects guard, round, and sticky bits from the shifted out bits for rounding.
-* Add/subtract (invert the significand for logical subtraction). Pre-normalization rounding occurs here.
-* Leading zero detection on significant for normalization.
-* Normalize/Post normalization rounding (only necessary for overflows).
 
-Multiplication
-* Multiply stage 1/Subtract exponents
-* Multiply stage 2
-* Multiply stage 3
-* Multiply stage 4
-* Normalize/Round
+| Stage | Addition | Multiplication |
+| ---- | ---- | ---- |
+| 1 | Compare exponents | Subtract exponents |
+| 2 | Align smaller significand by shifting. This stage collects guard, round, and sticky bits from the shifted out bits for rounding. | multiply |
+| 3 | Add/subtract (invert the significand for logical subtraction). Pre-normalization rounding occurs here. |  multiply |
+| 4 | Leading zero detection on significand for normalization. | multiply |
+| 5 | Normalize/Post normalization rounding (only necessary for overflows). | Normalize/Round |
 
 ## Integer Arithmetic
 
