@@ -9,7 +9,7 @@
   <li><a href="#thread-select">Thread Select</a></li>
   <li><a href="#operand-fetch">Operand fetch</a></li>
   <li><a href="#floating-point-arithmetic-pipeline">Floating Point Arithmetic Pipeline</a></li>
-  <li><a href="#integer-arithmetic-pipeline">Integer Arithmetic Pipeline</a></li>
+  <li><a href="#integer-arithmetic">Integer Arithmetic</a></li>
   <li><a href="#data-cache-tag">Data Cache Tag</a></li>
   <li><a href="#data-cache-data">Data Cache Data</a></li>
   <li><a href="#writeback">Writeback</a></li>
@@ -103,7 +103,7 @@ Multiplication
 * Multiply stage 4
 * Normalize/Round
 
-## Integer Arithmetic Pipeline
+## Integer Arithmetic
 
 A single stage executes simple instructions that have a single cycle of latency such as integer 
 addition and bitwise logical operations. Despite the name, it performs some floating point
