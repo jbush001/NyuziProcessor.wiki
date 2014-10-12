@@ -7,10 +7,9 @@
   * Currently limited by ability to only rollback one thread per cycle. Perhaps make a separate trap logic unit that allows multiple rollbacks and reconciles interrupts/exceptions.
   * Add ability to raise inter-thread/inter-CPU interrupts, perhaps with a control register.
   * Need an interrupt controller that handles prioritizing/identifying external interrupts.
-  * Fix issue that occurs if a synchronized load is pending when an interrupt occurs (dcache_data_stage.sv)
 - Floating point
- * Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
  * BUG: -inf <= -inf returns false.  Should return true.  Special case.
+ * Need floating point equal and not equal. Currently it uses integer versions, but those don't properly consider unordered (NaN) floating point compares. 
  * Handle FP addition overflow
  * Handle FP multiplication exponent underflow
  * Better floating point conformance tests (a lot of edge cases probably need to be fixed)
@@ -40,6 +39,8 @@
 - Implement dpreload (simulate to determine if this would be useful)
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Unify so programs that run in functional simulator can also run unmodified on FPGA (same memory layout)
+  * Add discontiguous memory range support so simulator, or
+  * Modify JTAG loader so it can read into SDRAM, eliminate boot SRAM, and put SDRAM at address 0
 - Improved/more sophisticated benchmarks.  Some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 
   * [PARKBENCH](http://www.netlib.org/parkbench/) (would need to be ported)
