@@ -86,7 +86,7 @@ The operand fetch stage issues the source register indices to the register file,
 
 There are two substages internally: the first fetches the operands and the second steers the results the appropriate output ports to the next stages, one of the following:
 
-## Multi-cycle arithmetic pipeline
+## Floating Point Arithmetic Pipeline
 This five stage pipeline is used for floating point operations and integer multiplication.
 
 Addition:
@@ -103,8 +103,11 @@ Multiplication
 * Multiply stage 4
 * Normalize/Round
 
-## Single-cycle arithmetic pipeline
-A single stage executes simple operations such as integer and logical. It also checks for branches.
+## Integer Arithmetic Pipeline
+
+A single stage executes simple instructions that have a single cycle of latency such as integer 
+addition and bitwise logical operations. Despite the name, it performs some floating point
+operations like reciprocal estimate. It also checks for branches.
 
 ## Data Cache Tag
 Like the instruction cache, this stage performs a tag lookup on all ways in parallel. Tag memory in this stage an extra read port that allows cache snoop operations (described in the cache coherence section below) to occur without interfering with load instructions in the execution pipeline.
