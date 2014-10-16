@@ -8,7 +8,7 @@ And here is the version 2:
 
 Here is a list of differences between the V1 and V2 architectures:
 - The instruction and data caches now have two stages--one to check the tag and one to fetch the data. Since the way is now known when the data is fetched, the appropriate data address can be generated, which removes the need to fetch all four ways in parallel and have a wide mux to pull the appropriate line. This improves clock speed and reduces area.
-- The floating point arithmetic pipeline has five stages of latency instead of four. There are additional rounding stages to support proper IEEE 754 round-towards-nearest mode, and the pipeline supports higher a clock rate.
+- The floating point arithmetic pipeline has five stages instead of four, and the last stage is registered where the previous one was muxed combinationally with the integer result. There are additional rounding stages to support proper IEEE 754 round-towards-nearest mode, and the pipeline supports higher a clock rate.
 - Result forwarding logic has been removed in the new architecture. This was a timing critical path in the previous design.  Because the arithmetic and memory stages are now parallel, there are no places where an intermediate result can be forwarded anyway.
 - A scoreboard now tracks RAW and WAW dependencies. The previous implementation
 stalled a thread whenever a long latency instruction was issued. Now, all instructions are effectively long latency, but the scoreboard only stalls when there is a dependency. This improves pipeline utilization. The scoreboard also makes it easier to add more stages or change the structure of the backend of the pipeline, because earlier stages of the pipeline no longer assume dependent instructions must be able to be issued back-to-back.
