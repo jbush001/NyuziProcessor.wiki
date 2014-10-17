@@ -21,6 +21,7 @@
  * Add JTAG debugging support to hardware pipeline (ICE).  Allow suspending thread issue from the instruction fetch stage, allow injection of instructions from there.  Expose a control register who's contents can be read/written and are visible as JTAG register.  Instruction sequences can be injected to perform debug actions (read/write registers and memory, etc)
  * Single step trap?
 - Move bootloader into ROM, or make JTAG loader be able to load images into SDRAM
+- L2 cache automatic hardware prefetch
 - Simple RTOS for dispatching jobs to multiple cores
 - Special function unit for square root, trigonometric, etc. ?
 - Filesystem access to allow loading larger data files  
