@@ -1,4 +1,3 @@
-
 Although adding an instruction isn't a common task, walking through the process is a good way to get 
 an overview of the various components of this project. Implementation of instructions, of course, 
 vary by their functionality.
@@ -50,8 +49,8 @@ should be.  This is a little endian machine, so the bytes in brackets are revers
 the offset bits (or bytes) in the instruction that are patched when the program is linked.
 
 ```gas
-    boddp s5, target5 ; CHECK: encoding: [0bAAA00111,A,A,0b1111101A]
-    ; CHECK: fixup A - offset: 0, value: target4, kind: fixup_Nyuzi_PCRel_Branch
+    boddp s5, target5 # CHECK: encoding: [0bAAA00111,A,A,0b1111101A]
+    # CHECK: fixup A - offset: 0, value: target4, kind: fixup_Nyuzi_PCRel_Branch
 ```
 
 Run the test (in a separate shell, because we need to modify the environment) and ensure it fails, since the instruction has not been implemented yet.
