@@ -1,10 +1,18 @@
-Although adding an instruction isn't a common task, walking through the process is a good way to get an overview of the various components of this project. Implementation of instructions, of course, vary by their functionality.
 
-Much of this work involves changes to the LLVM compiler backend.  Having a good understanding of LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot just by copying how other instructions are implemented. http://www.llvm.org/docs/TableGen/index.html
+Although adding an instruction isn't a common task, walking through the process is a good way to get 
+an overview of the various components of this project. Implementation of instructions, of course, 
+vary by their functionality.
 
-To start, you'll need to have the toolchain repository (In the toolchain repository (https://github.com/jbush001/NyuziToolchain) checked out and built according to the instructions in the README in its top level directory.
+Much of this work involves changes to the LLVM compiler backend.  Having a good understanding of 
+LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot just by copying 
+how other instructions are implemented. http://www.llvm.org/docs/TableGen/index.html
 
-For this tutorial, we will add an instruction to branch if the number of set bits in a word is odd (odd parity).
+To start, you'll need to have the toolchain repository (In the toolchain repository 
+(https://github.com/jbush001/NyuziToolchain) checked out and built according to the instructions in 
+the README in its top level directory.
+
+For this tutorial, we will add an instruction to branch if the number of set bits in a word is odd 
+(odd parity).
 
 Example:
 
@@ -12,9 +20,19 @@ Example:
     boddp s0, loop
 ```
 
-Here are the steps:
+The steps are as follows:
 
-## Pick an instruction encoding 
+<ul>
+  <li><a href="#pick-instruction-encoding">Pick Instruction Encoding</a></li>
+  <li><a href="#add-instruction-encoding-test">Add Instruction Encoding Test</a></li>
+  <li><a href="#add-instruction-to-compiler-backend">Add Instruction to Compiler Backend</a></li>
+  <li><a href="#implement-instruction-in-functional-simulator">Implement Instruction in Functional Simulator</a></li>
+  <li><a href="#add-directed-test-to-cosimulation-framework">Add Directed Test to Cosimulation Framework</a></li>
+  <li><a href="#implement-rtl">Implement RTL</a></li>
+  <li><a href="#update-random-test-generator-to-emit-instruction">Update Random Test Generator to Emit Instruction</a></li>
+</ul>
+
+## Pick Instruction Encoding 
 
 Branches are a 'format e' instruction.  There are three bits that define the branch type.  
 
@@ -24,11 +42,7 @@ We'll use an unused code '111':
 
 _Actually it is used now, I added an instruction eret.  However, let's pretend it isn't for now._ :)
 
-## Implement support in assembler
-
-The assembler is built into the LLVM toolchain (https://github.com/jbush001/NyuziToolchain).
-
-### Add an instruction encoding test
+## Add Instruction Encoding Test
 
 The toolchain repository (https://github.com/jbush001/NyuziToolchain), test/MC/VectorProc contains tests for the assembler.  We'll update 'branch.s'.
 Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits
@@ -54,7 +68,7 @@ Failing Tests (1):
   Unexpected Failures: 1
 </pre>
 
-### Implement the instruction encoding
+## Add Instruction to Compiler Backend
 
 In llvm/lib/Target/VectorProc/VectorProcInstrInfo.td, add a new instruction form in the section with the other branches:
 
@@ -79,15 +93,13 @@ PASS: LLVM :: MC/VectorProc/branch.s
 ...
 </pre>
 
-## Implement Instruction
-
-### Implement instruction in the instruction set simulator
+## Implement Instruction in Functional Simulator
 
 We need the functional simulator to support this instruction for testing and verification.  In the NyuziProcessor tree,
 tools/simulator/core.c:
 
 ```c
-void executeEInstruction(Strand *strand, unsigned int instr)
+void executeBranchInstruction(Thread *thread, unsigned int instr)
 {
 	int branchTaken;
 	int srcReg = bitField(instr, 0, 5);
@@ -97,11 +109,11 @@ void executeEInstruction(Strand *strand, unsigned int instr)
 ...
 
         case 7: // boddp
-            branchTaken = __builtin_popcount(getStrandScalarReg(strand, srcReg)) & 1;
+            branchTaken = __builtin_popcount(getThreadScalarReg(thread, srcReg)) & 1;
             break;
 ```
 
-### Add a cosimulation test 
+## Add Directed Test to Cosimulation Framework
 
 In the NyuziProcessor tree, tests/cosimulation/branch.s:
 
@@ -125,7 +137,7 @@ $ ./runtest.py setbit
 FAIL
 </pre>
 
-### Implement RTL.  
+## Implement RTL 
 In rtl/core/defines.v:
 
 ```verilog
@@ -142,9 +154,9 @@ In rtl/core/single_cycle_execute_stage.v:
     if (of_instruction.is_branch)
     begin
         unique case (of_instruction.branch_type)
-            BRANCH_ALL:  sx_rollback_en <= of_operand1[0][15:0] == 16'hffff;
+            BRANCH_ALL:  ix_rollback_en <= of_operand1[0][15:0] == 16'hffff;
 ...
-            BRANCH_ODDP: sx_rollback_en <= ^of_operand1;
+            BRANCH_ODDP: ix_rollback_en <= ^of_operand1;
 ```
 
 Rebuild the verilog model by typing 'make' in the rtl/ directory.  Re-run the test from tests/cosimulation:
@@ -155,7 +167,7 @@ running setbit PASS
 Ran 1 tests total. All tests passed.
 </pre>
 
-###  Update random test generator to emit this instruction
+##  Update Random Test Generator to Emit Instruction
 
 In generate_random.py:
 

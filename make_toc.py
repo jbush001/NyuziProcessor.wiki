@@ -1,10 +1,11 @@
-#!/bin/sh
+#!/usr/bin/python
 # Make a table of contents for a markdown file
 
 import sys
 
 TOC_COMMENT_BEGIN = '<!--- Begin Auto Generated TOC --->'
 TOC_COMMENT_END = '<!--- End Auto Generated TOC --->'
+QUOTE_PREFIX = '```'
 
 def convertToAnchor(str):
 	anchor=''
@@ -25,11 +26,21 @@ inOldToc = False
 oldTocFirst = -1
 oldTocLast = -1
 newToc = []
+inQuote = False
 for idx, line in enumerate(lines):
 	# If there is already a pregenerated table of contents,
 	# locate it here. Skip scanning it for headings and
 	# remember its location to strip out later
-	if line.startswith(TOC_COMMENT_BEGIN):
+	if inQuote:
+		if line.startswith(QUOTE_PREFIX):
+			inQuote = False
+			
+		# Otherwise ignore contents
+		continue
+	elif line.startswith(QUOTE_PREFIX):
+		inQuote = True
+		continue
+	elif line.startswith(TOC_COMMENT_BEGIN):
 		inOldToc = True
 		oldTocFirst = idx
 	elif line.startswith(TOC_COMMENT_END):
