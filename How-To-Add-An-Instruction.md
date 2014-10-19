@@ -1,10 +1,5 @@
 Although adding an instruction isn't a common task, walking through the process is a good way to get 
-an overview of the various components of this project. Implementation of instructions, of course, 
-vary by their functionality.
-
-Much of this work involves changes to the LLVM compiler backend.  Having a good understanding of 
-LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot just by copying 
-how other instructions are implemented. http://www.llvm.org/docs/TableGen/index.html
+an overview of the various components of this project. Much of this work involves changes to the LLVM target backend.  Having a good understanding of LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot just by copying how other instructions are implemented. 
 
 To start, you'll need to have the toolchain repository (In the toolchain repository 
 (https://github.com/jbush001/NyuziToolchain) checked out and built according to the instructions in 
@@ -33,7 +28,7 @@ The steps are as follows:
 
 ## Pick Instruction Encoding 
 
-Branches are a 'format e' instruction.  There are three bits that define the branch type.  
+There are three bits that define type for branch instructions.
 
 https://github.com/jbush001/NyuziProcessor/wiki/Instruction-Reference
 
@@ -43,10 +38,7 @@ _Actually it is used now, I added an instruction eret.  However, let's pretend i
 
 ## Add Instruction Encoding Test
 
-The toolchain repository (https://github.com/jbush001/NyuziToolchain), test/MC/Nyuzi contains tests for the assembler.  We'll update 'branch.s'.
-Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits
-should be.  This is a little endian machine, so the bytes in brackets are reversed.  The A values represent
-the offset bits (or bytes) in the instruction that are patched when the program is linked.
+This test will ensure the proper binary code is generated for this instruction. The test is contained in the toolchain repository (https://github.com/jbush001/NyuziToolchain), test/MC/Nyuzi.  We'll update 'branch.s'. Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits should be.  This is a little endian machine, so the bytes in brackets are reversed.  The A values represent the offset bits (or bytes) in the instruction that are patched when the program is linked.
 
 ```gas
     boddp s5, target5 # CHECK: encoding: [0bAAA00111,A,A,0b1111101A]
@@ -69,7 +61,9 @@ Failing Tests (1):
 
 ## Add Instruction to Compiler Backend
 
-In llvm/lib/Target/Nyuzi/NyuziInstrInfo.td, add a new instruction form in the section with the other branches:
+The file llvm/lib/Target/Nyuzi/NyuziInstrInfo.td contains definitions of instructions, which are read by LLVM's [TableGen](http://llvm.org/docs/TableGen/index.html) tool. These definitions are used in several places: they automatically generate the assembler and disassembler patterns, as well as enabling instruction matching for the compiler. This instruction will only be exposed to the assembler, so we'll ignore compiler code generation in this document.
+
+We will add the new instruction to the section that specifies branches:
 
 ```c
 let isTerminator = 1 in {
@@ -94,8 +88,7 @@ PASS: LLVM :: MC/Nyuzi/branch.s
 
 ## Implement Instruction in Functional Simulator
 
-We need the functional simulator to support this instruction for testing and verification.  In the NyuziProcessor tree,
-tools/simulator/core.c:
+We need the functional simulator to support this instruction for testing and verification.  In the NyuziProcessor tree, tools/simulator/core.c:
 
 ```c
 void executeBranchInstruction(Thread *thread, unsigned int instr)
@@ -139,7 +132,7 @@ FAIL
 ```
 
 ## Implement RTL 
-In rtl/core/defines.v:
+In rtl/core/defines.v, add a new enumeration for this branch encoding:
 
 ```verilog
 // Instruction format E operation types
@@ -149,7 +142,7 @@ typedef enum logic[2:0] {
     BRANCH_ODDP          = 3'b111
 ```
 
-In rtl/core/single_cycle_execute_stage.v:
+Here's the meat of the implementation.  In rtl/core/int_cycle_execute_stage.v:
 
 ```verilog
     if (of_instruction.is_branch)
