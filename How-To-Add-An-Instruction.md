@@ -16,7 +16,7 @@ For this tutorial, we will add an instruction to branch if the number of set bit
 
 Example:
 
-```asm
+```gas
     boddp s0, loop
 ```
 
@@ -44,33 +44,33 @@ _Actually it is used now, I added an instruction eret.  However, let's pretend i
 
 ## Add Instruction Encoding Test
 
-The toolchain repository (https://github.com/jbush001/NyuziToolchain), test/MC/VectorProc contains tests for the assembler.  We'll update 'branch.s'.
+The toolchain repository (https://github.com/jbush001/NyuziToolchain), test/MC/Nyuzi contains tests for the assembler.  We'll update 'branch.s'.
 Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits
 should be.  This is a little endian machine, so the bytes in brackets are reversed.  The A values represent
 the offset bits (or bytes) in the instruction that are patched when the program is linked.
 
-```asm
+```gas
     boddp s5, target5 ; CHECK: encoding: [0bAAA00111,A,A,0b1111101A]
-    ; CHECK: fixup A - offset: 0, value: target4, kind: fixup_VectorProc_PCRel_Branch
+    ; CHECK: fixup A - offset: 0, value: target4, kind: fixup_Nyuzi_PCRel_Branch
 ```
 
 Run the test (in a separate shell, because we need to modify the environment) and ensure it fails, since the instruction has not been implemented yet.
 
-<pre>
-$ export PATH=&lt;source dir&gt;/build/bin/:$PATH
+```
+$ export PATH=<source dir>;/build/bin/:$PATH
 $ llvm-lit . -- Testing: 1 tests, 1 threads --
-FAIL: LLVM :: MC/VectorProc/branch.s (1 of 1)
+FAIL: LLVM :: MC/Nyuzi/branch.s (1 of 1)
 Testing Time: 0.27s
 ********************
 Failing Tests (1):
-    LLVM :: MC/VectorProc/branch.s
+    LLVM :: MC/Nyuzi/branch.s
 
   Unexpected Failures: 1
-</pre>
+  ```
 
 ## Add Instruction to Compiler Backend
 
-In llvm/lib/Target/VectorProc/VectorProcInstrInfo.td, add a new instruction form in the section with the other branches:
+In llvm/lib/Target/Nyuzi/NyuziInstrInfo.td, add a new instruction form in the section with the other branches:
 
 ```c
 let isTerminator = 1 in {
@@ -85,13 +85,13 @@ let isTerminator = 1 in {
 
 If you run the test now, it should pass:
 
-<pre>
+```
 $ llvm-lit . 
 -- Testing: 7 tests, 4 threads --
 ...
-PASS: LLVM :: MC/VectorProc/branch.s
+PASS: LLVM :: MC/Nyuzi/branch.s
 ...
-</pre>
+```
 
 ## Implement Instruction in Functional Simulator
 
@@ -117,7 +117,7 @@ void executeBranchInstruction(Thread *thread, unsigned int instr)
 
 In the NyuziProcessor tree, tests/cosimulation/branch.s:
 
-```asm
+```gas
 # bodd, taken
 2:			ball s1, 1f
 			move s10, 1
@@ -132,10 +132,11 @@ In the NyuziProcessor tree, tests/cosimulation/branch.s:
 ```
 
 If we run this now, it should fail because the instruction is not implemented in hardware yet:
-<pre>
+
+```
 $ ./runtest.py setbit
 FAIL
-</pre>
+```
 
 ## Implement RTL 
 In rtl/core/defines.v:
@@ -161,11 +162,11 @@ In rtl/core/single_cycle_execute_stage.v:
 
 Rebuild the verilog model by typing 'make' in the rtl/ directory.  Re-run the test from tests/cosimulation:
 
-<pre>
+```
 $./runtest branch.s
 running setbit PASS
 Ran 1 tests total. All tests passed.
-</pre>
+```
 
 ##  Update Random Test Generator to Emit Instruction
 
