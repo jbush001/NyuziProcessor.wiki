@@ -173,8 +173,9 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 
 ## ABI/Code Generation Notes
 
-* The first 8 function arguments are passed in registers. Subsequent ones are pushed on the stack (this is true for both vector and scalar arguments).
-* If a function is has variable number of arguments, then **all** arguments are pushed on the stack. Many ABIs define variadic functions so that they work even if the caller doesn't know they are variadic (when a function is implicitly declared). For example, the MIPS ABI passes the first _n_ values in registers, but the called function copies them into stack slots.  Unfortunately, we can't do something like that with this architecture because we don't know whether the parameters are scalar or vector when generating the prologue of the callee. Variadic functions are a messy hack anyway, in my opinion, so this is available for printf, but not encouraged for general use.
+* The first 8 scalar and vector function arguments are passed in registers. Subsequent arguments are pushed on the stack in order, aligned by size.
+* If a function is has variable number of arguments, then all arguments are pushed on the stack as above.
+* When a struct is returned by value, the caller reserves space for the result in its own stack frame and passes the address of that region in s0.  The parameters of the function then start at s1.
 * Scalar regs 24-27 are callee saved.  Vector regs 26-31 are callee save.  The others are caller save.
 * s28 is used as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the frame or return address is taken with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
 * s29 is used as the stack pointer, which is 64 byte (vector width) aligned.
