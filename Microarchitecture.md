@@ -105,7 +105,7 @@ Addition:
 ## Integer Arithmetic
 
 A single stage executes simple instructions that have a single cycle of latency such as integer 
-addition and bitwise logical operations. Despite the name, it performs some floating point
+addition and bitwise logical operations. Despite the name, it performs some simple floating point
 operations like reciprocal estimate. It also checks for branches.
 
 ## Data Cache Tag
