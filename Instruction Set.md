@@ -21,10 +21,10 @@
 <!--- End Auto Generated TOC --->
 
 # Introduction
-This processor uses a custom RISC instruction set designed for parallel programming. It is a load-store architecture: arithmetic operations may only use register operands and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 SIMD vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved:
+This processor uses a custom RISC instruction set designed for parallel programming. It is a load-store architecture: arithmetic operations may only use register operands and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved:
 
-* Register 30 stores the return address when a function call is made. 
-* Register 31 represents the current program counter and is used for PC relative addressing.  It will also causes a branch when used as a destination of an instruction.
+* Register 30 (ra) stores the return address when a function call is made. 
+* Register 31 (pc) represents the current program counter and is used for PC relative addressing.  It will also causes a branch when used as a destination of an instruction.
 
 Instructions are 32-bit fixed length and must be 32-bit aligned. 
 
