@@ -146,10 +146,10 @@ The L2 cache is pipelined and has four stages:
 
 [![](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)
 
-* Arbitrate - Picks one request to process from all of the cores and the restarted request (the latter always takes priority to avoid deadlock when the miss queue fills up).
-* Tag - Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
-* Read - If this is an L2 cache hit, reads the existing data in the cache line.  If it is a fill, reads data to write back in a dirty evicted line.  Assert signals that update tag memory if needed.
-* Update - Issues signals that update cache memory, combining with previously read data per byte based on the store mask. 
+* **Arbitrate** Picks one request to process from all of the cores and the restarted request (the latter always takes priority to avoid deadlock when the miss queue fills up).
+* **Tag** Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
+* **Read** If this is an L2 cache hit, reads the existing data in the cache line.  If it is a fill, reads data to write back in a dirty evicted line.  Assert signals that update tag memory if needed.
+* **Update** Issues signals that update cache memory, combining with previously read data per byte based on the store mask. 
 
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
