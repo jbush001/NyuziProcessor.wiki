@@ -129,7 +129,6 @@ Exceptions are "precise" in this architecture. The processor guarantees that all
 Interrupts cause a rollback to ensure that pending instructions that can cause subsequent rollbacks for the previous code path have been squashed. If a thread is currently blocked waiting for a memory access, the interrupt resets its program counter, but the thread remains blocked until the previous wait was satisfied.  This avoids race conditions that can occur when the wakeup is signaled.
 
 # L2 Cache Subsystem
-Each core has its own L1 instruction and data caches, and all the cores share the L2 cache.
 
 ## L1/L2 Cache Interconnect
 The cores communicate with the L2 cache using a split transaction protocol. This document refers to the message placed on the bus as a packet. When there is a packet to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). The L2 cache asserts an acknowledgement signal when it can process the request (Each requestor has a separate acknowledgement signal to allow arbitration among multiple simultaneous requests). Each packet contains an entire 512 bit cache line for loads and stores. The 64 bit store mask is also contained in store packets.
