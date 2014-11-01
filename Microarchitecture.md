@@ -118,6 +118,9 @@ The data cache is write through and doesn't load a cache line if a store occurs 
 
 If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the threads up.
 
+There is a non-cached memory region that is used for mapping device registers directly. This uses a 
+separate request/response bus. 
+
 ## Writeback
 This stage performs the following functions:
 - Generates signals to update the register file. For vector results, a mask signal with one bit per lane indicates which lanes to update.
