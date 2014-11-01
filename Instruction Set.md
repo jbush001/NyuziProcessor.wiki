@@ -135,7 +135,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 011001 | cmple_u | Integer less than or equal |
    | 011010 | getlane | Copy vector lane into scalar register |
    | 011011 | ftoi | Convert floating point value to integer |
-   | 011100 | reciprocal | Ra ~= 1.0 / rB.  Reciprocal estimate with 6 bits of precision. |
+   | 011100 | reciprocal | Ra ~= 1.0 / rB.  Floating point reciprocal estimate with 6 bits of precision. |
    | 011101 | sext8 | Sign extend an 8 bit value to 32 bits |
    | 011110 | sext16 | Sign extend a 16 bit value to 32 bits |
    | 100000 | add_f | Floating point add<sup>3</sup> |
