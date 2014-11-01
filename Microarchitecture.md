@@ -36,7 +36,7 @@ Each core has a single-issue, in-order execution pipeline with multiple hardware
 
 When a data cache miss, branch, or exception occurs, the core *rolls back* the thread that caused it. It *squashes* (removes) instructions in the pipeline that were issued after the offending instruction. Instructions from other threads in the pipeline are unaffected. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss and suspends execution of the thread until the memory subsystem satisfies it, at which point it reissues the memory instruction.
 
-There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions can mix scalar and vector operands. For instructions with mixed operands, the scalar operand is duplicated across all pipelines. Scalar-only instructions use the lowest lane. The processor can write back results to a subset of vector lanes by specifying a mask register.
+There are 16 parallel arithmetic pipelines, one for each vector lane. Scalar-only instructions use the lowest lane. Instructions can mix scalar and vector operands, with the scalar operand is duplicated across all lanes.  The processor can also write back vector results to a subset of lanes by specifying a mask register. 
 
 This diagram shows the execution pipeline for a single core (click to expand):
 
@@ -131,16 +131,16 @@ Interrupts cause a rollback to ensure that pending instructions that can cause s
 # L2 Cache Subsystem
 
 ## L1/L2 Cache Interconnect
-The cores communicate with the L2 cache using a split transaction protocol. This document refers to the message placed on the bus as a packet. When there is a packet to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts the 'valid' signal and puts its signals on the L2 request interface (l2req). The L2 cache asserts an acknowledgement signal when it can process the request (Each requestor has a separate acknowledgement signal to allow arbitration among multiple simultaneous requests). Each packet contains an entire 512 bit cache line for loads and stores. The 64 bit store mask is also contained in store packets.
+The cores communicate with the L2 cache using a split transaction protocol. When there is a request to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts the `valid` signal and puts its signals on the L2 request interface. The L2 cache asserts an acknowledgement signal when it can process the request. Each requestor has a separate acknowledgement signal to allow arbitration among multiple simultaneous requests. Each request packet contains an entire 512 bit cache line for loads and stores. The 64 bit store mask is also contained in store packets.
 
-When a load miss occurs, a parallel lookup occurs on all valid entries in the load miss queue (keyed by tag/line). If a match occurs, the appropriate bit in the thread bitmap are set to indicate the thread is waiting on the entry. If a cache miss occurs, a new load miss queue entry is allocated.
+When a load miss occurs, a parallel lookup occurs on all valid entries in the load miss queue keyed by tag/line. If a match occurs, the appropriate bit in the thread bitmap are set to indicate the thread is waiting on the entry. If a cache miss occurs, a new load miss queue entry is allocated.
 
 The L1 data cache is write-through. Stores do not immediately update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. The L2 cache updates its own internal cache line, then broadcasts the update to all cores. 
 
 ## L2 cache
 The L2 cache is write-back and allocates both on read and write misses. When a cache miss occurs, the L2 cache places the request in a queue. A state machine loads the data from external memory. When the transaction finishes, the packet is restarted at the beginning of the L2 cache pipeline along with the loaded data. A writeback queue holds data that must be stored back to main memory.  Requests in the writeback queue are processed before those in the load miss queue to avoid loading stale data. The L2 cache uses the AMBA AXI protocol to communicate with main memory, but this is encapsulated in one module that can be replaced to support different protocols.
 
-Multiple transactions may be pending and the L2 cache may complete transactions out of order; transactions are reordered by the restart mechanism described above. When the L2 cache finishes processing a request, it puts a packet on the L2 response interface (l2rsp) and assert the 'valid' signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is associated with.
+Multiple transactions may be pending and the L2 cache may complete transactions out of order; transactions are reordered by the restart mechanism described above. When the L2 cache finishes processing a request, it puts a packet on the L2 response interface (l2rsp) and assert the `valid` signal. All units that communicate with the L2 cache monitor the L2 response interface. Identifier fields in the packet indicate which request the response is associated with.
 
 The L2 cache is pipelined and has four stages:
 
