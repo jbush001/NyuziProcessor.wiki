@@ -25,7 +25,10 @@
 
 # Introduction
 
-This processor is optimized for highly parallel, uniform workloads. It uses a number of forms of parallelism: multiple cores, each with multiple threads and wide 16-lane SIMD vector arithmetic unit.  It is deeply pipelined, with 13 stages for floating point instructions and 8 stages for integer instructions.
+At the top level, the processor consists of multiple processor cores, each with private L1 
+instruction and data caches. The cores share the L2 cache.
+
+[![](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)
 
 # Execution Pipeline
 
