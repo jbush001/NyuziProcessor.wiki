@@ -1,8 +1,11 @@
 - Improve librender
   * Add support for draw calls with state
   * More efficient bin assignment
-  * Generic task dispatcher. 
   * Mip mapping in TextureSampler.  Determine pitch between first two samples in 4x4 grid.
+- Simple RTOS/runtime library for dispatching jobs to multiple cores and synchronizing. Examples:
+  * http://openmp.llvm.org/
+  * http://supertech.csail.mit.edu/cilk/
+  * https://www.khronos.org/registry/cl/specs/opencl-1.2.pdf
 - Interrupts/traps
   * Perhaps make a separate trap logic unit that allows multiple rollbacks and reconciles interrupts/exceptions, which would simplify logic.
   * Add ability to raise inter-thread/inter-CPU interrupts, perhaps with a control register.
@@ -22,7 +25,6 @@
  * Single step trap?
 - Move bootloader into ROM, or make JTAG loader be able to load images into SDRAM
 - Simulator realtime framebuffer window only works on Mac.  Switch to using cross platform library like wxWidgets.
-- Simple RTOS for dispatching jobs to multiple cores
 - Instructions for square root, trigonometric, etc. ?
 - Filesystem access to allow loading larger data files  
   * SD card hardware interface
