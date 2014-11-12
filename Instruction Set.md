@@ -21,7 +21,7 @@
 <!--- End Auto Generated TOC --->
 
 # Introduction
-This processor uses a custom RISC instruction set designed for parallel programming. It is a load-store architecture: arithmetic operations may only use register operands and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved:
+This processor uses a custom RISC instruction set. It is a load-store architecture: arithmetic operations may only use register operands and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved:
 
 * Register 30 (ra) stores the return address when a function call is made. 
 * Register 31 (pc) represents the current program counter and is used for PC relative addressing.  It will also causes a branch when used as a destination of an instruction.
@@ -174,9 +174,9 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 Memory accesses use little-endian byte order. Scalar memory operations can access 8, 16, or 32 bit values, which must be aligned on their size. Values smaller than 32 bits can be optionally sign extended on load. The u suffix in a load instruction smaller than 32 bits specifies the value is unsigned and should not be sign extended. 's' sign extends the value.
 
-Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores.
+Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads.
 
-There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. An optional offset is added base pointer. The address must be aligned on a multiple of the vector size (64 bytes). For example:
+There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. An optional offset is added to the base pointer. The address must be aligned on a multiple of the vector size (64 bytes). For example:
 
 ```asm   
     load_v v1, 4(s6)
