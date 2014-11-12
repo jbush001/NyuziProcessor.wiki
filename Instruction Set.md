@@ -141,7 +141,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 100000 | add_f | Floating point add<sup>3</sup> |
    | 100001 | sub_f | Floating point subtract<sup>3</sup> |
    | 100010 | mul_f | Floating point multiply<sup>3</sup> |
-   | 101010 | itof | Convert floating point to integer.  Note that the integer is always treated as signed.  |
+   | 101010 | itof | Convert integer to floating point.  Note that the integer is always treated as signed.  |
    | 101100 | cmpgt_f  |  Floating point greater than<sup>4</sup> 
    | 101101 | cmpge_f |  Floating point greater or equal<sup>4</sup>
    | 101110 | cmplt_f |  Floating point less than<sup>4</sup>
