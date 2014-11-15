@@ -4,7 +4,7 @@ It does not support the following:
 * Exceptions
 * Thread local storage (__thread variable attribute)
 
-There is not a standard library (STL, libc, etc) port yet.
+There is not a C++ standard library (STL, etc) port yet.
 
 The compiler exposes low level vector instructions directly using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors are declared using the 'vector_size attribute':
 
