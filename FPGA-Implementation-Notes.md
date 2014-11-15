@@ -1,6 +1,8 @@
-The GPGPU module is designed as an IP core that can be integrated into a larger SoC design. The FPGA project creates a simple test environment that includes a VGA controller and memory interface. The internal memory bus uses the AMBA AXI protocol.
+The core proper is designed as a component that can be integrated into a larger SoC design. The FPGA project is a simple test environment that includes a VGA controller and memory interface. It utilizes around 70k logic elements for a single core on an Altera Cyclone IV chip with a maximum frequency of ~60 Mhz. 
 
 <center>![FPGA Architecture Diagram](fpga-config.png)</center>
+
+The internal memory bus uses the AMBA AXI protocol. 
 
 _The AXI interconnect is not great code and is just hacked together to display rendered content on a screen. There are hacks throughout to guarantee prioritization for the VGA controller, since memory bandwidth is somewhat tight with these clock speeds._
 
