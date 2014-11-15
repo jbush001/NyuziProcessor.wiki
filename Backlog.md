@@ -11,7 +11,6 @@
   * Add ability to raise inter-thread/inter-CPU interrupts, perhaps with a control register.
   * Need an interrupt controller that handles prioritizing/identifying external interrupts.
 - Floating point
- * BUG: -inf <= -inf returns false.  Should return true.  Special case.
  * Handle FP addition overflow
  * Handle FP multiplication exponent underflow
  * Better floating point conformance tests (a lot of edge cases probably need to be fixed)
