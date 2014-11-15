@@ -1,6 +1,6 @@
-This project was inspired by Intel's Larrabee, although the instruction set and microarchitecture are substantially different. It incorporates concepts from GPUs and CPUs.  Like a GPU it has a wide execution unit with predicated execution and multiple hardware threads to hide memory and instruction latency. However, like a CPU it uses a simpler cache coherent memory space. While GPUs use fixed function hardware to schedule execution, this design controls it using software, which gives increased flexibility for complex workloads that are becoming more common.
+This project was inspired by Intel's Larrabee, although the instruction set and microarchitecture are substantially different. It incorporates concepts from GPUs and CPUs.  Like a GPU it has a wide vector execution unit with predicated execution and multiple hardware threads to hide memory and instruction latency. However, like a CPU it uses a flat, cache coherent memory space. While GPUs use fixed function hardware to schedule execution, this design controls it completely in software, which gives increased flexibility for complex workloads that are becoming more common.
 
-The CPU runs in Verilog simulation and on FPGA, utilizing around 70k logic elements for a single core on an Altera Cyclone IV chip with a maximum frequency of ~60 Mhz. The RTL model is highly parameterized and  options such as the number of cores, hardware threads, cache sets and ways can be configured. A C/C++ toolchain based on LLVM compiles code for this architecture.
+The RTL model is highly parameterized and options such as the number of cores, hardware threads, cache sets and ways can be configured. A C/C++ toolchain based on LLVM compiles code for this architecture.
 
 ## Documentation 
 * [[Instruction Set]]
