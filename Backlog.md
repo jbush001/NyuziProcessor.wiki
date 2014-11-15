@@ -38,7 +38,6 @@
   * Front end here: http://www.opengl.org/sdk/tools/glslang/.  The code to output platform specific code
     is in glslang/MachineIndependent/intermOut.cpp
   * An example of code that emits parallelized LLVM IR is here: https://github.com/jbush001/LLVM-GPGPU/tree/master/tools/spmd-compile (specifically SPMDBuilder)
-- Add way to get high 32 bits of multiplication (this also requires having signed and unsigned versions of multiply)
 - To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
 - Unify so programs that run in functional simulator can also run unmodified on FPGA (same memory layout)
   * Add discontiguous memory range support so simulator, or
