@@ -148,6 +148,8 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 101101 | cmpge_f |  Floating point greater or equal<sup>4</sup>
    | 101110 | cmplt_f |  Floating point less than<sup>4</sup>
    | 101111 | cmple_f |  Floating point less than or equal<sup>4</sup>
+   | 110000 | cmpeq_f |  Floating point equal<sup>4</sup>
+   | 110001 | cmpne_f |  Floating point not equal<sup>4</sup>
 
 <sup>1</sup>Only the low 5 bits of the shift amount are used. If the shift amount exceeds 31, it will wrap.<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
