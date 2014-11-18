@@ -18,6 +18,10 @@ https://github.com/jbush001/NyuziProcessor/tree/master/firmware/3D-renderer
 ![Mandelbrot](https://github.com/jbush001/NyuziProcessor/wiki/mandelbrot.JPG)<br>
 https://github.com/jbush001/NyuziProcessor/tree/master/tests/fpga/mandelbrot
 
+## Doom, running in functional simulator
+
+![Doom](https://github.com/jbush001/NyuziProcessor/wiki/doom.png)<br>
+
 ## Animated Torus
 http://youtu.be/qIMMj4Zwqv0
 
