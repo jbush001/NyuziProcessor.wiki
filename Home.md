@@ -6,9 +6,10 @@ The RTL model is highly parameterized and options such as the number of cores, h
 * [[Instruction Set]]
 * [[Microarchitecture]]
 * [Verification](https://github.com/jbush001/NyuziProcessor/blob/master/tests/cosimulation/README.md)
+* [Simulator](https://github.com/jbush001/NyuziProcessor/blob/master/tools/simulator/README.md)
+* [Visualizer Tool](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
 * [[Compiler Notes]]
 * [[FPGA Implementation Notes]]
-* [Visualizer Tool](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
 * [[V2 Microarchitecture Changes]]
 * [[How To Add An Instruction]]
 
