@@ -92,8 +92,6 @@ There are two substages internally: the first fetches the operands and the secon
 ## Floating Point Arithmetic Pipeline
 This five stage pipeline is used for floating point operations and integer multiplication.
 
-Addition:
-
 | Stage | Addition | Multiplication |
 | ---- | ---- | ---- |
 | 1 | Compare exponents | Subtract exponents |
@@ -103,10 +101,9 @@ Addition:
 | 5 | Normalize/Post normalization rounding (only necessary for overflows). | Normalize/Round |
 
 ## Integer Arithmetic
-
-A single stage executes instructions that have a single cycle of latency such as integer 
+A single stage executes instructions that have one cycle of latency such as integer 
 addition and bitwise logical operations. Despite the name, it performs some simple floating point
-operations like reciprocal estimate. It also checks for branches.
+operations like reciprocal estimate. This stage also checks for branches.
 
 ## Data Cache Tag
 Like the instruction cache, this stage performs a tag lookup on all ways in parallel. Tag memory in this stage has an extra read port that allows cache snoop operations (described in the cache coherence section below) to occur without interfering with load instructions in the execution pipeline.
@@ -116,7 +113,7 @@ If a cache hit occurs, this stage reads the data from cache SRAM.  This has a 51
 
 The data cache is write through and doesn't load a cache line if a store occurs to an address that is not resident (it is "write-no-allocate").  Stores are inserted into a request queue, which is also 512 bits wide, to be sent to the L2 cache. This stage aligns smaller writes and sets a 64 bit write mask with a single bit for each 8 bit lane.
 
-If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the threads up.
+If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the thread up.
 
 There is a non-cached memory region that is used for mapping device registers directly. This uses a 
 separate request/response bus. 
@@ -125,7 +122,7 @@ separate request/response bus.
 This stage performs the following functions:
 - Generates signals to update the register file. For vector results, a mask signal with one bit per lane indicates which lanes to update.
 - Extracts and aligns cache line data for memory loads. 
-- Asserts the rollback control signals, which either be raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity.  Because instructions are serialized before arriving here, this ensures only one rollback needs to be handled at a time.
+- Asserts the rollback control signals, which either be raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity: because instructions are serialized before arriving here, this ensures only one rollback needs to be handled at a time.
 
 Exceptions are *precise* in this architecture. The processor guarantees that all instructions before the instruction that caused the exception are retired, and no instructions after it are. Although instructions are issued in-order, they normally may be *retired* (have their results written back to the register file) out of order, because the execution pipelines have different lengths. The rollback logic must consider this to keep exceptions precise.
 
@@ -134,17 +131,15 @@ Interrupts cause a rollback to ensure that pending instructions that can cause s
 # L2 Cache Subsystem
 
 ## L1/L2 Cache Interconnect
-The cores communicate with the L2 cache using a split transaction protocol. When there is a request to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts the `valid` signal and puts its signals on the L2 request interface. The L2 cache asserts an acknowledgement signal when it can process the request. Each requestor has a separate acknowledgement signal to allow arbitration among multiple simultaneous requests. The request contains an entire 512 bit cache line for loads and stores as well as a 64 bit mask for stores.
+The cores communicate with the L2 cache using a split transaction protocol. When there is a request to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts its signals on its own L2 request interface. The L2 cache asserts an acknowledgement signal when it can process the request. Each requestor has a separate acknowledgement signal to allow arbitration among multiple simultaneous requests. The request contains an entire 512 bit cache line for loads and stores as well as a 64 bit mask for stores.
 
-When a load miss occurs, a parallel lookup occurs on all valid entries in the load miss queue keyed by tag/line. If a match occurs, the appropriate bit in the thread bitmap are set to indicate the thread is waiting on the entry. If a cache miss occurs, a new load miss queue entry is allocated.
+When a load miss occurs, a parallel lookup occurs on all valid entries in the L1 load miss queue keyed by tag/line. If a match occurs, the appropriate bit in the thread bitmap are set to indicate the thread is waiting on the entry. If a cache miss occurs, a new load miss queue entry is allocated.
 
 The L1 data cache is write-through. Stores do not immediately update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. The L2 cache updates its own internal cache line, then broadcasts the update to all cores. 
 
+The L2 cache may complete transactions out of order; transactions are reordered by the restart mechanism described below. When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface. All cores monitor this interface. Identifier fields in the response indicate which request it is associated with.
+
 ## L2 cache
-The L2 cache is write-back and allocates both on read and write misses. When a cache miss occurs, the L2 cache places the request in the miss queue. A state machine loads the data from external memory. When the transaction finishes, the request is restarted at the beginning of the L2 cache pipeline along with the loaded data. A writeback queue holds data that must be stored back to main memory.  Requests in the writeback queue are processed before those in the load miss queue to avoid loading stale data. The L2 cache uses the AMBA AXI protocol to communicate with main memory, but this is encapsulated in one module that can be replaced to support different protocols.
-
-Multiple transactions may be pending and the L2 cache may complete transactions out of order; transactions are reordered by the restart mechanism described above. When the L2 cache finishes processing a request, it puts a response on the L2 response interface and assert the `valid` signal. All cores monitor the L2 response interface. Identifier fields in the response indicate which request it is associated with.
-
 The L2 cache is pipelined and has four stages:
 
 [![](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)
@@ -153,6 +148,8 @@ The L2 cache is pipelined and has four stages:
 * **Tag** Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
 * **Read** If this is an L2 cache hit, reads the existing data in the cache line.  If it is a fill, reads the dirty evicted line, which will be put into the writeback queue.  Assert signals that update tag memory if needed.
 * **Update** Issues signals that update cache memory, combining with previously read data per byte based on the store mask. 
+
+The L2 cache is write-back and allocates both on read and write misses. When a cache miss occurs, the L2 cache places the request in the miss queue. A state machine loads the data from external memory. When the transaction finishes, the request is restarted at the beginning of the L2 cache pipeline along with the loaded data. A writeback queue holds data that must be stored back to main memory.  Requests in the writeback queue are processed before those in the load miss queue to avoid loading stale data. The L2 cache uses the AMBA AXI protocol to communicate with main memory, but this is encapsulated in one module that can be replaced to support different protocols.
 
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
@@ -163,7 +160,7 @@ To simplify software, this processor supports a coherent physical address space,
 2. When a processor writes to a location other processors must eventually "see" it (read the new value if they access the same address). 
 3. All processors must see writes in the same order--although not necessarily the order written. If one processor reads A then read B from a memory location, another processor cannot read B then read A. 
 
-The L1 data cache uses a snooping write-update protocol. Because the cache is write-through, there is no notion of 'dirty' or 'exclusive' L1 cache line states as there is with a write-back cache. Therefore it doesn't need a complex protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches whenever a write occurs.
+The L1 data cache uses a snooping write-update protocol. Because the cache is write-through, there is no notion of 'dirty' or 'exclusive' L1 cache line states as there are in a write-back cache. Therefore it doesn't need a complex protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches whenever a write occurs.
 
 Bypass logic in the store queue enforces rule 1 by making a pending write visible to the thread that issued it. The write update mechanism enforces rule 2. Because all writes go first to the L2 cache (without updating the L1D cache), which serializes the results and broadcasts it to all cores, rule 3 is observed. The store bypass logic also does not make writes visible to other threads on the same core to enforce this rule.
 
