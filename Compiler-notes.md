@@ -70,7 +70,7 @@ However, 'makevector' builtins promote a scalar to a vector:
     int bar;
     veci16 baz;
 
-    foo = baz + __builtin_vp_makevectori(bar);
+    foo = baz + __builtin_nyuzi_makevectori(bar);
 ```
 
 Note that the makevector builtins are hints to the compiler. The compiler recognizes when mixed vector/scalar instruction forms can be used and generates appropriate code.  For example:
@@ -88,50 +88,50 @@ There is weirdness around conversions.  Consider the following code:
     f = i;
 ```
 
-If these were scalar types, this would cause an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors are treated as a bitcast. This is apparently intended. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. This can be worked around by using the intrinsics: __builtin_vp_vftoi and __builtin_vp_vitof.
+If these were scalar types, this would cause an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors are treated as a bitcast. This is apparently intended. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. This can be worked around by using the intrinsics: __builtin_nyuzi_vftoi and __builtin_nyuzi_vitof.
 
 The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers (the compiler emulates this behavior with masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
 
 Built-in functions
 ```c++
-int __builtin_vp_read_control_reg(int index);
-void __builtin_vp_write_control_reg(int index, int value);
-veci16 __builtin_vp_vector_mixi(int mask, veci16 a, veci16 b);
-vecf16 __builtin_vp_vector_mixf(int mask, vecf16 a, vecf16 b);
-veci16 __builtin_vp_shufflei(veci16 sourceVector, veci16 laneIndices);
-vecf16 __builtin_vp_shufflef(vecf16 sourceVector, veci16 laneIndices);
-veci16 __builtin_vp_gather_loadi(veci16 sourcePtrs); 
-veci16 __builtin_vp_gather_loadi_masked(veci16 sourcePtrs, int mask);
-veci16 __builtin_vp_gather_loadf(veci16 pointers);
-veci16 __builtin_vp_gather_loadf_masked(veci16 pointers, int mask);
-void __builtin_vp_scatter_storei(veci16 destPtrs, veci16 sourceValue);
-void __builtin_vp_scatter_storei_masked(veci16 destPtrs, veci16 sourceValue, int mask);
-void __builtin_vp_scatter_storef(veci16 destPtrs, vecf16 sourceValue);
-void __builtin_vp_scatter_storef_masked(veci16 destPtrs, vecf16 sourceValue, int mask);
-veci16 __builtin_vp_block_loadi_masked(veci16 *source, int mask);
-vecf16 __builtin_vp_block_loadf_masked(vecf16 *source, int mask);
-void __builtin_vp_block_storei_masked(veci16 *dest, veci16 values, int mask);
-void __builtin_vp_block_storef_masked(vecf16 *dest, vecf16 values, int mask);
-veci16 __builtin_vp_makevectori(int scalarVal);
-vecf16 __builtin_vp_makevectorf(float scalarVal);
-int __builtin_vp_mask_cmpi_ugt(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_uge(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_ult(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_ule(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_sgt(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_sge(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_slt(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_sle(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_eq(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpi_ne(veci16 a, veci16 b);
-int __builtin_vp_mask_cmpf_gt(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_ge(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_lt(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_le(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_eq(vecf16 a, vecf16 b);
-int __builtin_vp_mask_cmpf_ne(vecf16 a, vecf16 b);
-vecf16 __builtin_vp_vitof(veci16 src);
-veci16 __builtin_vp_vftoi(vecf16 src);
+int __builtin_nyuzi_read_control_reg(int index);
+void __builtin_nyuzi_write_control_reg(int index, int value);
+veci16 __builtin_nyuzi_vector_mixi(int mask, veci16 a, veci16 b);
+vecf16 __builtin_nyuzi_vector_mixf(int mask, vecf16 a, vecf16 b);
+veci16 __builtin_nyuzi_shufflei(veci16 sourceVector, veci16 laneIndices);
+vecf16 __builtin_nyuzi_shufflef(vecf16 sourceVector, veci16 laneIndices);
+veci16 __builtin_nyuzi_gather_loadi(veci16 sourcePtrs); 
+veci16 __builtin_nyuzi_gather_loadi_masked(veci16 sourcePtrs, int mask);
+veci16 __builtin_nyuzi_gather_loadf(veci16 pointers);
+veci16 __builtin_nyuzi_gather_loadf_masked(veci16 pointers, int mask);
+void __builtin_nyuzi_scatter_storei(veci16 destPtrs, veci16 sourceValue);
+void __builtin_nyuzi_scatter_storei_masked(veci16 destPtrs, veci16 sourceValue, int mask);
+void __builtin_nyuzi_scatter_storef(veci16 destPtrs, vecf16 sourceValue);
+void __builtin_nyuzi_scatter_storef_masked(veci16 destPtrs, vecf16 sourceValue, int mask);
+veci16 __builtin_nyuzi_block_loadi_masked(veci16 *source, int mask);
+vecf16 __builtin_nyuzi_block_loadf_masked(vecf16 *source, int mask);
+void __builtin_nyuzi_block_storei_masked(veci16 *dest, veci16 values, int mask);
+void __builtin_nyuzi_block_storef_masked(vecf16 *dest, vecf16 values, int mask);
+veci16 __builtin_nyuzi_makevectori(int scalarVal);
+vecf16 __builtin_nyuzi_makevectorf(float scalarVal);
+int __builtin_nyuzi_mask_cmpi_ugt(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpi_uge(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpi_ult(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpi_ule(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpi_sgt(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpi_sge(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpi_slt(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpi_sle(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpi_eq(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpi_ne(veci16 a, veci16 b);
+int __builtin_nyuzi_mask_cmpf_gt(vecf16 a, vecf16 b);
+int __builtin_nyuzi_mask_cmpf_ge(vecf16 a, vecf16 b);
+int __builtin_nyuzi_mask_cmpf_lt(vecf16 a, vecf16 b);
+int __builtin_nyuzi_mask_cmpf_le(vecf16 a, vecf16 b);
+int __builtin_nyuzi_mask_cmpf_eq(vecf16 a, vecf16 b);
+int __builtin_nyuzi_mask_cmpf_ne(vecf16 a, vecf16 b);
+vecf16 __builtin_nyuzi_vitof(veci16 src);
+veci16 __builtin_nyuzi_vftoi(vecf16 src);
 ```
 
 Inline assembler statements are available, with the 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
@@ -139,10 +139,10 @@ Inline assembler statements are available, with the 'v' constraint used for vect
 asm("dflush %0" : : "r" (address));
 ```
 
-Predicated instructions are supported using two very flexible compiler builtins: __builtin_vp_vector_mixf and __builtin_vp_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible.  For example:
+Predicated instructions are supported using two very flexible compiler builtins: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible.  For example:
 
 ```c++
-   vecf16 a = __builtin_vp_vector_mixf(mask, a + b, a);
+   vecf16 a = __builtin_nyuzi_vector_mixf(mask, a + b, a);
 ```
 
 Generates a single instruction:
@@ -150,7 +150,7 @@ Generates a single instruction:
 ```asm
    add_f_mask v0, s0, v0, v1
 ```
-__builtin_vp_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices (0-15) into the first.
+__builtin_nyuzi_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices (0-15) into the first.
 
 The LLVM toolchain supports auto-vectorization, but the backend for this processor mostly doesn't. The focus is more on explicit vectorization in code.
 
@@ -158,7 +158,7 @@ The LLVM toolchain supports auto-vectorization, but the backend for this process
 
 It is often useful to see a disassembly of the complete executable to debug certain processor issues.  The llvm-objdump command is capable of doing this with the ELF output files from the compiler.  During disassembly, it is common to see a message about invalid instruction encoding:
 <pre>
-     3e8:	e0 03 ff c0                                  	move pc, link
+     3e8:	e0 03 ff c0                                  	move pc, ra
 llvm-objdump: warning: invalid instruction encoding
      3f0:	f1 f0 f0 f0                                  	load_v_mask v7, fp, 481(s17)
      3f4:	44 08 00 00                                  	or s2, s4, 2
@@ -169,7 +169,7 @@ _Z7testKeyPKc:
      400:	bd 03 01 03                                  	sub_i sp, sp, 64
 </pre>
 
-This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function.  It generally occurs after the 'move pc, link' instruction (which is the end of the last function) and the begin label for the next instruction.
+This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function.  It generally occurs after the 'move pc, ra' instruction (which is the end of the last function) and the begin label for the next instruction.
 
 ## ABI/Code Generation Notes
 
