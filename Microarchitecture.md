@@ -140,11 +140,11 @@ The L1 data cache is write-through. Stores do not immediately update the L1 cach
 The L2 cache may complete transactions out of order; transactions are reordered by the restart mechanism described below. When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface. All cores monitor this interface. Identifier fields in the response indicate which request it is associated with.
 
 ## L2 cache
-The L2 cache is pipelined and has four stages:
+The L2 cache has a four stage pipeline:
 
 [![](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)
 
-* **Arbitrate** Picks one request to process from all of the cores and the restarted request. The latter always takes priority to avoid deadlock when the miss queue fills up.
+* **Arbitrate** Picks one request to process from all of the cores or a restarted request. The latter always takes priority to avoid the miss queue filling up. The pipeline does not stall.
 * **Tag** Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
 * **Read** If this is an L2 cache hit, reads the existing data in the cache line.  If it is a fill, reads the dirty evicted line, which will be put into the writeback queue.  Assert signals that update tag memory if needed.
 * **Update** Issues signals that update cache memory, combining with previously read data per byte based on the store mask. 
