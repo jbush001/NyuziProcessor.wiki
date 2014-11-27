@@ -18,7 +18,7 @@
  * Add JTAG debugging support to hardware pipeline (ICE).  Allow suspending thread issue from the instruction fetch stage, allow injection of instructions from there.  Expose a control register who's contents can be read/written and are visible as JTAG register.  Instruction sequences can be injected to perform debug actions (read/write registers and memory, etc)
  * Single step trap?
 - Move bootloader into ROM, or make JTAG loader be able to load images into SDRAM
-- Simulator realtime framebuffer window only works on Mac.  Switch to using cross platform library like wxWidgets.
+- Simulator realtime framebuffer window only works on Mac.  Switch to using cross platform library like wxWidgets (or just switch to QEMU to perform real time simulation)
 - Instructions for square root, trigonometric, etc. ?
 - Filesystem access to allow loading larger data files  
   * SD card hardware interface
