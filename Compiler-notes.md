@@ -6,6 +6,8 @@ It does not support the following:
 
 There is not a C++ standard library (STL, etc) port yet.
 
+\_\_NYUZI\_\_ is defined by the preprocessor when compiling using this toolchain.
+
 The compiler exposes low level vector instructions directly using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors are declared using the 'vector_size attribute':
 
 ```c++
