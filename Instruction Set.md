@@ -116,7 +116,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 000101 | add_i | Integer addition |
    | 000110 | sub_i | Integer subtraction |
    | 000111 | mull_i | Low 32 bits of integer multiplication |
-   | 001000 | mulhu_i | Upper 32 bits of unsigned integer multiplication |
+   | 001000 | mulh_u | Upper 32 bits of unsigned integer multiplication |
    | 001001 | ashr| Shift right (signed)<sup>1</sup> |
    | 001010 | shr | Shift right (unsigned)<sup>1</sup> |
    | 001011 | shl | Shift left<sup>1</sup> |
@@ -139,7 +139,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 011100 | reciprocal | Ra ~= 1.0 / rB.  Floating point reciprocal estimate with 6 bits of precision. |
    | 011101 | sext8 | Sign extend an 8 bit value to 32 bits |
    | 011110 | sext16 | Sign extend a 16 bit value to 32 bits |
-   | 011111 | mulhs_i | Upper 32 bits of integer multiplication, sign extended values  |
+   | 011111 | mulh_i | Upper 32 bits of integer multiplication, sign extended values  |
    | 100000 | add_f | Floating point add<sup>3</sup> |
    | 100001 | sub_f | Floating point subtract<sup>3</sup> |
    | 100010 | mul_f | Floating point multiply<sup>3</sup> |
