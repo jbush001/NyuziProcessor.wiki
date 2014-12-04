@@ -21,6 +21,13 @@
   <li><a href="#cache-coherence">Cache Coherence</a></li>
   <li><a href="#synchronized-loadstores">Synchronized load/stores</a></li>
 </ul>
+<li><a href="#influences-and-references">Influences and References</a></li>
+<ul>
+  <li><a href="#comparison-with-larrabeemicxeon-phi">Comparison with Larrabee/MIC/Xeon Phi</a></li>
+  <li><a href="#comparision-with-opensparc-t12">Comparision with OpenSPARC T1/2</a></li>
+  <li><a href="#comparision-with-gpgpu-sim">Comparision with GPGPU-sim</a></li>
+  <li><a href="#other-comparisons-with-traditional-gpus">Other comparisons with traditional GPUs</a></li>
+</ul>
 <!--- End Auto Generated TOC --->
 
 # Introduction
@@ -177,3 +184,49 @@ If a full line is written to the L2 cache as a block vector store and the line i
 Synchronized load/store instructions enable primitives such as spinlocks and atomic counters. When a synchronized memory load is requested, the L2 cache latches the address of the load in an internal register (one register is reserved per thread per core). If a write occurs to that cache line by another thread, it invalidates the internal register. Synchronized store operations check this register: if the address has been invalidated, the synchronized store fails and zero is written back to the source register. If it does match, the store proceeds and a one is written back to the source register.
 
 To guarantee proper operation, a synchronized load must atomically set the internal register in the L2 _and_ return the current data in that line. Synchronized loads always behave like L1 cache misses to ensure atomicity. The cache load miss queue handles this request.
+
+# Influences and References
+
+## Comparison with Larrabee/MIC/Xeon Phi
+
+This design bears little resemblance to Intel's architecture as far as I can tell from the high
+level block diagrams they've released. Intel's design is a memory/register architecture and this 
+is a more pure RISC design, which affects the implementation heavily.
+
+## Comparision with OpenSPARC T1/2
+
+http://www.oracle.com/technetwork/systems/opensparc/opensparc-t1-page-1444609.html
+
+* The model of rolling back threads that cannot retire is similar, although this design does
+it only from the writeback stage.
+* The use of a pipelined L2 cache and the split transaction protocol between the cores and the
+L2 cache is similar. However, this design omits the crossbar interconnect and banked L2 caches.
+* Like OpenSPARC, this design uses a write-update cache coherence protocol, however OpenSPARC
+uses a shared directory in the L2 cache, where this adds a snoop port to the L1D tag memory.
+* This design utilizes a scoreboard for better pipeline utilization.
+* The pipeline structure is significantly different. This design decodes instructions before issue
+because the decoded information is used for scheduling. OpenSPARC decodes it after. OpenSPARC
+puts the memory stage after the execute stage. This design places them in parallel.
+* Unlike OpenSPARC, this design does not feature a register forwarding network. It was a 
+critical path in earlier implementations and is no longer necessary because the memory and 
+arithmetic units run in parallel.
+
+## Comparision with GPGPU-sim
+GPGPU sim is a performance simulator written in C++ that is designed to model contemporary GPUs.
+
+http://gpgpu-sim.org/manual/index.php/GPGPU-Sim_3.x_Manual
+
+* The front end of the pipeline resembles the model describe by GPGPU sim.  It uses a scoreboard to
+track dependencies.
+* The instruction cache has two stages in this design to improve clock speed.
+* This design uses a FIFO of decoded instructions per thread instead of a single entry.  The latter
+didn't perform as well because of the latency in the front end of the pipeline.
+* This design does not use a SIMT stack; predication is done explicitly with scalar register masks.
+* This design does not use a operand collector, but has a more traditional multi-ported register file.
+* The back end of the pipeline for this architecture is very different and resembles a CPU more closely.
+
+## Other comparisons with traditional GPUs
+* GPUs often explicitly expose different memory address spaces (local, global). This uses a single
+flat linear space to simplify software.
+* The L1 data cache in this design is tightly coupled and has low latency access from the instruction
+pipeline.
