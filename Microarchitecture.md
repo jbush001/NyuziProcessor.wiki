@@ -21,6 +21,12 @@
   <li><a href="#cache-coherence">Cache Coherence</a></li>
   <li><a href="#synchronized-loadstores">Synchronized load/stores</a></li>
 </ul>
+<li><a href="#comparisons-with-similar-architectures">Comparisons with Similar Architectures</a></li>
+<ul>
+  <li><a href="#larrabeemicxeon-phi">Larrabee/MIC/Xeon Phi</a></li>
+  <li><a href="#opensparc">OpenSPARC</a></li>
+  <li><a href="#gpgpu-sim">GPGPU-sim</a></li>
+</ul>
 <!--- End Auto Generated TOC --->
 
 # Introduction
