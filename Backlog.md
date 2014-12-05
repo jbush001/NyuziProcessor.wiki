@@ -45,7 +45,7 @@
   * Parallel radix sort
   * Image filtering/processing (dilation, erosion, canny edge detection, Hough transform, etc)
   * FFT/Wavelet transform 
-  * http://www.cs.cmu.edu/~scandal/nesl/algorithms.html
+  * http://pcl.intel-research.net/publications/ipdps13_linpack.pdf
 - Enhance visualizer program (allow tracking things like states of pipeline stages, cache state, etc). 
   * Make Java program a more generic Gantt chart viewer and have standard hooks in the simulator for reporting various states. Perhaps post process VCD or LXT files.
   * See also [Performance Analysis Using Pipeline Visualization,  Weaver et. al.](http://www.cs.virginia.edu/kim/tortola/papers/weaver01performance.pdf) 

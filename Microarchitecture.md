@@ -21,13 +21,6 @@
   <li><a href="#cache-coherence">Cache Coherence</a></li>
   <li><a href="#synchronized-loadstores">Synchronized load/stores</a></li>
 </ul>
-<li><a href="#influences-and-references">Influences and References</a></li>
-<ul>
-  <li><a href="#comparison-with-larrabeemicxeon-phi">Comparison with Larrabee/MIC/Xeon Phi</a></li>
-  <li><a href="#comparision-with-opensparc-t12">Comparision with OpenSPARC T1/2</a></li>
-  <li><a href="#comparision-with-gpgpu-sim">Comparision with GPGPU-sim</a></li>
-  <li><a href="#other-comparisons-with-traditional-gpus">Other comparisons with traditional GPUs</a></li>
-</ul>
 <!--- End Auto Generated TOC --->
 
 # Introduction
@@ -185,48 +178,53 @@ Synchronized load/store instructions enable primitives such as spinlocks and ato
 
 To guarantee proper operation, a synchronized load must atomically set the internal register in the L2 _and_ return the current data in that line. Synchronized loads always behave like L1 cache misses to ensure atomicity. The cache load miss queue handles this request.
 
-# Influences and References
+# Comparisons with Similar Architectures
 
-## Comparison with Larrabee/MIC/Xeon Phi
+## Larrabee/MIC/Xeon Phi
 
-This design bears little resemblance to Intel's architecture as far as I can tell from the high
-level block diagrams they've released. Intel's design is a memory/register architecture and this 
-is a more pure RISC design, which affects the implementation heavily.
+https://software.intel.com/en-us/articles/intel-xeon-phi-core-micro-architecture
 
-## Comparision with OpenSPARC T1/2
+* Scalar and vector execution uses the same pipeline in Nyuzi rather than being broken 
+into separate units like Xeon Phi.
+* Xeon Phi allows multiple issue with two pipelines U & V, where Nyuzi is single issue.
+* Xeon Phi uses a unified instruction & data cache.  Nyuzi uses separate caches.
+* Xeon Phi has a separate L2 cache for each core, connected using a ring bus utilizing
+a write invalidate cache coherence protocol. Nyuzi uses a shared L2 cache, separate L1 
+caches with a write-through data cache, and a write update coherence protocol
+
+## OpenSPARC
 
 http://www.oracle.com/technetwork/systems/opensparc/opensparc-t1-page-1444609.html
 
-* The model of rolling back threads that cannot retire is similar, although this design does
-it only from the writeback stage.
-* The use of a pipelined L2 cache and the split transaction protocol between the cores and the
-L2 cache is similar. However, this design omits the crossbar interconnect and banked L2 caches.
-* Like OpenSPARC, this design uses a write-update cache coherence protocol, however OpenSPARC
-uses a shared directory in the L2 cache, where this adds a snoop port to the L1D tag memory.
-* This design utilizes a scoreboard for better pipeline utilization.
-* The pipeline structure is significantly different. This design decodes instructions before issue
+* This design uses thread specific flushes (rollbacks) similar to OpenSPARC
+* The design of the L2 cache and interconenct in Nyuzi was influenced by OpenSPARC.
+ - Like OpenSPARC, Nyuzi uses a shared L2 cache and write-through L1 data cache.
+ - Nyuzi uses a pipelined L2 cache and split transaction protocol like OpenSPARC. However, Nyuzi 
+   omits the crossbar interconnect and banked L2 caches of OpenSPARC in favor of a single L2 cache 
+   with a multiplexed arbiter.
+ - Like OpenSPARC, Nyuzi uses a write-update cache coherence protocol, however OpenSPARC
+    uses a shared directory in the L2 cache, where Nyuzi snoops updates via an extra
+    port to the L1D tag memory.
+* Unlike OpenSPARC, Nyuzi detects operand dependencies with a scoreboard for better 
+pipeline utilization.
+* The pipeline structure is significantly different. Nyuzi decodes instructions before issue
 because the decoded information is used for scheduling. OpenSPARC decodes it after. OpenSPARC
-puts the memory stage after the execute stage. This design places them in parallel.
-* Unlike OpenSPARC, this design does not feature a register forwarding network. It was a 
-critical path in earlier implementations and is no longer necessary because the memory and 
-arithmetic units run in parallel.
+puts the memory stage after the execute stage. Nyuzi places them in parallel.
+* Unlike OpenSPARC, Nyuzi does not have a result forwarding network. It was a critical path 
+in earlier implementations and is no longer necessary because the memory and arithmetic units 
+run in parallel.
 
-## Comparision with GPGPU-sim
-GPGPU sim is a performance simulator written in C++ that is designed to model contemporary GPUs.
+## GPGPU-sim
+
+GPGPU sim is an architecture simulator written in C++ that is designed to model contemporary GPUs.
 
 http://gpgpu-sim.org/manual/index.php/GPGPU-Sim_3.x_Manual
 
-* The front end of the pipeline resembles the model describe by GPGPU sim.  It uses a scoreboard to
-track dependencies.
-* The instruction cache has two stages in this design to improve clock speed.
-* This design uses a FIFO of decoded instructions per thread instead of a single entry.  The latter
+* The front end of Nyuzi's pipeline is similar to GPGPU-sim's.  Both use a scoreboard to track 
+operand dependencies.
+* The instruction cache has two stages in Nyuzi (vs. one in GPGPU sim) to improve clock speed 
+* Nyuzi uses a FIFO of decoded instructions per thread instead of a single entry.  The latter
 didn't perform as well because of the latency in the front end of the pipeline.
-* This design does not use a SIMT stack; predication is done explicitly with scalar register masks.
-* This design does not use a operand collector, but has a more traditional multi-ported register file.
-* The back end of the pipeline for this architecture is very different and resembles a CPU more closely.
-
-## Other comparisons with traditional GPUs
-* GPUs often explicitly expose different memory address spaces (local, global). This uses a single
-flat linear space to simplify software.
-* The L1 data cache in this design is tightly coupled and has low latency access from the instruction
-pipeline.
+* Nyuzi does not use a SIMT stack; predication is done explicitly with scalar register masks.
+* Nyuzi does not use a operand collector, but has a more traditional multi-ported register file.
+* The back end of the pipeline for Nyuzi is very different and more closely resembles a CPU.
