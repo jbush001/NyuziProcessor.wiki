@@ -3,6 +3,7 @@
   * More efficient bin assignment
   * Mip mapping in TextureSampler.  Determine pitch between first two samples in 4x4 grid.
 - Interrupts/traps
+  * Trap unaligned instructions
   * Perhaps make a separate trap logic unit that allows multiple rollbacks and reconciles interrupts/exceptions, which would simplify logic.
   * Add ability to raise inter-thread/inter-CPU interrupts, perhaps with a control register.
   * Need an interrupt controller that handles prioritizing/identifying external interrupts.
