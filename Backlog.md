@@ -15,7 +15,7 @@
 - Illegal instruction tests.  Many places probably don't qualify with 'invalid' field in instruction, which could cause odd effects.
 - Implement dinvalidate/iinvalidate 
 - Debugging Improvments
- * Finish simulator remote gdb protocol.
+ * Finish emulator remote gdb protocol.
  * Add JTAG debugging support to hardware pipeline (ICE).  Allow suspending thread issue from the instruction fetch stage, allow injection of instructions from there.  Expose a control register who's contents can be read/written and are visible as JTAG register.  Instruction sequences can be injected to perform debug actions (read/write registers and memory, etc)
  * Single step trap?
 - Move bootloader into ROM, or make JTAG loader be able to load images into SDRAM
@@ -32,9 +32,9 @@
   * Front end here: http://www.opengl.org/sdk/tools/glslang/.  The code to output platform specific code
     is in glslang/MachineIndependent/intermOut.cpp
   * An example of code that emits parallelized LLVM IR is here: https://github.com/jbush001/LLVM-GPGPU/tree/master/tools/spmd-compile (specifically SPMDBuilder)
-- To properly simulate interleaved memory accesses, need to simulate store buffer in C simulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
-- Unify so programs that run in functional simulator can also run unmodified on FPGA (same memory layout)
-  * Add discontiguous memory range support so simulator, or
+- To properly simulate interleaved memory accesses, need to simulate store buffer in emulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
+- Unify so programs that run in emulator can also run unmodified on FPGA (same memory layout)
+  * Add discontiguous memory range support to emulator, or
   * Modify JTAG loader so it can read into SDRAM, eliminate boot SRAM, and put SDRAM at address 0
 - Improved/more sophisticated benchmarks.  Some examples:
   * [Livermore Loops](http://www.netlib.org/benchmark/livermorec)? 

@@ -13,7 +13,7 @@
 ## Mandelbrot fractal, FPGA
 ![Mandelbrot](https://github.com/jbush001/NyuziProcessor/wiki/mandelbrot.JPG)<br>
 
-## Doom, running in functional simulator
+## Doom, running in emulator
 ![Doom](https://github.com/jbush001/NyuziProcessor/wiki/doom.png)<br>
 
 ## Animated Torus
