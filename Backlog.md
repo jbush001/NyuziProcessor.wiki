@@ -11,7 +11,6 @@
  * Handle FP multiplication exponent underflow
  * Better floating point conformance tests (a lot of edge cases probably need to be fixed)
  * Turn on floating point instructions in cosimulation random instruction generator
-- Illegal instruction tests.  Many places probably don't qualify with 'invalid' field in instruction, which could cause odd effects.
 - Implement dinvalidate/iinvalidate 
 - Debugging Improvments
  * Finish emulator remote gdb protocol.
