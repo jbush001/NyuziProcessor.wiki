@@ -1,7 +1,6 @@
 - Improve librender
   * Add support for draw calls with state
   * More efficient bin assignment
-  * Mip mapping in TextureSampler.  Determine pitch between first two samples in 4x4 grid.
 - Interrupts/traps
   * Trap unaligned instructions
   * Perhaps make a separate trap logic unit that allows multiple rollbacks and reconciles interrupts/exceptions, which would simplify logic.
