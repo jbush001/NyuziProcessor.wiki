@@ -27,7 +27,7 @@
   * Add logic to raise page fault logic. Most already exists for data alignment exceptions, need to pass through from instruction fetch
   * Add software TLB management instructions or control registers
 - Port glslang to this architecture.
-  * Front end here: http://www.opengl.org/sdk/tools/glslang/.  The code to output platform specific code
+  * Front end here: http://www.opengl.org/sdk/tools/glslang/.  The code to output AST
     is in glslang/MachineIndependent/intermOut.cpp
   * An example of code that emits parallelized LLVM IR is here: https://github.com/jbush001/LLVM-GPGPU/tree/master/tools/spmd-compile (specifically SPMDBuilder)
 - To properly simulate interleaved memory accesses, need to simulate store buffer in emulator and have cosimulator events for L2 stores and loads. Modify randomizer so tests all write to the same shared memory segment.
