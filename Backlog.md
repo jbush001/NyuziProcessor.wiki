@@ -1,6 +1,3 @@
-- Improve librender
-  * Add support for draw calls with state
-  * More efficient bin assignment
 - Interrupts/traps
   * Trap unaligned instructions
   * Perhaps make a separate trap logic unit that allows multiple rollbacks and reconciles interrupts/exceptions, which would simplify logic.
