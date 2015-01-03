@@ -16,7 +16,7 @@
 ## Doom, running in emulator
 ![Doom](https://github.com/jbush001/NyuziProcessor/wiki/doom.png)<br>
 
-## Dabrovik's Atrium Sponza Palace 
+## Dabrovik's Atrium Sponza Palace, emulator 
 ![Sponza](https://github.com/jbush001/NyuziProcessor/wiki/sponza.png)<br>
 
 ## Animated Torus
