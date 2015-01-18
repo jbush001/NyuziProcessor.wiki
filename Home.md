@@ -14,8 +14,8 @@ When synthesized for the Cyclone IV FPGA, a single core configuration uses ~70k 
 * [[Instruction Set]]
 * [[Microarchitecture]]
 * [Verification](https://github.com/jbush001/NyuziProcessor/blob/master/tests/cosimulation/README.md)
-* [Simulator](https://github.com/jbush001/NyuziProcessor/blob/master/tools/simulator/README.md)
-* [Visualizer Tool](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
+* [Emulator](https://github.com/jbush001/NyuziProcessor/blob/master/tools/emulator/README.md)
+* [Thread State Visualizer](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
 * [[Compiler Notes]]
 * [[FPGA Implementation Notes]]
 * [[V2 Microarchitecture Changes]]
