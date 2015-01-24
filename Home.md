@@ -24,4 +24,4 @@ When synthesized for the Cyclone IV FPGA, a single core configuration uses ~70k 
 ## Misc
 
 * [[Gallery]]
-* [[Backlog]]
+* [Backlog](https://trello.com/b/ywPdjo0A/nyuziprocessortasks)
