@@ -34,7 +34,7 @@
 At the top level, the processor consists of multiple cores, each with private L1 
 instruction and data caches. The cores share the L2 cache.
 
-[![](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)
+[![system architecture diagram](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)
 
 # Execution Pipeline
 
@@ -46,7 +46,7 @@ There are 16 parallel arithmetic pipelines, one for each vector lane. Scalar-onl
 
 This diagram shows the execution pipeline for a single core (click to expand):
 
-[![](https://github.com/jbush001/NyuziProcessor/wiki/v2-execute-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/v2-execute-pipeline.png)
+[![execution pipeline diagram](https://github.com/jbush001/NyuziProcessor/wiki/v2-execute-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/v2-execute-pipeline.png)
 
 ## Instruction Fetch Tag
 
@@ -148,7 +148,7 @@ The L2 cache may complete transactions out of order; transactions are reordered 
 ## L2 cache
 The L2 cache has a four stage pipeline:
 
-[![](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)
+[![l2 cache pipeline diagram](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)
 
 * **Arbitrate** Picks one request to process from all of the cores or a restarted request. The latter always takes priority to avoid the miss queue filling up. The pipeline does not stall.
 * **Tag** Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
