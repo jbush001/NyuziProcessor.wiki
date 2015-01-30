@@ -178,6 +178,35 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 Memory accesses use little-endian byte order. Scalar memory operations can access 8, 16, or 32 bit values, which must be aligned on their size. Values smaller than 32 bits can be optionally sign extended on load. The u suffix in a load instruction smaller than 32 bits specifies the value is unsigned and should not be sign extended. 's' sign extends the value.
 
+The basic form of memory access instructions take a base register and an optional offset from that.  The syntax looks like this:
+
+```
+load_32 s1, (s2)  # load the value from address s2 into s1
+load_32 s1, 12(s2) # load the value from address s2 + 12 into s1
+```
+
+If a label symbol is specified as the second parameter, the assembler will automatically convert it into a PC relative load. This is convenient for loading constants:
+
+```
+load_32 s1, my_constant_value
+...
+my_constant_value: .long 0x12345678
+```
+
+The load is converted to:
+
+```
+load_32 s1, <my_constant_value - current_location + 4>(pc)
+```
+
+There is also a pseudo instruction to find the address of a label:
+
+```
+lea s0, my_label
+```
+
+This is converted to an add with the PC as the first operand and a constant of the difference between the label address and the current location as the second.
+
 Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads.
 
 There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. An optional offset is added to the base pointer. The address must be aligned on a multiple of the vector size (64 bytes). For example:
@@ -324,5 +353,4 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 100 | membar | Memory barrier. Waits for outstanding stores for the current thread to be committed to the L2 cache and pushed to L1 caches of all cores before continuing execution. This also waits until other cache operations like flush/invalidate are complete. |
 
 Note that dinvalidate, dflush, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. If that is required, a membar instruction can be used to do that.
-
 
