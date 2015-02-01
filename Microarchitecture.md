@@ -211,6 +211,9 @@ http://www.oracle.com/technetwork/systems/opensparc/opensparc-t1-page-1444609.ht
  - Like OpenSPARC, Nyuzi uses a write-update cache coherence protocol, however OpenSPARC
     uses a shared directory in the L2 cache, where Nyuzi snoops updates via an extra
     port to the L1D tag memory.
+  - OpenSPARC uses an inclusive L2 cache (lines in the L1 must be in L2). Nyuzi uses a 
+    non-inclusive/non-exclusive cache, which eliminates the need for invalidates when
+    L2 lines are evicted.
 * Unlike OpenSPARC, Nyuzi detects operand dependencies with a scoreboard for better 
 pipeline utilization.
 * The pipeline structure is significantly different. Nyuzi decodes instructions before issue
