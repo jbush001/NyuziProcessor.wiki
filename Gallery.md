@@ -36,6 +36,6 @@ http://graphics.cs.williams.edu/data/meshes.xml
 http://youtu.be/qIMMj4Zwqv0
 
 ## Animated Teapot
-http://youtu.be/aqpZU8uFUcM
+http://youtu.be/DsvZorBu4Uk
 
 
