@@ -160,7 +160,7 @@ The L2 cache is write-back and allocates both on load and store misses. When a c
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
 ## Cache Coherence
-To simplify software, this processor supports a coherent physical address space, shared across all threads and cores. There are three rules that a cache coherence protocol must adhere to:
+To simplify software, this processor supports a coherent physical address space, shared across all threads and cores. There are three rules that a cache coherence protocol must obey:
 
 1. If a processor writes to a memory location and later reads back from it, and no other processors writes to that location in between, it must get the same value back. 
 2. When a processor writes to a location other processors must eventually "see" it (read the new value if they access the same address). 
@@ -197,8 +197,8 @@ into separate units like Xeon Phi.
 * Xeon Phi has a separate L2 cache for each core, connected using a ring bus utilizing
 a write invalidate cache coherence protocol. Nyuzi uses a shared L2 cache, separate L1 
 caches with a write-through data cache, and a write update coherence protocol.  This reduces
-the per-core area of Nyuzi, but causes more interconnect traffic and will most likely scale to 
-fewer cores than Xeon Phi.
+the per-core area of Nyuzi, but causes more interconnect traffic allowing Phi to scale to 
+many more cores than Xeon Phi.
 
 ## OpenSPARC
 
