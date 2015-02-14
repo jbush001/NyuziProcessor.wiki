@@ -33,9 +33,12 @@ http://graphics.cs.williams.edu/data/meshes.xml
 ![Doom](https://github.com/jbush001/NyuziProcessor/wiki/doom.png)<br>
 
 ## Animated Torus
-http://youtu.be/qIMMj4Zwqv0
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=qIMMj4Zwqv0
+" target="_blank"><img src="http://img.youtube.com/vi/qIMMj4Zwqv0/1.jpg" 
+alt="Animated Torus" width="240" height="180" border="10" /></a>
 
 ## Animated Teapot
-http://youtu.be/DsvZorBu4Uk
-
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=DsvZorBu4Uk
+" target="_blank"><img src="http://img.youtube.com/vi/DsvZorBu4Uk/1.jpg" 
+alt="Animated Teapot" width="240" height="180" border="10" /></a>
 
