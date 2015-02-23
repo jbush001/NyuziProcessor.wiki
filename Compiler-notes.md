@@ -8,6 +8,13 @@ There is not a C++ standard library (STL, etc) port yet.
 
 \_\_NYUZI\_\_ is defined by the preprocessor when compiling using this toolchain.
 
+Inline assembler statements are available, with the 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
+```c++
+asm("dflush %0" : : "r" (address));
+```
+
+## Vector Support
+
 The compiler exposes low level vector instructions directly using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  Vectors are declared using the 'vector_size attribute':
 
 ```c++
@@ -94,7 +101,23 @@ If these were scalar types, this would cause an integer to floating point conver
 
 The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers (the compiler emulates this behavior with masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
 
-Built-in functions
+Predicated instructions are supported using two very flexible compiler builtins: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible.  For example:
+
+```c++
+   vecf16 a = __builtin_nyuzi_vector_mixf(mask, a + b, a);
+```
+
+Generates a single instruction:
+
+```asm
+   add_f_mask v0, s0, v0, v1
+```
+__builtin_nyuzi_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices (0-15) into the first.
+
+The LLVM toolchain supports auto-vectorization, but the backend for this processor mostly doesn't. The focus is more on explicit vectorization in code.
+
+## Built-in functions
+
 ```c++
 int __builtin_nyuzi_read_control_reg(int index);
 void __builtin_nyuzi_write_control_reg(int index, int value);
@@ -136,26 +159,6 @@ vecf16 __builtin_nyuzi_vitof(veci16 src);
 veci16 __builtin_nyuzi_vftoi(vecf16 src);
 ```
 
-Inline assembler statements are available, with the 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
-```c++
-asm("dflush %0" : : "r" (address));
-```
-
-Predicated instructions are supported using two very flexible compiler builtins: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible.  For example:
-
-```c++
-   vecf16 a = __builtin_nyuzi_vector_mixf(mask, a + b, a);
-```
-
-Generates a single instruction:
-
-```asm
-   add_f_mask v0, s0, v0, v1
-```
-__builtin_nyuzi_shuffle instruction allows rearranging vector contents.  It takes two vectors, one which is a source vector and the second is a set of indices (0-15) into the first.
-
-The LLVM toolchain supports auto-vectorization, but the backend for this processor mostly doesn't. The focus is more on explicit vectorization in code.
-
 ## Disassembler
 
 It is often useful to see a disassembly of the complete executable to debug certain processor issues.  The llvm-objdump command is capable of doing this with the ELF output files from the compiler.  During disassembly, it is common to see a message about invalid instruction encoding:
@@ -173,21 +176,32 @@ _Z7testKeyPKc:
 
 This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function.  It generally occurs after the 'move pc, ra' instruction (which is the end of the last function) and the begin label for the next instruction.
 
-## ABI/Code Generation Notes
+## ABI/Code Generation
+
+| type | size |
+|----|----|
+| char | 1 byte |
+| short | 2 bytes |
+| int | 4 bytes |
+| long | 4 bytes |
+| long long | 8 bytes |
+| void* | 4 bytes |
+| float | 4 bytes |
+| double | 4 bytes (see below) |
 
 * The first 8 scalar and vector function arguments are passed in registers. Subsequent arguments are pushed on the stack in order, aligned by size.
 * If a function is has variable number of arguments, then all arguments are pushed on the stack as above.
 * When a struct is returned by value, the caller reserves space for the result in its own stack frame and passes the address of that region in s0.  The parameters of the function then start at s1.
 * Scalar regs 24-27 are callee saved.  Vector regs 26-31 are callee save.  The others are caller save.
 * s28 is used as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the frame or return address is taken with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
-* s29 is used as the stack pointer, which is 64 byte (vector width) aligned.
+* s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
 * the 'double' type is defined to be 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point.  While unusual, this is technically spec compliant.
-* The backend does not support position independent code (PIC). PIC is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is not necessary.
+* The backend does not support position independent code (PIC). PIC is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is not currently necessary.
 * Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
-* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, which must be defined in the target executable when used. There isn't yet a standard compiler runtime library that is linked by default.
+* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, which must be defined in the target executable when used. There isn't yet a standard compiler runtime library that is linked by default (these are defined in libc)
 * Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 7 instructions total. 
 
-## Other toolchain notes
+## Other tools
 
 The elf2hex tool builds images that can be loaded by the Verilog simulator:
 - It unpacks the ELF file into a flat memory representation with the segments at their proper addresses, memory cleared out appropriately, etc.
