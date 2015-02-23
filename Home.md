@@ -12,6 +12,7 @@ The RTL model is highly parameterized and options such as the number of cores, h
 * [[FPGA Test Environment]]
 * [[V2 Microarchitecture Changes]]
 * [[How To Add An Instruction]]
+* [[Memory Mapped Peripherals]]
 
 ## Misc
 
