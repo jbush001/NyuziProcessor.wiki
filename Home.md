@@ -8,8 +8,8 @@ The RTL model is highly parameterized and options such as the number of cores, h
 * [Verification](https://github.com/jbush001/NyuziProcessor/blob/master/tests/cosimulation/README.md)
 * [Emulator](https://github.com/jbush001/NyuziProcessor/blob/master/tools/emulator/README.md)
 * [Thread State Visualizer](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
-* [[Compiler Notes]]
-* [[FPGA Implementation Notes]]
+* [[Compiler/ABI]]
+* [[FPGA Test Environment]]
 * [[V2 Microarchitecture Changes]]
 * [[How To Add An Instruction]]
 
