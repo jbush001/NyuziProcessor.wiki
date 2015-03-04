@@ -236,8 +236,7 @@ http://gpgpu-sim.org/manual/index.php/GPGPU-Sim_3.x_Manual
 * The front end of Nyuzi's pipeline is similar to GPGPU-sim's.  Both use a scoreboard to track 
 operand dependencies.
 * The instruction cache has two stages in Nyuzi (vs. one in GPGPU sim) to improve clock speed 
-* Nyuzi uses a FIFO of decoded instructions per thread instead of a single entry.  The latter
-didn't perform as well because of the latency in the front end of the pipeline.
+* Nyuzi uses a FIFO of decoded instructions per thread instead of a single entry.  This is necessary because of the deeper pipeline (when the FIFO full condition is detected, there still may be a few instructions in flight)
 * Nyuzi does not use a SIMT stack; predication is done explicitly with scalar register masks.
 * Nyuzi does not use a operand collector, but has a more traditional multi-ported register file.
 * The back end of the pipeline for Nyuzi is very different and more closely resembles a CPU.
