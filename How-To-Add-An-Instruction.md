@@ -62,6 +62,8 @@ Failing Tests (1):
 
 The file llvm/lib/Target/Nyuzi/NyuziInstrInfo.td contains definitions of instructions, which are read by LLVM's [TableGen](http://llvm.org/docs/TableGen/index.html) tool. These definitions are used in several places: they automatically generate the assembler and disassembler patterns, as well as enabling instruction matching for the compiler. This instruction will only be exposed to the assembler, so we'll ignore compiler code generation in this document.
 
+_What's not discussed here is how to expose the instruction to C/C++ code. This is a little tricky for branch instructions.  For other instruction types like arithmetic, this can be done by adding an [Intrinsic](http://llvm.org/docs/ExtendingLLVM.html#adding-a-new-intrinsic-function) or by adding a DAG pattern to match_
+
 We will add the new instruction to the section that specifies branches:
 
 ```c
