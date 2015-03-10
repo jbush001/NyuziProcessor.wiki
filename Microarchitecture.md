@@ -190,15 +190,13 @@ To guarantee proper operation, a synchronized load must atomically set the inter
 
 https://software.intel.com/en-us/articles/intel-xeon-phi-core-micro-architecture
 
+* The Xeon Phi instruction set allows memory operands (vector and scalar), and the pipeline is optimized to make this efficient.
 * Scalar and vector execution uses the same pipeline in Nyuzi rather than being broken 
 into separate units like Xeon Phi.
 * Xeon Phi allows multiple issue with two pipelines U & V, where Nyuzi is single issue.
-* Xeon Phi uses a unified instruction & data cache.  Nyuzi uses separate caches.
 * Xeon Phi has a separate L2 cache for each core, connected using a ring bus utilizing
 a write invalidate cache coherence protocol. Nyuzi uses a shared L2 cache, separate L1 
-caches with a write-through data cache, and a write update coherence protocol.  This reduces
-the per-core area of Nyuzi, but causes more interconnect traffic allowing Phi to scale to 
-many more cores than Xeon Phi.
+caches with a write-through data cache, and a write update coherence protocol. This presumably results in more interconnect traffic in Nyuzi and limits its ability to scale to higher core counts.
 
 ## OpenSPARC
 
