@@ -1,4 +1,4 @@
-A port of the [LLVM](http://llvm.org/) backend targets this architecture and supports both scalar and vector operations. The LLVM infrastructure is flexible and can be used as a backend for any language. However, focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features from C++14 (http://clang.llvm.org/cxx_status.html)
+A port of the [LLVM](http://llvm.org/) backend targets this architecture and supports both scalar and vector operations. The LLVM infrastructure is flexible and can be used as a backend for any language. However, focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
 
 It does not support the following:
 * Exceptions
@@ -7,6 +7,8 @@ It does not support the following:
 There is not a C++ standard library (STL, etc) port yet.
 
 \_\_NYUZI\_\_ is defined by the preprocessor when compiling using this toolchain.
+
+## Inline assembly
 
 Inline assembler statements are available using GCC's extended assembler syntax (http://www.ibiblio.org/gferg/ldp/GCC-Inline-Assembly-HOWTO.html). The 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
 ```c++
