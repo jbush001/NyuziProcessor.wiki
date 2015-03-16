@@ -8,6 +8,8 @@ _The AXI interconnect is not great code and is just hacked together to display r
 
 The CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: The SDRAM controller and an internal SRAM that can be loaded over JTAG using Altera's virtual JTAG via their USBBlaster interface.  The processor boots out of this SRAM.
 
+The UART format is hard coded: 115200 baud, 8 data bits, 1 stop bit, no parity
+
 (The emulator currently uses a different memory layout)
 
 Physical Address space:
