@@ -1,4 +1,4 @@
-A port of the [LLVM](http://llvm.org/) backend targets this architecture and supports both scalar and vector operations. The LLVM infrastructure is flexible and can be used as a backend for any language. However, focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features from C++14. 
+A port of the [LLVM](http://llvm.org/) backend targets this architecture and supports both scalar and vector operations. The LLVM infrastructure is flexible and can be used as a backend for any language. However, focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features from C++14 (http://clang.llvm.org/cxx_status.html)
 
 It does not support the following:
 * Exceptions
