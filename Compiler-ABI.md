@@ -8,7 +8,7 @@ There is not a C++ standard library (STL, etc) port yet.
 
 \_\_NYUZI\_\_ is defined by the preprocessor when compiling using this toolchain.
 
-Inline assembler statements are available, with the 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
+Inline assembler statements are available using GCC's extended assembler syntax (http://www.ibiblio.org/gferg/ldp/GCC-Inline-Assembly-HOWTO.html). The 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
 ```c++
 asm("dflush %0" : : "r" (address));
 ```
