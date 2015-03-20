@@ -37,9 +37,9 @@ The processor consists of multiple cores, each with private L1 instruction and d
 
 # Execution Pipeline
 
-Each core has a single-issue, in-order execution pipeline with multiple hardware threads to keep arithmetic units busy. When a thread cannot issue an instruction because of a cache miss or data dependency, the core schedules other threads. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines, alternating access each cycle.
+Each core has a single-issue, in-order execution pipeline. Multiple hardware threads keep arithmetic units busy. When a thread cannot issue an instruction because of a cache miss or data dependency, the core schedules other threads. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines, alternating access each cycle.
 
-When a data cache miss, branch, or exception occurs, the core *rolls back* the thread that caused it. It *squashes* (removes) instructions in the pipeline issued after the offending instruction. Instructions from other threads in the pipeline are unaffected. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss. It then suspends execution of the thread until the memory subsystem satisfies it. At that point it reissues the memory instruction.
+When a data cache miss, branch, or exception occurs, the core *rolls back* the thread that caused it. It *squashes* (removes) instructions in the pipeline issued after the offending instruction, ignoring instructions from other threads in the pipeline. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss. It then suspends execution of the thread until the memory subsystem satisfies it. At that point it reissues the memory instruction.
 
 There are 16 parallel arithmetic pipelines, one for each vector lane. Scalar-only instructions use the lowest lane. Instructions can mix scalar and vector operands. The scalar operand is duplicated across all lanes.  The processor can also write back vector results to a subset of lanes by specifying a mask register. 
 
@@ -49,7 +49,7 @@ This diagram shows the execution pipeline for a single core (click to expand):
 
 ## Instruction Fetch Tag
 
-This stage contains a program counter for each hardware thread. It selects one to issue to tag memory each cycle. It skips threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter that was issued, effectively always predicting that branches are not taken.
+This stage contains a program counter for each hardware thread. It selects one to issue to tag memory each cycle. It skips threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter of the issued thread, effectively always predicting that branches are not taken.
 
 The instruction cache is set associative. Each way of the instruction cache has a separate bank of tag memory. The cache reads these in parallel using the lower bits of the instruction address (the set index) as the address. These memories have one cycle of latency, so the next stage processes the result. Tag memory has independent read and write ports, so it can process a read the same cycle the memory subsystem is fulfilling a cache miss.
 
