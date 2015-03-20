@@ -31,8 +31,7 @@
 
 # Introduction
 
-At the top level, the processor consists of multiple cores, each with private L1 
-instruction and data caches. The cores share the L2 cache.
+The processor consists of multiple cores, each with private L1 instruction and data caches. The cores share the L2 cache.
 
 [![system architecture diagram](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)
 
@@ -40,9 +39,9 @@ instruction and data caches. The cores share the L2 cache.
 
 Each core has a single-issue, in-order execution pipeline with multiple hardware threads to keep arithmetic units busy. When a thread cannot issue an instruction because of a cache miss or data dependency, the core schedules other threads. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines, alternating access each cycle.
 
-When a data cache miss, branch, or exception occurs, the core *rolls back* the thread that caused it. It *squashes* (removes) instructions in the pipeline that were issued after the offending instruction. Instructions from other threads in the pipeline are unaffected. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss and suspends execution of the thread until the memory subsystem satisfies it, at which point it reissues the memory instruction.
+When a data cache miss, branch, or exception occurs, the core *rolls back* the thread that caused it. It *squashes* (removes) instructions in the pipeline issued after the offending instruction. Instructions from other threads in the pipeline are unaffected. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss. It then suspends execution of the thread until the memory subsystem satisfies it. At that point it reissues the memory instruction.
 
-There are 16 parallel arithmetic pipelines, one for each vector lane. Scalar-only instructions use the lowest lane. Instructions can mix scalar and vector operands, with the scalar operand is duplicated across all lanes.  The processor can also write back vector results to a subset of lanes by specifying a mask register. 
+There are 16 parallel arithmetic pipelines, one for each vector lane. Scalar-only instructions use the lowest lane. Instructions can mix scalar and vector operands. The scalar operand is duplicated across all lanes.  The processor can also write back vector results to a subset of lanes by specifying a mask register. 
 
 This diagram shows the execution pipeline for a single core (click to expand):
 
@@ -50,25 +49,25 @@ This diagram shows the execution pipeline for a single core (click to expand):
 
 ## Instruction Fetch Tag
 
-This stage contains a program counter for each hardware thread. It selects one to issue to tag memory each cycle, skipping threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter that was issued, effectively always predicting that branches are not taken.
+This stage contains a program counter for each hardware thread. It selects one to issue to tag memory each cycle. It skips threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter that was issued, effectively always predicting that branches are not taken.
 
-The instruction cache is set associative. Each way of the instruction cache has a separate bank of tag memory which the cache reads in parallel using the lower bits of the instruction address (the set index) as the address. These memories have one cycle of latency, so the next stage processes the result. Tag memory has independent read and write ports, so it can process a read the same cycle the memory subsystem is fulfilling a cache miss.
+The instruction cache is set associative. Each way of the instruction cache has a separate bank of tag memory. The cache reads these in parallel using the lower bits of the instruction address (the set index) as the address. These memories have one cycle of latency, so the next stage processes the result. Tag memory has independent read and write ports, so it can process a read the same cycle the memory subsystem is fulfilling a cache miss.
 
 A TLB could be inserted into this stage to support virtual memory, but that is not currently implemented.
 
 ## Instruction Fetch Data
 
-This stage compares each of the way tags read in the previous stage to the requested tag. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. Both the L1 instruction and data caches can continue to process requests while misses are pending, which allow threads to hide the latency of cache misses.
+This stage compares each of the way tags read in the previous stage to the requested tag. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. Both the L1 instruction and data caches can continue to process requests while misses are pending. This allows threads to hide the latency of cache misses.
 
 ## Instruction Decode
 
-The decode stage determines which register operands are needed for the instruction, uses multiplexers to extract the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction (number of execution stages in the pipeline), which the thread select stage uses to update its scoreboard and track register writeback conflicts.
+The decode stage determines which register operands are needed for the instruction.  It uses multiplexers to extract the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction (number of execution stages in the pipeline). The thread select stage uses the latency to update its scoreboard and track register writeback conflicts.
 
 ## Thread Select
 
-Th thread select stage contains a FIFO of decoded instructions for each thread. Each cycle, it picks an instruction from one of the threads to issue. It skips threads that are unable to run because of operand dependencies, structural hazards, or cache misses. It uses a round robin selection policy, switching threads each cycle whenever possible.
+The thread select stage contains a FIFO of decoded instructions for each thread. Each cycle, it picks an instruction from one of the threads to issue. It skips threads that are unable to run because of operand dependencies, structural hazards, or cache misses. It uses a round robin selection policy, switching threads each cycle whenever possible.
 
-Each thread has its own _scoreboard_, which tracks operand dependencies between instructions. An operand dependency occurs whenever an operand to an instruction is result of a previous one.  For example, in the following, the second instruction uses register s0, which is the updated by the first instruction. It takes several cycles for the result to be computed, so if thread select stage were to issue the dependent instruction issued too soon after, it would get the stale value in the register:
+Each thread has its own _scoreboard_, which tracks operand dependencies between instructions. An operand dependency occurs whenever an operand to an instruction is result of a previous one.  For example, in the following, the second instruction uses register s0, which is the updated by the first instruction. It takes several cycles to compute the result.  If thread select stage were to issue the dependent instruction too soon after, it would get the stale value in the register:
 
 ```asm
     add_f s0, s1, s2
@@ -83,17 +82,17 @@ Each scoreboard contains a pending bit for each register, which is used as follo
 
 Because the execution pipelines have different lengths, it is possible for instructions issued in different cycles to arrive at the writeback stage simultaneously. This must be avoided because the writeback stage can only retire one instruction per cycle. The thread select stage prevents this by delaying the issue of instructions that would conflict. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction to be issued.
 
-The thread select stage tracks if a thread is waiting because the store queue is full or a data cache miss has occurred and doesn't issue instructions from the thread until a signal from the data cache marks it runnable again.
+The thread select stage tracks if a thread is waiting because the store queue is full or a data cache miss has occurred. It doesn't issue instructions from waiting threads until a signal from the data cache marks it runnable again.
 
-Some instructions must be issued more than once to complete. For example, scatter/gather vector memory operations perform a separate cache access for each lane. The thread select stage issues these instructions multiple times with a separate subcycle counter signal. When a rollback occurs, the thread select stage resets the subcycle to the one that triggered the rollback. The subcycle mechanism is generic and could be used to support having fewer execution units than vector lanes or other complex instructions.
+Some instructions must be issued more than once to complete. For example, scatter/gather vector memory operations perform a separate cache access for each lane. The thread select stage issues these instructions multiple times with a separate subcycle counter signal. When a rollback occurs, the thread select stage resets the subcycle to the one that triggered the rollback. The subcycle mechanism is generic and could support having fewer execution units than vector lanes or other complex instructions.
 
 This stage has two substages.  The first computes the scoreboard mask for the next instruction of each thread. The second checks for conflicts and selects a thread to issue.
 
 ## Operand fetch
 
-The operand fetch stage issues the source register indices to the register file, which has one cycle of latency. The vector and scalar register files in this stage contain registers for all of the threads, and form addresses by combining the register index with the thread ID. Both register files have two read ports and one write port. The write port is controlled by the writeback stage.
+The operand fetch stage issues the source register indices to the register file, which has one cycle of latency. The vector and scalar register files in this stage contain registers for all the threads. They form addresses by combining the register index with the thread ID. Both register files have two read ports and one write port. The writeback stage controls the write port.
 
-There are two substages internally: the first fetches the operands and the second steers the results the appropriate output ports to the next stages, one of the following:
+There are two internal substages. The first fetches the operands. The second steers the results the appropriate output ports to the next stages, one of the following:
 
 ## Floating Point Arithmetic Pipeline
 This five stage pipeline is used for floating point operations and integer multiplication.
@@ -112,38 +111,37 @@ addition and bitwise logical operations. Despite the name, it performs some simp
 operations like reciprocal estimate. This stage also checks for branches.
 
 ## Data Cache Tag
-Like the instruction cache, this stage performs a tag lookup on all ways in parallel. Tag memory in this stage has an extra read port that allows cache snoop operations (described in the cache coherence section below) to occur without interfering with load instructions in the execution pipeline.
+Like the instruction cache, this stage performs a tag lookup on all ways in parallel. Tag memory in this stage has an extra read port that allows cache snoop operations to occur without interfering with load instructions in the execution pipeline.  The cache coherence section below describes this in more detail.
 
 ## Data Cache Data
 If a cache hit occurs, this stage reads the data from cache SRAM.  This has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle.  
 
-The data cache is write through and doesn't load a cache line if a store occurs to an address that is not resident (it is "write-no-allocate").  Stores are inserted into a request queue, which is also 512 bits wide, to be sent to the L2 cache. This stage aligns smaller writes and sets a 64 bit write mask with a single bit for each 8 bit lane.
+The data cache is write through. It doesn't load a cache line if a store occurs to an address that is not resident (it is "write-no-allocate").  Stores are inserted into a request queue, which is also 512 bits wide, and subsequently sent to the L2 cache. This stage aligns smaller writes and sets a 64 bit write mask with a single bit for each 8 bit lane.
 
 If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the thread up.
 
-There is a non-cached memory region that is used for mapping device registers directly. This uses a 
-separate request/response bus. 
+A non-cached memory region maps device registers directly. This uses a separate request/response bus. 
 
 ## Writeback
 This stage performs the following functions:
 - Generates signals to update the register file. For vector results, a mask signal with one bit per lane indicates which lanes to update.
 - Extracts and aligns cache line data for memory loads. 
-- Asserts the rollback control signals, which either be raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity: because instructions are serialized before arriving here, this ensures only one rollback needs to be handled at a time.
+- Asserts the rollback control signals, which are either raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity. The thread select stage ensures only one instruction arrives per cycle. This ensures only one rollback needs to be handled at a time.
 
-Exceptions are *precise* in this architecture. The processor guarantees that all instructions before the instruction that caused the exception are retired, and no instructions after it are. Although instructions are issued in-order, they normally may be *retired* (have their results written back to the register file) out of order, because the execution pipelines have different lengths. The rollback logic must consider this to keep exceptions precise.
+Exceptions are *precise* in this architecture. The processor guarantees that all instructions before the instruction that caused the exception are retired, and no instructions after it are. Although the processor issues instructions in-order, they may be *retired* (have their results written back to the register file) out of order. This is because the execution pipelines have different lengths. The rollback logic must consider this to keep exceptions precise.
 
-Interrupts cause a rollback to ensure that pending instructions that can cause subsequent rollbacks for the previous code path have been squashed. If a thread is currently blocked waiting for a memory access, the interrupt resets its program counter, but the thread remains blocked until the previous wait is satisfied.  This avoids race conditions that can occur when the wakeup is subsequently signaled.
+Interrupts cause a rollback to squash pending instructions that coudl cause subsequent rollbacks for the previous code path. If a thread is currently blocked waiting for a memory access, the interrupt resets its program counter, but the thread remains blocked until the previous wait completes.  This avoids race conditions that can occur when the wakeup is later signaled.
 
 # L2 Cache Subsystem
 
 ## L1/L2 Cache Interconnect
-The cores communicate with the L2 cache using a split transaction protocol. When there is a request to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts its signals on its own L2 request interface. The L2 cache asserts an acknowledgement signal when it can process the request. Each requestor has a separate acknowledgement signal to allow arbitration among multiple simultaneous requests. The request contains an entire 512 bit cache line for loads and stores as well as a 64 bit mask for stores.
+The cores communicate with the L2 cache using a split transaction protocol. When there is a request to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts its signals on its own L2 request interface. The L2 cache asserts an acknowledgement signal when it can process the request. Each requestor has a separate acknowledgement signal to allow arbitration among simultaneous requests. The request contains an entire 512 bit cache line for loads and stores as well as a 64 bit mask for stores.
 
-When a load miss occurs, a parallel lookup occurs on all pending entries in the L1 load miss queue keyed by tag/line. If a match occurs, the appropriate bit in the thread bitmap are set to indicate the thread is waiting on the entry, combining the loads into one request. If the load is not already pending, a new load miss queue entry is allocated.
+When a load miss occurs, all pending entries in the L1 load miss queue are looked up in parallel by tag/line. If a match occurs, the appropriate bit in the thread bitmap is set to indicate the thread is waiting on the entry. This combines the loads into one request. If the load is not already pending, a new load miss queue entry is allocated.
 
-The L1 data cache is write-through. Stores do not immediately update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. The L2 cache updates its own internal cache line, then broadcasts the update to all cores. This is described in more detail in the cache coherence section.
+The L1 data cache is write-through. Stores do not immediately update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. The L2 cache updates its own internal cache line, then broadcasts the update to all cores. This cache coherence section describes this in more detail.
 
-The L2 cache may respond to requests out of order; transactions are reordered by the restart mechanism described below. When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface. All cores monitor this interface. Identifier fields in the response indicate which request it is associated with.
+The L2 cache may respond to requests out of order because the restart mechanism described can reorder transactions. When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface. All cores monitor this interface. Identifier fields in the response indicate which request it is associated with.
 
 ## L2 cache
 The L2 cache has a four stage pipeline.
@@ -155,7 +153,7 @@ The L2 cache has a four stage pipeline.
 * **Read** If this is an L2 cache hit, reads the cache data which will be sent in the L2 response.  If this transaction is a fill, reads the dirty evicted line, which will be put into the writeback queue.  Assert signals that update tag memory if needed.
 * **Update** Issues signals that update cache memory, combining with previously read data per byte based on the store mask. 
 
-The L2 cache is write-back and allocates both on load and store misses. When a cache miss occurs, the L2 cache places the request in a miss queue. A state machine loads the data from external memory. When the transaction finishes, the request is restarted at the beginning of the L2 cache pipeline along with the fetched data. A writeback queue holds data that must be stored back to main memory.  Requests in the writeback queue are processed before those in the load miss queue to avoid loading stale data. The L2 cache uses the AMBA AXI protocol to communicate with main memory, but this is encapsulated in one module that can be replaced to support different protocols.
+The L2 cache is write-back and allocates both on load and store misses. When a cache miss occurs, the L2 cache places the request in a miss queue. A state machine loads the data from external memory. When the transaction finishes, the request restarts at the beginning of the L2 cache pipeline along with the fetched data. A writeback queue holds data that must be stored back to main memory.  Requests in the writeback queue are processed before those in the load miss queue to avoid loading stale data. The L2 cache uses the AMBA AXI protocol to communicate with main memory. One module encapsulates this. This could be replaced to support different protocols.
 
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
