@@ -39,7 +39,7 @@ The processor consists of multiple cores, each with private L1 instruction and d
 
 Each core has a single-issue, in-order execution pipeline. Multiple hardware threads keep arithmetic units busy. When a thread cannot issue an instruction because of a cache miss or data dependency, the core schedules other threads. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines, alternating access each cycle.
 
-When a data cache miss, branch, or exception occurs, the core *rolls back* the thread that caused it. It *squashes* (removes) instructions in the pipeline issued after the offending instruction, ignoring instructions from other threads in the pipeline. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss. It then suspends execution of the thread until the memory subsystem satisfies it. At that point it reissues the memory instruction.
+When a data cache miss, branch, or exception occurs, the core rolls back the thread that caused it. This consists of invalidating instructions for that thread in the pipeline that were issued after the offending instruction. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss. It then suspends execution of the thread until the memory subsystem satisfies it. At that point it reissues the memory instruction.
 
 There are 16 parallel arithmetic pipelines, one for each vector lane. Scalar-only instructions use the lowest lane. Instructions can mix scalar and vector operands. The scalar operand is duplicated across all lanes.  The processor can also write back vector results to a subset of lanes by specifying a mask register. 
 
@@ -61,7 +61,7 @@ This stage compares each of the way tags read in the previous stage to the reque
 
 ## Instruction Decode
 
-The decode stage determines which register operands are needed for the instruction.  It uses multiplexers to extract the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction (number of execution stages in the pipeline). The thread select stage uses the latency to update its scoreboard and track register writeback conflicts.
+The decode stage determines which register operands are needed for the instruction.  It uses multiplexers to extract the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction (number of execution stages in the pipeline). The thread select stage uses the latency to track register writeback conflicts.
 
 ## Thread Select
 
@@ -116,7 +116,7 @@ Like the instruction cache, this stage performs a tag lookup on all ways in para
 ## Data Cache Data
 If a cache hit occurs, this stage reads the data from cache SRAM.  This has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle.  
 
-The data cache is write through. It doesn't load a cache line if a store occurs to an address that is not resident (it is "write-no-allocate").  Stores are inserted into a request queue, which is also 512 bits wide, and subsequently sent to the L2 cache. This stage aligns smaller writes and sets a 64 bit write mask with a single bit for each 8 bit lane.
+The data cache is write through. It doesn't load a cache line if a store occurs to an address that is not resident (it does not allocate on write).  Stores are inserted into a request queue, which is also 512 bits wide, and subsequently sent to the L2 cache. This stage aligns smaller writes and sets a 64 bit write mask with a single bit for each 8 bit lane.
 
 If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the thread up.
 
@@ -130,7 +130,7 @@ This stage performs the following functions:
 
 Exceptions are *precise* in this architecture. The processor guarantees that all instructions before the instruction that caused the exception are retired, and no instructions after it are. Although the processor issues instructions in-order, they may be *retired* (have their results written back to the register file) out of order. This is because the execution pipelines have different lengths. The rollback logic must consider this to keep exceptions precise.
 
-Interrupts cause a rollback to squash pending instructions that coudl cause subsequent rollbacks for the previous code path. If a thread is currently blocked waiting for a memory access, the interrupt resets its program counter, but the thread remains blocked until the previous wait completes.  This avoids race conditions that can occur when the wakeup is later signaled.
+Interrupts cause a rollback. This prevents instructions that were already issued to the pipeline from causing rollbacks that return execution to the previous code path. If a thread is currently blocked waiting for a memory access, the interrupt resets its program counter, but the thread remains blocked until the previous wait completes.  This avoids race conditions that can occur when the wakeup is later signaled.
 
 # L2 Cache Subsystem
 
