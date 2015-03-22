@@ -6,7 +6,7 @@ The internal memory bus uses the AMBA AXI protocol.
 
 _The AXI interconnect is not great code and is just hacked together to display rendered content on a screen. There are hacks throughout to guarantee prioritization for the VGA controller, since memory bandwidth is somewhat tight with these clock speeds._
 
-The CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: The SDRAM controller and an internal SRAM that can be loaded over JTAG using Altera's virtual JTAG via their USBBlaster interface.  The processor boots out of this SRAM.
+The CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: The SDRAM controller and an internal SRAM that can be loaded over JTAG using Altera's virtual JTAG via their USBBlaster interface.  The processor boots out of this SRAM.  The timings for the SDRAM are hardcoded as synthesis parameters, so configuration is not necessary at boot.
 
 The UART format is hard coded: 115200 baud, 8 data bits, 1 stop bit, no parity
 
