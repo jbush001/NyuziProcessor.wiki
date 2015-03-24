@@ -99,7 +99,10 @@ There is weirdness around conversions.  Consider the following code:
     f = i;
 ```
 
-If these were scalar types, this would cause an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors are treated as a bitcast. This is apparently intended. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. This can be worked around by using the intrinsics: __builtin_nyuzi_vftoi and __builtin_nyuzi_vitof.
+If these were scalar types, this would cause an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors are treated as a bitcast. This is apparently intended. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. This can be worked around by using the intrinsic: __builtin_convertvector:
+
+    vecu16_t a;
+    vecf16_t b = __builtin_convertvector(a, vecf16_t);
 
 The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers (the compiler emulates this behavior with masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
 
@@ -157,8 +160,6 @@ int __builtin_nyuzi_mask_cmpf_lt(vecf16 a, vecf16 b);
 int __builtin_nyuzi_mask_cmpf_le(vecf16 a, vecf16 b);
 int __builtin_nyuzi_mask_cmpf_eq(vecf16 a, vecf16 b);
 int __builtin_nyuzi_mask_cmpf_ne(vecf16 a, vecf16 b);
-vecf16 __builtin_nyuzi_vitof(veci16 src);
-veci16 __builtin_nyuzi_vftoi(vecf16 src);
 ```
 
 ## Disassembler
