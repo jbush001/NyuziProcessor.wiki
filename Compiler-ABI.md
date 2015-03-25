@@ -26,6 +26,11 @@ typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
 
 Vectors are first class types that can be used as local variables, global variables, parameters, or struct/class members. They utilize registers wherever possible.
 
+**If a vector is a member of the structure, that structure must be aligned on a 64 byte multiple.**  
+- The compiler will ensure the member is internally aligned on the proper boundary within the structure.
+- The compiler will also ensure structures allocated on the stack or as local variables will be aligned such that the structure members are aligned.
+- However, if a structure is heap allocated, alignment is out of control of the compiler and must be handled in the heap implementation.
+
 Many arithmetic operations are performed on these values.  For example, two vectors are are added:
 
 ```c++
@@ -59,7 +64,7 @@ Vectors are initialized using curly bracket syntax. These are either allocated i
   veci16 values = { a, b, c, d, a, b, c, d, a, b, c, d, a, b, c, d };
 ```
 
-The GCC syntax supports mixing scalar and vector values, but clang returns an error if you try this:
+Although GCC supports mixing scalar and vector values, clang returns an error if you try this:
 
 ```c++
     veci16 foo;
@@ -104,9 +109,9 @@ If these were scalar types, this would cause an integer to floating point conver
     vecu16_t a;
     vecf16_t b = __builtin_convertvector(a, vecf16_t);
 
-The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported on this processor architecture, which instead uses bitmasks stored in scalar registers (the compiler emulates this behavior with masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
+The GCC syntax supports vector comparisons which result in another vector type.  This is not natively supported by this processor architecture, which instead uses bitmasks stored in scalar registers (the compiler emulates this behavior with masked move instructions). Builtins have been added to support the native bitmask comparisons (f is for floats, i is for ints).  
 
-Predicated instructions are supported using two very flexible compiler builtins: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible.  For example:
+Predicated instructions are supported using two flexible compiler builtins: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first variable or the second (a 1 bit pulls from the first, a 0 from the second). These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible.  For example:
 
 ```c++
    vecf16 a = __builtin_nyuzi_vector_mixf(mask, a + b, a);
