@@ -31,7 +31,7 @@ Vectors are first class types that can be used as local variables, global variab
 - The compiler will also ensure structures allocated on the stack or as local variables will be aligned such that the structure members are aligned.
 - However, if a structure is heap allocated, alignment is out of control of the compiler and must be handled in the heap implementation.
 
-Many arithmetic operations are performed on these values.  For example, two vectors are are added:
+Standard arithmetic operators are available for vector operations.  For example, two vectors are are added:
 
 ```c++
     veci16 foo;
