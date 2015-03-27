@@ -69,18 +69,20 @@ The decode stage determines which register operands are needed for the instructi
 
 The thread select stage contains a FIFO of decoded instructions for each thread. Each cycle, it picks an instruction from one of the threads to issue. It skips threads that are unable to run because of operand dependencies, structural hazards, or cache misses. It uses a round robin selection policy, switching threads each cycle whenever possible.
 
-Each thread has its own _scoreboard_, which tracks operand dependencies between instructions. An operand dependency occurs whenever an operand to an instruction is result of a previous one.  For example, in the following, the second instruction uses register s0, which is the updated by the first instruction. It takes several cycles to compute the result.  If thread select stage were to issue the dependent instruction too soon after, it would get the stale value in the register:
+Each thread has its own _scoreboard_, which tracks operand dependencies between instructions. There are two situations where a dependency can occur.  The most common is a read-after-write dependency, which occurs when an operand to an instruction is result of a previous one.  For example, in the following, the second instruction uses register s0, which is the updated by the first instruction. It takes several cycles to compute the result.  If thread select stage were to issue the dependent instruction too soon after, it would get the stale value in the register:
 
 ```asm
     add_f s0, s1, s2
     add_f s3, s0, s4
 ```
 
+The other type of dependency is a write-after-write dependency, where a destination register is written back-to-back by instructions with different latencies. 
+
 Each scoreboard contains a pending bit for each register, which is used as follows:
 
 1. When the thread select stage issues an instruction, it sets the pending bit for the destination register. 
 2. When the writeback stage updates the register file with the result of an instruction, it clears the pending bit for the destination register.  The thread select stage also clears pending bits for instructions that are squashed in the pipeline by a rollback.
-3. Before issuing an instruction, the thread select stage checks the pending bit for the sources and destination registers of that instruction. If they are not clear, it doesn't issue the thread that cycle.
+3. Before issuing an instruction, the thread select stage checks the pending bit for the sources and destination registers of that instruction. If they are not clear, it doesn't issue the thread that cycle. Checking the source register protects against read-after-write dependencies, and checking the destination protects against write-after-write dependencies.
 
 Because the execution pipelines have different lengths, it is possible for instructions issued in different cycles to arrive at the writeback stage simultaneously. This must be avoided because the writeback stage can only retire one instruction per cycle. The thread select stage prevents this by delaying the issue of instructions that would conflict. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction to be issued.
 
@@ -106,6 +108,8 @@ This five stage pipeline is used for floating point operations and integer multi
 | 3 | Add/subtract (invert the significand for logical subtraction). Pre-normalization rounding occurs here. |  multiply |
 | 4 | Leading zero detection on significand for normalization. | multiply |
 | 5 | Normalize/Post normalization rounding (only necessary for overflows). | Normalize/Round |
+
+_In the current implementation, multiplication is performed in a single stage (stage 2), and the result is passed through stages 3 & 4. A better implementation would do something more sophisticated like use a Booth encoder/Wallace tree to reduce delay and improve clock speed (although this isn't critical path on FPGA)._
 
 ## Integer Arithmetic
 A single stage executes instructions that have one cycle of latency such as integer 
