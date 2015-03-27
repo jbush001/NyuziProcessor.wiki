@@ -39,9 +39,9 @@ The processor consists of multiple cores, each with private L1 instruction and d
 
 Each core has a single-issue, in-order execution pipeline. Multiple hardware threads keep arithmetic units busy. When a thread cannot issue an instruction because of a cache miss or data dependency, the core schedules other threads. Each hardware thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines, alternating access each cycle.
 
-When a data cache miss, branch, or exception occurs, the core rolls back the thread that caused it. This consists of invalidating instructions for that thread in the pipeline that were issued after the offending instruction. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss. It then suspends execution of the thread until the memory subsystem satisfies it. At that point it reissues the memory instruction.
+When a data cache miss, branch, or exception occurs, the core rolls back the thread that caused it. It invalidates instructions in the pipeline that were issued by that thread after the offending instruction. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss, suspends the thread until the memory subsystem satisfies it, then reissues the memory instruction.
 
-There are 16 parallel arithmetic pipelines, one for each vector lane. Scalar-only instructions use the lowest lane. Instructions can mix scalar and vector operands. The scalar operand is duplicated across all lanes.  The processor can also write back vector results to a subset of lanes by specifying a mask register. 
+There are 16 parallel arithmetic pipelines, one for each vector lane. Scalar-only instructions use the lowest lane. Instructions can mix scalar and vector operands. The scalar operand is duplicated across all lanes.  The processor can optionally write back vector results to a subset of lanes if an instruction specifies a mask register. 
 
 This diagram shows the execution pipeline for a single core (click to expand):
 
@@ -49,9 +49,11 @@ This diagram shows the execution pipeline for a single core (click to expand):
 
 ## Instruction Fetch Tag
 
-This stage contains a program counter for each hardware thread. It selects one to issue to tag memory each cycle. It skips threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter of the issued thread, effectively always predicting that branches are not taken.
+This stage contains a program counter for each hardware thread. It selects one to issue to tag memory each cycle, skipping threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter of the issued thread, effectively always predicting that branches are not taken.
 
 The instruction cache is set associative. Each way of the instruction cache has a separate bank of tag memory. The cache reads these in parallel using the lower bits of the instruction address (the set index) as the address. These memories have one cycle of latency, so the next stage processes the result. Tag memory has independent read and write ports, so it can process a read the same cycle the memory subsystem is fulfilling a cache miss.
+
+The stage also contains a least recently used list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. This is read by the L2 cache interface when a response comes in to determine which way to put newly loaded cache lines into.
 
 A TLB could be inserted into this stage to support virtual memory, but that is not currently implemented.
 
@@ -113,10 +115,12 @@ operations like reciprocal estimate. This stage also checks for branches.
 ## Data Cache Tag
 Like the instruction cache, this stage performs a tag lookup on all ways in parallel. Tag memory in this stage has an extra read port that allows cache snoop operations to occur without interfering with load instructions in the execution pipeline.  The cache coherence section below describes this in more detail.
 
+This stage also contains the least recently used list, which operates the same as the one in the instruction fetch tag stage.
+
 ## Data Cache Data
 If a cache hit occurs, this stage reads the data from cache SRAM.  This has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle.  
 
-The data cache is write through. It doesn't load a cache line if a store occurs to an address that is not resident (it does not allocate on write).  Stores are inserted into a request queue, which is also 512 bits wide, and subsequently sent to the L2 cache. This stage aligns smaller writes and sets a 64 bit write mask with a single bit for each 8 bit lane.
+The data cache is write through. Store instructions do not directly update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. When the L2 cache sends a response, it updates the L1 cache line. The cache coherence section describes this in more detail. Each entry in the store queue is 512 bits wide. This stage aligns smaller writes and sets a 64 bit write mask with a single bit for each 8 bit lane. This stage does not load a cache line if a store occurs to an address that is not resident (it does not allocate on write).
 
 If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the thread up.
 
@@ -139,7 +143,7 @@ The cores communicate with the L2 cache using a split transaction protocol. When
 
 When a load miss occurs, all pending entries in the L1 load miss queue are looked up in parallel by tag/line. If a match occurs, the appropriate bit in the thread bitmap is set to indicate the thread is waiting on the entry. This combines the loads into one request. If the load is not already pending, a new load miss queue entry is allocated.
 
-The L1 data cache is write-through. Stores do not immediately update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. The L2 cache updates its own internal cache line, then broadcasts the update to all cores. This cache coherence section describes this in more detail.
+When the L2 cache receives a store request, it updates its own internal cache line, loading it if it is not resident, then broadcasts the update to all cores. 
 
 The L2 cache may respond to requests out of order because the restart mechanism described can reorder transactions. When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface. All cores monitor this interface. Identifier fields in the response indicate which request it is associated with.
 
