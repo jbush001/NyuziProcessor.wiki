@@ -117,14 +117,14 @@ addition and bitwise logical operations. Despite the name, it performs some simp
 operations like reciprocal estimate. This stage also checks for branches.
 
 ## Data Cache Tag
-Like the instruction cache, this stage performs a tag lookup on all ways in parallel. Tag memory in this stage has an extra read port that allows cache snoop operations to occur without interfering with load instructions in the execution pipeline.  The cache coherence section below describes this in more detail.
+Like the instruction cache, this stage performs a tag lookup on all ways in parallel. Tag memory in this stage has an extra read port that allows cache snoop operations to occur without interfering with load instructions in the execution pipeline.  The <a href="#cache-coherence">cache coherence</a> section below describes this in more detail.
 
 This stage also contains the least recently used list, which operates the same as the one in the instruction fetch tag stage.
 
 ## Data Cache Data
 If a cache hit occurs, this stage reads the data from cache SRAM.  This has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle.  
 
-The data cache is write through. Store instructions do not directly update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. When the L2 cache sends a response, it updates the L1 cache line. The cache coherence section describes this in more detail. Each entry in the store queue is 512 bits wide. This stage aligns smaller writes and sets a 64 bit write mask with a single bit for each 8 bit lane. This stage does not load a cache line if a store occurs to an address that is not resident (it does not allocate on write).
+The data cache is write through. Store instructions do not directly update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. When the L2 cache sends a response, it updates the L1 cache line. Each entry in the store queue contains a 512 bits wide cache line. This stage aligns smaller writes to the proper location in the cache line and sets a 64 bit write mask with a single bit for each 8 bit lane. This stage does not load a cache line if a store occurs to an address that is not resident (it is not allocate-on-write).
 
 If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the thread up.
 
@@ -143,25 +143,26 @@ Interrupts cause a rollback. This prevents instructions that were already issued
 # L2 Cache Subsystem
 
 ## L1/L2 Cache Interconnect
-The cores communicate with the L2 cache using a split transaction protocol. When there is a request to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts its signals on its own L2 request interface. The L2 cache asserts an acknowledgement signal when it can process the request. Each requestor has a separate acknowledgement signal to allow arbitration among simultaneous requests. The request contains an entire 512 bit cache line for loads and stores as well as a 64 bit mask for stores.
 
-When a load miss occurs, all pending entries in the L1 load miss queue are looked up in parallel by tag/line. If a match occurs, the appropriate bit in the thread bitmap is set to indicate the thread is waiting on the entry. This combines the loads into one request. If the load is not already pending, a new load miss queue entry is allocated.
+When there is a request to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts its signals on its own L2 request interface. The L2 cache asserts an acknowledgement signal when it can process the request. Each requestor has a separate acknowledgement signal to allow arbitration between simultaneous requests. The request contains an entire 512 bit cache line and a 64 bit mask for stores.
+
+When a load miss occurs, all pending entries in the L1 load miss queue are searched in parallel by tag/line. If a match occurs, the appropriate bit in the thread bitmap is set to indicate the thread is waiting on the entry. This combines the loads into one request. If the load is not already pending, a new load miss queue entry is allocated.
 
 When the L2 cache receives a store request, it updates its own internal cache line, loading it if it is not resident, then broadcasts the update to all cores. 
 
-The L2 cache may respond to requests out of order because the restart mechanism described can reorder transactions. When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface. All cores monitor this interface. Identifier fields in the response indicate which request it is associated with.
+The L2 cache may respond to requests out of order because the restart mechanism can reorder transactions. When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface, which all cores monitor. Identifier fields in the response indicate which request it is associated with.
 
 ## L2 cache
 The L2 cache has a four stage pipeline.
 
 [![l2 cache pipeline diagram](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)
 
-* **Arbitrate** Picks one request to process from all of the cores or a restarted request. The latter always takes priority to avoid the miss queue filling up. The L2 pipeline cannot stall, but it can avoid taking new requests.
+* **Arbitrate** Picks one request to process from all of the cores or a restarted request. The latter always takes priority to avoid a deadlock if the miss queue fills up The L2 pipeline cannot stall, but it can stop accepting new requests.
 * **Tag** Issues memory address to tag memory which has one cycle of latency.  Dirty bits are also checked here.
-* **Read** If this is an L2 cache hit, reads the cache data which will be sent in the L2 response.  If this transaction is a fill, reads the dirty evicted line, which will be put into the writeback queue.  Assert signals that update tag memory if needed.
+* **Read** If this is an L2 cache hit, read the cache data, which will be sent in the L2 response.  If this transaction is a fill, reads the dirty evicted line, which will be put into the writeback queue.  Asserts signals that update tag memory if needed.
 * **Update** Issues signals that update cache memory, combining with previously read data per byte based on the store mask. 
 
-The L2 cache is write-back and allocates both on load and store misses. When a cache miss occurs, the L2 cache places the request in a miss queue. A state machine loads the data from external memory. When the transaction finishes, the request restarts at the beginning of the L2 cache pipeline along with the fetched data. A writeback queue holds data that must be stored back to main memory.  Requests in the writeback queue are processed before those in the load miss queue to avoid loading stale data. The L2 cache uses the AMBA AXI protocol to communicate with main memory. One module encapsulates this. This could be replaced to support different protocols.
+The L2 cache is write-back and allocates both on load and store misses. When a cache miss occurs, the L2 cache places the request in a miss queue. A state machine controls loading data from external memory. When the transaction finishes, the request restarts at the beginning of the L2 cache pipeline along with the fetched data. A writeback queue holds data that must be stored back to main memory.  Requests in the writeback queue are processed before those in the load miss queue to avoid loading stale data. The L2 cache uses the AMBA AXI protocol to communicate with main memory. One module encapsulates this. This could be replaced to support different protocols.
 
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
@@ -176,7 +177,7 @@ The L1 data cache uses a snooping write-update protocol. Because the cache is wr
 
 Bypass logic in the store queue enforces rule 1 by making a pending write visible to the thread that issued it. The write update mechanism enforces rule 2. Because all writes go first to the L2 cache (without updating the L1D cache), which serializes the results and broadcasts it to all cores, rule 3 is observed. The store bypass logic also does not make writes visible to other threads on the same core to enforce this rule.
 
-Each core "snoops" L2 responses for store updates.  A three stage pipeline processes messages from the L2 cache.  The response logic handles both store updates and L1 load miss fills: 
+Each core snoops L2 responses for store updates.  A three stage pipeline processes messages from the L2 cache.  The response logic handles both store updates and L1 load miss fills: 
 - The first stage sends the address from the response to L1D tag memory to determine if it is the cache. L1D tag memory has a dedicated read port for snoops so this occurs in parallel with accesses from the instruction pipeline. 
 - A cycle later, the result comes back from tag RAM.  If this is a new cache line fill, it asserts signals that update tag RAM.
 - Data memory is updated a cycle after tag memory.  This ensures there isn't a race condition, as the execution pipeline reads data memory a cycle after checking the tag.
@@ -186,7 +187,7 @@ This processor uses a relaxed memory consistency model. Because the pipelines is
 If a full line is written to the L2 cache as a block vector store and the line is not cache resident, it doesn't load it from memory--which is unnecessary--but rather puts the new data into the line.
 
 ## Synchronized load/stores
-Synchronized load/store instructions enable primitives such as spinlocks, atomic counters, and more sophisticated lock-free/wait-free data structures. When a synchronized memory load is requested, the L2 cache latches the address of the load in an internal register (one register is reserved per thread per core). If a write occurs to that cache line by another thread, it invalidates the internal register. Synchronized store operations check this register: if the address has been invalidated, the synchronized store fails and zero is written back to the source register. If it does match, the store proceeds and a one is written back to the source register.
+Synchronized load/store instructions enable primitives such as spinlocks, atomic counters, and more sophisticated lock-free/wait-free data structures. When a synchronized memory load is requested, the L2 cache latches the address of the load in an internal register (one register is reserved per thread per core). If a write occurs to that cache line by another thread, it invalidates the internal register. Synchronized store operations check this register. If the address has been invalidated, the synchronized store fails and zero is written back to the source register. If it does match, the store proceeds and a one is written back to the source register.
 
 To guarantee proper operation, a synchronized load must atomically set the internal register in the L2 _and_ return the current data in that line. Synchronized loads always behave like L1 cache misses to ensure atomicity. The cache load miss queue handles this request.
 
