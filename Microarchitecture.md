@@ -103,11 +103,11 @@ This five stage pipeline is used for floating point operations and integer multi
 
 | Stage | Addition | Multiplication |
 | ---- | ---- | ---- |
-| 1 | Compare exponents | Subtract exponents |
-| 2 | Align smaller significand by shifting. This stage collects guard, round, and sticky bits from the shifted out bits for rounding. | multiply |
-| 3 | Add/subtract (invert the significand for logical subtraction). Pre-normalization rounding occurs here. |  multiply |
+| 1 | Compare exponents (and significands if exponents are equal). Use multiplexers to sort smaller and larger numbers into appropriate outputs. | Subtract exponents |
+| 2 | Align smaller significand by shifting right. This stage collects guard, round, and sticky bits from the shifted out bits for rounding. | multiply |
+| 3 | Add/subtract (invert the significand for logical subtraction). Pre-normalization rounding occurs here based on GRS bits from above. |  multiply |
 | 4 | Leading zero detection on significand for normalization. | multiply |
-| 5 | Normalize/Post normalization rounding (only necessary for overflows). | Normalize/Round |
+| 5 | Normalize shift left. Post normalization rounding (only necessary for overflows). | Normalize/Round |
 
 _In the current implementation, multiplication is performed in a single stage (stage 2), and the result is passed through stages 3 & 4. A better implementation would do something more sophisticated like use a Booth encoder/Wallace tree to reduce delay and improve clock speed (although this isn't critical path on FPGA)._
 
