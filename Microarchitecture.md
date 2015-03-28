@@ -128,7 +128,7 @@ The data cache is write through. Store instructions do not directly update the L
 
 If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the thread up.
 
-A non-cached memory region maps device registers directly. This uses a separate request/response bus. 
+The highest portion of the address space is reserved for non-cached device registers.  Accesses to this region cause transactions on a separate request/response bus. 
 
 ## Writeback
 This stage performs the following functions:
