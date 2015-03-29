@@ -49,13 +49,13 @@ This diagram shows the execution pipeline for a single core (click to expand):
 
 ## Instruction Fetch Tag
 
-This stage contains a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads that are waiting on instruction cache misses or who's instruction FIFOs in the thread select stage are full. It increments the program counter of the issued thread, effectively always predicting that branches are not taken.
+This stage contains a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads that are waiting on instruction cache misses or who's instruction FIFOs are full. It increments the program counter of the issued thread, effectively always predicting that branches are not taken.
 
 The instruction cache is set associative. Each way of the instruction cache has a separate bank of SRAM containing tag values for the cached lines as well as valid bits. This stage reads those in parallel using the middle bits of the instruction address (the set index) as the address. Tag memory has one cycle of latency, so the next stage handles the result. Tag memory has independent read and write ports, so it can process a read the same cycle the memory subsystem is fulfilling a cache miss.
 
 The stage also contains a least recently used list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. This is read by the L2 cache interface when a response comes in to determine which way to put newly loaded cache lines into.
 
-A TLB could be inserted into this stage to support virtual memory, but that is not currently implemented.
+A TLB could be added to this stage to support virtual memory, but that is not currently implemented.
 
 ## Instruction Fetch Data
 
@@ -63,7 +63,7 @@ This stage compares each of the way tags read in the previous stage to the reque
 
 ## Instruction Decode
 
-The decode stage determines which register operands are needed for the instruction.  It uses multiplexers to extract the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction (number of execution stages in the pipeline). The thread select stage uses the latency to track register writeback conflicts.
+The decode stage determines which register operands are needed for the instruction.  It uses multiplexers to extract the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction--which is equivalent to the number of execution stages in the pipeline. The thread select stage uses the latency to track register writeback conflicts.
 
 ## Thread Select
 
@@ -162,7 +162,7 @@ The L2 cache has a four stage pipeline.
 * **Read** If this is an L2 cache hit, read the cache data, which will be sent in the L2 response.  If this transaction is a fill, reads the dirty evicted line, which will be put into the writeback queue.  Asserts signals that update tag memory if needed.
 * **Update** Issues signals that update cache memory, combining with previously read data per byte based on the store mask. 
 
-The L2 cache is write-back and allocates both on load and store misses. When a cache miss occurs, the L2 cache places the request in a miss queue. A state machine controls loading data from external memory. When the transaction finishes, the request restarts at the beginning of the L2 cache pipeline along with the fetched data. A writeback queue holds data that must be stored back to main memory.  Requests in the writeback queue are processed before those in the load miss queue to avoid loading stale data. The L2 cache uses the AMBA AXI protocol to communicate with main memory. One module encapsulates this. This could be replaced to support different protocols.
+The L2 cache is write-back and allocates cache lines both on load and store misses. When a cache miss occurs, the L2 cache places the request in a miss queue. A state machine controls loading data from external memory. When the transaction finishes, the request restarts at the beginning of the L2 cache pipeline along with the fetched data. A writeback queue holds data that must be stored back to main memory.  Requests in the writeback queue are processed before those in the load miss queue to avoid loading stale data. The L2 cache uses the [AXMA AXI](http://www.arm.com/products/system-ip/amba-specifications.php) protocol to communicate with main memory. One Verilog module encapsulates protocol handling. This could be replaced to support different bus protocols.
 
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
