@@ -37,7 +37,7 @@ The processor consists of multiple cores, each with private L1 instruction and d
 
 # Execution Pipeline
 
-Each core has a single-issue, in-order execution pipeline with multiple hardware threads. Each thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines, alternating access each cycle. When a thread cannot issue an instruction because of a cache miss or data dependency, the core schedules other threads. This keeps arithmetic and memory units utilized.
+Each core has a single-issue, in-order execution pipeline with multiple hardware threads. Each thread looks like a separate processor to software, with a full set of general purpose registers. However, the threads share L1 caches and arithmetic pipelines. The processor issues an instruction from a different thread each cycle, skipping threads that are waiting on a cache miss or data dependency. This keeps arithmetic and memory units utilized.
 
 When a data cache miss, branch, or exception occurs, the core rolls back the thread that caused it. It invalidates instructions in the pipeline that were issued by that thread after the offending instruction. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the memory instruction that caused the miss and suspends the thread. When the memory subsystem satisfies the miss, the core reissues the memory instruction.
 
