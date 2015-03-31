@@ -36,10 +36,15 @@ Arithmetic operations specify a destination register and one or two source regis
     add_i s1, s2, s3
 ```
 
-Vector operations are applied independently to each of the 16 lanes. A vector operation may use a scalar register for the second operand. In that case, the scalar value is applied to all 16 lanes. 
+Vector operations are applied independently to each of the 16 lanes. When the 'v' prefix is used for registers, the assembler will produce a vector instruction. This adds vector register 2 to 3 and puts the result in register 1:
 
 ```asm  
     add_i v1, v2, v3
+```
+
+A vector operation may also use a scalar register for the second operand. In that case, the scalar value is duplicated to all 16 lanes. 
+
+```asm  
     add_i v4, v5, s2
 ```
 
