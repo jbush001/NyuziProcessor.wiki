@@ -1,8 +1,12 @@
-This project was inspired by Intel's Larrabee, although the instruction set and microarchitecture are substantially different. It employs a hybrid of GPU and CPU design concepts. Like a GPU, it is designed for highly parallel workloads, with wide 16-lane vector support that maps well to parallel kernels, and heavy focus on thread level parallelism to hide latency and improve utilization. However, it is intended to be more general purpose and flexible than a GPU, with a unified, coherent memory space and a very general instruction set. It currently has no graphics specific fixed function hardware. It is capable of operating as a coprocessor or a standalone processor.
+# Background and Design Philosophy
 
-The RTL model is highly parameterized and options such as the number of cores, hardware threads, cache sets and ways are configurable. 
+I started this project because I wanted to explore processor architecture. Performance tradeoffs drive much of hardware design. We wouldn't bother, for example, with the complexity of pipelining if it weren't necessary to get fast clock rates. It is difficult to evaluate these tradeoffs without measuring performance.  I found theoretical speculation unsatisfying, and worse, felt it could be misleading without empirical grounding. Michael Abrash wrote "If you don’t measure performance, you’re just guessing, and if you’re guessing, you’re not very likely to write top-notch code." This makes processor design an area that is somewhat inaccessible to the hobbyist, due to a dearth of mature open processor projects. This is especially true in the area of GPU and parallel architectures, which most interested me.  The beauty of a cycle accurate model like this one is that it is infinitely instrumentable.
 
-## Documentation 
+This project was inspired by Intel's Larrabee, although details of the instruction set and microarchitecture differ significantly. Like Larrabee, it employs a hybrid of GPU and CPU design concepts. Thus far, this project has focused more on general purpose parallel computation than graphics, lacking fixed function graphical hardware.  It is capable of operating as a coprocessor or a standalone processor. 
+
+This processor is optimized for parallel workloads. It focuses heavily on hardware multithreading to hide latency and improve instructions-per-cycle.  It has a very wide vector unit that maps to execution of uniform kernels. To perform decently, it requires problems that can be finely divided into many uniform tasks.
+
+# Documentation 
 * [[Instruction Set]]
 * [[Microarchitecture]]
 * [Verification](https://github.com/jbush001/NyuziProcessor/blob/master/tests/cosimulation/README.md)
@@ -14,7 +18,7 @@ The RTL model is highly parameterized and options such as the number of cores, h
 * [[How To Add An Instruction]]
 * [[Memory Mapped Peripherals]]
 
-## Misc
+# Misc
 
 * [[Gallery]]
 * [Backlog](https://trello.com/b/ywPdjo0A/nyuziprocessorbacklog)
