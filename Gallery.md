@@ -1,9 +1,6 @@
 ## Teapot, phong shaded, Verilog simulation
 ![teapot](https://github.com/jbush001/NyuziProcessor/wiki/teapot.png)<br>
 
-## Teapot, "toon" shaded, FPGA
-![teapot](https://github.com/jbush001/NyuziProcessor/wiki/teapot-fpga.png)<br>
-
 ## Torus, phong shaded
 ![Bilinear](https://github.com/jbush001/NyuziProcessor/wiki/torus-phong.png)<br>
 
