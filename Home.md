@@ -4,7 +4,7 @@ Performance tradeoffs drive much of hardware design. For example, we wouldn't bo
 
 This design was inspired by Intel's Larrabee, although details of the instruction set and microarchitecture differ significantly. Like Larrabee, it employs a hybrid of GPU and CPU design concepts. The implementation until now has focused more on general purpose parallel computation than graphics, lacking fixed function graphical hardware (although there is a software rendering engine).  It is capable of operating as a coprocessor or a standalone processor. 
 
-This processor is optimized for parallel workloads. It focuses heavily on hardware multithreading to hide latency and maximize instructions-per-cycle.  It has a very wide vector unit that maps to execution of common kernels on arrays of data elements. To perform decently, it requires programs that can be finely divided into many uniform tasks.
+This processor is optimized for parallel workloads. It focuses heavily on hardware multithreading to hide latency and maximize instructions-per-cycle.  It has a very wide vector unit that maps to execution of common kernels on arrays of data elements. To perform optimally, it requires programs that can be finely divided into many uniform tasks.
 
 # Documentation 
 * [[Instruction Set]]
