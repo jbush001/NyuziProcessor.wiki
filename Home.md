@@ -22,3 +22,4 @@ This processor is optimized for parallel workloads. It focuses heavily on hardwa
 
 * [[Gallery]]
 * [Backlog](https://trello.com/b/ywPdjo0A/nyuziprocessorbacklog)
+* [ISPASS 2015 Paper](http://www.cs.binghamton.edu/~millerti/nyami-ispass2015.pdf) (Microarchitectural details are for previous older v1 architecture)
