@@ -82,7 +82,7 @@ Each scoreboard contains a pending bit for each register, which is used as follo
 
 1. When the thread select stage issues an instruction, it sets the pending bit for the destination register. 
 2. When the writeback stage updates the register file with the result of an instruction, it clears the pending bit for the destination register.  The thread select stage also clears pending bits for instructions that are squashed in the pipeline by a rollback.
-3. Before issuing an instruction, the thread select stage checks the pending bit for the sources and destination registers of that instruction. If they are not clear, it doesn't issue the thread that cycle. Checking the source register protects against read-after-write dependencies, and checking the destination protects against write-after-write dependencies.
+3. Before issuing an instruction, the thread select stage checks the pending bit for the sources and destination registers of that instruction. If they are set, it doesn't issue the thread that cycle. Checking the source register protects against read-after-write dependencies, and checking the destination protects against write-after-write dependencies.
 
 Because the execution pipelines have different lengths, it is possible for instructions issued in different cycles to arrive at the writeback stage simultaneously. This must be avoided because the writeback stage can only retire one instruction per cycle. The thread select stage prevents this by delaying the issue of instructions that would conflict. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction to be issued.
 
@@ -126,14 +126,16 @@ If a cache hit occurs, this stage reads the data from cache SRAM.  This has a 51
 
 The data cache is write through. Store instructions do not directly update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. When the L2 cache sends a response, it updates the L1 cache line. Each entry in the store queue contains a 512 bits wide cache line. This stage aligns smaller writes to the proper location in the cache line and sets a 64 bit write mask with a single bit for each 8 bit lane. This stage does not load a cache line if a store occurs to an address that is not resident (it is not allocate-on-write).
 
-If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the thread up.
+When a load is requested, this stage checks the store queue to see if any stores are pending to the same address for the same thread. If there are, bypasses the store data to the writeback stage so the write is visible to that thread.
 
-The highest portion of the address space is reserved for non-cached device registers.  Accesses to this region cause transactions on a separate request/response bus. 
+If a load miss occurs or a store is attempted when the store queue is full, it rolls back the thread and suspends it. When a load miss is filled, the load miss queue issues a signal to the thread select stage to wake the thread up. If a store occurs to an address that is already pending in the store queue for the same thread, and has not been sent to the L2 cache yet, the store queue will update the existing entry with new store data (write combining).
+
+The highest portion of the address space is reserved for non-cached device registers.  Accesses to this region cause transactions on a separate request/response bus. These may only be 32-bit transfers.
 
 ## Writeback
 This stage performs the following functions:
 - Generates signals to update the register file. For vector results, a mask signal with one bit per lane indicates which lanes to update.
-- Extracts and aligns cache line data for memory loads. 
+- Extracts and aligns cache line data for memory loads. Combines pending store buffer data retrieved from last stage.
 - Asserts the rollback control signals, which are either raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity. The thread select stage ensures only one instruction arrives per cycle. This ensures only one rollback needs to be handled at a time.
 
 Exceptions are *precise* in this architecture. The processor guarantees that all instructions before the instruction that caused the exception are retired, and no instructions after it are. Although the processor issues instructions in-order, they may be *retired* (have their results written back to the register file) out of order. This is because the execution pipelines have different lengths. The rollback logic must consider this to keep exceptions precise.
