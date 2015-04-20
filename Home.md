@@ -1,6 +1,4 @@
-# Background and Design Philosophy
-
-Performance tradeoffs drive much of hardware design. For example, we wouldn't bother with the complexity of pipelining if it wasn't necessary to get fast clock rates. It's difficult to evaluate tradeoffs without profiling a working implementation. The dearth of mature open source processor projects, especially in the area of GPU and parallel architectures, has historically made this sort of experimentation challenging outside of companies that build proprietary solutions. The advantage of a cycle accurate model like this one is that it is infinitely instrumentable.  
+# Background 
 
 This design was inspired by Intel's Larrabee, although details of the instruction set and microarchitecture differ significantly. Like Larrabee, it employs a hybrid of GPU and CPU design concepts. The hardware implementation until now has focused more on general purpose parallel computation than graphics, lacking fixed function graphics hardware.  It is capable of operating as a coprocessor or a standalone processor. 
 
