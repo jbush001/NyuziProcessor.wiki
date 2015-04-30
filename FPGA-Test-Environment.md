@@ -1,15 +1,11 @@
-The core proper is designed as a component that can be integrated into a larger SoC design. The FPGA project is a simple test environment that includes a VGA controller and memory interface. It utilizes around 70k logic elements for a single core on an Altera Cyclone IV chip with a maximum frequency of ~60 Mhz. 
+The core is designed as an independent component that can be integrated into a larger SoC design. The FPGA project is a test environment that includes a VGA controller, memory interface, and some peripherals. 
 
 <center>![FPGA Architecture Diagram](fpga-config.png)</center>
 
-The internal memory bus uses the AMBA AXI protocol. 
+The internal memory bus uses the AMBA AXI protocol. The CPU and VGA controller are AXI masters. There are two AXI slaves, separated by physical addresses: The SDRAM controller and a boot ROM. The CPU starts execution at the beginning of boot ROM (code is in software/bootrom). This waits for
+a program to be loaded over the serial interface into the beginning of SDRAM, then jumps to address 0.
 
-_The AXI interconnect is not great code and is just hacked together to display rendered content on a screen. There are hacks throughout to guarantee prioritization for the VGA controller, since memory bandwidth is somewhat tight with these clock speeds._
-
-The CPU and VGA controller are AXI masters.  The VGA controller has priority to ensure it doesn't underrun. There are two AXI slaves: The SDRAM controller and a boot ROM. The timings for the SDRAM are hardcoded as synthesis parameters, so configuration is not necessary at boot. The UART format is also hard coded: 115200 baud, 8 data bits, 1 stop bit, no parity.
-
-The CPU starts execution at the beginning of boot ROM (located in software/bootloader).  This waits for
-a program to be loaded over the serial interface into the beginning of SDRAM. It then transfers execution to it.
+The timings for the SDRAM are hardcoded as synthesis parameters, so configuration is not necessary at boot. The UART format is also hard coded: 115200 baud, 8 data bits, 1 stop bit, no parity. This project utilizes around 70k logic elements for a single core on an Altera Cyclone IV chip. It has a maximum frequency of ~60 Mhz, but everything runs at 50 Mhz.
 
 Physical Address space:
 <table>
