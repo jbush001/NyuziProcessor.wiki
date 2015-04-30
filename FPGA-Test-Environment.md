@@ -15,14 +15,14 @@ Physical Address space:
 <table>
  <tr><th>Range<th>Address<th>Function
  <tr><td rowspan="6">SDRAM (128M)<td>00000000<td rowspan="2">Free Memory
- <tr><td>001fffff
+ <tr><td>001FFFFF
  <tr><td>00200000<td rowspan="2">VGA Frame Buffer
  <tr><td>0032BFFF
  <tr><td>0032C000<td rowspan="2">Free memory
  <tr><td>08000000
  <tr><td rowspan="2">Boot ROM (8k)<td>FFFEE000<td rowspan="2">Code loaded here by JTAG loader.
  <tr><td>FFFEFFFF
- <tr><td rowspan="12">Device Registers<td>FFFF0000<td>Sets values of red LEDs on board
+ <tr><td rowspan="17">Device Registers<td>FFFF0000<td>Sets values of red LEDs on board
  <tr><td>FFFF0004<td>Sets values of green LEDs on board
  <tr><td>FFFF0008<td>Sets values of hex digit 0
  <tr><td>FFFF000C<td>Sets values of hex digit 1
