@@ -20,7 +20,7 @@ Physical Address space:
  <tr><td>0032BFFF
  <tr><td>0032C000<td rowspan="2">Free memory
  <tr><td>08000000
- <tr><td rowspan="2">Boot ROM (8k)<td>FFFEE000<td rowspan="2">Code loaded here by JTAG loader.
+ <tr><td rowspan="2">Boot ROM (8k)<td>FFFEE000<td rowspan="2">
  <tr><td>FFFEFFFF
  <tr><td rowspan="17">Device Registers<td>FFFF0000<td>Sets values of red LEDs on board
  <tr><td>FFFF0004<td>Sets values of green LEDs on board
