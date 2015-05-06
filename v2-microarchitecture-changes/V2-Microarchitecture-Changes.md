@@ -1,10 +1,10 @@
 This repository contains the second generation microarchitecture, which was completely redesigned (the last change containing the first generation is tagged in git as 'v1_uarch').  Here is a diagram of the version 1 microarchitecture:
 
-<center>![Pipeline Diagram](v1-execute-pipeline.png)</center>
+<center>![Pipeline Diagram](v2-microarchitecture-changes/v1-execute-pipeline.png)</center>
 
 And here is the version 2:
 
-<center>![Pipeline Diagram](v2-execute-pipeline.png)</center>
+<center>![Pipeline Diagram](microarchitecture/execute-pipeline.png)</center>
 
 Here is a list of differences between the V1 and V2 architectures:
 - The instruction and data caches now have two stages--one to check the tag and one to fetch the data. Since the way is now known when the data is fetched, the appropriate data address can be generated, which removes the need to fetch all four ways in parallel and have a wide mux to pull the appropriate line. This improves clock speed and reduces area. This also opens the possibility of adding a TLB to implement virtual memory.
