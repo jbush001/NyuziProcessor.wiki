@@ -1,33 +1,33 @@
 ## Teapot, phong shaded, Verilog simulation
-![teapot](/teapot.png)<br>
+![teapot](/wiki/gallery/teapot.png)<br>
 
 ## Torus, phong shaded
-![Bilinear](/torus-phong.png)<br>
+![Bilinear](/wiki/gallery/torus-phong.png)<br>
 
 ### Bilinear Filtered, Perspective Correct Texture mapping
-![Bilinear](/cube-bilinear.png)<br>
+![Bilinear](/wiki/gallery/cube-bilinear.png)<br>
 
 ## Mandelbrot fractal, FPGA
-![Mandelbrot](/mandelbrot.JPG)<br>
+![Mandelbrot](/wiki/gallery/mandelbrot.JPG)<br>
 
 ## Dabrovik's Sponza Palace Atrium, emulator 
 
 Triangles: 66,450<br>
 Vertices: 59,810<br>
 
-![Sponza](/sponza.png)<br>
+![Sponza](/wiki/gallery/sponza.png)<br>
 
 ## Dabrovik's Sibenik Cathedral, emulator
 
 Triangles: 75,284<br>
 Vertices: 83,490<br>
 
-![Sibenik](/sibenik.png)<br>
+![Sibenik](/wiki/gallery/sibenik.png)<br>
 
 http://graphics.cs.williams.edu/data/meshes.xml
 
 ## Doom, running in emulator
-![Doom](/doom.png)<br>
+![Doom](/wiki/gallery/doom.png)<br>
 
 ## Animated Torus
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=qIMMj4Zwqv0

@@ -43,7 +43,7 @@ Each bit in the low 16 bits of the mask valid corresponds to one lane in the vec
 
 For example:
 
-![Instruction Ref](predication.png)
+![Predication](/wiki/instruction-set/predication.png)
 
 Comparison results are stored in scalar registers. This is also true for vector comparisons, where each bit in the destination corresponds to one lane.  For example:
 
@@ -73,7 +73,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 ## Register/Register Encoding
 
-![Instruction Ref](fmta.png)
+![Instruction Ref](/wiki/instruction-set/fmta.png)
 * __fmt__ - Describes operand types and mask usage:
 
    |Value|dest|src1|src2|Masked|
@@ -141,7 +141,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 ## Immediate Encoding
 
-![Instruction Ref](fmtb.png)
+![Instruction Ref](/wiki/instruction-set/fmtb.png)
 
 * __fmt__ - describes operand types:
 
@@ -243,7 +243,7 @@ Control registers have special functions which are described in more detail belo
 
 ## Encoding
 
-![Instruction Ref](fmtc.png)
+![Instruction Ref](/wiki/instruction-set/fmtc.png)
 
 * __L__ - If it is set, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a general purpose register.
 * __dest/src__ – For loads, this is the register into which the fetched value is stored.  For stores, it is the value to be stored. For the synchronized store instruction, this field has two meanings: the value in this register is stored in the location.  After the instruction is complete, it contains 1 if the store was successful or 0 if not.
@@ -302,7 +302,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 
 ## Encoding
 
-![Instruction Ref](fmte.png)
+![Instruction Ref](/wiki/instruction-set/fmte.png)
 
  * __src__ – Source register, described below
  * __offset__ - Twos-complement offset to destination from the address of this instruction + 4.  
@@ -323,7 +323,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 
 ## Encoding
 
-![Instruction Ref](fmtd.png)
+![Instruction Ref](/wiki/instruction-set/fmtd.png)
 
 * __ptr__ – Base pointer, scalar register
 * __op__ - cache operation
