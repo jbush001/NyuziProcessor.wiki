@@ -111,17 +111,17 @@ void executeBranchInstruction(Thread *thread, unsigned int instr)
 In the NyuziProcessor tree, tests/cosimulation/branch.s:
 
 ```gas
-# bodd, taken
-2:			boddp s1, 1f
-			move s10, 1
-			goto 2f
-1:			move s10, 2
+ # bodd, taken
+ 2:			boddp s1, 1f
+ 			move s10, 1
+ 			goto 2f
+ 1:			move s10, 2
 
-# bodd, not taken
-2:			boddp s0, 1f
-			move s10, 1
-			goto 2f
-1:			move s10, 2
+ # bodd, not taken
+ 2:			boddp s0, 1f
+ 			move s10, 1
+ 			goto 2f
+ 1:			move s10, 2
 ```
 
 _s0 and s1 are initialized earlier in the file_.

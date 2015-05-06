@@ -13,7 +13,7 @@ This processor is optimized for parallel workloads. It focuses heavily on hardwa
 * [[Compiler/ABI]]
 * [[FPGA Test Environment|FPGA Test Environment]]
 * [[V2 Microarchitecture Changes|V2 Microarchitecture Changes]]
-* [[How To Add An Instruction]]
+* [[How To Add An Instruction|How To Add An Instruction]]
 * [[Memory Mapped Peripherals|Memory Mapped Peripherals]]
 
 # Misc
