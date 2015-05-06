@@ -1,6 +1,3 @@
-
-# Introduction
-
 The processor has multiple cores, each with private L1 instruction and data caches. The cores share the L2 cache.
 
 ![system architecture diagram](microarchitecture/overview.png)]
