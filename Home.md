@@ -5,19 +5,19 @@ This design was inspired by Intel's Larrabee, although details of the instructio
 This processor is optimized for parallel workloads. It focuses heavily on hardware multithreading to hide latency and maximize instructions-per-cycle.  It has a very wide vector unit that maps to execution of common kernels on arrays of data elements. To perform optimally, it requires programs that can be finely divided into many uniform tasks.
 
 # Documentation 
-* [[Instruction Set]]
-* [[Microarchitecture]]
+* [[Instruction Set|Instruction Set]]
+* [[Microarchitecture|Microarchitecture]]
 * [Verification](https://github.com/jbush001/NyuziProcessor/blob/master/tests/cosimulation/README.md)
 * [Emulator](https://github.com/jbush001/NyuziProcessor/blob/master/tools/emulator/README.md)
 * [Thread State Visualizer](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
 * [[Compiler/ABI]]
-* [[FPGA Test Environment]]
-* [[V2 Microarchitecture Changes]]
+* [[FPGA Test Environment|FPGA Test Environment]]
+* [[V2 Microarchitecture Changes|V2 Microarchitecture Changes]]
 * [[How To Add An Instruction]]
-* [[Memory Mapped Peripherals]]
+* [[Memory Mapped Peripherals|Memory Mapped Peripherals]]
 
 # Misc
 
-* [[Gallery]]
+* [[Gallery|Gallery]]
 * [Backlog](https://trello.com/b/ywPdjo0A/nyuziprocessorbacklog)
 * [ISPASS 2015 Paper](http://www.cs.binghamton.edu/~millerti/nyami-ispass2015.pdf) (Microarchitectural details are for older v1 architecture)

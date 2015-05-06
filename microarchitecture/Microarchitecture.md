@@ -1,39 +1,9 @@
-<!--- Begin Auto Generated TOC --->
-# Contents
-<li><a href="#introduction">Introduction</a></li>
-<li><a href="#execution-pipeline">Execution Pipeline</a></li>
-<ul>
-  <li><a href="#instruction-fetch-tag">Instruction Fetch Tag</a></li>
-  <li><a href="#instruction-fetch-data">Instruction Fetch Data</a></li>
-  <li><a href="#instruction-decode">Instruction Decode</a></li>
-  <li><a href="#thread-select">Thread Select</a></li>
-  <li><a href="#operand-fetch">Operand fetch</a></li>
-  <li><a href="#floating-point-arithmetic-pipeline">Floating Point Arithmetic Pipeline</a></li>
-  <li><a href="#integer-arithmetic">Integer Arithmetic</a></li>
-  <li><a href="#data-cache-tag">Data Cache Tag</a></li>
-  <li><a href="#data-cache-data">Data Cache Data</a></li>
-  <li><a href="#writeback">Writeback</a></li>
-</ul>
-<li><a href="#l2-cache-subsystem">L2 Cache Subsystem</a></li>
-<ul>
-  <li><a href="#l1l2-cache-interconnect">L1/L2 Cache Interconnect</a></li>
-  <li><a href="#l2-cache">L2 cache</a></li>
-  <li><a href="#cache-coherence">Cache Coherence</a></li>
-  <li><a href="#synchronized-loadstores">Synchronized load/stores</a></li>
-</ul>
-<li><a href="#comparisons-with-similar-architectures">Comparisons with Similar Architectures</a></li>
-<ul>
-  <li><a href="#larrabeemicxeon-phi">Larrabee/MIC/Xeon Phi</a></li>
-  <li><a href="#opensparc">OpenSPARC</a></li>
-  <li><a href="#gpgpu-sim">GPGPU-sim</a></li>
-</ul>
-<!--- End Auto Generated TOC --->
 
 # Introduction
 
 The processor has multiple cores, each with private L1 instruction and data caches. The cores share the L2 cache.
 
-[![system architecture diagram](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)](https://github.com/jbush001/NyuziProcessor/wiki/overview.png)
+![system architecture diagram](/overview.png)]
 
 # Execution Pipeline
 
@@ -45,7 +15,7 @@ There are 16 parallel arithmetic pipelines, each corresponding to a vector lane.
 
 This diagram shows the execution pipeline for a single core (click to expand):
 
-[![execution pipeline diagram](https://github.com/jbush001/NyuziProcessor/wiki/v2-execute-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/v2-execute-pipeline.png)
+[![execution pipeline diagram](/execute-pipeline.png)](/execute-pipeline.png)
 
 ## Instruction Fetch Tag
 
@@ -158,7 +128,7 @@ The L2 cache may respond to requests out of order because the restart mechanism 
 ## L2 cache
 The L2 cache has a four stage pipeline.
 
-[![l2 cache pipeline diagram](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)](https://github.com/jbush001/NyuziProcessor/wiki/l2-pipeline.png)
+![l2 cache pipeline diagram](/l2-pipeline.png)
 
 * **Arbitrate** Picks one request to process from the cores or a restarted request. The latter takes priority to avoid a deadlock if the miss queue fills up. The L2 pipeline doesn't stall, but it can stop accepting new requests from cores.
 * **Tag** Issues memory address to tag memory which has one cycle of latency.  It also reads dirty bits.

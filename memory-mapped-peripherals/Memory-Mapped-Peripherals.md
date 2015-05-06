@@ -12,8 +12,8 @@ These transfers control the following signals on the external core interface:
 
 When a read is requested, the io_read_en signal is asserted along with the desired address.  The peripheral must drive the result one cycle later. External logic must multiplex the read response based on the selected address.
 
-![read waveform](https://github.com/jbush001/NyuziProcessor/wiki/io-read-waveform.png)    
+![read waveform](/io-read-waveform.png)    
 
 When a write is requested, the io_write_en signal is asserted with the desired address and data:
 
-![write waveform](https://github.com/jbush001/NyuziProcessor/wiki/io-write-waveform.png)
+![write waveform](/io-write-waveform.png)
