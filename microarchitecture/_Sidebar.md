@@ -1,4 +1,3 @@
-<li><a href="#introduction">Introduction</a></li>
 <li><a href="#execution-pipeline">Execution Pipeline</a></li>
 <ul>
   <li><a href="#instruction-fetch-tag">Instruction Fetch Tag</a></li>
