@@ -3,7 +3,7 @@
 
 The processor has multiple cores, each with private L1 instruction and data caches. The cores share the L2 cache.
 
-![system architecture diagram](/wiki/microarchitecture/overview.png)]
+![system architecture diagram](wiki/microarchitecture/overview.png)]
 
 # Execution Pipeline
 
@@ -15,7 +15,7 @@ There are 16 parallel arithmetic pipelines, each corresponding to a vector lane.
 
 This diagram shows the execution pipeline for a single core (click to expand):
 
-[![execution pipeline diagram](/execute-pipeline.png)](/wiki/microarchitecture/execute-pipeline.png)
+[![execution pipeline diagram](/execute-pipeline.png)](wiki/microarchitecture/execute-pipeline.png)
 
 ## Instruction Fetch Tag
 
@@ -128,7 +128,7 @@ The L2 cache may respond to requests out of order because the restart mechanism 
 ## L2 cache
 The L2 cache has a four stage pipeline.
 
-![l2 cache pipeline diagram](/wiki/microarchitecture/l2-pipeline.png)
+![l2 cache pipeline diagram](wiki/microarchitecture/l2-pipeline.png)
 
 * **Arbitrate** Picks one request to process from the cores or a restarted request. The latter takes priority to avoid a deadlock if the miss queue fills up. The L2 pipeline doesn't stall, but it can stop accepting new requests from cores.
 * **Tag** Issues memory address to tag memory which has one cycle of latency.  It also reads dirty bits.
