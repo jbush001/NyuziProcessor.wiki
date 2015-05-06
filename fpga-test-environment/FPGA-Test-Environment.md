@@ -1,6 +1,6 @@
 The Nyuzi core is a component for larger SoC designs. The FPGA project is a test environment that includes a VGA controller, memory interface, and some peripherals. 
 
-<center>![FPGA Architecture Diagram](fpga-config.png)</center>
+<center>![FPGA Architecture Diagram](fpga-test-environment/fpga-config.png)</center>
 
 The internal memory bus uses the AMBA AXI protocol. The CPU and VGA controller are AXI masters. There are two AXI slaves, separated by physical addresses: The SDRAM controller and a boot ROM. The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot rROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0.
 
