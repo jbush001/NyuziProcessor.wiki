@@ -76,7 +76,7 @@ Each thread has its own _scoreboard_, which tracks operand dependencies between 
     add_f s3, s0, s4
 ```
 
-The other type of dependency is a write-after-write dependency, where sequential instructions with different latencies write the same destination register.
+The other type of dependency is a write-after-write dependency, where sequential instructions that write the same destination register use execution pipelines with different lengths.
 
 Each scoreboard contains a pending bit for each register, which is uses as follows:
 
