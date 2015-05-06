@@ -12,7 +12,7 @@ There are 16 parallel arithmetic pipelines, each corresponding to a vector lane.
 
 This diagram shows the execution pipeline for a single core (click to expand):
 
-[![execution pipeline diagram](/execute-pipeline.png)](microarchitecture/execute-pipeline.png)
+[![execution pipeline diagram](microarchitecture/execute-pipeline.png)](microarchitecture/execute-pipeline.png)
 
 ## Instruction Fetch Tag
 
