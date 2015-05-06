@@ -28,7 +28,8 @@ Vectors are first class types that can be used as local variables, global variab
 
 **If a vector is a member of the structure, that structure must be aligned on a 64 byte multiple.**  
 - The compiler will ensure the member is internally aligned on the proper boundary within the structure.
-- The compiler will also ensure structures allocated on the stack or as local variables will be aligned such that the structure members are aligned.
+- The compiler will also ensure structures allocated on the stack or as local variables will be aligned 
+so the structure members are aligned.
 - However, if a structure is heap allocated, alignment is out of control of the compiler and must be handled in the heap implementation.
 
 Standard arithmetic operators are available for vector operations.  For example, two vectors are are added:
@@ -89,7 +90,7 @@ However, 'makevector' builtins promote a scalar to a vector:
     foo = baz + __builtin_nyuzi_makevectori(bar);
 ```
 
-Note that the makevector builtins are hints to the compiler. The compiler recognizes when mixed vector/scalar instruction forms can be used and generates appropriate code.  For example:
+The makevector builtins do not necessarily emit instructions, but are hints to the compiler. The compiler recognizes when mixed vector/scalar instruction forms can be used and generates appropriate code.  For example:
 
 ```asm
 	add_i v0, v0, s0
@@ -202,7 +203,7 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 * When a struct is returned by value, the caller reserves space for the result in its own stack frame and passes the address of that region in s0.  The parameters of the function then start at s1.
 * Scalar regs 24-27 are callee saved.  Vector regs 26-31 are callee save.  The others are caller save.
 * s28 is used as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the frame or return address is taken with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
-* s29 is used as the stack pointer, which is always 64 byte (vector width) aligned.
+* s29 is used as the stack pointer, which is 64 byte (vector width) aligned.
 * the 'double' type is defined to be 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations.  While unusual, this is technically spec compliant.
 * The backend does not support position independent code (PIC). PIC is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is currently not necessary.
 * Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
