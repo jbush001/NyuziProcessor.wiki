@@ -124,7 +124,7 @@ This stage also contains the least recently used list, which operates the same a
 
 If a cache hit occurs, this stage reads the data from cache SRAM.  This has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle.  
 
-The data cache is write through. Store instructions do not directly update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. When the L2 cache responds, it updates the L1 cache line. Each entry in the store queue contains a 512 bits wide cache line. This stage aligns smaller writes to their location in the cache line and sets a 64 bit write mask with a single bit for each 8 bit lane. This stage does not load a cache line if a store occurs to a non-resident address (it is not allocate-on-write).
+The data cache is write through. Store instructions do not directly update the L1 cache but are instead inserted into a store queue and eventually sent to the L2 cache. When the L2 cache responds, it updates the L1 cache line. Each entry in the store queue contains a 512 bit wide cache line. This stage aligns smaller writes to their location in the cache line and sets a 64 bit write mask with a single bit for each 8 bit lane. This stage does not load a cache line if a store occurs to a non-resident address (it is not allocate-on-write).
 
 When a load occurs, this stage checks the store queue to see if any stores are pending to that address from the same thread. If so, it forwards the store data to the writeback stage so the write is visible.
 
@@ -141,7 +141,7 @@ This stage performs the following functions:
 
 Exceptions are *precise* in this architecture. The processor guarantees it will retire  (write results to register file) all instructions before the instruction that caused the exception, and none after. Although the processor issues instructions in-order, it may retire them out of order. This is because the execution pipelines have different lengths. The rollback logic must track this to keep exceptions precise.
 
-Interrupts cause a rollback. This prevents instructions already in the pipeline from causing rollbacks that return execution to the previous code path. If a thread is currently blocked waiting for a memory access, the interrupt resets its program counter, but the thread remains blocked until the previous wait completes.  This avoids race conditions that can occur when the wakeup is later signaled.
+An interrupt causes a rollback. This prevents instructions already in the pipeline from causing rollbacks that return execution to the previous code path. If a thread is currently blocked waiting for a memory access, the interrupt resets its program counter, but the thread remains blocked until the previous wait completes.  This avoids race conditions that can occur when the wakeup is later signaled.
 
 # L2 Cache Subsystem
 
