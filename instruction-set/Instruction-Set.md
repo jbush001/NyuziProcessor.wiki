@@ -1,5 +1,5 @@
 # Introduction
-This processor uses a custom RISC instruction set. It is a load-store architecture: arithmetic operations may only use register operands and a separate set of instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved:
+This processor uses a custom instruction set. It is a load/store architecture: arithmetic operations only use register operands and separate instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers, each with 16 lanes. Each vector lane or scalar register can store either single precision floating point value or a 32-bit integer. Two scalar registers are reserved:
 
 * Register 30 (ra) stores the return address when a function call is made. 
 * Register 31 (pc) represents the current program counter and is used for PC relative addressing.  It will also causes a branch when used as a destination of an instruction.
@@ -14,7 +14,7 @@ Arithmetic operations specify a destination register and one or two source regis
     add_i s1, s2, s3
 ```
 
-Vector operations are applied independently to each of the 16 lanes. When the 'v' prefix is used for registers, the assembler will produce a vector instruction. This adds vector register 2 to 3 and puts the result in register 1:
+Vector operations are applied separately to each of the 16 lanes. When the 'v' prefix is used for registers, the assembler will produce a vector instruction. This adds vector register 2 to 3 and puts the result in register 1:
 
 ```asm  
     add_i v1, v2, v3
