@@ -1,14 +1,14 @@
-The processor has multiple cores, each with private L1 instruction and data caches. The cores share the L2 cache.
+The processor has multiple cores.  Each core has a private L1 instruction and data cache, and a vector arithmetic unit. The cores share the L2 cache.
 
 ![system architecture diagram](microarchitecture/overview.png)]
 
 # Execution Pipeline
 
-This architecture supports hardware multithreading. Each thread looks like an independent processor to software, with its own program counter and registers. However, threads on each core share the arithmetic pipeline and L1 caches. The purpose of hardware multithreading is to improve utilization. When a thread is waiting because of a cache miss or data dependency, the core can issue instructions from other threads. Each core issues one instruction per cycle. It issues instructions in order for each thread.
+Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and registers. However, threads share the arithmetic pipeline and L1 caches. The purpose of threads is to keep the pipeline busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other threads. A core issues one instruction per cycle, switching threads every cycle when possible. Because of this, there are usually instructions from multiple threads in the pipeline.
 
-When a data cache miss, branch, or exception occurs, the core rolls back the thread that caused it. It invalidates instructions in the pipeline issued by the thread after the offending instruction. If a branch instruction caused the rollback, it resets the program counter to the target of the branch and continues execution from there. If a cache miss caused the rollback, it resets the program counter to the instruction that caused the miss and suspends the thread. When the memory subsystem satisfies the miss, the core reissues the memory instruction.
+When a data cache miss, branch, or exception occurs, the core invalidates instructions from that thread in the pipeline. A branch instruction resets the program counter to the target of the branch and continues execution from there. A cache miss resets the program counter to the instruction that caused the miss and suspends the thread. When the memory subsystem satisfies the miss, the core resumes the thread from the memory instruction.
 
-There are 16 parallel arithmetic pipelines, each corresponding to a vector lane. Scalar-only instructions use the lowest lane. Instructions can mix scalar and vector operands. A scalar source operand is duplicated across all lanes.  The processor can optionally write back vector results to a subset of lanes if an instruction specifies a mask register. 
+There are 16 parallel arithmetic pipelines, each corresponding to a vector lane. Instructions with a scalar result use the lowest lane. Instructions can mix scalar and vector operands. A scalar source operand is duplicated across all lanes. The processor can control which vector lanes are updated if the instruction has a mask register. 
 
 This diagram shows the execution pipeline for a single core (click to expand):
 
@@ -16,25 +16,25 @@ This diagram shows the execution pipeline for a single core (click to expand):
 
 ## Instruction Fetch Tag
 
-This stage contains a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads waiting on instruction cache misses or with full instruction FIFOs. It increments the program counter of the issued thread, effectively always predicting branches are not taken.
+This stage contains a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads waiting on instruction cache misses or with full instruction FIFOs. It increments the program counter of the issued thread, always predicting branches are not taken.
 
-The instruction cache is set associative. Each way of the instruction cache has a separate bank of memory containing tag values and valid bits for the cached lines. This stage reads these in parallel using the middle bits of the instruction address (the set index) as the address. Tag memory has one cycle of latency, so the next stage handles the result. Tag memory has independent read and write ports. It can process a read the same cycle the memory subsystem is filling a cache miss.
+The instruction cache is set associative. Each way of the instruction cache has a separate bank of memory containing tag values and valid bits for the cached lines. This stage reads these in parallel using the middle bits of the instruction address (the set index). Tag memory has one cycle of latency. The next stage handles the result. Tag memory has independent read and write ports so it can process a read the same cycle the memory subsystem is filling a cache miss.
 
-The stage also contains a least recently used list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. The L2 cache interface reads these to determine which way to put loaded cache lines into when a response arrives.
+The stage also contains a least recently used list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. The core reads these to determine which way to put loaded cache lines into when a response arrives from the L2 cache.
 
-A TLB could be added to this stage to support virtual memory, but that is not currently implemented.
+A TLB could be added to this stage to support virtual memory, but that is not implemented now.
 
 ## Instruction Fetch Data
 
-This stage compares each of the way tags read in the previous stage to the requested tag. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. Both the L1 instruction and data caches can  process requests while misses are pending. This allows threads to hide the latency of cache misses.
+This stage compares each of the way tags read in the previous stage to the requested tag. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. Both the L1 instruction and data caches can process load requests while misses are pending, so the pipeline never stalls.
 
 ## Instruction Decode
 
-The decode stage determines which register operands the instruction needs.  It uses extracts the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction--which is equivalent to the number of execution stages in the pipeline. The thread select stage uses the latency to track register writeback conflicts.
+The decode stage determines which register operands the instruction needs.  It extracts the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction--which is equivalent to the number of execution stages in the pipeline. The thread select stage uses the latency to track register writeback conflicts.
 
 ## Thread Select
 
-The thread select stage contains a FIFO of decoded instructions for each thread. Each cycle, it picks an instruction from one of the threads to issue. It skips threads unable to run because of operand dependencies, structural hazards, or cache misses. It uses a round robin selection policy, switching threads each cycle whenever possible.
+The thread select stage contains a FIFO of decoded instructions for each thread. Every cycle, it picks an instruction from one of the threads to issue. It skips threads unable to run because of operand dependencies, structural hazards, or cache misses. It uses a round robin selection policy, switching threads every cycle whenever possible.
 
 Each thread has its own _scoreboard_, which tracks operand dependencies between instructions. There are two situations where a dependency can occur.  The most common is a read-after-write dependency, where an instruction operand is thread result of a previous instruction.  In the following example, the second instruction uses register s0, which is the written by the first instruction. It takes several cycles to compute the result.  If thread select stage were to issue the dependent instruction too soon, it would get the stale value in the register:
 
@@ -45,7 +45,7 @@ Each thread has its own _scoreboard_, which tracks operand dependencies between 
 
 The other type of dependency is a write-after-write dependency, where sequential instructions that write the same destination register use execution pipelines with different lengths.
 
-Each scoreboard contains a pending bit for each register, which is uses as follows:
+A scoreboard contains a pending bit for each register, which is uses as follows:
 
 1. When the thread select stage issues an instruction, it sets the pending bit for the destination register. 
 2. When the writeback stage updates the register file with the result of an instruction, it clears the pending bit for the destination register.  The thread select stage also clears pending bits for instructions squashed in the pipeline by a rollback.
