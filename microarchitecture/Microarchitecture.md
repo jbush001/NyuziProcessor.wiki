@@ -104,11 +104,11 @@ Non-cached device registers are in the highest range of the address space.  Acce
 This stage performs the following functions:
 - Generates signals to update the register file. For vector results, a mask signal with one bit per lane indicates which lanes to update.
 - Extracts and aligns cache line data for memory loads. Combines pending store buffer data retrieved from last stage.
-- Asserts the rollback control signals, which are either raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity. The thread select stage ensures only one instruction arrives per cycle. This ensures it only needs to handle one rollback at a time.
+- Asserts the rollback control signals, which are either raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity. This ensures it only needs to handle one rollback at a time.
 
-Exceptions are *precise* in this architecture. The processor guarantees it will retire  (write results to register file) all instructions before the instruction that caused the exception, and none after. Although the processor issues instructions in-order, it may retire them out of order. This is because the execution pipelines have different lengths. The rollback logic must track this to keep exceptions precise.
+Exceptions are *precise* in this architecture. The processor guarantees it will update the register file for all instructions before the instruction that caused the exception and none after. Although the processor issues instructions in-order, it may retire them out of order because the execution pipelines have different lengths. The rollback logic must handle this to keep exceptions precise.
 
-An interrupt causes a rollback. This prevents instructions already in the pipeline from causing rollbacks that return execution to the previous code path. If a thread is currently blocked waiting for a memory access, the interrupt resets its program counter, but the thread remains blocked until the previous wait completes.  This avoids race conditions that can occur when the wakeup is later signaled.
+An interrupt causes a rollback. This prevents a case where an instruction already in the pipeline causes a rollback and returns execution to the previous code path. If a thread is currently blocked waiting for a memory access, the interrupt resets its program counter, but the thread remains blocked until the previous wait completes.  This avoids race conditions that can occur when the wakeup is later signaled.
 
 # L2 Cache Subsystem
 
@@ -116,7 +116,7 @@ An interrupt causes a rollback. This prevents instructions already in the pipeli
 
 When there is a request to send from a core to the L2 cache (for example, a L1 data cache miss) the core asserts signals on its own L2 request interface. The L2 cache asserts an acknowledgement signal when it can process the request. Each requestor has a separate acknowledgement signal to allow arbitration between simultaneous requests. The request contains an entire 512 bit cache line and a 64 bit mask for stores.
 
-When a load miss occurs, it searches all pending entries in the L1 load miss queue in parallel by tag/line. If it is already pending, the appropriate bit in the entry's thread bitmap is set to indicate the thread is waiting on the entry. This combines the loads into one request. If the load is not already pending, it allocates a new load miss queue entry.
+When a load miss occurs, the L1 load miss queue searches all pending entries in parallel by tag/line. If it is already pending, the appropriate bit in the entry's thread bitmap is set to indicate the thread is waiting on the entry. This combines the loads into one request. If the load is not already pending, it allocates a new load miss queue entry.
 
 When the L2 cache receives a store request, it updates its own internal cache line, loading it if it is not resident. It then broadcasts the update to all cores. 
 
@@ -137,11 +137,11 @@ The L2 cache is write-back and allocates cache lines both on load and store miss
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
 ## Cache Coherence
-To simplify software, this processor supports a coherent address space, shared across all threads and cores. There are three rules a cache coherence protocol must obey:
+To simplify software, this processor supports a coherent address space, shared across all threads and cores. A coherent cache obeys three rules:
 
-1. If a processor writes to a memory location and later reads back from it, and no other processors writes to the location in between, it must get the same value back. 
-2. When a processor writes to a location other processors must eventually "see" it (read the new value if they access the same address). 
-3. All processors must see stores in the same order--although not necessarily the order the stores were submitted. If one processor reads A then read B from a memory location, another processor cannot read B then read A. 
+1. If a processor writes to a memory location and later reads back from it, with no other processor writes to the location between, it must get the same value back. 
+2. When a processor writes to a location other processors must eventually see it (read the new value if they access the same address). 
+3. All processors must see stores in the same order (although not necessarily the order the stores were submitted). If one processor reads A then read B from a memory location, another processor cannot read B then read A. 
 
 The L1 data cache uses a snooping write-update protocol. Because the cache is write-through, there are no 'dirty' or 'exclusive' L1 cache lines as there would be in a write-back cache. Therefore it doesn't need a complex protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches whenever a write occurs.
 
@@ -158,7 +158,7 @@ If a store writes a full line to the L2 cache as a block vector store and the li
 
 ## Synchronized load/stores
 
-Synchronized load/store instructions enable primitives such as spinlocks, atomic counters, and lock-free/wait-free data structures. When a thread executes a synchronized memory load, the L2 cache latches the address of the load (each thread is tracked independently). If another thread writes to that cache line, it clears this address. Synchronized store operations check the latched address. If it doesn't match, the synchronized store fails and it writes zero to the source register of the instruction. If it does match, the store proceeds and it writes one to the source register.
+Synchronized load/store instructions allow atomic read-modify-write operations. These enable primitives such as spinlocks, atomic counters, and lock-free/wait-free data structures. When a thread executes a synchronized memory load, the L2 cache latches the address of the load (each thread is tracked independently). If another thread writes to that cache line, it clears this address. Synchronized store operations check the latched address. If it doesn't match, the synchronized store fails and it writes zero to the source register of the instruction. If it does match, the store proceeds and it writes one to the source register.
 
 To be correct, a synchronized load must atomically set the internal register in the L2 _and_ return the current data in the line. Synchronized loads behave like L1 cache misses to ensure atomicity. The cache load miss queue handles this request.
 
