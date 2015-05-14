@@ -109,7 +109,7 @@ If these were scalar types, this would cause an integer to floating point conver
     vecu16_t a;
     vecf16_t b = __builtin_convertvector(a, vecf16_t);
 
-The GCC syntax supports vector comparisons which result in another vector type.  This processor does not natively support this, but instead uses bitmasks stored in scalar registers. The compiler emulates the former behavior using masked move instructions. Builtins support native bitmask comparisons (f is for floats, i is for ints).  
+The GCC syntax supports vector comparisons that result in another vector type.  This processor does not natively support this, but instead uses bitmasks stored in scalar registers. The compiler emulates the former behavior using masked move instructions. Builtins support native bitmask comparisons (f is for floats, i is for ints).  
 
 Two flexible compiler builtins support predicated instructions: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first parameter or the second.  A one bit pulls from the first, a zero from the second. These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible.  For example:
 
@@ -184,7 +184,7 @@ _Z7testKeyPKc:
      400:    bd 03 01 03                                      sub_i sp, sp, 64
 </pre>
 
-This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function.  It generally occurs after the 'move pc, ra' instruction (which is the end of the last function) and the begin label for the next instruction.
+This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function.  It generally occurs after the 'move pc, ra' instruction (that is the end of the last function) and the begin label for the next instruction.
 
 ## ABI/Code Generation
 
@@ -208,11 +208,11 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 * the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations.  While unusual, this is technically spec compliant.
 * The backend does not support position independent code (PIC). PIC is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is currently not necessary.
 * Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
-* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, which must be defined in the target executable when used. There isn't yet a standard compiler runtime library that is linked by default (these are defined in libc)
+* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, that must be defined in the target executable when used. There isn't yet a standard compiler runtime library that is linked by default (these are defined in libc)
 * Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 7 instructions total. 
 
 ## Other tools
 
 The elf2hex tool builds memory images that tools load:
 - It unpacks the ELF file into a flat memory representation with the segments at their proper addresses, BSS regions cleared, etc.
-- It clobbers the first word of the ELF header (which is unused) with a jump instruction to the start address. I've recently switched from the LLD linker to MCLinker, which supports linker scripts. In the future, I'd like to use a linker script to remove the ELF header and remove the need for this.
+- It clobbers the first word of the ELF header (that is unused) with a jump instruction to the start address. I've recently switched from the LLD linker to MCLinker, which supports linker scripts. In the future, I'd like to use a linker script to remove the ELF header and remove the need for this.
