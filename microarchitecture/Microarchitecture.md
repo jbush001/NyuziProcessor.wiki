@@ -4,11 +4,11 @@ The processor has multiple cores. Each core has a private L1 instruction and dat
 
 # Execution Pipeline
 
-Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and general purpose registers. But threads share the arithmetic pipeline and L1 caches. Multithreading's purpose is to keep the pipeline busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other ones. A core issues one instruction per cycle, from a different thread every cycle when possible.
+Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and general purpose registers. But threads share the arithmetic pipeline and L1 caches. The purpose of threads is to keep the pipeline busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other ones. A core issues one instruction per cycle, from a different thread every cycle whenever possible.
 
 When a data cache miss, branch, or exception occurs, the core invalidates instructions from that thread in the pipeline. A branch instruction resets the program counter to the target of the branch and continues execution from there. A cache miss resets the program counter to the instruction that caused the miss and suspends the thread. When the memory subsystem satisfies the miss, the core resumes the thread from the memory instruction.
 
-There are 16 parallel arithmetic pipelines, each corresponding to a vector lane. Instructions with a scalar result use the lowest lane. An instruction can mix scalar and vector operands--it duplicates a scalar source operand across all lanes. An instruction can also control which vector lanes are updated with a mask register. 
+There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions with a scalar result use the lowest lane. An instruction can mix scalar and vector operands, duplicating scalar source operands across all lanes. An instruction can also control which vector lanes are updated with a mask register. 
 
 This diagram shows the execution pipeline for a single core (click to expand):
 
@@ -18,7 +18,7 @@ This diagram shows the execution pipeline for a single core (click to expand):
 
 This stage contains a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads waiting on instruction cache misses or with full instruction FIFOs. It increments the program counter of the issued thread, always predicting branches are not taken.
 
-The instruction cache is set associative. Each way of the instruction cache has a separate bank of memory containing tag values and valid bits for the cached lines. This stage reads these in parallel using the middle bits of the instruction address (the set index). Tag memory has one cycle of latency. The next stage handles the result. Tag memory has independent read and write ports so it can process a read the same cycle the memory subsystem fills a cache miss.
+The instruction cache is set associative. It is broken into four (by default) *ways*, each with a separate bank of memory containing tag values and valid bits the cache sets. This stage reads these in parallel, indexing by the set id: the address divided by the cache line size modulo the number of sets. Tag memory has one cycle of latency. The next stage handles the result. Tag memory has independent read and write ports so it can process a read the same cycle the memory subsystem fills a cache miss.
 
 The stage also contains a least recently used list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. The core reads these to determine which way to put loaded cache lines into when a response arrives from the L2 cache.
 
