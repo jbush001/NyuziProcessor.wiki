@@ -4,9 +4,6 @@
 ## Torus, phong shaded
 ![Bilinear](gallery/torus-phong.png)<br>
 
-### Bilinear Filtered, Perspective Correct Texture mapping
-![Bilinear](gallery/cube-bilinear.png)<br>
-
 ## Mandelbrot fractal, FPGA
 ![Mandelbrot](gallery/mandelbrot.JPG)<br>
 
@@ -26,15 +23,15 @@ Vertices: 83,490<br>
 
 http://graphics.cs.williams.edu/data/meshes.xml
 
-## Doom, FPGA
+## Doom, running on FPGA
 ![Doom](gallery/doom.png)<br>
 
-## Animated Torus
+## Animated Torus, FPGA
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=qIMMj4Zwqv0
 " target="_blank"><img src="http://img.youtube.com/vi/qIMMj4Zwqv0/1.jpg" 
 alt="Animated Torus" width="240" height="180" border="10" /></a>
 
-## Animated Teapot
+## Animated Teapot, FPGA
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=DsvZorBu4Uk
 " target="_blank"><img src="http://img.youtube.com/vi/DsvZorBu4Uk/1.jpg" 
 alt="Animated Teapot" width="240" height="180" border="10" /></a>
