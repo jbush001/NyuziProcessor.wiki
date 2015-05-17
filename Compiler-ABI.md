@@ -12,12 +12,12 @@ The preprocessor defines the macro \_\_NYUZI\_\_ .
 
 Inline assembler statements are available using GCC's extended assembler syntax (http://www.ibiblio.org/gferg/ldp/GCC-Inline-Assembly-HOWTO.html). The 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
 ```c++
-asm("dflush %0" : : "r" (address));
+asm("store_v %0, %1" : : "v" (value), "r" (address));
 ```
 
 ## Vector Support
 
-The compiler exposes low level vector instructions directly using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  The 'vector_size attribute' indicates vector types:
+The compiler exposes low level vector instructions using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  The 'vector_size' attribute indicates vector types:
 
 ```c++
 typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
