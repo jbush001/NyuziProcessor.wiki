@@ -26,7 +26,7 @@ Vertices: 83,490<br>
 
 http://graphics.cs.williams.edu/data/meshes.xml
 
-## Doom, running in emulator
+## Doom, FPGA
 ![Doom](gallery/doom.png)<br>
 
 ## Animated Torus
