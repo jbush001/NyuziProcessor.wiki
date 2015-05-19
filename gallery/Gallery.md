@@ -1,11 +1,11 @@
 ## Teapot, phong shaded, Verilog simulation
 ![teapot](gallery/teapot.png)<br>
 
-## Torus, phong shaded
-![Bilinear](gallery/torus-phong.png)<br>
-
 ## Mandelbrot fractal, FPGA
 ![Mandelbrot](gallery/mandelbrot.JPG)<br>
+
+## Doom, running on FPGA
+![Doom](gallery/doom.png)<br>
 
 ## Dabrovik's Sponza Palace Atrium, emulator 
 
@@ -14,17 +14,10 @@ Vertices: 59,810<br>
 
 ![Sponza](gallery/sponza.png)<br>
 
-## Dabrovik's Sibenik Cathedral, emulator
-
-Triangles: 75,284<br>
-Vertices: 83,490<br>
-
-![Sibenik](gallery/sibenik.png)<br>
-
 http://graphics.cs.williams.edu/data/meshes.xml
 
-## Doom, running on FPGA
-![Doom](gallery/doom.png)<br>
+## Quake level (custom renderer), emulator
+![Quake](gallery/quake.png)
 
 ## Animated Torus, FPGA
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=qIMMj4Zwqv0
