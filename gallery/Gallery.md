@@ -1,10 +1,10 @@
-## Teapot, phong shaded, Verilog simulation
+## Phong shaded teapot, Verilog simulation
 ![teapot](gallery/teapot.png)<br>
 
 ## Mandelbrot fractal, FPGA
 ![Mandelbrot](gallery/mandelbrot.JPG)<br>
 
-## Doom, running on FPGA
+## Doom, FPGA
 ![Doom](gallery/doom.png)<br>
 
 ## Dabrovik's Sponza Palace Atrium, emulator 
