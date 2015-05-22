@@ -1,4 +1,4 @@
-Peripheral registers can be accessed by reading and writing the memory region from 0xffff0000 - 0xffffffff. These must be 32-bit wide, aligned accesses: vector transfers or byte/short accesses are not supported. This mechanism allows adding external communications interfaces like UARTs, but can also be used to add internal accelerators. 
+Peripheral registers can be accessed by reading and writing the memory region from 0xffff0000 - 0xffffffff. These must be 32-bit wide, aligned stores or loads. This mechanism allows adding communications peripherals like UARTs or internal accelerators. 
 
 These transfers control the following signals on the external core interface:
 
