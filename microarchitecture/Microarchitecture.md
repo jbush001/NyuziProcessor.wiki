@@ -1,7 +1,5 @@
 The processor has multiple cores. Each core has a private L1 instruction and data cache, and a vector arithmetic unit. The cores share the L2 cache.
 
-![system architecture diagram](microarchitecture/overview.png)]
-
 # Execution Pipeline
 
 Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and general purpose registers. But threads share the arithmetic pipeline and L1 caches. The purpose of threads is to keep the pipeline busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other ones. A core issues one instruction from a different thread every cycle whenever possible.
