@@ -1,4 +1,4 @@
-A port of the [LLVM](http://llvm.org/) backend targets this architecture and supports both scalar and vector operations. The LLVM infrastructure is flexible and can be a backend for any language. However, focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
+An [LLVM](http://llvm.org/) backend targets this architecture and supports both scalar and vector operations. The LLVM infrastructure is flexible and can be a backend for any language. However, focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
 
 It does not support the following:
 * Exceptions
@@ -12,7 +12,7 @@ The preprocessor defines the macro \_\_NYUZI\_\_ .
 
 Inline assembler statements are available using GCC's extended assembler syntax (http://www.ibiblio.org/gferg/ldp/GCC-Inline-Assembly-HOWTO.html). The 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
 ```c++
-asm("store_v %0, %1" : : "v" (value), "r" (address));
+asm("store_v %0, (%1)" : : "v" (value), "r" (address));
 ```
 
 ## Vector Support
@@ -26,10 +26,7 @@ typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
 
 Vectors are first class types that can be local variables, global variables, parameters, or struct/class members. They use registers wherever possible.
 
-**If a vector is a member of the structure, that structure must be aligned on a 64 byte multiple.**  
-- The compiler aligns vector members within the structure.
-- The compiler also aligns stack allocated local variables.
-- However, if a structure is heap allocated, alignment is out of control of the compiler and the heap implementation must handle this.
+**If a vector is a member of the structure, that structure must be aligned on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure and stack allocated local variables. However, if a structure is heap allocated, the heap implementation must align it properly.
 
 Standard arithmetic operators are available for vector operations.  For example, to add two vectors:
 
@@ -41,7 +38,7 @@ Standard arithmetic operators are available for vector operations.  For example,
     foo = bar + baz;
 ```
 
-Individual elements of a vector are set/read using the array operator:  
+Individual elements of a vector are set/read using the array operator. These compile to the `getlane` instruction and mask register moves. 
 
 ```c++
     veci16 foo;
@@ -124,7 +121,7 @@ Generates a single instruction:
 ```
 __builtin_nyuzi_shuffle instruction allows rearranging vector contents.  It takes two vector parameters. The first is a source vector and the second is a set of indices (0-15) into the first.
 
-The LLVM toolchain supports auto-vectorization, but the backend for this processor doesn't. The focus is on explicit vectorization in code.
+While the LLVM toolchain supports auto-vectorization, the backend for this processor doesn't. The focus is on explicit vectorization in code.
 
 ## Built-in functions
 
@@ -171,7 +168,6 @@ int __builtin_nyuzi_mask_cmpf_ne(vecf16 a, vecf16 b);
 
 It is often useful to see a disassembled listing of the executable to debug issues.  The llvm-objdump command does this with the ELF output files from the compiler.  It is common to see a message about invalid instruction encoding when disassembling:
 
-
 <pre>
      3e8:    e0 03 ff c0                                      move pc, ra
 llvm-objdump: warning: invalid instruction encoding
@@ -205,14 +201,14 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 * Scalar regs 24-27 are callee saved.  Vector regs 26-31 are callee save.  The others are caller save.
 * s28 is as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the frame or return address is taken with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
 * s29 is the stack pointer, which is 64 byte (vector width) aligned.
-* the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations.  While unusual, this is technically spec compliant.
-* The backend does not support position independent code (PIC). PIC is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is currently not necessary.
-* Constants (global addresses, floating point values, large integers, and vector values) are stored immediately before the function they are referenced in, and are loaded using PC relative addressing.
+* the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, this is technically spec compliant.
+* The backend does not support position independent code (PIC). PIC is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is not necessary now.
+* Constants (global addresses, floating point values, large integers, and vector values) are stored right before the function they are referenced in, and are loaded using PC relative addressing.
 * Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, that must be defined in the target executable when used. There isn't yet a standard compiler runtime library that is linked by default (these are defined in libc)
-* Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 7 instructions total. 
+* Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 9-10 instructions total. 
 
 ## Other tools
 
 The elf2hex tool builds memory images that tools load:
 - It unpacks the ELF file into a flat memory representation with the segments at their proper addresses, BSS regions cleared, etc.
-- It clobbers the first word of the ELF header (that is unused) with a jump instruction to the start address. I've recently switched from the LLD linker to MCLinker, which supports linker scripts. In the future, I'd like to use a linker script to remove the ELF header and remove the need for this.
+- It clobbers the first word of the unused ELF header with a jump instruction to the start address. I've recently switched from the LLD linker to MCLinker, which supports linker scripts. In the future, I'd like to use a linker script to remove the ELF header and remove the need for this.
