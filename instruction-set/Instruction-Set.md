@@ -11,32 +11,32 @@ Instructions are 32-bit fixed length and must be 32-bit aligned.
 Arithmetic operations specify a destination register and one or two source registers.  For example, to add scalar register 2 to scalar register 3 and store the result in register 1:
 
 ```asm
-    add_i s1, s2, s3
+add_i s1, s2, s3
 ```
 
 Vector operations are applied separately to each of the 16 lanes. When the 'v' prefix is used for registers, the assembler will produce a vector instruction. This adds vector register 2 to 3 and puts the result in register 1:
 
 ```asm  
-    add_i v1, v2, v3
+add_i v1, v2, v3
 ```
 
 A vector operation may also use a scalar register for the second operand. The scalar value is duplicated to all 16 lanes. 
 
 ```asm  
-    add_i v4, v5, s2
+add_i v4, v5, s2
 ```
 
 A small constant can be directly encoded in the instruction as the second operand for integer operations:
 
 ```asm
-    add_i s1, s2, 27
-    add_i v1, v2, 13
+add_i s1, s2, 27
+add_i v1, v2, 13
 ```
 
 A mask register may be specified to control which lanes a vector operation updates. The mask register is specified as the second parameter. Scalar registers are used as mask sources.
 
 ```asm
-    add_i_mask v1, s2, v2, v3
+add_i_mask v1, s2, v2, v3
 ```
 
 Each bit in the low 16 bits of the mask valid corresponds to one lane in the vector register. A one bit in the mask causes the result to be written to the corresponding lane in the destination register.  A zero bit causes it not to be written: the register lane retains the value it had before the operation was performed.  
@@ -48,25 +48,25 @@ For example:
 Comparison results are stored in scalar registers. This is also true for vector comparisons, where each bit in the destination corresponds to one lane.  For example:
 
 ```asm
-    cmpgt_i s1, v1, v2
+cmpgt_i s1, v1, v2
 ```
 
 The results of comparisons can be used as masks, which allows SPMD (single program, multiple data) parallel execution of computation kernels.  For example, say we have the following high level construct:
 
 ```c
-    if (a > b)
-       b = a * 2
-    else
-       a = b * 2 
+if (a > b)
+   b = a * 2
+else
+   a = b * 2 
 ```
 
 If we want to run 16 instances of this in parallel (with each lane of the vector register representing a single instance of the program), we can do the following:
 
 ```asm
-    cmpgt_i    s1, v1, v2     # s1 stores the result of the comparision v1 > v2
-    mul_i_mask v3, s1, v2, 2  # The first part of if clause: only cases where compare is true
-    xor        s1, s1, -1     # Invert comparison
-    mul_i_mask v2, s1, v3, 2  # Else clause
+cmpgt_i    s1, v1, v2     # s1 stores the result of the comparision v1 > v2
+mul_i_mask v3, s1, v2, 2  # The first part of if clause: only cases where compare is true
+xor        s1, s1, -1     # Invert comparison
+mul_i_mask v2, s1, v3, 2  # Else clause
 ```
 
 This runs both clauses of the if construct, using masks to selectively apply the results.  Conditionals can be nested by using multiple mask registers.
@@ -195,41 +195,41 @@ Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory map
 There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. An optional offset is added to the base pointer. The address must be aligned on a multiple of the vector size (64 bytes). For example:
 
 ```asm   
-    load_v v1, 4(s6)
+load_v v1, 4(s6)
 ```
 
 Which is equivalent to the following pseudocode:
 
 ```c
-    for lane = 15 to 0
-        if mask[lane] or instruction not masked
-            dest[lane] = memory[pointerReg + (15 - lane) * 4 + immediate offset]
+for lane = 15 to 0
+    if mask[lane] or instruction not masked
+        dest[lane] = memory[pointerReg + (15 - lane) * 4 + immediate offset]
 ```
 
 A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. An immediate offset may be added to each one. Values smaller than 32 bits cannot be loaded into vector lanes. A mask may be specified. 
 
 ```asm
-    load_gath v1, 12(v2)
+load_gath v1, 12(v2)
 ```
 
 Which is equivalent to:
 
 ```c   
-    for lane = 15 to 0
-        if mask[lane] or instruction not masked
-             dest[lane] = memory[pointerReg[lane] + immediate offset]
+for lane = 15 to 0
+    if mask[lane] or instruction not masked
+         dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
 Synchronized load/store instructions support multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures). They can be used to implement atomic arithmetic operations and spinlocks. When a synchronized load is performed, the L2 cache records the address of the load. A subsequent synchronized store checks if cache line has been written to by any other threads since the load instruction.  If it has, the store doesn't occur and 0 is put into in the 'source' register.  Otherwise, it updates the cache and puts a 1 into the source register.  The synchronized load instruction uses the _sync suffix
 
 ```asm
-    load_sync s0, 12(s1) 
+load_sync s0, 12(s1) 
 ```
 
 And the synchronized store instruction looks like this:
 
 ```asm
-    store_sync s3, (s1)
+store_sync s3, (s1)
 ```
 
 In this example, s3 is updated as a side effect of this instruction depending on success.
@@ -237,8 +237,8 @@ In this example, s3 is updated as a side effect of this instruction depending on
 Control registers have special functions which are described in more detail below. Control registers values only be transferred to or from a scalar register and cannot be used as operands for other instruction types.  There are 32 control registers.
 
 ```asm
-    setcr s10, 12
-    getcr s8, 30
+setcr s10, 12
+getcr s8, 30
 ```
 
 ## Encoding
