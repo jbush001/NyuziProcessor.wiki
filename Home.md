@@ -1,8 +1,8 @@
 # Background 
 
-This design was inspired by Intel's Larrabee, although details of the instruction set and microarchitecture differ significantly. Like Larrabee, it employs a hybrid of GPU and CPU design concepts. The hardware implementation until now has focused more on general purpose parallel computation than graphics, lacking fixed function graphics hardware.  It is capable of operating as a coprocessor or a standalone processor. 
+This design was inspired by Intel's Larrabee, although the instruction set and microarchitecture differ significantly. Like Larrabee, it employs a hybrid of GPU and CPU design concepts. The hardware implementation has focused more on general purpose parallel computation than graphics, lacking fixed function graphics hardware.  It is capable of operating as a coprocessor or a standalone processor. 
 
-This processor is optimized for parallel workloads. It focuses heavily on hardware multithreading to hide latency and maximize instructions-per-cycle.  It has a very wide vector unit that maps to execution of common kernels on arrays of data elements. To perform optimally, it requires programs that can be finely divided into many uniform tasks.
+This processor is optimized for parallel workloads. It uses hardware multithreading to hide latency and maximize throughput.  It has a wide vector unit that can execute of kernels on arrays of data elements. To perform well, it requires programs that can be divided into many uniform tasks.
 
 # Documentation 
 * [[Instruction Set|Instruction Set]]
