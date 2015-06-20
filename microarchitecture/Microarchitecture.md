@@ -140,8 +140,8 @@ The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the 
 To simplify software, this processor supports a coherent address space, shared across all threads and cores. A coherent cache obeys three rules:
 
 1. If a processor writes to a memory location and later reads back from it, with no other processor writes to the location between, it must get the same value back. 
-2. When a processor writes to a location other processors must eventually see it (read the new value if they access the same address). 
-3. All processors must see stores in the same order (although not necessarily the order the stores were submitted). If one processor reads A then read B from a memory location, another processor cannot read B then read A. 
+2. When a processor writes to a location other processors must eventually see it. 
+3. All processors must see stores in the same order (although not necessarily the order the stores were submitted). 
 
 The L1 data cache uses a snooping write-update protocol. Because the cache is write-through, there are no 'dirty' or 'exclusive' L1 cache lines as there would be in a write-back cache. Therefore it doesn't need a complex protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches whenever a write occurs.
 
