@@ -166,7 +166,7 @@ To operate correctly, a synchronized load must atomically set the internal regis
 
 ## Larrabee/MIC/Xeon Phi
 
-https://software.intel.com/en-us/articles/intel-xeon-phi-core-micro-architecture
+https://software.intel.com/en-us/articles/intel-xeon-phi-coprocessor-codename-knights-corner
 
 * The Xeon Phi instruction set allows memory operands (vector and scalar), and the pipeline is optimized to make this efficient.
 * Scalar and vector execution uses the same pipeline in Nyuzi rather than being broken 
