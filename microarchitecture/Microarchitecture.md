@@ -4,7 +4,7 @@ The processor has multiple cores. Each core has a private L1 instruction and dat
 
 Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and general purpose registers. But threads share the arithmetic pipeline and L1 caches. The purpose of threads is to keep the pipeline busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other ones. A core issues an instruction from a different thread every cycle whenever possible.
 
-When a data cache miss, branch, or exception occurs, the core invalidates instructions from that thread in the pipeline. A branch instruction resets the program counter to the target of the branch and continues from there. A cache miss suspends the thread. When the memory subsystem fills the miss, the thread resumes from the instruction that caused it.
+When the core detects a data cache miss, branch, or exception, it invalidates instructions in the pipeline issued by that thread after the offending instruction. A branch instruction resets the program counter to the target of the branch and continues from there. A cache miss suspends the thread. When the memory subsystem fills the miss, the thread resumes from the instruction that caused it.
 
 There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions with a scalar result use the lowest lane. An instruction can mix scalar and vector operands, duplicating scalar operands across all lanes. An instruction can also specify which vector lanes it updates a mask register.
 
