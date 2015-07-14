@@ -78,7 +78,7 @@ This five stage pipeline performs floating point operations and integer multipli
 _The current implementation performs multiplications in a single stage (stage 2), and passes the result through stages 3 & 4. A better implementation would use something more sophisticated like use a Booth encoder/Wallace tree to reduce delay and improve clock speed (although this isn't critical path on FPGA)._
 
 ## Integer Arithmetic
-A single stage executes simple integer instructions, including, for example, integer addition and bitwise logical operations. Despite the name, it also performs some simple floating point operations like reciprocal estimate. This stage also checks for branches.
+A single stage executes simple integer instructions, for example, integer addition and bitwise logical operations. Despite its name, it also performs some floating point operations like reciprocal estimate. This stage also checks for branches.
 
 ## Data Cache Tag
 Like the instruction cache, this stage performs a tag lookup on all ways in parallel. Tag memory in this stage has an extra read port to allow cache snoop operations to occur without interfering with load instructions in the execution pipeline. The <a href="#cache-coherence">cache coherence</a> section below describes this in more detail.
