@@ -211,4 +211,4 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 
 The elf2hex tool builds memory images that tools load:
 - It unpacks the ELF file into a flat memory representation with the segments at their proper addresses, BSS regions cleared, etc.
-- It clobbers the first word of the unused ELF header with a jump instruction to the start address. I've recently switched from the LLD linker to MCLinker, which supports linker scripts. In the future, I'd like to use a linker script to remove the ELF header and remove the need for this.
+- It clobbers the first word of the unused ELF header with a jump instruction to the start address.
