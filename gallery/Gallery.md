@@ -26,7 +26,7 @@ alt="Animated Torus" width="480" height="400" border="10" /></a>
 
 ## Animated Teapot, FPGA
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=DsvZorBu4Uk
-" target="_blank"><img src="http://img.youtube.com/vi/DsvZorBu4Uk/default.jpg" 
+" target="_blank"><img src="http://img.youtube.com/vi/DsvZorBu4Uk/1.jpg" 
 alt="Animated Teapot" width="480" height="400" border="10" /></a>
 
 ## Plasma Demo, FPGA
