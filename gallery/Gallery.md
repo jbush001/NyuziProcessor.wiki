@@ -29,3 +29,13 @@ alt="Animated Torus" width="240" height="180" border="10" /></a>
 " target="_blank"><img src="http://img.youtube.com/vi/DsvZorBu4Uk/1.jpg" 
 alt="Animated Teapot" width="240" height="180" border="10" /></a>
 
+## Plasma Demo, FPGA
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=https://youtu.be/UVViBdM1-hg
+" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/UVViBdM1-hg/1.jpg" 
+alt="Plasma Demo" width="240" height="180" border="10" /></a>
+
+## Rotozoom, FPGA
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=https://youtu.be/zDdAC0ZnVy8
+" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/zDdAC0ZnVy8/1.jpg" 
+alt="Rotozoom Demo" width="240" height="180" border="10" /></a>
+
