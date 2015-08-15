@@ -21,21 +21,21 @@ http://graphics.cs.williams.edu/data/meshes.xml
 
 ## Animated Torus, FPGA
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=qIMMj4Zwqv0
-" target="_blank"><img src="http://img.youtube.com/vi/qIMMj4Zwqv0/1.jpg" 
+" target="_blank"><img src="http://img.youtube.com/vi/qIMMj4Zwqv0/default.jpg" 
 alt="Animated Torus" width="240" height="180" border="10" /></a>
 
 ## Animated Teapot, FPGA
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=DsvZorBu4Uk
-" target="_blank"><img src="http://img.youtube.com/vi/DsvZorBu4Uk/1.jpg" 
+" target="_blank"><img src="http://img.youtube.com/vi/DsvZorBu4Uk/default.jpg" 
 alt="Animated Teapot" width="240" height="180" border="10" /></a>
 
 ## Plasma Demo, FPGA
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=https://youtu.be/UVViBdM1-hg
-" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/UVViBdM1-hg/1.jpg" 
+" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/UVViBdM1-hg/default.jpg" 
 alt="Plasma Demo" width="240" height="180" border="10" /></a>
 
 ## Rotozoom, FPGA
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=https://youtu.be/zDdAC0ZnVy8
-" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/zDdAC0ZnVy8/1.jpg" 
+" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/zDdAC0ZnVy8/default.jpg" 
 alt="Rotozoom Demo" width="240" height="180" border="10" /></a>
 
