@@ -35,7 +35,7 @@ alt="Animated Teapot" width="240" height="180" border="10" /></a>
 alt="Plasma Demo" width="240" height="180" border="10" /></a>
 
 ## Rotozoom, FPGA
-<a href="http://www.youtube.com/watch?feature=player_embedded&v=https://youtu.be/zDdAC0ZnVy8
-" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/zDdAC0ZnVy8/default.jpg" 
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=https://youtu.be/https://youtu.be/zDdAC0ZnVy8
+" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/https://youtu.be/zDdAC0ZnVy8/default.jpg" 
 alt="Rotozoom Demo" width="240" height="180" border="10" /></a>
 
