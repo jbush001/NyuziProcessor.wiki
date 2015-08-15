@@ -30,12 +30,12 @@ alt="Animated Torus" width="240" height="180" border="10" /></a>
 alt="Animated Teapot" width="240" height="180" border="10" /></a>
 
 ## Plasma Demo, FPGA
-<a href="http://www.youtube.com/watch?feature=player_embedded&v=https://youtu.be/UVViBdM1-hg
-" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/UVViBdM1-hg/default.jpg" 
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=UVViBdM1-hg
+" target="_blank"><img src="http://img.youtube.com/vi/UVViBdM1-hg/default.jpg" 
 alt="Plasma Demo" width="240" height="180" border="10" /></a>
 
 ## Rotozoom, FPGA
-<a href="http://www.youtube.com/watch?feature=player_embedded&v=https://youtu.be/https://youtu.be/zDdAC0ZnVy8
-" target="_blank"><img src="http://img.youtube.com/vi/https://youtu.be/https://youtu.be/zDdAC0ZnVy8/default.jpg" 
+<a href="http://www.youtube.com/watch?feature=player_embedded&v=zDdAC0ZnVy8
+" target="_blank"><img src="http://img.youtube.com/vi/zDdAC0ZnVy8/default.jpg" 
 alt="Rotozoom Demo" width="240" height="180" border="10" /></a>
 
