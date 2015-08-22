@@ -1,10 +1,10 @@
-The processor has multiple cores. Each core has a private L1 instruction and data cache, and a vector arithmetic unit. The cores share the L2 cache.
+This processor can have one or multiple cores. Each core has a private L1 instruction and data cache, and a vector arithmetic unit. The cores share the L2 cache.
 
 # Execution Pipeline
 
-Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and general purpose registers. But threads share the arithmetic pipeline and L1 caches. The purpose of threads is to keep the pipeline busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other ones. A core issues an instruction from a different thread every cycle whenever possible.
+Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and general purpose registers. But threads share the arithmetic pipeline and L1 caches. The purpose of multithreading is to keep the pipeline busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other ones. A core issues an instruction from a different thread every cycle whenever possible.
 
-When the core detects a data cache miss, branch, or exception, it invalidates instructions in the pipeline that the thread issued after the offending instruction. A branch instruction resets the program counter to the target of the branch and continues from there. A cache miss suspends the thread. When the memory subsystem fills the miss, the thread resumes from the instruction that caused it.
+When an instruction causes a data cache miss, branch, or exception, the core invalidates instructions in the pipeline that the thread issued after it. A branch resets the program counter to its destination and continues from there. A cache miss suspends the thread. When the memory subsystem fills the miss, the thread resumes from the instruction that caused it.
 
 There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions with a scalar result use the lowest lane. An instruction can mix scalar and vector operands, duplicating scalar operands across all lanes. An instruction can also specify which vector lanes it updates a mask register.
 
