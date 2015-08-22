@@ -6,7 +6,7 @@ It does not support the following:
 
 There is not a C++ standard library (STL, etc) port yet.
 
-The preprocessor defines the macro \_\_NYUZI\_\_ .
+The compiler defines the preprocessor macro \_\_NYUZI\_\_ .
 
 ## Inline assembly
 
@@ -17,7 +17,7 @@ asm("store_v %0, (%1)" : : "v" (value), "r" (address));
 
 ## Vector Support
 
-The compiler exposes low level vector instructions using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  The 'vector_size' attribute indicates vector types:
+The compiler supports vector types using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  The 'vector_size' attribute indicates vector types:
 
 ```c++
 typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
@@ -49,7 +49,7 @@ Individual elements of a vector are set/read using the array operator. These com
         foo[i] += i;
     }
 ```
-Vectors are initialized using curly bracket syntax. These are either allocated in the constant pool or built using masked transfers by the compiler.
+Vectors can be initialized using curly bracket syntax. These are either allocated in the constant pool or built using masked transfers by the compiler.
 
 ```c++
 
