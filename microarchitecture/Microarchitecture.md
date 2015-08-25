@@ -20,7 +20,7 @@ The instruction cache is set associative. The default configuration has four *wa
 
 The stage also contains a least recently used list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. The core reads these to determine which way to put loaded cache lines into when a response arrives from the L2 cache.
 
-A TLB could be added to this stage to support virtual memory, but that is not implemented now.
+This stage could contain a TLB to support virtual memory, but that is not implemented now.
 
 ## Instruction Fetch Data
 
@@ -28,7 +28,7 @@ This stage compares each of the way tags read in the previous stage to the reque
 
 ## Instruction Decode
 
-The decode stage determines which register operands the instruction needs. It extracts the register indices from the instruction, and maps them to register file ports. It determines the latency of the instruction--the number of execution stages in the pipeline. The thread select stage uses the latency to track register writeback conflicts.
+The decode stage determines which register operands the instruction needs. It extracts register indices from the instruction and maps them to register file ports. It determines the latency of the instruction--the number of execution stages in the pipeline. The thread select stage uses the latency to track register writeback conflicts.
 
 ## Thread Select
 
@@ -54,7 +54,7 @@ Because the integer, memory, and floating point execution pipelines have differe
 
 The thread select stage tracks threads that are waiting because their store queues are full or are waiting on a data cache miss. It doesn't issue instructions from waiting threads until the data cache marks them runnable again.
 
-Some instructions must be issued more than once. For example, scatter/gather vector memory operations perform a separate cache access for each lane. The thread select stage handle this, issuing instructions with a subcycle counter signal. When a rollback occurs, the thread select stage resets the subcycle to the one that triggered it. This generic subcycle mechanism could support having fewer execution units than vector lanes or other complex instructions.
+Some instructions require multiple cycles. For example, scatter/gather vector memory operations perform a separate cache access for each lane. The thread select issues these instructions multiple times with an incrementing subcycle counter signal. When a rollback occurs, the thread select stage resets the subcycle to the one that triggered it. This generic subcycle mechanism could support having fewer execution units than vector lanes or other complex instructions.
 
 This stage has two substages. The first computes the scoreboard mask for the next instruction of each thread. The second checks for conflicts and selects a thread to issue.
 
