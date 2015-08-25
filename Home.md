@@ -21,3 +21,4 @@ This processor is optimized for parallel workloads. It uses hardware multithread
 * [[Gallery|Gallery]]
 * [Backlog](https://trello.com/b/ywPdjo0A/nyuziprocessorbacklog)
 * [ISPASS 2015 Paper](http://www.cs.binghamton.edu/~millerti/nyami-ispass2015.pdf) (Microarchitectural details are for older v1 architecture)
+* [_What the name means_](https://translate.google.com/#sw/en/Nyuzi)
