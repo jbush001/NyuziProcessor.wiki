@@ -1,8 +1,8 @@
-This processor can have one or multiple cores. Each core has a private L1 instruction and data cache, and a vector arithmetic unit. The cores share the L2 cache.
+This processor can have one or more cores. Each core has a private L1 instruction and data cache, and a vector arithmetic unit. The cores share the L2 cache.
 
 # Execution Pipeline
 
-Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and general purpose registers. But threads share the arithmetic pipeline and L1 caches. The purpose of multithreading is to keep the pipeline busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other ones. A core issues an instruction from a different thread every cycle whenever possible.
+Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and general purpose registers. But threads share the arithmetic pipeline and L1 caches. The purpose of multithreading is to keep these shared units busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other ones. A core issues an instruction from a different thread every cycle whenever possible.
 
 When an instruction causes a data cache miss, branch, or exception, the core invalidates instructions in the pipeline that the thread issued after it. A branch resets the program counter to its destination and continues from there. A cache miss suspends the thread. When the memory subsystem fills the miss, the thread resumes from the instruction that caused it.
 
@@ -50,7 +50,7 @@ A scoreboard contains a pending bit for each register, which it uses as follows:
 3. The thread select stage clears pending bits for instructions squashed in the pipeline by a rollback.
 4. Before issuing an instruction, the thread select stage checks the pending bit for the source and destination registers of the instruction. If they are set, it doesn't issue the thread that cycle. Checking the source registers protects against read-after-write dependencies, and checking the destination protects against write-after-write dependencies.
 
-Because the integer, memory, and floating point execution pipelines have different lengths, instructions issued in different cycles could arrive at the writeback stage simultaneously. However, the writeback stage can only retire one instruction per cycle. The thread select stage mitigates this by delaying the issue of instructions that would collide. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction it will issue.
+Because the integer, memory, and floating point execution pipelines have different lengths, instructions issued in different cycles could arrive at the writeback stage in the same cycle. But the writeback stage can only retire one instruction per cycle. The thread select stage mitigates this by delaying the issue of instructions that would collide. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction it will issue.
 
 The thread select stage tracks threads that are waiting because their store queues are full or are waiting on a data cache miss. It doesn't issue instructions from waiting threads until the data cache marks them runnable again.
 
@@ -106,9 +106,9 @@ This stage performs the following functions:
 
 Exceptions are *precise* in this architecture. The processor guarantees it will update the register file for all instructions before the instruction that caused the exception and none after. Although the processor issues instructions in-order, it may retire them out of order because the execution pipelines have different lengths. The rollback logic must handle this to keep exceptions precise.
 
-The writeback stage dispatches interrupts, causing a rollback. While it might seem like interrupts could be dispatched by changing the PC in the instruction fetch stage, the chosen design avoids the following scenario:
+The writeback stage dispatches interrupts, causing a rollback. While it might seem like it could dispatch interrupts by changing the PC in the instruction fetch stage, the chosen design avoids the following scenario:
 1. Processor issues branch instruction
-2. Interrupt occurs, PC is changed to new code path
+2. Interrupt occurs, changes PC to new code path
 3. Branch instruction arrives at writeback stage and resets PC to target of branch on old code path.
 
 If an interrupt occurs while a thread is waiting on a data cache miss, the interrupt resets its program counter, but the thread remains suspended until the previous wait completes. This avoids race conditions that could occur when it later signals the wakeup.
@@ -148,7 +148,7 @@ To simplify software, this processor supports a coherent address space, shared a
 2. When a processor writes to a location other processors must eventually see it. 
 3. All processors must see stores in the same order (although not necessarily the order the stores occurred). 
 
-The L1 data cache uses a snooping write-update protocol. Because the cache is write-through, there are no 'dirty' or 'exclusive' L1 cache lines as there would be in a write-back cache. Therefore it doesn't need a complex protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches whenever a write occurs.
+The L1 data cache uses a snooping write-update protocol. Because the cache is write-through, there are no 'dirty' or 'exclusive' L1 cache lines as there would be in a write-back cache. So it doesn't need a complex protocol to get exclusive access to a line. But it does need to update L1 data cache lines in other L1 caches whenever a write occurs.
 
 Bypass logic in the store queue enforces rule 1 by making a pending store visible to the thread that issued it. The write update mechanism enforces rule 2. Because all writes go first to the L2 cache (without updating the L1D cache), which serializes the results and broadcasts it to all cores, it observes rule 3. The store bypass logic also does not make writes visible to other threads on the same core to enforce this rule.
 
@@ -157,13 +157,13 @@ Each core snoops L2 responses for store updates. A three stage pipeline processe
 - A cycle later, the result comes back from tag RAM. If this is a new cache line fill, it asserts signals to update tag RAM.
 - It updates data memory a cycle after tag memory. This avoids a race condition, as the execution pipeline reads data memory a cycle after checking the tag.
 
-This processor uses a relaxed memory consistency model. Because the pipelines issue memory instructions in order, it preserves read-to-read, and write-to-write ordering. However, it can't guarantee write-to-read ordering between threads because execution of a thread can proceed while a write is in the store queue. The **membar** (memory barrier) instruction enforces explicit ordering. If a pending store is in in the store queue, the membar instruction waits until the L2 cache acknowledges it. This guarantees all other L1 caches reflect the store.
+This processor uses a relaxed memory consistency model. Because the pipelines issue memory instructions in order, it preserves read-to-read, and write-to-write ordering. But it can't guarantee write-to-read ordering between threads because execution of a thread can proceed while a write is in the store queue. The **membar** (memory barrier) instruction enforces explicit ordering. If a pending store is in in the store queue, the membar instruction waits until the L2 cache acknowledges it. This guarantees all other L1 caches reflect the store.
 
 If a store writes a full line to the L2 cache as a block vector store and the line is not cache resident, it doesn't load it from memory--which is unnecessary--but instead puts the new data into the line.
 
 ## Synchronized load/stores
 
-A synchronized load is always followed by a synchronized store.  These instructions enable atomic read-modify-write operations. These allow creating primitives like spinlocks, atomic counters, and lock-free/wait-free data structures. When a thread executes a synchronized memory load, the L2 cache latches the address of the load (it tracks each thread independently). If another thread writes to that cache line, it clears this address. Synchronized store operations check the latched address. If it doesn't match, the synchronized store fails and it copies zero into the source register of the instruction. If it does match, the store proceeds and it copies one into the source register.
+A synchronized load is always followed by a synchronized store. These instructions enable atomic read-modify-write operations. These allow creating primitives like spinlocks, atomic counters, and lock-free/wait-free data structures. When a thread executes a synchronized memory load, the L2 cache latches the address of the load (it tracks each thread independently). If another thread writes to that cache line, it clears this address. Synchronized store operations check the latched address. If it doesn't match, the synchronized store fails and it copies zero into the source register of the instruction. If it does match, the store proceeds and it copies one into the source register.
 
 To operate correctly, a synchronized load must atomically set the internal register in the L2 _and_ return the current data in the line. Synchronized loads behave like L1 cache misses to ensure this. The cache load miss queue handles this request.
 
@@ -173,7 +173,7 @@ To operate correctly, a synchronized load must atomically set the internal regis
 
 https://software.intel.com/en-us/articles/intel-xeon-phi-coprocessor-codename-knights-corner
 
-* The Xeon Phi instruction set allows memory operands (vector and scalar), and the pipeline is optimized to make this efficient.
+* The Xeon Phi instruction set allows memory operands (vector and scalar)
 * Scalar and vector execution uses the same pipeline in Nyuzi rather than separate units like Xeon Phi.
 * Xeon Phi allows multiple issue with two pipelines U & V, where Nyuzi is single issue.
 * Xeon Phi has a separate L2 cache for each core, connected using a ring bus utilizing
@@ -184,8 +184,8 @@ caches with a write-through data cache, and a write update coherence protocol. T
 
 http://www.oracle.com/technetwork/systems/opensparc/opensparc-t1-page-1444609.html
 
-* This design uses thread specific flushes (rollbacks) similar to OpenSPARC
-* The design of the L2 cache and interconenct in Nyuzi was influenced by OpenSPARC.
+* This design uses thread specific flushes (rollbacks) like OpenSPARC
+* The design of the L2 cache and interconnect in Nyuzi is similar to OpenSPARC.
  - Like OpenSPARC, Nyuzi uses a shared L2 cache and write-through L1 data cache.
  - Nyuzi uses a pipelined L2 cache and split transaction protocol like OpenSPARC. However, Nyuzi 
    omits the crossbar interconnect and banked L2 caches of OpenSPARC in favor of a single L2 cache 
