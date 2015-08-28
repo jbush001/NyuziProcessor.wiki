@@ -75,7 +75,7 @@ This five stage pipeline performs floating point operations and integer multipli
 | 4 | Leading zero detection on significand for normalization. | multiply |
 | 5 | Normalize shift left. Post normalization rounding (only necessary for overflows). | Normalize/Round |
 
-_The current implementation performs multiplications in a single stage (stage 2), and passes the result through stages 3 & 4. A better implementation would use something more sophisticated like use a Booth encoder/Wallace tree to reduce delay and improve clock speed (although this isn't critical path on FPGA)._
+_The current implementation performs multiplications in a single stage (stage 2), and passes the result through stages 3 & 4. A better implementation would use something more sophisticated like a Booth encoder/Wallace tree to reduce delay and improve clock speed (although this isn't critical path on FPGA)._
 
 ## Integer Arithmetic
 A single stage executes simple integer instructions, for example, integer addition and bitwise logical operations. Despite its name, it also performs some floating point operations like reciprocal estimate. This stage also checks for branches.
@@ -106,7 +106,12 @@ This stage performs the following functions:
 
 Exceptions are *precise* in this architecture. The processor guarantees it will update the register file for all instructions before the instruction that caused the exception and none after. Although the processor issues instructions in-order, it may retire them out of order because the execution pipelines have different lengths. The rollback logic must handle this to keep exceptions precise.
 
-Interrupt are dispatched from the writeback stage and cause a rollback. While it might seem like interrupts could be dispatched by just changing the PC, the chosen design avoids a case where an instruction already in the pipeline could cause a rollback and returns execution to the previous code path. If a thread is suspended on a memory access, the interrupt resets its program counter, but the thread remains suspended until the previous wait completes. This avoids race conditions that could occur when it later signals the wakeup.
+The writeback stage dispatches interrupts, causing a rollback. While it might seem like interrupts could be dispatched by changing the PC in the instruction fetch stage, the chosen design avoids the following scenario:
+1. Processor issues branch instruction
+2. Interrupt occurs, PC is changed to new code path
+3. Branch instruction arrives at writeback stage and resets PC to target of branch on old code path.
+
+If an interrupt occurs while a thread is waiting on a data cache miss, the interrupt resets its program counter, but the thread remains suspended until the previous wait completes. This avoids race conditions that could occur when it later signals the wakeup.
 
 # L2 Cache Subsystem
 
@@ -132,7 +137,7 @@ The L2 cache is write-back and allocates cache lines both on load and store miss
 
 A writeback queue holds data that it will store back to main memory. The L2 cache processes requests in the writeback queue before those in the load miss queue to avoid loading stale data.
 
-The L2 cache uses the [AMBA AXI](http://www.arm.com/products/system-ip/amba-specifications.php) protocol to communicate with main memory. One Verilog module encapsulates protocol handling. This could be replaced to support different bus protocols.
+The L2 cache uses the [AMBA AXI](http://www.arm.com/products/system-ip/amba-specifications.php) protocol to communicate with main memory. One Verilog module encapsulates protocol handling. An alternate module could be substituted to support different bus protocols.
 
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both. 
 
@@ -141,7 +146,7 @@ To simplify software, this processor supports a coherent address space, shared a
 
 1. If a processor writes to a memory location and later reads back from it, with no other processor writes to the location between, it must get the same value back. 
 2. When a processor writes to a location other processors must eventually see it. 
-3. All processors must see stores in the same order (although not necessarily the order the stores were submitted). 
+3. All processors must see stores in the same order (although not necessarily the order the stores occurred). 
 
 The L1 data cache uses a snooping write-update protocol. Because the cache is write-through, there are no 'dirty' or 'exclusive' L1 cache lines as there would be in a write-back cache. Therefore it doesn't need a complex protocol to obtain exclusive access to a line. However, it does need to update L1 data cache lines in other L1 caches whenever a write occurs.
 
@@ -152,13 +157,13 @@ Each core snoops L2 responses for store updates. A three stage pipeline processe
 - A cycle later, the result comes back from tag RAM. If this is a new cache line fill, it asserts signals to update tag RAM.
 - It updates data memory a cycle after tag memory. This avoids a race condition, as the execution pipeline reads data memory a cycle after checking the tag.
 
-This processor uses a relaxed memory consistency model. Because the pipelines issue memory instructions in order, it preserves read-to-read, and write-to-write ordering. However, write-to-read ordering is relaxed between threads because execution of a thread can proceed while a write is in the store queue. The **membar** (memory barrier) instruction enforces explicit ordering. If a pending store is in in the store queue, the membar instruction waits until the L2 cache acknowledges it. This guarantees all other L1 caches reflect the store.
+This processor uses a relaxed memory consistency model. Because the pipelines issue memory instructions in order, it preserves read-to-read, and write-to-write ordering. However, it can't guarantee write-to-read ordering between threads because execution of a thread can proceed while a write is in the store queue. The **membar** (memory barrier) instruction enforces explicit ordering. If a pending store is in in the store queue, the membar instruction waits until the L2 cache acknowledges it. This guarantees all other L1 caches reflect the store.
 
 If a store writes a full line to the L2 cache as a block vector store and the line is not cache resident, it doesn't load it from memory--which is unnecessary--but instead puts the new data into the line.
 
 ## Synchronized load/stores
 
-A synchronized load is always followed by a synchronized store.  These instructions enable atomic read-modify-write operations. These can be used to create primitives such as spinlocks, atomic counters, and lock-free/wait-free data structures. When a thread executes a synchronized memory load, the L2 cache latches the address of the load (it tracks each thread independently). If another thread writes to that cache line, it clears this address. Synchronized store operations check the latched address. If it doesn't match, the synchronized store fails and it copies zero into the source register of the instruction. If it does match, the store proceeds and it copies one into the source register.
+A synchronized load is always followed by a synchronized store.  These instructions enable atomic read-modify-write operations. These allow creating primitives like spinlocks, atomic counters, and lock-free/wait-free data structures. When a thread executes a synchronized memory load, the L2 cache latches the address of the load (it tracks each thread independently). If another thread writes to that cache line, it clears this address. Synchronized store operations check the latched address. If it doesn't match, the synchronized store fails and it copies zero into the source register of the instruction. If it does match, the store proceeds and it copies one into the source register.
 
 To operate correctly, a synchronized load must atomically set the internal register in the L2 _and_ return the current data in the line. Synchronized loads behave like L1 cache misses to ensure this. The cache load miss queue handles this request.
 
@@ -169,8 +174,7 @@ To operate correctly, a synchronized load must atomically set the internal regis
 https://software.intel.com/en-us/articles/intel-xeon-phi-coprocessor-codename-knights-corner
 
 * The Xeon Phi instruction set allows memory operands (vector and scalar), and the pipeline is optimized to make this efficient.
-* Scalar and vector execution uses the same pipeline in Nyuzi rather than being broken 
-into separate units like Xeon Phi.
+* Scalar and vector execution uses the same pipeline in Nyuzi rather than separate units like Xeon Phi.
 * Xeon Phi allows multiple issue with two pipelines U & V, where Nyuzi is single issue.
 * Xeon Phi has a separate L2 cache for each core, connected using a ring bus utilizing
 a write invalidate cache coherence protocol. Nyuzi uses a shared L2 cache, separate L1 
@@ -191,13 +195,13 @@ http://www.oracle.com/technetwork/systems/opensparc/opensparc-t1-page-1444609.ht
     port to the L1D tag memory.
   - OpenSPARC uses an inclusive L2 cache (lines in the L1 must be in L2). Nyuzi uses a 
     non-inclusive/non-exclusive cache, which eliminates the need for invalidates when
-    L2 lines are evicted and simplifies the logic. OpenSPARC most likely used this design
+    it evicts L2 lines and simplifies the logic. OpenSPARC most likely used this design
     to simplify implementation of its central cache directory. Since Nyuzi uses a
     snooping protocol, this is not required.
 * Unlike OpenSPARC, Nyuzi detects operand dependencies with a scoreboard for better 
 pipeline utilization.
 * The pipeline structure is significantly different. Nyuzi decodes instructions before issue
-because the decoded information is used for scheduling. OpenSPARC decodes it after. OpenSPARC
+because it uses the decoded fields for scheduling. OpenSPARC decodes it after. OpenSPARC
 puts the memory stage after the execute stage. Nyuzi places them in parallel.
 * Unlike OpenSPARC, Nyuzi does not have a result forwarding network. It was a critical path 
 in earlier implementations and is not necessary because the memory and arithmetic units 
@@ -212,7 +216,7 @@ http://gpgpu-sim.org/manual/index.php/GPGPU-Sim_3.x_Manual
 * The front end of Nyuzi's pipeline is similar to GPGPU-sim's. Both use a scoreboard to track 
 operand dependencies.
 * The instruction cache has two stages in Nyuzi (vs. one in GPGPU sim) to improve clock speed 
-* Nyuzi uses a FIFO of decoded instructions per thread instead of a single entry. This is necessary because of the deeper pipeline (when the FIFO full condition is detected, there still may be a few instructions in flight)
-* Nyuzi does not use a SIMT stack--predication is done explicitly with scalar register masks.
+* Nyuzi uses a FIFO of decoded instructions per thread instead of a single entry. This is necessary because of the deeper pipeline (when it detects the FIFO full condition, there still may be a few instructions in flight earlier in the pipeline)
+* Nyuzi does not use a SIMT stack--predication uses explicit scalar register masks.
 * Nyuzi does not use a operand collector, but has a more traditional multi-ported register file.
 * The back end of the pipeline for Nyuzi is very different and more closely resembles a CPU.
