@@ -14,7 +14,7 @@ Physical Address space:
  <tr><td>00200000<td rowspan="2">VGA Frame Buffer
  <tr><td>0032BFFF
  <tr><td>0032C000<td rowspan="2">Free memory
- <tr><td>08000000
+ <tr><td>07FFFFFF
  <tr><td rowspan="2">Boot ROM (8k)<td>FFFEE000<td rowspan="2">
  <tr><td>FFFEFFFF
  <tr><td rowspan="2">Device Registers<td>FFFF0000<td rowspan="2">
