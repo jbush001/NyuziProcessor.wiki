@@ -87,9 +87,9 @@ This stage also contains the least recently used list, which operates the same a
 
 ## Data Cache Data
 
-If a cache hit occurs, this stage reads the data from cache SRAM. This has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle. 
+If a cache hit occurs, this stage reads the data from cache SRAM. It has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle. 
 
-The data cache is write through. Store instructions do not directly update the L1 cache but instead insert a request into a store queue. It then sends it to the L2 cache, which updates the L1 cache line when it responds. Each entry in the store queue contains a full cache line. This stage aligns smaller writes to their location in the line and sets a 64 bit write mask with a single bit for each 8 bit lane. The L1 cache does not load a cache line if a store occurs to a non-resident address (it does not allocate-on-write). If a store occurs to an address pending in the store queue for the same thread, and it has not sent it to the L2 cache yet, the store queue updates the existing entry with new store data (write combining). 
+The data cache is write through. Store instructions do not directly update the L1 cache but instead insert a request into a store queue. This then sends the request to the L2 cache, which updates the L1 cache line when it responds. Each entry in the store queue contains a full cache line. This stage aligns smaller writes to their location in the line and sets a 64 bit write mask with a single bit for each 8 bit lane.  If a store occurs to an address pending in the store queue for the same thread, and it has not sent it to the L2 cache yet, the store queue updates the existing entry with new store data (write combining). The L1 cache does not load a cache line if a store occurs to a non-resident address (it does not allocate-on-write).
 
 When a load hit occurs, this stage checks the store queue to see if any stores are pending to that address from the same thread. If so, it forwards the store data to the writeback stage so the thread will see the new data.
 
@@ -101,10 +101,9 @@ Non-cached device registers are in the highest range of the address space. Acces
 
 ## Writeback
 
-This stage performs the following functions:
-- Generates signals to update the register file. For vector results, a mask signal with one bit per lane indicates which lanes to update.
-- Extracts and aligns cache line data for memory loads. Combines pending store buffer data retrieved from last stage.
-- Asserts the rollback control signals, which are either raised by earlier pipeline stages or triggered in the writeback stage by interrupts. Rollbacks are only asserted from this stage for simplicity. This ensures it only needs to handle one rollback at a time.
+This stage generates signals to update the register file. For vector register updates, it sets a mask signal with one bit per lane to indicates which lanes to update. It extracts and aligns cache line data for memory loads, and combines pending store buffer data retrieved from last stage.
+
+This stage also asserts the rollback control signals, which are either raised by earlier pipeline stages (and propagated down the pipeline) or triggered in this stage by interrupts. The pipeline only dispatches interrupts from this stage to ensure only rollback will be active during a cycle.
 
 Exceptions are *precise* in this architecture. The processor guarantees it will update the register file for all instructions before the instruction that caused the exception and none after. Although the processor issues instructions in-order, it may retire them out of order because the execution pipelines have different lengths. The rollback logic must handle this to keep exceptions precise.
 
