@@ -34,7 +34,7 @@ The decode stage determines which register operands the instruction needs. It ex
 
 ## Thread Select
 
-The thread select stage contains a FIFO of decoded instructions for each thread. Every cycle, it picks an instruction from one of the threads to issue. It skips threads unable to run because of operand dependencies, structural hazards, or cache misses. It uses a round robin selection policy, switching threads every cycle whenever possible.
+The thread select stage picks an instruction from one of the threads to issue each cycle. It skips threads that can't issue because of operand dependencies, structural hazards, or cache misses. It uses a round robin selection policy, switching threads every cycle whenever possible. There is a FIFO of decoded instructions for each thread.
 
 Each thread has a _scoreboard_, which tracks operand dependencies between instructions. There are two situations where a dependency can occur. A read-after-write dependency is most common, where an instruction operand is the result of a previous instruction. In the following example, the second instruction reads register s0, which the first instruction wrote. It takes several cycles to compute the result. If thread select stage were to issue the dependent instruction too soon, it would get the stale value in the register:
 
@@ -52,7 +52,7 @@ A scoreboard contains a pending bit for each register, which it uses as follows:
 3. The thread select stage clears pending bits for instructions squashed in the pipeline by a rollback.
 4. Before issuing an instruction, the thread select stage checks the pending bit for the source and destination registers of the instruction. If they are set, it doesn't issue the thread that cycle. Checking the source registers protects against read-after-write dependencies, and checking the destination protects against write-after-write dependencies.
 
-Because the integer, memory, and floating point execution pipelines have different lengths, instructions issued in different cycles could arrive at the writeback stage in the same cycle. But the writeback stage can only retire one instruction per cycle. The thread select stage mitigates this by delaying the issue of instructions that would collide. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction it will issue.
+Because the integer, memory, and floating point execution pipelines have different lengths, instructions issued in different cycles could arrive at the writeback stage in the same cycle. But the writeback stage can only retire one instruction per cycle. The thread select stage avoids collisions by delaying the issue of conflicting instructions. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction it will issue.
 
 The thread select stage tracks threads that are waiting because their store queues are full or are waiting on a data cache miss. It doesn't issue instructions from waiting threads until the data cache marks them runnable again.
 
