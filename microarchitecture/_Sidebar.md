@@ -11,10 +11,10 @@
   <li><a href="#data-cache-data">Data Cache Data</a></li>
   <li><a href="#writeback">Writeback</a></li>
 </ul>
-<li><a href="#l2-cache-subsystem">L2 Cache Subsystem</a></li>
+<li><a href="#l2-cache">L2 Cache</a></li>
 <ul>
   <li><a href="#l1l2-cache-interconnect">L1/L2 Cache Interconnect</a></li>
-  <li><a href="#l2-cache">L2 cache</a></li>
+  <li><a href="#l2-cache-pipeline">L2 Cache Pipeline</a></li>
   <li><a href="#cache-coherence">Cache Coherence</a></li>
   <li><a href="#synchronized-loadstores">Synchronized load/stores</a></li>
 </ul>

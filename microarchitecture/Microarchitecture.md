@@ -12,6 +12,8 @@ This diagram shows the execution pipeline for a single core (click to expand):
 
 [![execution pipeline diagram](microarchitecture/execute-pipeline.png)](microarchitecture/execute-pipeline.png)
 
+The following sections describe each of the execution pipeline stages in detail.
+
 ## Instruction Fetch Tag
 
 This stage contains a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads waiting on instruction cache misses or with full instruction FIFOs. It increments the program counter of the issued thread, always predicting branches are not taken.
@@ -114,7 +116,7 @@ The writeback stage dispatches interrupts, causing a rollback. While it might se
 
 If an interrupt occurs while a thread is waiting on a data cache miss, the interrupt resets its program counter, but the thread remains suspended until the previous wait completes. This avoids race conditions that could occur when it later signals the wakeup.
 
-# L2 Cache Subsystem
+# L2 Cache
 
 ## L1/L2 Cache Interconnect
 
@@ -122,7 +124,7 @@ Cores communicate with the L2 cache using separate request and response interfac
 
 When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface, which all cores monitor. The L2 cache may respond to requests out of order because the restart mechanism, (described below) can reorder transactions.  Identifier fields in the response indicate which request it is for.
 
-## L2 cache
+## L2 Cache Pipeline
 The L2 cache has a four stage pipeline.
 
 ![l2 cache pipeline diagram](microarchitecture/l2-pipeline.png)
