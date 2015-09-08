@@ -296,6 +296,7 @@ The following control registers are defined:
 | 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When a eret instruction is executed, this is copied back to the interrupt flag |
 
 <sup>3</sup>CPU Info:
+
 | Bit  | Usage |
 | ---- | ----  |
 | 0-1  | Environment: 0 - Emulator, 1 - Verilog Simulation, 2 - FPGA |
