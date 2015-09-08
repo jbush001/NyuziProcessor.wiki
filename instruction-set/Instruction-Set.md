@@ -277,7 +277,6 @@ The following control registers are defined:
 | 4 | rw | thread | Processor flags<sup>2</sup> |
 | 5 | r | thread | Access address of last memory fault |
 | 6 | r | shared | Count of processor cycles since reset  |
-| 7 | r | shared | CPU info<sup>3</sup> |
 | 29 | w | thread | When written, halts the current thread |
 | 30 | rw | shared | Thread enable.  There is one bit per thread _on this core_.  A one bit enables issuing instructions from a thread. |
 | 31 | w | shared | Halt.  In the simulator, a write of any value to this register causes the current run to end. |
@@ -294,13 +293,6 @@ The following control registers are defined:
 |-----|----------|
 | 0 | Interrupt enable. If this is 0, interrupts won't be raised on the thread. This is cleared automatically when an exception occurs. |
 | 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When a eret instruction is executed, this is copied back to the interrupt flag |
-
-<sup>3</sup>CPU Info:
-
-| Bit  | Usage |
-| ---- | ----  |
-| 0-1  | Environment: 0 - Emulator, 1 - Verilog Simulation, 2 - FPGA |
-
 
 # Branch
 
