@@ -277,9 +277,6 @@ The following control registers are defined:
 | 4 | rw | thread | Processor flags<sup>2</sup> |
 | 5 | r | thread | Access address of last memory fault |
 | 6 | r | shared | Count of processor cycles since reset  |
-| 29 | w | thread | When written, halts the current thread |
-| 30 | rw | shared | Thread enable.  There is one bit per thread _on this core_.  A one bit enables issuing instructions from a thread. |
-| 31 | w | shared | Halt.  In the simulator, a write of any value to this register causes the current run to end. |
 
 <sup>1</sup>Fault reasons:
 - 0 No fault (reset)
