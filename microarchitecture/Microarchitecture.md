@@ -183,7 +183,7 @@ https://software.intel.com/en-us/articles/intel-xeon-phi-coprocessor-codename-kn
 a write invalidate cache coherence protocol. Nyuzi uses a shared L2 cache, separate L1 
 caches with a write-through data cache, and a write update coherence protocol. This presumably results in more interconnect traffic in Nyuzi and limits its ability to scale to higher core counts.
 
-## OpenSPARC
+## OpenSPARC T1
 
 http://www.oracle.com/technetwork/systems/opensparc/opensparc-t1-page-1444609.html
 
@@ -203,9 +203,7 @@ http://www.oracle.com/technetwork/systems/opensparc/opensparc-t1-page-1444609.ht
     snooping protocol, this is not required.
 * Unlike OpenSPARC, Nyuzi detects operand dependencies with a scoreboard for better 
 pipeline utilization.
-* The pipeline structure is significantly different. Nyuzi decodes instructions before issue
-because it uses the decoded fields for scheduling. OpenSPARC decodes it after. OpenSPARC
-puts the memory stage after the execute stage. Nyuzi places them in parallel.
+* Nyuzi decodes instructions before issue because it uses the decoded fields for scheduling. OpenSPARC decodes it after. OpenSPARC puts the memory stage after the execute stage. Nyuzi places them in parallel.
 * Unlike OpenSPARC, Nyuzi does not have a result forwarding network. It was a critical path 
 in earlier implementations and is not necessary because the memory and arithmetic units 
 run in parallel rather than being end-to-end like OpenSPARC.
