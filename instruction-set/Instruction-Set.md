@@ -281,8 +281,9 @@ The following control registers are defined:
 <sup>1</sup>Fault reasons:
 - 0 No fault (reset)
 - 1 Illegal instruction
-- 2 Invalid access
+- 2 Unaligned data access
 - 3 Interrupt
+- 4 Unaligned instruction access
 
 <sup>2</sup>Flags:
 
