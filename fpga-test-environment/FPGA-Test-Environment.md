@@ -1,10 +1,16 @@
-The Nyuzi core is a component for larger SoC designs. The FPGA project is a test environment that includes a VGA controller, memory interface, and some peripherals. 
+The Nyuzi core is a component for larger system-on-chip designs and can't do much by itself. To run on FPGA, I've created a reference design with some simple peripherals, including:
+- SDRAM controller, single data rate (128 MB on the DE2-115 board)
+- VGA controller, 640x480@60hz, 32 bits per pixel
+- UART (921600 baud, 8 data bits, no parity, 1 stop bit)
+- PS/2 keyboard controller
+- LED/HEX display
+- SDMMC controller (not yet functional)
 
 <center>![FPGA Architecture Diagram](fpga-test-environment/fpga-config.png)</center>
 
-The internal memory bus uses the AMBA AXI protocol. The CPU and VGA controller are AXI masters. There are two AXI slaves, separated by physical addresses: The SDRAM controller and a boot ROM. The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot rROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0.
+The internal memory bus uses the AMBA AXI protocol. The CPU and VGA controller are AXI masters. There are two AXI slaves, separated by physical addresses: The SDRAM controller and a boot ROM. The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot ROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0.
 
-The timings for the SDRAM are hardcoded as synthesis parameters, so configuration is not necessary at boot. The UART format is also hard coded: 115200 baud, 8 data bits, 1 stop bit, no parity. This project utilizes around 80k logic elements for a single core on an Altera Cyclone IV chip. It has a maximum frequency of ~60 Mhz, but everything runs at 50 Mhz.
+The timings for the SDRAM and UART are hardcoded as synthesis parameters, so configuration is not necessary at boot. This project utilizes around 80k logic elements for a single core on an Altera Cyclone IV chip. It has a maximum frequency of ~60 Mhz, but everything runs at 50 Mhz.
 
 Physical Address space:
 <table>
