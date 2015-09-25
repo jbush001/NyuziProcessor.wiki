@@ -6,9 +6,11 @@ The Nyuzi core is a component for larger system-on-chip designs and can't do muc
 - LED/HEX display
 - SDMMC controller (not yet functional)
 
+The internal memory bus uses the AMBA AXI protocol. The CPU and VGA controller are AXI masters. There are two AXI slaves, separated by physical addresses: The SDRAM controller and a boot ROM.
+
 <center>![FPGA Architecture Diagram](fpga-test-environment/fpga-config.png)</center>
 
-The internal memory bus uses the AMBA AXI protocol. The CPU and VGA controller are AXI masters. There are two AXI slaves, separated by physical addresses: The SDRAM controller and a boot ROM. The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot ROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0.
+The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot ROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0.
 
 The timings for the SDRAM and UART are hardcoded as synthesis parameters, so configuration is not necessary at boot. This project utilizes around 80k logic elements for a single core on an Altera Cyclone IV chip. It has a maximum frequency of ~60 Mhz, but everything runs at 50 Mhz.
 
