@@ -6,6 +6,8 @@ The Nyuzi core is a component for larger system-on-chip designs and can't do muc
 - LED/HEX display
 - SDMMC controller (not yet functional)
 
+Device registers are described [here](https://github.com/jbush001/NyuziProcessor/blob/master/hardware/README.md#device-registers)
+
 The internal memory bus uses the AMBA AXI protocol. The CPU and VGA controller are AXI masters. There are two AXI slaves, separated by physical addresses: The SDRAM controller and a boot ROM.
 
 <center>![FPGA Architecture Diagram](fpga-test-environment/fpga-config.png)</center>
