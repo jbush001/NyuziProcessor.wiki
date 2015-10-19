@@ -281,8 +281,8 @@ The following control registers are defined. Control registers marked shared are
 | 8  | w | shared | Update TLB physical address<sup>4</sup> |
 | 9  | w | shared | Update ITLB virtual address |
 | 10 | w | shared | Update DTLB virtual address |
-| 11 | rw | shared | Scratchpad register 0<sup>5</sup> |
-| 12 | rw | shared | Scratchpad register 1 |
+| 11 | rw | thread | Scratchpad register 0<sup>5</sup> |
+| 12 | rw | thread | Scratchpad register 1 |
 
 <sup>1</sup>Fault reasons:
 - 0 No fault (reset)
