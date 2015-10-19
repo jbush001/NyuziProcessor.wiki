@@ -266,17 +266,23 @@ getcr s8, 30
    | 1101 | 32 bit | load_gath/store_scat | Scatter/Gather Access |
    | 1110 | 32 bit | load_gath_mask/store_scat_mask | Masked Scatter/Gather Access
 
-The following control registers are defined:
+The following control registers are defined. Control registers marked shared are shared by all threads on a core, but not share between cores.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
-| 0 | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core). |
-| 1 | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor jumps to this address |
-| 2 | r | thread | Fault PC.  When an exception occurs, this contains the PC of the faulting instruction.  For an interrupt, it contains the next PC after the instruction that just completed |
-| 3 | r | thread | Reason last fault occurred<sup>1</sup> |
-| 4 | rw | thread | Processor flags<sup>2</sup> |
-| 5 | r | thread | Access address of last memory fault |
-| 6 | r | shared | Count of processor cycles since reset  |
+| 0  | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core). |
+| 1  | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor jumps to this address |
+| 2  | r | thread | Fault PC.  When an exception occurs, this contains the PC of the faulting instruction.  For an interrupt, it contains the next PC after the instruction that just completed |
+| 3  | r | thread | Reason last fault occurred<sup>1</sup> |
+| 4  | rw | thread | Processor flags<sup>2</sup> |
+| 5  | r | thread | Access address of last memory fault |
+| 6  | r | shared | Count of processor cycles since reset  |
+| 7  | rw | shared | TLB miss handler address (physical address)<sup>3</sup> |
+| 8  | w | shared | Update TLB physical address<sup>4</sup> |
+| 9  | w | shared | Update ITLB virtual address |
+| 10 | w | shared | Update DTLB virtual address |
+| 11 | rw | shared | Scratchpad register 0 |
+| 12 | rw | shared | Scratchpad register 1 |
 
 <sup>1</sup>Fault reasons:
 - 0 No fault (reset)
@@ -290,7 +296,15 @@ The following control registers are defined:
 | Bit | Usage  |
 |-----|----------|
 | 0 | Interrupt enable. If this is 0, interrupts won't be raised on the thread. This is cleared automatically when an exception occurs. |
-| 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When a eret instruction is executed, this is copied back to the interrupt flag |
+| 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When an eret instruction is executed, this is copied back to the interrupt flag |
+| 2 | MMU enable. This works on a per-thread basis. When this is set, the TLB is used to perform address translations. If not, physical memory is identity mapped. |
+| 3 | Last MMU enable. The MMU enable bit is copied to this register when any exception occurs. When an eret instruction is executed, this is copied back to the MMU enable flag |
+
+<sup>3</sup>TLB Miss
+
+A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, the MMU is disabled automatically (flag register) and execution branches to the fault handler (register 7). 
+
+<sup>4</sup>To insert a new entry into the TLB, software first writes the physical address register. When it writes the virtual address register (either for the ITLB or DTLB), both entries will be entered into the appropriate TLB.
 
 # Branch
 
