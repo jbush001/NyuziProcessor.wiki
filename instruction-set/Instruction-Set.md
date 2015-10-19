@@ -281,7 +281,7 @@ The following control registers are defined. Control registers marked shared are
 | 8  | w | shared | Update TLB physical address<sup>4</sup> |
 | 9  | w | shared | Update ITLB virtual address |
 | 10 | w | shared | Update DTLB virtual address |
-| 11 | rw | shared | Scratchpad register 0 |
+| 11 | rw | shared | Scratchpad register 0<sup>5</sup> |
 | 12 | rw | shared | Scratchpad register 1 |
 
 <sup>1</sup>Fault reasons:
@@ -305,6 +305,8 @@ The following control registers are defined. Control registers marked shared are
 A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, the MMU is disabled automatically (flag register) and execution branches to the fault handler (register 7). 
 
 <sup>4</sup>To insert a new entry into the TLB, software first writes the physical address register. When it writes the virtual address register (either for the ITLB or DTLB), both entries will be entered into the appropriate TLB.
+
+<sup>5</sup>Scratchpad registers are used to save register contents when entering an interrupt service routine.
 
 # Branch
 
