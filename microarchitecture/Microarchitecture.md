@@ -18,15 +18,15 @@ The subsequent sections describe each of the execution pipeline stages in detail
 
 This stage contains a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads waiting on instruction cache misses or with full instruction FIFOs. It increments the program counter of the issued thread, always predicting branches are not taken.
 
-The instruction cache is set associative. The default configuration has four *ways*. Each way has a bank of memory containing tag values and valid bits for the cache sets. This stage reads them in parallel, indexing by the set id (the virtual address divided by the cache line size modulo the number of sets). Tag memory has one cycle of latency, so the next stage handles the result. Tag memory has independent read and write ports so it can process a read the same cycle the memory subsystem fills a cache miss.
+The instruction cache is set associative. The default configuration has four *ways*. Each way has a bank of memory containing tag values and valid bits for the cache sets. This stage reads the way memories in parallel, indexing by the set id (the virtual address divided by the cache line size modulo the number of sets). Tag memory has one cycle of latency, so the next stage handles the result. Tag memory has independent read and write ports so it can process a read the same cycle the memory subsystem fills a cache miss.
 
 The stage contains a least recently used list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. The core reads these to determine which way to put loaded cache lines into when a response arrives from the L2 cache.
 
-This stage also contains a translation lookaside buffer (TLB), which is a cache of virtual to physical address mappings. It translates the address and passes it to the next stage. The TLB is software managed.
+This stage also contains a translation lookaside buffer (TLB), which is a cache of virtual to physical address mappings. It translates the address and passes it to the next stage. The TLB is software managed. If a mapping is not in the TLB, the processor raises an exception. The exception handler routine can then use control registers to put a new mapping into the TLB.
 
 ## Instruction Fetch Data
 
-This stage compares each of the way tags read in the previous stage to the requested address. The tags are *physical* addresses, so the tags are compared to the address that was translated by the TLB in the last stage. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. The L1 instruction and data caches can process requests while misses are pending, so the pipeline never stalls.
+This stage compares each of the way tags read in the previous stage to the requested address. The tags are *physical* addresses (the cache is virtually indexed/physically tagged), so the tags are compared to the address that was translated by the TLB in the last stage. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. The L1 instruction and data caches can process requests while misses are pending, so the pipeline never stalls.
 
 ## Instruction Decode
 
@@ -87,7 +87,7 @@ Like the instruction cache, this stage performs a tag lookup on all ways in para
 
 This stage contains the least recently used list, which operates the same as the one in the instruction fetch tag stage.
 
-Like the instruction cache, this contains the translation lookaside buffer.
+Like the instruction cache, this contains a translation lookaside buffer. It is used to translate L1 cache tags and to translate store/cache control addresses that are sent to the L2 cache in the next stage.
 
 ## Data Cache Data
 
@@ -126,8 +126,11 @@ Cores communicate with the L2 cache using separate request and response interfac
 
 When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface, which all cores monitor. The L2 cache may respond to requests out of order because the restart mechanism, (described in the next section) can reorder transactions.  Identifier fields in the response indicate which request it is for.
 
+Requests to and responses from the L2 cache use physical addresses. Address translation is performed in the processor pipeline.
+
 ## L2 Cache Pipeline
-The L2 cache only works with physical addresses. All address translation is performed in the L1 caches. It has a four stage pipeline.
+
+The L2 cache has a four stage pipeline.
 
 ![l2 cache pipeline diagram](microarchitecture/l2-pipeline.png)
 
