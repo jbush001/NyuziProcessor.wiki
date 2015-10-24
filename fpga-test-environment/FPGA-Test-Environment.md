@@ -1,7 +1,7 @@
 The Nyuzi core is a component for larger system-on-chip designs and can't do much by itself. To run on FPGA, I've created a reference design with some simple peripherals, including:
-- SDRAM controller, single data rate (128 MB on the DE2-115 board)
-- VGA controller, 640x480@60hz, 32 bits per pixel
-- UART (921600 baud, 8 data bits, no parity, 1 stop bit)
+- SDRAM controller: Single data rate, 128 MB on the DE2-115 board
+- VGA controller: 640x480@60hz, 32 bits per pixel
+- UART: 921600 baud, 8N1
 - PS/2 keyboard controller
 - LED/HEX display
 - SDMMC controller (not yet functional)
