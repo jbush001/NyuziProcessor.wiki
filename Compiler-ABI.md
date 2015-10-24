@@ -1,8 +1,9 @@
-An [LLVM](http://llvm.org/) backend targets this architecture and supports both scalar and vector operations. The LLVM infrastructure is flexible and can be a backend for any language. However, focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
+An [LLVM](http://llvm.org/) backend generates code for this architecture and supports scalar and vector operations. The LLVM infrastructure can be a backend for any language, but focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
 
-It does not support the following:
+This backend does not support:
 * Exceptions
 * Thread local storage (__thread variable attribute)
+* Position independent code
 
 There is not a C++ standard library (STL, etc) port yet.
 
@@ -17,7 +18,7 @@ asm("store_v %0, (%1)" : : "v" (value), "r" (address));
 
 ## Vector Support
 
-The compiler supports vector types using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).  The 'vector_size' attribute indicates vector types:
+The compiler supports vector types using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html). The 'vector_size' attribute indicates vector types:
 
 ```c++
 typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
@@ -26,9 +27,9 @@ typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
 
 Vectors are first class types that can be local variables, global variables, parameters, or struct/class members. They use registers wherever possible.
 
-**If a vector is a member of the structure, that structure must be aligned on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure and stack allocated local variables. However, if a structure is heap allocated, the heap implementation must align it properly.
+**If a vector is a member of the structure, you must align that structure on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure and stack allocated local variables. However, if a structure is heap allocated, the heap implementation must align it.
 
-Standard arithmetic operators are available for vector operations.  For example, to add two vectors:
+Standard arithmetic operators are available for vector operations. For example, to add two vectors:
 
 ```c++
     veci16 foo;
@@ -86,13 +87,13 @@ However, 'makevector' builtins promote a scalar to a vector:
     foo = baz + __builtin_nyuzi_makevectori(bar);
 ```
 
-The makevector builtins do not necessarily emit instructions, but are hints to the compiler. The compiler recognizes when it can use mixed vector/scalar instructions.  For example:
+The makevector builtins do not necessarily emit instructions, but are hints to the compiler. The compiler recognizes when it can use mixed vector/scalar instructions. For example:
 
 ```asm
     add_i v0, v0, s0
 ```
 
-There is weirdness around conversions.  Consider the following code:
+There is weirdness around floating point conversions. Consider the following code:
 
 ```c++
     veci16 i;
@@ -101,14 +102,14 @@ There is weirdness around conversions.  Consider the following code:
     f = i;
 ```
 
-If these were scalar types, this would cause an integer to floating point conversion (eg. 1 would become 1.0).  However, because they are vectors it does a bitcast instead. This is apparently intended. All of the conversations I've seen on it suggest this was a related to AltiVec support in GCC. The __builtin_convertvector intrinsic can perform the conversion:
+If these were scalar types, this would cause an integer to floating point conversion (eg. 1 would become 1.0). However, because they are vectors it does a bitcast instead. This seems to be intentional. The discussion I've seen suggests this was a related to AltiVec support in GCC. The __builtin_convertvector intrinsic can perform the conversion:
 
     vecu16_t a;
     vecf16_t b = __builtin_convertvector(a, vecf16_t);
 
-The GCC syntax supports vector comparisons that result in another vector type.  This processor does not natively support this, but instead uses bitmasks stored in scalar registers. The compiler emulates the former behavior using masked move instructions. Builtins support native bitmask comparisons (f is for floats, i is for ints).  
+The GCC syntax supports vector comparisons that result in another vector type. This processor does not natively support this, but instead uses bitmasks stored in scalar registers. The compiler emulates the former behavior using masked move instructions. Builtins support native bitmask comparisons (f is for floats, i is for ints). 
 
-Two flexible compiler builtins support predicated instructions: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions.  Each one takes a mask and two vectors.  Each of the low 16 bits in the mask selects whether the vector lane value comes from the first parameter or the second.  A one bit pulls from the first, a zero from the second. These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible.  For example:
+Two flexible compiler builtins support predicated instructions: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions. Each one takes a mask and two vectors. Each of the low 16 bits in the mask selects whether the vector lane value comes from the first parameter or the second. A one bit pulls from the first, a zero from the second. These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible. For example:
 
 ```c++
    vecf16 a = __builtin_nyuzi_vector_mixf(mask, a + b, a);
@@ -119,7 +120,7 @@ Generates a single instruction:
 ```asm
    add_f_mask v0, s0, v0, v1
 ```
-__builtin_nyuzi_shuffle instruction allows rearranging vector contents.  It takes two vector parameters. The first is a source vector and the second is a set of indices (0-15) into the first.
+__builtin_nyuzi_shuffle instruction allows rearranging vector contents. It takes two vector parameters. The first is a source vector and the second is a set of indices (0-15) into the first.
 
 While the LLVM toolchain supports auto-vectorization, the backend for this processor doesn't. The focus is on explicit vectorization in code.
 
@@ -166,7 +167,7 @@ int __builtin_nyuzi_mask_cmpf_ne(vecf16 a, vecf16 b);
 
 ## Disassembler
 
-It is often useful to see a disassembled listing of the executable to debug issues.  The llvm-objdump command does this with the ELF output files from the compiler.  It is common to see a message about invalid instruction encoding when disassembling:
+It is often useful to see a disassembled listing of the executable to debug issues. The llvm-objdump command disassembles ELF output files from the compiler. It is common to see a message about invalid instruction encoding when disassembling:
 
 <pre>
      3e8:    e0 03 ff c0                                      move pc, ra
@@ -180,7 +181,7 @@ _Z7testKeyPKc:
      400:    bd 03 01 03                                      sub_i sp, sp, 64
 </pre>
 
-This is not actually an error.  The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function.  It generally occurs after the 'move pc, ra' instruction (that is the end of the last function) and the begin label for the next instruction.
+This is not actually an error. The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function. It generally occurs after the 'move pc, ra' instruction (that is the end of the last function) and the begin label for the next instruction.
 
 ## ABI/Code Generation
 
@@ -195,16 +196,15 @@ This is not actually an error.  The "instructions" it is trying to decode are ac
 | float | 4 bytes |
 | double | 4 bytes (see below) |
 
-* The compiler passes the first 8 scalar and vector function arguments in registers. It pushes subsequent arguments on the stack in order, aligned by size.
+* The compiler passes the first 8 scalar and vector function arguments in registers. It pushes the rest of the arguments on the stack in order, aligned by size.
 * If a function is has variable number of arguments, then it pushes all arguments on the stack.
-* When a struct is returned by value, the caller reserves space for the result in its own stack frame and passes the address of that region in s0.  The parameters of the function then start at s1.
-* Scalar regs 24-27 are callee saved.  Vector regs 26-31 are callee save.  The others are caller save.
-* s28 is as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the frame or return address is taken with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
+* When a function returns a struct by value, the caller reserves space for the result in its own stack frame and passes the address of that region in s0. The parameters of the function then start at s1.
+* Scalar regs 24-27 are callee saved. Vector regs 26-31 are callee save. The others are caller save.
+* s28 is as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the funcion uses the frame or return address with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
 * s29 is the stack pointer, which is 64 byte (vector width) aligned.
 * the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, this is technically spec compliant.
-* The backend does not support position independent code (PIC). PIC is useful for shared libraries that are shared among multiple processes, but since the processor does not support multiple address spaces, it is not necessary now.
-* Constants (global addresses, floating point values, large integers, and vector values) are stored right before the function they are referenced in, and are loaded using PC relative addressing.
-* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3, that must be defined in the target executable when used. There isn't yet a standard compiler runtime library that is linked by default (these are defined in libc)
+* The compiler emits constants (global addresses, floating point values, large integers, and vector values) immediately before the function that uses them. Code loads them using PC relative addressing.
+* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. There isn't yet a standard compiler runtime library, so these are in libc.
 * Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 9-10 instructions total. 
 
 ## Other tools
