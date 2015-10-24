@@ -290,6 +290,8 @@ The following control registers are defined. Control registers marked shared are
 - 2 Unaligned data access
 - 3 Interrupt
 - 4 Unaligned instruction access
+- 5 ITLB miss
+- 6 DTLB miss
 
 <sup>2</sup>Flags:
 
