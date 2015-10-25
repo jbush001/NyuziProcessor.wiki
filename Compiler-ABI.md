@@ -27,7 +27,7 @@ typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
 
 Vectors are first class types that can be local variables, global variables, parameters, or struct/class members. They use registers wherever possible.
 
-**If a vector is a member of the structure, you must align that structure on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure and stack allocated local variables. However, if a structure is heap allocated, the heap implementation must align it.
+**If a vector is a member of the structure, you must align that structure on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure, stack allocated local variables, and global variables. However, if a structure is heap allocated, the heap implementation must align it.
 
 Standard arithmetic operators are available for vector operations. For example, to add two vectors:
 
@@ -50,15 +50,17 @@ Individual elements of a vector are set/read using the array operator. These com
         foo[i] += i;
     }
 ```
-Vectors can be initialized using curly bracket syntax. These are either allocated in the constant pool or built using masked transfers by the compiler.
+Vectors can be initialized using curly bracket syntax. If the members are constant, this is loaded from the constant pool. 
 
 ```c++
-
   const veci16 steps = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+```
 
-...
+You can also use non-constant members, in which case the compiler will generate a series of masked moves to load the vector.
 
+```
   int a, b, c, d;
+...
   veci16 values = { a, b, c, d, a, b, c, d, a, b, c, d, a, b, c, d };
 ```
 
@@ -87,7 +89,7 @@ However, 'makevector' builtins promote a scalar to a vector:
     foo = baz + __builtin_nyuzi_makevectori(bar);
 ```
 
-The makevector builtins do not necessarily emit instructions, but are hints to the compiler. The compiler recognizes when it can use mixed vector/scalar instructions. For example:
+The makevector builtins do not necessarily emit instructions, but are hints to the compiler. The backend recognizes when it can use mixed vector/scalar instructions. For example:
 
 ```asm
     add_i v0, v0, s0
@@ -170,6 +172,9 @@ int __builtin_nyuzi_mask_cmpf_ne(vecf16 a, vecf16 b);
 It is often useful to see a disassembled listing of the executable to debug issues. The llvm-objdump command disassembles ELF output files from the compiler. It is common to see a message about invalid instruction encoding when disassembling:
 
 <pre>
+/usr/local/llvm-nyuzi/bin/llvm-objdump --disassemble program.elf
+...
+
      3e8:    e0 03 ff c0                                      move pc, ra
 llvm-objdump: warning: invalid instruction encoding
      3f0:    f1 f0 f0 f0                                      load_v_mask v7, fp, 481(s17)
@@ -181,7 +186,7 @@ _Z7testKeyPKc:
      400:    bd 03 01 03                                      sub_i sp, sp, 64
 </pre>
 
-This is not actually an error. The "instructions" it is trying to decode are actually part of the constant data pool at the beginning of the next function. It generally occurs after the 'move pc, ra' instruction (that is the end of the last function) and the begin label for the next instruction.
+These are benign. The "instructions" it is trying to decode are part of the constant data pool at the beginning of the next function. It usually occurs between the 'move pc, ra' instruction at the end of the last function and the begin label for the next function.
 
 ## ABI/Code Generation
 
@@ -202,10 +207,10 @@ This is not actually an error. The "instructions" it is trying to decode are act
 * Scalar regs 24-27 are callee saved. Vector regs 26-31 are callee save. The others are caller save.
 * s28 is as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the funcion uses the frame or return address with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
 * s29 is the stack pointer, which is 64 byte (vector width) aligned.
-* the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, this is technically spec compliant.
+* the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, I believe this is technically spec compliant.
 * The compiler emits constants (global addresses, floating point values, large integers, and vector values) immediately before the function that uses them. Code loads them using PC relative addressing.
 * Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. There isn't yet a standard compiler runtime library, so these are in libc.
-* Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 9-10 instructions total. 
+* Floating point division operations emit a reciprocal estimate instruction followed by two Newton-Raphson iterations, 9-10 instructions total. 
 
 The Nyuzi ELF format supports the following relocation types:
 
