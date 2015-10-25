@@ -306,7 +306,7 @@ The following control registers are defined. Control registers marked shared are
 
 A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, the MMU is disabled automatically (flag register) and execution branches to the fault handler (register 7). 
 
-<sup>4</sup>To insert a new entry into the TLB, software first writes the physical address register. When it writes the virtual address register (either for the ITLB or DTLB), both entries will be entered into the appropriate TLB.
+<sup>4</sup>To insert a new entry into the TLB, software first writes the physical address register. When it writes the virtual address register (either for the ITLB or DTLB), both entries will be entered into the appropriate TLB. If the same virtual address is inserted multiple times, the behavior is undefined.
 
 <sup>5</sup>Scratchpad registers are used to save register contents when entering an interrupt service routine.
 
