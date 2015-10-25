@@ -207,6 +207,16 @@ This is not actually an error. The "instructions" it is trying to decode are act
 * Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. There isn't yet a standard compiler runtime library, so these are in libc.
 * Floating point division operations generate code to do a reciprocal estimate instruction followed by two Newton-Raphson iterations, 9-10 instructions total. 
 
+The Nyuzi ELF format supports the following relocation types:
+
+| Name | Description |
+| R_NYUZI_ABS32 | 32 bit absolute relocation |
+| R_NYUZI_BRANCH | 20 bit relative branch offset (branch  instruction) |
+| R_NYUZI_PCREL_MEM | 10 bit PC-relative memory offset (memory instruction with mask) |
+| R_NYUZI_PCREL_MEM_EXT | 15 bit PC-relative memory offset (memory instruction without mask) |
+
+The ELF machine ID for Nyuzi is currently set to 9999, as there isn't an official ID allocated.
+
 ## Other tools
 
 The elf2hex tool builds memory images that tools load:
