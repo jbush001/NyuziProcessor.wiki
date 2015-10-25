@@ -210,6 +210,7 @@ This is not actually an error. The "instructions" it is trying to decode are act
 The Nyuzi ELF format supports the following relocation types:
 
 | Name | Description |
+|----|----|
 | R_NYUZI_ABS32 | 32 bit absolute relocation |
 | R_NYUZI_BRANCH | 20 bit relative branch offset (branch  instruction) |
 | R_NYUZI_PCREL_MEM | 10 bit PC-relative memory offset (memory instruction with mask) |
