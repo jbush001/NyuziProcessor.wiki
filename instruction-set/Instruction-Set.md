@@ -266,7 +266,9 @@ getcr s8, 30
    | 1101 | 32 bit | load_gath/store_scat | Scatter/Gather Access |
    | 1110 | 32 bit | load_gath_mask/store_scat_mask | Masked Scatter/Gather Access
 
-The following control registers are defined. Control registers marked shared are shared by all threads on a core, but not share between cores.
+### Control Registers
+
+Control registers may be transferred to or from general purpose registers using the getcr/setcr instructions. Control registers marked shared are shared by all threads on a core, but not between cores.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
