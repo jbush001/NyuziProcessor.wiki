@@ -285,6 +285,7 @@ Control registers may be transferred to or from general purpose registers using 
 | 10 | w | shared | Update DTLB virtual address |
 | 11 | rw | thread | Scratchpad register 0<sup>5</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
+| 13 | rw | thread | Subcycle of instruction that was interrupted by fault (for scatter/gather memory access) |
 
 <sup>1</sup>Fault reasons:
 - 0 No fault (reset)
