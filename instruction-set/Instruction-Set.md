@@ -272,46 +272,43 @@ Control registers may be transferred to or from general purpose registers using 
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
-| 0  | r | thread | Processor ID.  Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core). |
-| 1  | rw | shared | Exception Handler Address. When an exception or interrupt occurs, the processor jumps to this address |
-| 2  | rw | thread | Fault PC.  When an exception occurs, this contains the PC of the faulting instruction.  For an interrupt, it contains the next PC after the instruction that just completed. The eret instruction will jump to this address.  |
-| 3  | r | thread | Reason last fault occurred<sup>1</sup> |
-| 4  | rw | thread | Processor flags<sup>2</sup> |
+| 0  | r | thread | Processor ID.<sup>1</sup> |
+| 1  | rw | shared | Exception Handler Address.<sup>2</sup> |
+| 2  | rw | thread | Fault PC<sup>3</sup> |
+| 3  | r | thread | Reason last fault occurred<sup>4</sup> |
+| 4  | rw | thread | Processor flags<sup>5</sup> |
 | 5  | r | thread | Access address of last memory fault |
 | 6  | r | shared | Count of processor cycles since reset  |
-| 7  | rw | shared | TLB miss handler address (physical address)<sup>3</sup> |
-| 8  | w | shared | Update TLB physical address<sup>4</sup> |
+| 7  | rw | shared | TLB miss handler address (physical address)<sup>6</sup> |
+| 8  | w | shared | Update TLB physical address<sup>7</sup> |
 | 9  | w | shared | Update ITLB virtual address |
 | 10 | w | shared | Update DTLB virtual address |
-| 11 | rw | thread | Scratchpad register 0<sup>5</sup> |
+| 11 | rw | thread | Scratchpad register 0<sup>8</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
 | 13 | rw | thread | Subcycle of instruction that was interrupted by fault (for scatter/gather memory access) |
 
-<sup>1</sup>Fault reasons:
-- 0 No fault (reset)
-- 1 Illegal instruction
-- 2 Unaligned data access
-- 3 Interrupt
-- 4 Unaligned instruction access
-- 5 ITLB miss
-- 6 DTLB miss
+1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
+2. When an exception or interrupt occurs, the processor jumps to this virtual address
+3. When an exception occurs, this contains the PC of the faulting instruction.  For an interrupt, it contains the next PC after the instruction that just completed. The eret instruction will jump to this address.
+4. Fault reasons:
+    - 0 No fault (reset)
+    - 1 Illegal instruction
+    - 2 Unaligned data access
+    - 3 Interrupt
+    - 4 Unaligned instruction access
+    - 5 ITLB miss
+    - 6 DTLB miss
+5. Flags
 
-<sup>2</sup>Flags:
-
-| Bit | Usage  |
-|-----|----------|
-| 0 | Interrupt enable. If this is 0, interrupts won't be raised on the thread. This is cleared automatically when an exception occurs. |
-| 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When an eret instruction is executed, this is copied back to the interrupt flag |
-| 2 | MMU enable. This works on a per-thread basis. When this is set, the TLB is used to perform address translations. If not, physical memory is identity mapped. |
-| 3 | Last MMU enable. The MMU enable bit is copied to this register when any exception occurs. When an eret instruction is executed, this is copied back to the MMU enable flag |
-
-<sup>3</sup>TLB Miss
-
-A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, the MMU is disabled automatically (flag register) and execution branches to the fault handler (register 7). 
-
-<sup>4</sup>To insert a new entry into the TLB, software first writes the physical address register. When it writes the virtual address register (either for the ITLB or DTLB), both entries will be entered into the appropriate TLB. If the same virtual address is inserted multiple times, the behavior is undefined.
-
-<sup>5</sup>Scratchpad registers are used to save register contents when entering an interrupt service routine.
+    | Bit | Usage  |
+    |-----|----------|
+    | 0 | Interrupt enable. If this is 0, interrupts won't be raised on the thread. This is cleared automatically when an exception occurs. |
+    | 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When an eret instruction is executed, this is copied back to the interrupt flag |
+    | 2 | MMU enable. This works on a per-thread basis. When this is set, the TLB is used to perform address translations. If not, physical memory is identity mapped. |
+    | 3 | Last MMU enable. The MMU enable bit is copied to this register when any exception occurs. When an eret instruction is executed, this is copied back to the MMU enable flag |
+6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, the MMU is disabled automatically (flag register) and execution branches to the fault handler (register 7). 
+7. To insert a new entry into the TLB, software first writes the physical address register. When it writes the virtual address register (either for the ITLB or DTLB), both entries will be entered into the appropriate TLB. If the same virtual address is inserted multiple times, the behavior is undefined. The physical address register is shared by all threads, so the TLB handler must lock to prevent multiple threads from entering a TLB entry.
+8. Scratchpad registers are used to save register contents when entering an interrupt service routine.
 
 # Branch
 
