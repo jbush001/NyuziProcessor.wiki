@@ -338,8 +338,8 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 ![Instruction Ref](instruction-set/fmtd.png)
 
 * __ptr__ – Base pointer, scalar register. For TLB insertion, this is the virtual address
-* __op__ - cache operation
 * __physaddr__ - Physical address for dltbinsert/itlbinsert
+* __op__ - cache operation
 
    | Opcode | Instruction | Description  |
    | ---- | ---- | ---- |
