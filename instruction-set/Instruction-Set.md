@@ -280,10 +280,7 @@ Control registers may be transferred to or from general purpose registers using 
 | 5  | r | thread | Access address of last memory fault |
 | 6  | r | shared | Count of processor cycles since reset  |
 | 7  | rw | shared | TLB miss handler address (physical address)<sup>6</sup> |
-| 8  | w | shared | Update TLB physical address<sup>7</sup> |
-| 9  | w | shared | Update ITLB virtual address |
-| 10 | w | shared | Update DTLB virtual address |
-| 11 | rw | thread | Scratchpad register 0<sup>8</sup> |
+| 11 | rw | thread | Scratchpad register 0<sup>7</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
 | 13 | rw | thread | Subcycle of instruction that was interrupted by fault (for scatter/gather memory access) |
 
@@ -307,8 +304,7 @@ Control registers may be transferred to or from general purpose registers using 
     | 2 | MMU enable. This works on a per-thread basis. When this is set, the TLB is used to perform address translations. If not, physical memory is identity mapped. |
     | 3 | Last MMU enable. The MMU enable bit is copied to this register when any exception occurs. When an eret instruction is executed, this is copied back to the MMU enable flag |
 6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, the MMU is disabled automatically (flag register) and execution branches to the fault handler (register 7). 
-7. To insert a new entry into the TLB, software first writes the physical address register. When it writes the virtual address register (either for the ITLB or DTLB), both entries will be entered into the appropriate TLB. If the same virtual address is inserted multiple times, the behavior is undefined. The physical address register is shared by all threads, so the TLB handler must lock to prevent multiple threads from entering a TLB entry.
-8. Scratchpad registers are used to save register contents when entering an interrupt service routine.
+7. Scratchpad registers are used to save register contents when entering an interrupt service routine.
 
 # Branch
 
@@ -341,17 +337,20 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 
 ![Instruction Ref](instruction-set/fmtd.png)
 
-* __ptr__ – Base pointer, scalar register
+* __ptr__ – Base pointer, scalar register. For TLB insertion, this is the virtual address
 * __op__ - cache operation
+* __physaddr__ - Physical address for TLB insertions
 
    | Opcode | Instruction | Description  |
    | ---- | ---- | ---- |
+  | 000 | dltbinsert | Insert a new entry into the data TLB |
   | 001 | dinvalidate | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, it is discarded without being written back and changes are lost. |
    | 010 | dflush | A line in the L2 data cache is written back to memory if resident and dirty, but is not evicted from the cache.  |
    | 011 | iinvalidate | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
    | 100 | membar | Memory barrier. Waits for outstanding stores for the current thread to be committed to the L2 cache and pushed to L1 caches of all cores before continuing execution. |
    | 101 | tlbinval | Invalidate instruction and data TLB entries for address. This may also invalidate other TLB entries that alias to this address. |
    | 110 | tlvinvalall | Invalidate all instruction and data TLB entries |
+   | 111 | itlbinsert | Insert a new entry into the instruction TLB |
 
 dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can be used to do that if required. *While membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has actually been written to main memory, because the request may still be in the writeback queue.*.
 
