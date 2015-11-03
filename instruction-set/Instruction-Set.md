@@ -348,8 +348,8 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 010 | dflush | A line in the L2 data cache is written back to memory if resident and dirty, but is not evicted from the cache.  |
    | 011 | iinvalidate | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
    | 100 | membar | Memory barrier. Waits for outstanding stores for the current thread to be committed to the L2 cache and pushed to L1 caches of all cores before continuing execution. |
-   | 101 | tlbinval | Invalidate instruction and data TLB entries for address. This may also invalidate other TLB entries that alias to this address. |
-   | 110 | tlvinvalall | Invalidate all instruction and data TLB entries |
+   | 101 | tlbinval | Invalidate instruction and data TLB entries for address. |
+   | 110 | tlvinvalall | Invalidate all instruction and data TLB entries. Useful for address space switch. |
    | 111 | itlbinsert | Insert a new entry into the instruction TLB |
 
 dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can be used to do that if required. *While membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has actually been written to main memory, because the request may still be in the writeback queue.*.
