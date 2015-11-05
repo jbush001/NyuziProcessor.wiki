@@ -339,11 +339,11 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 ![Instruction Ref](instruction-set/fmtd.png)
 
 * __ptr__ – Base pointer, scalar register. For TLB insertion, this is the virtual address
-* __physaddr__ - Physical address for dltbinsert/itlbinsert. This also includes flag bits. This instruction is designed so page table entries can be inserted directly into the TLB without bit fiddling, so some bits are reserved but not ignored by hardware.
+* __physaddr__ - Physical address for dltbinsert/itlbinsert. This also includes flag bits. This instruction is designed so page table entries can be inserted directly into the TLB without bit fiddling, so some bits are reserved but ignored by hardware.
     ![TLB Format](instruction-set/tlb-format.png)
     - V: Valid. This is ignored by hardware, but can be used by the software TLB miss handler.
-	- W: Writeable. If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
-	- X: Executable. This is ignored by hardware, but can be used by the sofware TLB miss handler.
+    - W: Writeable. If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
+    - X: Executable. This is ignored by hardware, but can be used by the sofware TLB miss handler.
 * __op__ - cache operation
 
    | Opcode | Instruction | Description  |
