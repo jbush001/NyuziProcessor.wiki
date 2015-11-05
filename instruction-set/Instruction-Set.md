@@ -295,6 +295,7 @@ Control registers may be transferred to or from general purpose registers using 
     - 4 Unaligned instruction access
     - 5 ITLB miss
     - 6 DTLB miss
+	- 7 Write to non-writable page
 5. Flags
 
     | Bit | Usage  |
@@ -338,13 +339,17 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 ![Instruction Ref](instruction-set/fmtd.png)
 
 * __ptr__ – Base pointer, scalar register. For TLB insertion, this is the virtual address
-* __physaddr__ - Physical address for dltbinsert/itlbinsert
+* __physaddr__ - Physical address for dltbinsert/itlbinsert. This also includes flag bits. This instruction is designed so page table entries can be inserted directly into the TLB without bit fiddling, so some bits are reserved but not ignored by hardware.
+    ![TLB Format](instruction-set/tlb-format.png)
+    - V: Valid. This is ignored by hardware, but can be used by the software TLB miss handler.
+	- W: Writeable. If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
+	- X: Executable. This is ignored by hardware, but can be used by the sofware TLB miss handler.
 * __op__ - cache operation
 
    | Opcode | Instruction | Description  |
    | ---- | ---- | ---- |
-  | 000 | dltbinsert | Insert a new entry into the data TLB |
-  | 001 | dinvalidate | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, it is discarded without being written back and changes are lost. |
+   | 000 | dltbinsert | Insert a new entry into the data TLB |
+   | 001 | dinvalidate | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, it is discarded without being written back and changes are lost. |
    | 010 | dflush | A line in the L2 data cache is written back to memory if resident and dirty, but is not evicted from the cache.  |
    | 011 | iinvalidate | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
    | 100 | membar | Memory barrier. Waits for outstanding stores for the current thread to be committed to the L2 cache and pushed to L1 caches of all cores before continuing execution. |
