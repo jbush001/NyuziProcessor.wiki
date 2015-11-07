@@ -280,7 +280,8 @@ Control registers may be transferred to or from general purpose registers using 
 | 5  | r | thread | Access address of last memory fault |
 | 6  | r | shared | Count of processor cycles since reset  |
 | 7  | rw | shared | TLB miss handler address (physical address)<sup>6</sup> |
-| 11 | rw | thread | Scratchpad register 0<sup>7</sup> |
+| 8  | rw | thread | Saved flags value<sup>7</sup> |
+| 11 | rw | thread | Scratchpad register 0<sup>8</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
 | 13 | rw | thread | Subcycle of instruction that was interrupted by fault (for scatter/gather memory access) |
 
@@ -301,11 +302,10 @@ Control registers may be transferred to or from general purpose registers using 
     | Bit | Usage  |
     |-----|----------|
     | 0 | Interrupt enable. If this is 0, interrupts won't be raised on the thread. This is cleared automatically when an exception occurs. |
-    | 1 | Last Interrupt State.  Interrupt enable is copied to this bit when an exception occurs.  When an eret instruction is executed, this is copied back to the interrupt flag |
-    | 2 | MMU enable. This works on a per-thread basis. When this is set, the TLB is used to perform address translations. If not, physical memory is identity mapped. |
-    | 3 | Last MMU enable. The MMU enable bit is copied to this register when any exception occurs. When an eret instruction is executed, this is copied back to the MMU enable flag |
+    | 1 | MMU enable. This works on a per-thread basis. When this is set, the TLB is used to perform address translations. If not, physical memory is identity mapped. |
 6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, the MMU is disabled automatically (flag register) and execution branches to the fault handler (register 7). 
-7. Scratchpad registers are used to save register contents when entering an interrupt service routine.
+7. When a fault occurs, the current value of the flags register is copied into this register. When the eret instruction is executed, this value is copied back into the flags register.
+8. Scratchpad registers are used to save register contents when entering an interrupt service routine.
 
 # Branch
 
