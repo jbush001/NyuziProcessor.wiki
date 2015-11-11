@@ -204,8 +204,8 @@ These are benign. The "instructions" it is trying to decode are part of the cons
 * The compiler passes the first 8 scalar and vector function arguments in registers. It pushes the rest of the arguments on the stack in order, aligned by size.
 * If a function is has variable number of arguments, then it pushes all arguments on the stack.
 * When a function returns a struct by value, the caller reserves space for the result in its own stack frame and passes the address of that region in s0. The parameters of the function then start at s1.
-* Scalar regs 24-27 are callee saved. Vector regs 26-31 are callee save. The others are caller save.
-* s28 is as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the funcion uses the frame or return address with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
+* Scalar regs 24-27 and vector regs 26-31 are callee save. The others are caller save.
+* s28 is as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the function uses the frame or return address with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
 * s29 is the stack pointer, which is 64 byte (vector width) aligned.
 * the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, I believe this is technically spec compliant.
 * The compiler emits constants (global addresses, floating point values, large integers, and vector values) immediately before the function that uses them. Code loads them using PC relative addressing.
