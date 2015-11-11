@@ -51,7 +51,7 @@ Comparison instructions store their result in scalar registers. This is also tru
 cmpgt_i s1, v1, v2
 ```
 
-The results of comparisons can be  masks, which allows SPMD (single program, multiple data) parallel execution of computation kernels.  For example, say we have the following high level construct:
+The results of comparisons can be used as masks, which allows SPMD (single program, multiple data) parallel execution of computation kernels. For example, say we have the following high level construct:
 
 ```c
 if (a > b)
@@ -159,9 +159,9 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 # Memory access
 
-Memory accesses use little-endian byte order. Scalar memory operations can access 8, 16, or 32 bit values, which must be aligned on their size. Values smaller than 32 bits can be sign extended on load. The u suffix in a load instruction smaller than 32 bits specifies an unsigned value that won't be sign extended. 's' sign extends the value.
+Memory accesses use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values, which must be aligned on their size. Load instructions can sign extend values smaller than 32 bits. The u suffix in a load instruction smaller than 32 bits specifies an unsigned value that won't be sign extended. 's' sign extends the value.
 
-The basic form of memory access instructions take a base register and an optional offset.  The syntax looks like this:
+The basic form of memory access instructions takes a base register and an optional offset.  The syntax looks like this:
 
 ```
 load_32 s1, (s2)  # load the value from address s2 into s1
@@ -176,7 +176,7 @@ load_32 s1, my_constant_value
 my_constant_value: .long 0x12345678
 ```
 
-Converts the load to:
+Converts to:
 
 ```
 load_32 s1, <my_constant_value - current_location + 4>(pc)
@@ -190,7 +190,7 @@ lea s0, my_label
 
 The assembler converts this to an add with the PC as the first operand and a constant of the difference between the label address and the current location as the second.
 
-Memory accesses in the address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads.
+Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads.
 
 There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. It adds an optional offset to the base pointer. The address must be aligned on a multiple of the vector size (64 bytes). For example:
 
@@ -220,7 +220,7 @@ for lane = 15 to 0
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
-Synchronized load/store instructions support multi-processor synchronization (these are sometimes referred to as load linked/store conditional in other architectures). They support atomic arithmetic operations and spinlocks. When the processor executes a synchronized load, the L2 cache records the address of the load. The subsequent synchronized store checks if any other threads have written to the cache line since the load.  If it has, the store doesn't occur and it writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register.  The synchronized load instruction uses the _sync suffix
+Synchronized load/store instructions support multi-processor synchronization (Some other architectures refer to these as load linked/store conditional). They can support atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records its address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, it doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register.  The synchronized load instruction uses the _sync suffix
 
 ```asm
 load_sync s0, 12(s1) 
@@ -234,7 +234,7 @@ store_sync s3, (s1)
 
 In this example, the instruction updates s3 as a side effect, depending on success.
 
-Control registers have special functions which the next section describes in more detail. These instruction can only transfer control registers values to or from a scalar register. They cannot be operands for other instruction types.  There are 32 control registers.
+Control registers have special functions which the next section describes in more detail. These instructions only transfer control registers values to or from a scalar registers. They cannot be operands for other instruction types. There are 32 control registers.
 
 ```asm
 setcr s10, 12
@@ -245,12 +245,12 @@ getcr s8, 30
 
 ![Instruction Ref](instruction-set/fmtc.png)
 
-* __L__ - If it is set, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a general purpose register.
-* __dest/src__ – For loads, write the fetched value into this register.  For stores, store this value into memory. A synchronized store instruction uses this two ways: it reads the value to store from it, then updates this register with a 1 if the store was successful and 0 if it failed.
-* __ptr__ – For control register accesses, this is the index of the control register.  Other memory transfers use this to compute addresses based on the access type (described below).
+* __L__ - If it is set, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a general purpose register and vice versa.
+* __dest/src__ – For loads, write the fetched value into this register. For stores, store this value from this register to memory. A synchronized store instruction uses this register two ways: it reads the value to store from it, then updates it with a 1 if the store was successful and 0 if it failed.
+* __ptr__ – For control register accesses, this is the index of the control register. Other memory transfers use this to compute addresses based on the access type (described below).
 * __mask__ - Controls which lanes to transfer. Lanes disabled via the mask do not generate memory access cycles.
-* __offset__ – Offset on bytes to add to pointer (in a manner dependent on addressing mode).  This is sign extended before addition.  
-* __op__ – This field encodes the access type.
+* __offset__ – Offset in bytes to add to pointer (in a manner dependent on addressing mode). The processor sign extends this before addition, allowing negative and positive offsets.
+* __op__ – Encodes the access type:
 
    | Value | Size | Mnemonic | Description |
    | ---- | ---- | ---- | ---- |
@@ -268,7 +268,7 @@ getcr s8, 30
 
 ### Control Registers
 
-The getcr/setcr instructions can transfer control registers to or from general purpose registers . All threads on a core share control registers marked shared, but threads on other cores do not.
+The getcr/setcr instructions transfer control registers to or from general purpose registers . All threads on a core share control registers marked shared, but threads on other cores do not.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
@@ -343,7 +343,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
     ![TLB Format](instruction-set/tlb-format.png)
     - P: Present.  Hardware ignores this, but the software TLB miss handler can use it to check if a page is present.
     - W: Writeable. If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
-    - X: Executable. Hardware ignores this, but can the software TLB miss handler can use it. When the ITLB miss occurs, the TLB handler can raise a fault if this is not set.
+    - X: Executable. Hardware ignores this, but the software TLB miss handler can use it. When the ITLB miss occurs, the TLB handler can raise a fault if this is not set.
 * __op__ - cache operation
 
    | Opcode | Instruction | Description  |
