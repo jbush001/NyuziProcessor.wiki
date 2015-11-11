@@ -1,5 +1,5 @@
 # Introduction
-This processor uses a custom instruction set. It is a load/store architecture: arithmetic operations only use register operands and separate instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers, each with 16 lanes. Each vector lane or scalar register can store a single precision floating point value or a 32-bit integer. Two scalar registers are special:
+This processor uses a custom instruction set. It is a load/store architecture: arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers, each with 16 lanes. Each vector lane or scalar register can store a single precision floating point value or a 32-bit integer. Two scalar registers are special:
 
 * Register 30 (ra) stores the return address when a the processor executes the 'call' instruction. 
 * Register 31 (pc) contains the current program counter and can perform PC relative addressing.  It will also causes a branch when used as a destination of an instruction.
@@ -69,7 +69,7 @@ xor        s1, s1, -1     # Invert comparison
 mul_i_mask v2, s1, v3, 2  # Else clause
 ```
 
-This runs both clauses of the if construct, using masks to selectively apply the results.  Conditionals can be nested by using multiple mask registers.
+This runs both clauses of the if construct, using masks to selectively apply the results. Programs may nest conditionals by using multiple mask registers.
 
 ## Register/Register Encoding
 
@@ -159,7 +159,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 # Memory access
 
-Memory accesses use little-endian byte order. Scalar memory operations can access 8, 16, or 32 bit values, which must be aligned on their size. Values smaller than 32 bits can be optionally sign extended on load. The u suffix in a load instruction smaller than 32 bits specifies an unsigned value that won't be sign extended. 's' sign extends the value.
+Memory accesses use little-endian byte order. Scalar memory operations can access 8, 16, or 32 bit values, which must be aligned on their size. Values smaller than 32 bits can be sign extended on load. The u suffix in a load instruction smaller than 32 bits specifies an unsigned value that won't be sign extended. 's' sign extends the value.
 
 The basic form of memory access instructions take a base register and an optional offset.  The syntax looks like this:
 
@@ -248,7 +248,7 @@ getcr s8, 30
 * __L__ - If it is set, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a general purpose register.
 * __dest/src__ – For loads, write the fetched value into this register.  For stores, store this value into memory. A synchronized store instruction uses this two ways: it reads the value to store from it, then updates this register with a 1 if the store was successful and 0 if it failed.
 * __ptr__ – For control register accesses, this is the index of the control register.  Other memory transfers use this to compute addresses based on the access type (described below).
-* __mask__ - Similar to register arithmetic. Lanes disabled via the mask do not generate memory access cycles.
+* __mask__ - Controls which lanes to transfer. Lanes disabled via the mask do not generate memory access cycles.
 * __offset__ – Offset on bytes to add to pointer (in a manner dependent on addressing mode).  This is sign extended before addition.  
 * __op__ – This field encodes the access type.
 
@@ -268,7 +268,7 @@ getcr s8, 30
 
 ### Control Registers
 
-The getcr/setcr instructions can transfer control registers to or from general purpose registers . Control registers marked shared are shared by all threads on a core, but not between cores.
+The getcr/setcr instructions can transfer control registers to or from general purpose registers . All threads on a core share control registers marked shared, but threads on other cores do not.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
@@ -339,7 +339,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 ![Instruction Ref](instruction-set/fmtd.png)
 
 * __ptr__ – Base pointer, scalar register. For TLB insertion, this is the virtual address
-* __physaddr__ - Physical address for dltbinsert/itlbinsert. This also includes flag bits. This instruction allows directly inserting page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
+* __physaddr__ - Physical address for dltbinsert/itlbinsert. This also includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
     ![TLB Format](instruction-set/tlb-format.png)
     - P: Present.  Hardware ignores this, but the software TLB miss handler can use it to check if a page is present.
     - W: Writeable. If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
@@ -352,11 +352,11 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 001 | dinvalidate | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, this will discard it without writing it back, losing all changes. |
    | 010 | dflush | Write a line in the L2 data cache back to memory if resident and dirty, but don't evict from the cache.  |
    | 011 | iinvalidate | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
-   | 100 | membar | Memory barrier. Waits for outstanding stores for the current thread to be committed to the L2 cache and pushed to L1 caches of all cores before continuing execution. |
+   | 100 | membar | Memory barrier. Waits for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
    | 101 | tlbinval | Invalidate instruction and data TLB entries for address. |
    | 110 | tlvinvalall | Invalidate all instruction and data TLB entries. Useful for address space switch. |
    | 111 | itlbinsert | Insert a new entry into the instruction TLB |
 
 dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can do that if required. *While membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the writeback queue.*.
 
-If a program dynamically generates code, it must execute the iinvalidate instruction to reload instruction cache lines, which are not automatically updated when the processor stores to them.  If the host processor loads code into system memory, Nyuzi must execute a dinvalidate followed by iinvalidate to first to ensure L2 has an up-to-date copy of the data, then to remove stale copies from the instruction cache. dinvalidate can also load data that an external device or processor DMAed into system memory.
+If a program dynamically generates code, it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not automatically update when it stores to them.  If the host processor loads code into system memory, Nyuzi must execute a dinvalidate followed by iinvalidate to first to ensure L2 has an up-to-date copy of the data, then to remove stale copies from the instruction cache. dinvalidate can also load data that an external device or processor DMAed into system memory.
