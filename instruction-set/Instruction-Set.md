@@ -84,7 +84,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 100 | Vector | Vector | Vector | N |
    | 101 | Vector | Vector | Vector | Y |
 
-* __mask__ - When the `fmt` field indicates a mask is present, the processor fetches the value from the register indexed by this field. The low 16 bits of the register define which lanes to update. Comparison instructions do not use a mask register.
+* __mask__ - When the `fmt` field indicates a mask is present, the processor fetches the value from the register indexed by this field. The low 16 bits of the register specify which lanes to update. Comparison instructions do not use a mask register.
 * __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for comparison instructions.  Comparisons  always have a scalar destination. 
 * __src1__ -  The instruction fetches a value from the register indexed by this field and uses it as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
 * __src2__ - The instruction fetches a value from the register indexed by this field and uses it as the second source operand.  If this is a binary operation (single operand), it uses `src2` to select the value.  This can encode a binary op with a scalar operand and a vector destination.
