@@ -296,12 +296,16 @@ The getcr/setcr instructions transfer control registers to or from general purpo
     - 5 ITLB miss
     - 6 DTLB miss
     - 7 Write to non-writable page
+    - 8 Attempt to access supervisor data page in non-supervisor mode
+    - 9 Attempt to access supervisor instruction page in non-supervisor mode
+    - 10 Privileged op in non-supervisor mode (setcr, eret, itlbinsert, dtlbinsert)
 5. Flags
 
     | Bit | Usage  |
     |-----|----------|
     | 0 | Interrupt enable. If this is 0, the processor won't dispatch interrupts on the thread. An exception clears this when it occurs. |
     | 1 | MMU enable. When this is set, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
+    | 2 | Supervisor mode. |
 6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, it will disable the MMU and jump to the fault handler (register 7). 
 7. A fault copies the current value of the flags register into this register. The eret instruction copies it back into the flags register.
 8. Scratchpad registers can be used to save register contents when entering an interrupt service routine.
@@ -343,6 +347,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
     - P: Present.  Hardware ignores this, but the software TLB miss handler can use it to check if a page is present.
     - W: Writeable. If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
     - X: Executable. Hardware ignores this, but the software TLB miss handler can use it. When the ITLB miss occurs, the TLB handler can raise a fault if this is not set.
+    - S: Supervisor. Pages are only accessible when thread is in supervisor mode.
 * __op__ - cache operation
 
    | Opcode | Instruction | Description  |
