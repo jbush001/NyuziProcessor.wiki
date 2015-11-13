@@ -1,5 +1,5 @@
 # Introduction
-This processor uses a custom instruction set. It is a [load/store](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers. Vector registers has 16 lanes, each which can contain a single precision floating point value or a 32-bit integer. Two scalar registers are special:
+This processor uses a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers. Vector registers have 16 lanes, each which can contain a single precision floating point value or a 32-bit integer. Two scalar registers are special:
 
 * Register 30 (ra) stores the return address when a the processor executes a 'call' instruction. 
 * Register 31 (pc) contains the current program counter. It can be used to compute PC relative addresses, and will causes a branch when used as a destination of an instruction.
@@ -33,7 +33,7 @@ add_i s1, s2, 27
 add_i v1, v2, 13
 ```
 
-An instruction may specify a mask register may control which lanes a vector operation updates. When present, it is the second parameter. Masks are scalar registers.
+An instruction may specify a mask register, which controls which lanes a vector operation updates. When present, it is the second parameter. Masks are scalar registers.
 
 ```asm
 add_i_mask v1, s2, v2, v3
@@ -158,7 +158,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 # Memory access
 
-Memory accesses use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values, which must be aligned on their size. Load instructions can sign extend values smaller than 32 bits: the 's' suffix indicates the value should be extended, the 'u' that it should not.
+Memory accesses use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values, which must be aligned on their size. Load instructions that are smaller than 32 bits and have the 's' suffix will sign extend the result. Instructions with 'u' will not.
 
 Memory instructions specify a base register and an optional offset.  The syntax looks like this:
 
@@ -219,7 +219,7 @@ for lane = 15 to 0
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
-Synchronized load/store instructions support multi-processor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). They can support atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records its address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, it doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register.  These have a _sync suffix
+Synchronized load/store instructions support multi-processor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). They can support atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records its address. The following synchronized store checks if any other threads have written to that cache line since the load. If they have, it doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register.  These have a _sync suffix
 
 ```asm
 load_sync s0, 12(s1) 
@@ -344,10 +344,12 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 * __ptr__ – Base pointer, scalar register. For TLB insertion, this is the virtual address
 * __physaddr__ - Physical address for dltbinsert/itlbinsert. This also includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
     ![TLB Format](instruction-set/tlb-format.png)
-    - P: Present.  Hardware ignores this, but the software TLB miss handler can use it to check if a page is present.
-    - W: Writeable. If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
-    - X: Executable. Hardware ignores this, but the software TLB miss handler can use it. When the ITLB miss occurs, the TLB handler can raise a fault if this is not set.
+
     - S: Supervisor. Pages are only accessible when thread is in supervisor mode.
+    - X: Executable. Hardware ignores this, but the software TLB miss handler can use it. When the ITLB miss occurs, the TLB handler can raise a fault if this is not set.
+    - W: Writeable. If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
+
+    - P: Present.  Hardware ignores this, but the software TLB miss handler can use it to check if a page is present.
 * __op__ - cache operation
 
    | Opcode | Instruction | Description  |
@@ -363,4 +365,4 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 
 dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can do that if required. *While membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
 
-If a program dynamically generates code, it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not automatically do when it stores to those addresses.  If the host processor loads code into system memory, the program must execute a dinvalidate followed by iinvalidate to first to ensure L2 has an up-to-date copy of the data, then to remove stale copies from the instruction cache. dinvalidate can also load data that an external device or processor DMAed into system memory.
+If a program dynamically generates code,  it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not automatically do when it stores to those addresses.  If the host processor loads code into system memory, the program must execute a dinvalidate followed by iinvalidate to first to ensure L2 has an up-to-date copy of the data, then to remove stale copies from the instruction cache. dinvalidate can also load data that an external device or processor DMAed into system memory.
