@@ -355,14 +355,14 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 
    | Opcode | Instruction | Mode | Description  |
    | ---- | ---- | ---- | ---- |
-   | 000 | dltbinsert | Super |Insert a new entry into the data TLB |
-   | 001 | dinvalidate | User/Super | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, this will discard it without writing it back, losing all changes. |
-   | 010 | dflush | User/Super | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache. |
-   | 011 | iinvalidate | User/Super | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
-   | 100 | membar | User/Super | Memory barrier. Waits for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
-   | 101 | tlbinval | Super | Invalidate instruction and data TLB entries for address. |
-   | 110 | tlvinvalall | Super | Invalidate all instruction and data TLB entries. Useful for address space switch. |
-   | 111 | itlbinsert | Super | Insert a new entry into the instruction TLB |
+   | 000 | dltbinsert | S |Insert a new entry into the data TLB |
+   | 001 | dinvalidate | U/S | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, this will discard it without writing it back, losing all changes. |
+   | 010 | dflush | U/S | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache. |
+   | 011 | iinvalidate | U/S | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
+   | 100 | membar | U/S | Memory barrier. Waits for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
+   | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address. |
+   | 110 | tlvinvalall | S | Invalidate all instruction and data TLB entries. Useful for address space switch. |
+   | 111 | itlbinsert | S | Insert a new entry into the instruction TLB |
 
 dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can do that if required. *Although membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
 
