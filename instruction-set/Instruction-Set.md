@@ -360,7 +360,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 010 | dflush | User/Super | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache. |
    | 011 | iinvalidate | User/Super | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
    | 100 | membar | User/Super | Memory barrier. Waits for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
-   | 101 | tlbinval | Supervisor | Invalidate instruction and data TLB entries for address. |
+   | 101 | tlbinval | Super | Invalidate instruction and data TLB entries for address. |
    | 110 | tlvinvalall | Super | Invalidate all instruction and data TLB entries. Useful for address space switch. |
    | 111 | itlbinsert | Super | Insert a new entry into the instruction TLB |
 
