@@ -345,9 +345,9 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 * __physaddr__ - Physical address for dltbinsert/itlbinsert. This also includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
     ![TLB Format](instruction-set/tlb-format.png)
     - **S: Supervisor** Pages are only accessible when thread is in supervisor mode.
-    - **X: Executable** Hardware ignores this, but the software TLB miss handler can use it. When the ITLB miss occurs, the TLB handler can raise a fault if this is not set.
+    - **X: Executable** Hardware ignores this, but the software instruction TLB miss handler can raise a fault if this is not set in the page table entry.
     - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
-    - **P: Present** Hardware ignores this, but the software TLB miss handler can use it to check if a page is present.
+    - **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to check if a page is present.
 * __op__ - cache operation
 
    | Opcode | Instruction | Description  |
