@@ -132,11 +132,13 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 101111 | cmple_f |  Floating point less than or equal<sup>4</sup>
    | 110000 | cmpeq_f |  Floating point equal<sup>4</sup>
    | 110001 | cmpne_f |  Floating point not equal<sup>4</sup>
+   | 111111 | syscall | System Call<sup>5</sup>
 
 <sup>1</sup>Only uses the low 5 bits of the shift amount, ignoring high bits<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
 <sup>3</sup>Floating point operations use round toward nearest, tie to even<br>
 <sup>4</sup>Floating point comparisons return false if either operand is NaN.
+<sup>5</sup>This instruction will raise a system call exception. It does not take any operands.
 
 ## Immediate Encoding
 
@@ -299,6 +301,7 @@ The getcr/setcr instructions transfer control registers to or from general purpo
     - 8 Attempt to access supervisor data page in nonsupervisor mode
     - 9 Attempt to access supervisor instruction page in nonsupervisor mode
     - 10 Privileged op in nonsupervisor mode (setcr, eret, itlbinsert, dtlbinsert)
+    - 11 System call (syscall instruction executed)
 5. Flags
 
     | Bit | Usage  |
