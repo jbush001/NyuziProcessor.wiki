@@ -160,9 +160,9 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 # Memory access
 
-Memory accesses use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values, which must be aligned on their size. Load instructions that are smaller than 32 bits and have the 's' suffix will sign extend the result. Instructions with 'u' will not.
+Memory accesses use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values, which must be aligned on their size. Load instructions that are smaller than 32 bits and have the 's' suffix will sign extend the result. Instructions with the 'u' suffix will not.
 
-Memory instructions specify a base register and an optional offset.  The syntax looks like this:
+Memory instructions specify a base register and an optional offset.  This is the syntax:
 
 ```
 load_32 s1, (s2)  # load the value from address s2 into s1
@@ -246,8 +246,8 @@ getcr s8, 30
 
 ![Instruction Ref](instruction-set/fmtc.png)
 
-* __L__ - If it is one, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a general purpose register, and vice versa.
-* __dest/src__ – For loads, write the fetched value into this register. For stores, store this value from this register to memory. A synchronized store updates this register depending on success.
+* __L__ - If this is one, load from memory to a register, otherwise it is a store from a register to memory. For control register accesses, a load indicates a transfer from a control register to a general purpose register, and vice versa.
+* __dest/src__ – For loads, write the fetched value into this register. For stores, store this value from this register to memory. A synchronized store also updates this register to indicate success.
 * __ptr__ – For control register accesses, this is the index of the control register. Other memory transfers use this register value to compute addresses based on the access type (described below).
 * __mask__ - Controls which lanes to transfer. Lanes disabled via the mask do not generate memory access cycles.
 * __offset__ – Offset in bytes to add to pointer (in a manner dependent on addressing mode). The processor sign extends this before addition, allowing negative and positive offsets.
@@ -269,7 +269,7 @@ getcr s8, 30
 
 ### Control Registers
 
-The getcr/setcr instructions transfer control registers to or from general purpose registers. All threads on a core share control registers marked shared below, but threads on other cores do not.
+The getcr/setcr instructions transfer control registers to or from general purpose registers. All threads on a core share control registers marked shared below, but threads on other cores do not. Attempting to write to a control register if the processor is not in supervisor mode will raise a fault.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
@@ -336,7 +336,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 100 | call | calls function, uses pc + offset as destination.  Saves next PC into r30 |
    | 101 | bnall | Branches if all low 16 bits are not set (not equal to 0xffff) |
    | 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
-   | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies previous interrupt state in control register 4 into interrupt state. |
+   | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies previous interrupt state in control register 4 into interrupt state. Only executable in supervisor mode. |
 
 # Cache Control
 
@@ -353,16 +353,16 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
     - **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to check if a page is present.
 * __op__ - cache operation
 
-   | Opcode | Instruction | Description  |
+   | Opcode | Instruction | Mode | Description  |
    | ---- | ---- | ---- |
-   | 000 | dltbinsert | Insert a new entry into the data TLB |
-   | 001 | dinvalidate | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, this will discard it without writing it back, losing all changes. |
-   | 010 | dflush | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache. |
-   | 011 | iinvalidate | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
-   | 100 | membar | Memory barrier. Waits for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
-   | 101 | tlbinval | Invalidate instruction and data TLB entries for address. |
-   | 110 | tlvinvalall | Invalidate all instruction and data TLB entries. Useful for address space switch. |
-   | 111 | itlbinsert | Insert a new entry into the instruction TLB |
+   | 000 | dltbinsert | Supervisor |Insert a new entry into the data TLB |
+   | 001 | dinvalidate | User/Supervisor | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, this will discard it without writing it back, losing all changes. |
+   | 010 | dflush | User/Supervisor | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache. |
+   | 011 | iinvalidate | User/Supervisor | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
+   | 100 | membar | User/Supervisor | Memory barrier. Waits for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
+   | 101 | tlbinval | Supervisor | Invalidate instruction and data TLB entries for address. |
+   | 110 | tlvinvalall | Supervisor | Invalidate all instruction and data TLB entries. Useful for address space switch. |
+   | 111 | itlbinsert | Supervisor | Insert a new entry into the instruction TLB |
 
 dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can do that if required. *Although membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
 
