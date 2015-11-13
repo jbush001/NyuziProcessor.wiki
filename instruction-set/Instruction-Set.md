@@ -1,8 +1,8 @@
 # Introduction
 This processor uses a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers. Vector registers have 16 lanes, each which can contain a single precision floating point value or a 32-bit integer. Two scalar registers are special:
 
-* Register 30 (ra) stores the return address when a the processor executes a 'call' instruction. 
-* Register 31 (pc) contains the current program counter. It can be used to compute PC relative addresses, and will causes a branch when used as a destination of an instruction.
+* Register 30 (ra) stores the return address when the processor executes a 'call' instruction. 
+* Register 31 (pc) contains the current program counter. Programs can use this to compute PC relative addresses, and will causes a branch when used as a destination of an instruction.
 
 Instructions are 32-bit fixed length and must be 32-bit aligned. 
 
@@ -51,7 +51,7 @@ Comparison instructions store their result in scalar registers. This is also tru
 cmpgt_i s1, v1, v2
 ```
 
-The results of comparisons can be used as masks, which allows SPMD (single program, multiple data) parallel execution of computation kernels. For example, say we have the following high level construct:
+Programs can use the results of comparisons as masks for  SPMD (single program, multiple data) style parallel execution. For example, say we have the following high level construct:
 
 ```c
 if (a > b)
@@ -84,11 +84,11 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 100 | Vector | Vector | Vector | N |
    | 101 | Vector | Vector | Vector | Y |
 
-* __mask__ - When the `fmt` field indicates a mask is present, the processor fetches the value from the register indexed by this field. The low 16 bits of the register specify which lanes to update. Comparison instructions do not use a mask register.
+* __mask__ - When the `fmt` field indicates a mask is present, the processor fetches the value from this register. The low 16 bits of the register specify which lanes to update. Comparison instructions do not use a mask register.
 * __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for comparison instructions.  Comparisons  always have a scalar destination. 
-* __src1__ -  The instruction fetches a value from the register indexed by this field and uses it as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
-* __src2__ - The instruction fetches a value from the register indexed by this field and uses it as the second source operand.  If this is a binary operation (single operand), it uses `src2` to select the value.  This can encode a binary op with a scalar operand and a vector destination.
-* __opcode__ - Describes which operation to perform
+* __src1__ -  The instruction fetches a value from this register and uses it as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
+* __src2__ - The instruction fetches a value from this register and uses it as the second source operand.  If this is a binary operation (single operand), it uses `src2` to select the value.  This can encode a binary op with a scalar operand and a vector destination.
+* __opcode__ - Arithmetic operation, one of:
 
    | Opcode | Mnemonic | Description |
    | ----- | -----| ------------------------------|
@@ -102,9 +102,9 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 001001 | ashr| Shift right (signed)<sup>1</sup> |
    | 001010 | shr | Shift right (unsigned)<sup>1</sup> |
    | 001011 | shl | Shift left<sup>1</sup> |
-   | 001100 | clz | Count leading zeroes<sup>2</sup> |
+   | 001100 | clz | Count leading zeros<sup>2</sup> |
    | 001101 | shuffle | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
-   | 001110 | ctz | Count trailing zeroes<sup>2</sup>  |
+   | 001110 | ctz | Count trailing zeros<sup>2</sup>  |
    | 001111 | move | Copy.  Uses op2 as the result.  Supports immediate and register transfers. |
    | 010000 | cmpeq_i | Is equal |
    | 010001 | cmpne_i | Not equal |
@@ -125,7 +125,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 100000 | add_f | Floating point add<sup>3</sup> |
    | 100001 | sub_f | Floating point subtract<sup>3</sup> |
    | 100010 | mul_f | Floating point multiply<sup>3</sup> |
-   | 101010 | itof | Convert integer to floating point.  The integer is  signed.  |
+   | 101010 | itof | Convert signed integer to floating point.   |
    | 101100 | cmpgt_f  |  Floating point greater than<sup>4</sup> 
    | 101101 | cmpge_f |  Floating point greater or equal<sup>4</sup>
    | 101110 | cmplt_f |  Floating point less than<sup>4</sup>
@@ -135,7 +135,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 
 <sup>1</sup>Only uses the low 5 bits of the shift amount, ignoring high bits<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
-<sup>3</sup>Floating point operations use round towards nearest, tie to even<br>
+<sup>3</sup>Floating point operations use round toward nearest, tie to even<br>
 <sup>4</sup>Floating point comparisons return false if either operand is NaN.
 
 ## Immediate Encoding
@@ -153,7 +153,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
    | 101 | Vector | Scalar | Y |
 
 * __mask__, __dest__, __src1__ - Same as register arithmetic, described above
-* __imm__ -  Immediate operand.  Processor sign extends this value and uses it as the second operand. If this instruction does not have a mask, it uses the alternate format with a larger immediate field.
+* __imm__ -  Immediate operand.  Processor sign extends this value and uses it as the second operand. If this instruction does not have a mask, it uses the alternative format with a larger immediate field.
 * __opcode__ - Immediate instructions share the same opcodes as register arithmetic instructions, but only encode the low 5 bits.
 
 # Memory access
@@ -181,7 +181,7 @@ Converts to:
 load_32 s1, <my_constant_value - current_location + 4>(pc)
 ```
 
-There is also a pseudo instruction to find the address of a label:
+The `lea` pseudo instruction finds the address of a label:
 
 ```
 lea s0, my_label
@@ -219,7 +219,7 @@ for lane = 15 to 0
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
-Synchronized load/store instructions support multi-processor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). They can support atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records its address. The following synchronized store checks if any other threads have written to that cache line since the load. If they have, it doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register.  These have a _sync suffix
+Synchronized load/store instructions support multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). They can support atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records its address. The following synchronized store checks if any other threads have written to that cache line since the load. If they have, it doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register.  These have a _sync suffix
 
 ```asm
 load_sync s0, 12(s1) 
@@ -244,7 +244,7 @@ getcr s8, 30
 
 ![Instruction Ref](instruction-set/fmtc.png)
 
-* __L__ - If it is set, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a general purpose register and vice versa.
+* __L__ - If it is one, this is a load (transfer from memory to a register), otherwise it is a store (transfer from register to memory).  For control register accesses, a load indicates a transfer from a control register to a general purpose register, and vice versa.
 * __dest/src__ – For loads, write the fetched value into this register. For stores, store this value from this register to memory. A synchronized store updates this register depending on success.
 * __ptr__ – For control register accesses, this is the index of the control register. Other memory transfers use this register value to compute addresses based on the access type (described below).
 * __mask__ - Controls which lanes to transfer. Lanes disabled via the mask do not generate memory access cycles.
@@ -295,16 +295,16 @@ The getcr/setcr instructions transfer control registers to or from general purpo
     - 4 Unaligned instruction access
     - 5 ITLB miss
     - 6 DTLB miss
-    - 7 Write to non-writable page
-    - 8 Attempt to access supervisor data page in non-supervisor mode
-    - 9 Attempt to access supervisor instruction page in non-supervisor mode
-    - 10 Privileged op in non-supervisor mode (setcr, eret, itlbinsert, dtlbinsert)
+    - 7 Write to nonwritable page
+    - 8 Attempt to access supervisor data page in nonsupervisor mode
+    - 9 Attempt to access supervisor instruction page in nonsupervisor mode
+    - 10 Privileged op in nonsupervisor mode (setcr, eret, itlbinsert, dtlbinsert)
 5. Flags
 
     | Bit | Usage  |
     |-----|----------|
-    | 0 | Interrupt enable. If this is 0, the processor won't dispatch interrupts on the thread. An exception clears this when it occurs. |
-    | 1 | MMU enable. When this is set, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
+    | 0 | Interrupt enable. If this is 0, the processor will not dispatch interrupts on the thread. An exception clears this when it occurs. |
+    | 1 | MMU enable. When this is one, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
     | 2 | Supervisor mode. |
 6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, it will disable the MMU and jump to the fault handler (register 7). 
 7. A fault copies the current value of the flags register into this register. The eret instruction copies it back into the flags register.
@@ -333,7 +333,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 100 | call | calls function, uses pc + offset as destination.  Saves next PC into r30 |
    | 101 | bnall | Branches if all low 16 bits are not set (not equal to 0xffff) |
    | 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
-   | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies last interrupt state in control register 4 into interrupt state. |
+   | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies previous interrupt state in control register 4 into interrupt state. |
 
 # Cache Control
 
@@ -342,7 +342,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 ![Instruction Ref](instruction-set/fmtd.png)
 
 * __ptr__ – Base pointer, scalar register. For TLB insertion, this is the virtual address
-* __physaddr__ - Physical address for dltbinsert/itlbinsert. This also includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
+* __physaddr__ - Physical address for dltbinsert/itlbinsert. This includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
     ![TLB Format](instruction-set/tlb-format.png)
     - **S: Supervisor** Pages are only accessible when thread is in supervisor mode.
     - **X: Executable** Hardware ignores this, but the software instruction TLB miss handler can raise a fault if this is not set in the page table entry.
@@ -354,13 +354,13 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | ---- | ---- | ---- |
    | 000 | dltbinsert | Insert a new entry into the data TLB |
    | 001 | dinvalidate | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, this will discard it without writing it back, losing all changes. |
-   | 010 | dflush | Write a line in the L2 data cache back to memory if resident and dirty, but don't evict from the cache. |
+   | 010 | dflush | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache. |
    | 011 | iinvalidate | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
    | 100 | membar | Memory barrier. Waits for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
    | 101 | tlbinval | Invalidate instruction and data TLB entries for address. |
    | 110 | tlvinvalall | Invalidate all instruction and data TLB entries. Useful for address space switch. |
    | 111 | itlbinsert | Insert a new entry into the instruction TLB |
 
-dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can do that if required. *While membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
+dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can do that if required. *Although membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
 
-If a program dynamically generates code,  it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not automatically do when it stores to those addresses.  If the host processor loads code into system memory, the program must execute a dinvalidate followed by iinvalidate to first to ensure L2 has an up-to-date copy of the data, then to remove stale copies from the instruction cache. dinvalidate can also load data that an external device or processor DMAed into system memory.
+If a program dynamically generates code,  it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not automatically do when it stores to those addresses.  If the host processor loads code into system memory, the program must execute a dinvalidate to ensure L2 has an up-to-date copy of the data, then iinvalidate to remove stale copies from the instruction cache. dinvalidate should be used to reload data that an external device or processor DMAed into system memory.
