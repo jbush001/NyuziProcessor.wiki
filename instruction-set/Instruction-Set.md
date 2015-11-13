@@ -137,7 +137,7 @@ This runs both clauses of the if construct, using masks to selectively apply the
 <sup>1</sup>Only uses the low 5 bits of the shift amount, ignoring high bits<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
 <sup>3</sup>Floating point operations use round toward nearest, tie to even<br>
-<sup>4</sup>Floating point comparisons return false if either operand is NaN.
+<sup>4</sup>Floating point comparisons return false if either operand is NaN.<br>
 <sup>5</sup>This instruction will raise a system call exception. It does not take any operands.
 
 ## Immediate Encoding
