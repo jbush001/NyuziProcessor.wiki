@@ -298,9 +298,9 @@ The getcr/setcr instructions transfer control registers to or from general purpo
     - 5 ITLB miss
     - 6 DTLB miss
     - 7 Write to nonwritable page
-    - 8 Attempt to access supervisor data page in nonsupervisor mode
-    - 9 Attempt to access supervisor instruction page in nonsupervisor mode
-    - 10 Privileged op in nonsupervisor mode (setcr, eret, itlbinsert, dtlbinsert)
+    - 8 Attempt to access supervisor data page in user (not supervisor) mode
+    - 9 Attempt to access supervisor instruction page in user mode
+    - 10 Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert)
     - 11 System call (syscall instruction executed)
 5. Flags
 
@@ -308,7 +308,7 @@ The getcr/setcr instructions transfer control registers to or from general purpo
     |-----|----------|
     | 0 | Interrupt enable. If this is 0, the processor will not dispatch interrupts on the thread. An exception clears this when it occurs. |
     | 1 | MMU enable. When this is one, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
-    | 2 | Supervisor mode. |
+    | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system level instructions described elsewhere in this document (eret, setcr, etc.)|
 6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, it will disable the MMU and jump to the fault handler (register 7). 
 7. A fault copies the current value of the flags register into this register. The eret instruction copies it back into the flags register.
 8. Scratchpad registers can be used to save register contents when entering an interrupt service routine.
@@ -363,6 +363,8 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address. |
    | 110 | tlvinvalall | S | Invalidate all instruction and data TLB entries. Useful for address space switch. |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB |
+
+The mode indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it will raise a fault.
 
 dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can do that if required. *Although membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
 
