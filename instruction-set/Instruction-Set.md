@@ -282,7 +282,8 @@ The getcr/setcr instructions transfer control registers to or from general purpo
 | 6  | r | shared | Count of processor cycles since reset  |
 | 7  | rw | shared | TLB miss handler address (physical address)<sup>6</sup> |
 | 8  | rw | thread | Saved flags value<sup>7</sup> |
-| 11 | rw | thread | Scratchpad register 0<sup>8</sup> |
+| 9  | rw | thread | Current address space ID<sup>8</sup> |
+| 11 | rw | thread | Scratchpad register 0<sup>9</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
 | 13 | rw | thread | Subcycle of instruction that a fault interrupted (for scatter/gather memory access) |
 
@@ -311,7 +312,8 @@ The getcr/setcr instructions transfer control registers to or from general purpo
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
 6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, it will disable the MMU and jump to the fault handler (register 7). 
 7. A fault copies the current value of the flags register into this register. The eret instruction copies it back into the flags register.
-8. Interrupt service routines can use scratchpad registers to save general purpose registers.
+8. The address space ID is an additional key for TLB lookups. This is used both when inserting a new TLB entry and when reading the TLB during instruction fetch or data accesses. The address space ID is ignored during lookup if the TLB entry has the `global` bit set.
+9. Interrupt service routines can use scratchpad registers to save general purpose registers.
 
 # Branch
 
