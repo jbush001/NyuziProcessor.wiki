@@ -312,7 +312,7 @@ The getcr/setcr instructions transfer control registers to or from general purpo
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
 6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, it will disable the MMU and jump to the fault handler (register 7). 
 7. A fault copies the current value of the flags register into this register. The eret instruction copies it back into the flags register.
-8. The address space ID is an additional key for TLB lookups. This is used both when inserting a new TLB entry and when reading the TLB during instruction fetch or data accesses. The address space ID is ignored during lookup if the TLB entry has the `global` bit set.
+8. The address space ID is an additional key for TLB lookups. This is used both when inserting a new TLB entry and when reading the TLB during instruction fetch or data accesses. The address space ID is ignored during lookup if the TLB entry has the `global` bit set. This can be 0-255.
 9. Interrupt service routines can use scratchpad registers to save general purpose registers.
 
 # Branch
@@ -349,6 +349,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 * __ptr__ – Base pointer, scalar register. For TLB insertion, this is the virtual address
 * __physaddr__ - Physical address for dltbinsert/itlbinsert. This includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
     ![TLB Format](instruction-set/tlb-format.png)
+	- **G: Global** If this is set, the address space ID is ignored when performing TLB lookup. The page appears in all address spaces.
     - **S: Supervisor** Pages are only accessible when thread is in supervisor mode.
     - **X: Executable** Hardware ignores this, but the software instruction TLB miss handler can raise a fault if this is not set in the page table entry.
     - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.

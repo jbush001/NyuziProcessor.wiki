@@ -1,3 +1,6 @@
+% To regenerate image: 
+%   pdflatex tlb-format.tex
+
 \documentclass{article}
 \usepackage{bytefield}
 \usepackage[usenames,dvipsnames,svgnames,table]{xcolor}
@@ -7,7 +10,8 @@
 \begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
 	\bitbox{20}{page number} 
-	& \bitbox{8}{\color{lightgray}\rule{\width}{\height}} 
+	& \bitbox{7}{\color{lightgray}\rule{\width}{\height}} 
+	& \bitbox{1}{G} 
 	& \bitbox{1}{S} 
 	& \bitbox{1}{X} 
 	& \bitbox{1}{W} 
