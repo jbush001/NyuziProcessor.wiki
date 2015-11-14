@@ -1,5 +1,5 @@
 # Introduction
-This processor uses a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers. Vector registers have 16 lanes, each which can contain a single precision floating point value or a 32-bit integer. Two scalar registers are special:
+This processor uses a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers. Vector registers have 16 lanes. Each lane contains a single precision floating point value or a 32-bit integer. Two scalar registers are special:
 
 * Register 30 (ra) stores the return address when the processor executes a 'call' instruction. 
 * Register 31 (pc) contains the current program counter. Programs can use this to compute PC relative addresses, and will causes a branch when used as a destination of an instruction.
@@ -60,7 +60,7 @@ else
    a = b * 2 
 ```
 
-If we want to run 16 instances of this in parallel (with each lane of the vector register representing a single instance of the program), we can do the following:
+The following runs 16 instances of this in parallel (with each vector lane representing a single instance of the program):
 
 ```asm
 cmpgt_i    s1, v1, v2     # s1 stores the result of the comparision v1 > v2
@@ -69,7 +69,7 @@ xor        s1, s1, -1     # Invert comparison
 mul_i_mask v2, s1, v3, 2  # Else clause
 ```
 
-This runs both clauses of the if construct, using masks to selectively apply the results. Programs can nest conditionals by using multiple mask registers.
+This runs both clauses of the if construct, using masks to control which lanes it writes results to. Programs can nest conditionals by using multiple mask registers.
 
 ## Register/Register Encoding
 
@@ -308,10 +308,10 @@ The getcr/setcr instructions transfer control registers to or from general purpo
     |-----|----------|
     | 0 | Interrupt enable. If this is 0, the processor will not dispatch interrupts on the thread. An exception clears this when it occurs. |
     | 1 | MMU enable. When this is one, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
-    | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system level instructions described elsewhere in this document (eret, setcr, etc.)|
+    | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
 6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, it will disable the MMU and jump to the fault handler (register 7). 
 7. A fault copies the current value of the flags register into this register. The eret instruction copies it back into the flags register.
-8. Scratchpad registers can be used to save register contents when entering an interrupt service routine.
+8. Interrupt service routines can use scratchpad registers to save general purpose registers.
 
 # Branch
 
@@ -336,7 +336,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 100 | call | calls function, uses pc + offset as destination.  Saves next PC into r30 |
    | 101 | bnall | Branches if all low 16 bits are not set (not equal to 0xffff) |
    | 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
-   | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies previous interrupt state in control register 4 into interrupt state. Only executable in supervisor mode. |
+   | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies previous flags from control register 4 to current flags. Only executable in supervisor mode. |
 
 # Cache Control
 
@@ -366,6 +366,6 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 
 The mode indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it will raise a fault.
 
-dinvalidate, and iinvalidate do not suspend execution of a thread to wait for the operation to complete. A membar instruction can do that if required. *Although membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
+dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required. *Although membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
 
-If a program dynamically generates code,  it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not automatically do when it stores to those addresses.  If the host processor loads code into system memory, the program must execute a dinvalidate to ensure L2 has an up-to-date copy of the data, then iinvalidate to remove stale copies from the instruction cache. dinvalidate should be used to reload data that an external device or processor DMAed into system memory.
+If a program generates code,  it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not do as a side effect of memory stores.  If the host processor loads code into system memory, Nyuzi must execute a dinvalidate to ensure L2 has an up-to-date copy of the data, then iinvalidate to remove stale copies from the instruction cache. A program should execute dinvalidate to reload data that an external device or processor DMAed into system memory.
