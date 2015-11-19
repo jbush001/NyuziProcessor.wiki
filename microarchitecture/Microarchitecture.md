@@ -6,9 +6,9 @@ Each core has multiple hardware threads. A thread looks like an independent proc
 
 When an instruction causes a data cache miss, branch, or exception, the core invalidates instructions in the pipeline that the thread issued after it. A branch resets the program counter to its destination and continues from there. A cache miss suspends the thread. When the memory subsystem fills the miss, the thread resumes from the instruction that caused it.
 
-There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions with a scalar result use the lowest lane. An instruction can mix scalar and vector operands, duplicating scalar operands across all lanes. An instruction can specify which vector lanes it updates a mask register.
+There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions with a scalar result use the lowest lane. An instruction can mix scalar and vector operands, duplicating scalar operands across all lanes. An instruction can specify which vector lanes it updates with a mask register.
 
-This diagram shows the execution pipeline for a single core (click to expand):
+This processor uses a deep pipeline to improve clock speed. This diagram shows the execution pipeline for a single core (click to expand):
 
 [![execution pipeline diagram](microarchitecture/execute-pipeline.png)](microarchitecture/execute-pipeline.png)
 
@@ -18,19 +18,19 @@ The subsequent sections describe each of the execution pipeline stages in detail
 
 This stage contains a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads waiting on instruction cache misses or with full instruction FIFOs. It increments the program counter of the issued thread, always predicting branches are not taken.
 
-The instruction cache is set associative. The default configuration has four *ways*. Each way has a bank of memory containing tag values and valid bits for the cache sets. This stage reads the way memories in parallel, indexing by the set id (the virtual address divided by the cache line size modulo the number of sets). Tag memory has one cycle of latency, so the next stage handles the result. Tag memory has independent read and write ports so it can process a read the same cycle the memory subsystem fills a cache miss.
+The instruction cache is set associative. The default configuration has four *ways*. Each way has a bank of memory containing tag values and valid bits for the cache sets. This stage reads the way memories in parallel, indexing by the set id (the virtual address divided by the cache line size modulo the number of sets). Tag memory has one cycle of latency, so the next stage handles the result. Tag memory has independent read and write ports so it can process an instruction fetch the same cycle the memory subsystem fills a cache miss.
 
 The stage contains a least recently used list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. The core reads these to determine which way to put loaded cache lines into when a response arrives from the L2 cache.
 
-This stage also contains a translation lookaside buffer (TLB), which is a cache of virtual to physical address mappings. It translates the address and passes it to the next stage. The TLB is software managed. If a mapping is not in the TLB, the processor raises an exception. The exception handler routine can then use control registers to put a new mapping into the TLB.
+This stage contains a translation lookaside buffer (TLB), which is a cache of virtual to physical address mappings. It translates the address and passes it to the next stage. The TLB is software managed. If a mapping is not in the TLB, the processor raises an exception. The software exception handler routine can then use special instructions to put a new mapping into the TLB.
 
 ## Instruction Fetch Data
 
-This stage compares each of the way tags read in the previous stage to the requested address. The tags are *physical* addresses (the cache is virtually indexed/physically tagged), so the tags are compared to the address that was translated by the TLB in the last stage. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. The L1 instruction and data caches can process requests while misses are pending, so the pipeline never stalls.
+This stage compares the way tags read in the previous stage to the requested address. The tags are *physical* addresses (the cache is virtually indexed/physically tagged), so the tags are compared to the address that was translated by the TLB in the last stage. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. The L1 instruction and data caches can process requests while misses are pending, so the pipeline never stalls.
 
 ## Instruction Decode
 
-The decode stage determines which register operands the instruction needs. It extracts register indices from the instruction and maps them to register file ports. It determines the latency of the instruction--the number of execution stages in the pipeline. The thread select stage uses the latency to track register writeback conflicts.
+The decode stage determines which register operands the instruction needs. It extracts register indices from the instruction and maps them to register file ports. It determines which execution pipeline the instruction will use to track register writeback conflicts.
 
 ## Thread Select
 
@@ -43,7 +43,7 @@ Each thread has a _scoreboard_, which tracks operand dependencies between instru
     add_f s3, s0, s4
 ```
 
-The other type of dependency is a write-after-write dependency, where sequential instructions that write the same destination register use execution pipelines with different lengths.
+The other type of dependency is a write-after-write dependency. If a instruction with short latency like integer arithmetic is issued after an instruction with long latency like floating point arithmetic, the second instruction can be retired before the first. If these use the same destination register, it will contain the wrong value.
 
 A scoreboard contains a pending bit for each register, which it uses as follows:
 
@@ -52,7 +52,7 @@ A scoreboard contains a pending bit for each register, which it uses as follows:
 3. The thread select stage clears pending bits for instructions squashed in the pipeline by a rollback.
 4. Before issuing an instruction, the thread select stage checks the pending bit for the source and destination registers of the instruction. If they are set, it doesn't issue the thread that cycle. Checking the source registers protects against read-after-write dependencies, and checking the destination protects against write-after-write dependencies.
 
-Because the integer, memory, and floating point execution pipelines have different lengths, instructions issued in different cycles could arrive at the writeback stage in the same cycle. But the writeback stage can only retire one instruction each cycle. The thread select stage avoids collisions by delaying the issue of conflicting instructions. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the latency of the next instruction it will issue.
+Because the integer, memory, and floating point execution pipelines have different lengths, instructions issued in different cycles could arrive at the writeback stage in the same cycle. But the writeback stage can only retire one instruction each cycle. The thread select stage avoids collisions by delaying the issue of conflicting instructions. A shift register, shared between all threads, tracks which stages have active instructions. Each thread checks the appropriate shift register bit based on the pipeline needed by the next instruction it will issue.
 
 The thread select stage tracks threads that are waiting because their store queues are full or are waiting on a data cache miss. It doesn't issue instructions from waiting threads until the data cache marks them runnable again.
 
@@ -80,10 +80,10 @@ This five stage pipeline performs floating point operations and integer multipli
 _The current implementation performs multiplications in a single stage (stage 2), and passes the result through stages 3 & 4. This could use something more sophisticated like a Booth encoder/Wallace tree to reduce delay and improve clock speed (although this is not critical path on FPGA)._
 
 ## Integer Arithmetic
-A single stage executes simple integer instructions, for example, integer addition and bitwise logical operations. Despite its name, it also performs some floating point operations like reciprocal estimate. This stage checks for branches.
+A single stage executes simple integer instructions, for example, integer addition and bitwise logical operations. Despite its name, it also performs some floating point operations like reciprocal estimate. This stage also checks for branches.
 
 ## Data Cache Tag
-The data cache works much like the instruction cache. Like the instruction cache, this stage contains multiple tag memory banks, a least recently used list, and translation lookaside buffer. Tag memory in this stage has an extra read port to allow cache snoop operations to occur without interfering with load instructions in the execution pipeline. The <a href="#cache-coherence">cache coherence</a> section below describes this in more detail. The translation lookaside buffer, in addition to translating read addresses, also translates store/cache control addresses that are sent to the L2 cache in the next stage.
+The data cache works much like the instruction cache. Like the instruction cache, it contains multiple tag memory banks, a least recently used list, and translation lookaside buffer. Tag memory in this stage has an extra read port to allow cache snoop operations to occur without interfering with load instructions in the execution pipeline. The <a href="#cache-coherence">cache coherence</a> section below describes this in more detail. The translation lookaside buffer, in addition to translating read addresses, also translates store and cache control addresses that are sent to the L2 cache in the next stage.
 
 ## Data Cache Data
 
@@ -101,7 +101,7 @@ Non-cached device registers are in the highest range of the physical address spa
 
 ## Writeback
 
-This stage generates signals to update the register file. For vector register updates, it sets a mask signal with one bit for each lane to indicates which lanes to update. It extracts and aligns cache line data for memory loads, and combines pending store buffer data retrieved from preceding stage.
+This stage generates signals to update the register file. For vector register updates, it sets a mask signal with one bit for each lane to indicates which lanes to update. It extracts and aligns cache line data for memory loads and combines pending store buffer data retrieved from preceding stage.
 
 This stage asserts the rollback control signals. These may be either detected by preceding pipeline stages, which propagate it down the pipeline, or by an interrupt request, which connects to this stage. The pipeline only dispatches interrupts from this stage to ensure only rollback will be active during a cycle.
 
