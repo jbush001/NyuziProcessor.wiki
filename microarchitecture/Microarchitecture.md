@@ -122,7 +122,7 @@ Cores communicate with the L2 cache using separate request and response interfac
 
 When the L2 cache finishes processing a request, it broadcasts a response on the L2 response interface, which all cores monitor. The L2 cache may respond to requests out of order because the restart mechanism, (described in the next section) can reorder transactions.  Identifier fields in the response indicate which request it is for.
 
-Requests to and responses from the L2 cache use physical addresses. Address translation is performed in the processor pipeline.
+Requests to and responses from the L2 cache use physical addresses (it is physically indexed/physically tagged). Address translation is performed in the processor pipeline.
 
 ## L2 Cache Pipeline
 
