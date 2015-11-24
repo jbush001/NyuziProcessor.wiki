@@ -346,28 +346,26 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 
 ![Instruction Ref](instruction-set/fmtd.png)
 
-* __ptr__ – Base pointer, scalar register. For TLB insertion, this is the virtual address
-* __physaddr__ - Physical address for dltbinsert/itlbinsert. This includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
+* **ptr** – Base pointer, scalar register. For TLB insertion, this is the virtual address
+* **physaddr** - Physical address for dltbinsert/itlbinsert. This includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
     ![TLB Format](instruction-set/tlb-format.png)
 	- **G: Global** If this is set, the address space ID is ignored when performing TLB lookup. The page appears in all address spaces.
     - **S: Supervisor** Pages are only accessible when thread is in supervisor mode.
     - **X: Executable** Hardware ignores this, but the software instruction TLB miss handler can raise a fault if this is not set in the page table entry.
     - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
     - **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to check if a page is present.
-* __op__ - cache operation
+* __op__ - cache operation. `mode` in the table below indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it will raise a fault.
 
    | Opcode | Instruction | Mode | Description  |
    | ---- | ---- | ---- | ---- |
-   | 000 | dltbinsert | S |Insert a new entry into the data TLB |
-   | 001 | dinvalidate | U/S | Removes a line from L1 data caches of all cores and the L2 cache. If there is dirty data in the L2 cache, this will discard it without writing it back, losing all changes. |
+   | 000 | dltbinsert | S | Insert a new translation from virtual address **ptr** to physical address **physaddr** into the data TLB. If the entry is already in the TLB, update it. If necessary, evict other entries from the TLB to make room for this one. |
+   | 001 | dinvalidate | U/S | Remove a line from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, discard it without writing it back, losing updates. |
    | 010 | dflush | U/S | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache. |
-   | 011 | iinvalidate | U/S | Removes the specific address from the instruction caches of all cores. This does not invalidate the line in the data cache or the L2 cache. |
-   | 100 | membar | U/S | Memory barrier. Waits for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
+   | 011 | iinvalidate | U/S | Remove cache lines with the given address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache. |
+   | 100 | membar | U/S | Memory barrier. Wait for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
    | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address. |
-   | 110 | tlvinvalall | S | Invalidate all instruction and data TLB entries. Useful for address space switch. |
-   | 111 | itlbinsert | S | Insert a new entry into the instruction TLB |
-
-The mode indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it will raise a fault.
+   | 110 | tlvinvalall | S | Invalidate all entries in instruction and data TLBs. |
+   | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert. |
 
 dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required. *Although membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
 
