@@ -367,6 +367,6 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 110 | tlvinvalall | S | Invalidate all entries in instruction and data TLBs. |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert. |
 
-dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required. *Although membar will wait for the L2 cache to respond to the dflush command, it does not guarantee that it has written it to main memory, because the request may still be in the L2 writeback queue.*.
+dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
 
 If a program generates code,  it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not do as a side effect of memory stores.  If the host processor loads code into system memory, Nyuzi must execute a dinvalidate to ensure L2 has an up-to-date copy of the data, then iinvalidate to remove stale copies from the instruction cache. A program should execute dinvalidate to reload data that an external device or processor DMAed into system memory.
