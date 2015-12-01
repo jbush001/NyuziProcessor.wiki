@@ -4,29 +4,29 @@ This processor can be synthesized with one or more cores. Each core has a privat
 
 Each core has multiple hardware threads. A thread looks like an independent processor to software, with its own program counter and general purpose registers. However, threads share the arithmetic pipeline and L1 caches on their core. The purpose of multithreading is to keep these shared units busy. When a thread is waiting on a cache miss or data dependency, the core can issue instructions from other ones. A core issues an instruction from a different thread every cycle whenever possible.
 
-When an instruction causes a data cache miss, branch, or exception, the core invalidates instructions in the pipeline that the thread issued after it. A branch resets the program counter to its destination and continues from there. A cache miss suspends the thread. When the memory subsystem fills the miss, the thread resumes from the instruction that caused it.
+When an instruction causes a data cache miss, branch, or exception, the core invalidates instructions in the pipeline that the thread issued after it. A branch resets the program counter to its destination and continues from there. A cache miss suspends the thread until the memory subsystem fills it, then resumes from the instruction that caused it.
 
-There are 16 parallel arithmetic pipelines, one for each vector lane. Instructions with a scalar result use the lowest lane. An instruction can mix scalar and vector operands, duplicating scalar operands across all lanes. An instruction can specify which vector lanes it updates with a mask register.
+There are 16 parallel arithmetic pipelines: one for each vector lane. Instructions with a scalar result use the lowest lane. An instruction can mix scalar and vector operands, duplicating scalar operands across all lanes. An instruction can also specify which vector lanes it updates with a mask register.
 
 This processor uses a deep pipeline to improve clock speed. This diagram shows the execution pipeline for a single core (click to expand):
 
 [![execution pipeline diagram](microarchitecture/execute-pipeline.png)](microarchitecture/execute-pipeline.png)
 
-The subsequent sections describe each of the execution pipeline stages in detail.
+The subsequent sections describe each pipeline stage in detail.
 
 ## Instruction Fetch Tag
 
-This stage contains a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads waiting on instruction cache misses or with full instruction FIFOs. It increments the program counter of the issued thread, always predicting branches are not taken.
+This stage has a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads waiting on instruction cache misses or with full instruction FIFOs. It increments the program counter of the issued thread, always predicting branches are not taken.
 
 The instruction cache is set associative. The default configuration has four *ways*. Each way has a bank of memory containing tag values and valid bits for the cache sets. This stage reads the way memories in parallel, indexing by the set id (the virtual address divided by the cache line size modulo the number of sets). Tag memory has one cycle of latency, so the next stage handles the result. Tag memory has independent read and write ports so it can process an instruction fetch the same cycle the memory subsystem fills a cache miss.
 
-The stage contains a least recently used list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. The core reads these to determine which way to put loaded cache lines into when a response arrives from the L2 cache.
+The stage contains a LRU (least recently used) list of ways for each cache set. A signal from the next stage updates these when there is a cache hit. The core uses these to determine which way to put loaded cache lines into when a response arrives from the L2 cache.
 
-This stage contains a translation lookaside buffer (TLB), which is a cache of virtual to physical address mappings. It translates the address and passes it to the next stage. The TLB is software managed. If a mapping is not in the TLB, the processor raises an exception. The software exception handler routine can then use special instructions to put a new mapping into the TLB.
+This stage contains a translation lookaside buffer (TLB), which is a cache of virtual to physical address mappings. It looks up the address translation and passes it to the next stage. The TLB is software managed. If a mapping is not in the TLB, the processor raises an exception. The software exception handler routine can then use special instructions to put a new mapping into the TLB.
 
 ## Instruction Fetch Data
 
-This stage compares the way tags read in the previous stage to the requested address. The tags are *physical* addresses (the cache is virtually indexed/physically tagged), so the tags are compared to the address that was translated by the TLB in the last stage. If a cache hit occurs, it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. The L1 instruction and data caches can process requests while misses are pending, so the pipeline never stalls.
+This stage compares the way tags read in the last stage to the physical address translated by the TLB (the cache is *virtually indexed/physically tagged*). If they match (a cache hit), it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. The L1 instruction and data caches can process requests while misses are pending, so the pipeline never stalls.
 
 ## Instruction Decode
 
@@ -87,9 +87,9 @@ The data cache works much like the instruction cache. Like the instruction cache
 
 ## Data Cache Data
 
-If a cache hit occurs, this stage reads the data from cache SRAM. It has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle. 
+If the request from the last stage is a cache hit, this stage reads the data from cache SRAM. It has a 512 bit wide read interface, so a contiguous vector load occurs in one cycle. 
 
-The data cache is write through. A store instruction does not directly update the L1 cache but instead inserts a request into a store queue. This then sends the request to the L2 cache, which updates the L1 cache line when it responds. Each entry in the store queue contains a full cache line. This stage aligns smaller writes to their location in the line and sets a 64 bit write mask with a single bit for each 8 bit lane.  If a store occurs to an address pending in the store queue for the same thread, and it has not sent it to the L2 cache yet, the store queue updates the existing entry with new store data (write combining). The L1 cache does not load a cache line if a store occurs to a non-resident address (it does not allocate-on-write).
+The data cache is write through. A store instruction does not directly update the L1 cache but instead inserts a request into a store queue using the physical address translated by the TLB. This then sends the request to the L2 cache, which updates the L1 cache line when it responds. Each entry in the store queue contains a full cache line. This stage aligns smaller writes to their location in the line and sets a 64 bit write mask with a single bit for each 8 bit lane.  If a store occurs to an address pending in the store queue for the same thread, and it has not sent it to the L2 cache yet, the store queue updates the existing cache line with new store data (write combining). The L1 cache does not load a cache line if a store occurs to a non-resident address (it does not allocate-on-write).
 
 When a load hit occurs, this stage checks the store queue to see if any stores are pending to that address from the same thread. If so, it forwards the store data to the writeback stage so the thread will see the new data. This avoids rolling back the thread when a write is pending.
 
