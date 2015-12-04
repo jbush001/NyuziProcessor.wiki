@@ -350,7 +350,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 * **physaddr** - Physical address for dltbinsert/itlbinsert. This includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
     ![TLB Format](instruction-set/tlb-format.png)
 	- **G: Global** If this is set, the address space ID is ignored when performing TLB lookup. The page appears in all address spaces.
-    - **S: Supervisor** Pages are only accessible when thread is in supervisor mode.
+    - **S: Supervisor** Page is only accessible when thread is in supervisor mode.
     - **X: Executable** Hardware ignores this, but the software instruction TLB miss handler can raise a fault if this is not set in the page table entry.
     - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
     - **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to check if a page is present.
@@ -367,6 +367,6 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
    | 110 | tlvinvalall | S | Invalidate all entries in instruction and data TLBs. |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert. |
 
-dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
+dflush, dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
 
 If a program generates code,  it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not do as a side effect of memory stores.  If the host processor loads code into system memory, Nyuzi must execute a dinvalidate to ensure L2 has an up-to-date copy of the data, then iinvalidate to remove stale copies from the instruction cache. A program should execute dinvalidate to reload data that an external device or processor DMAed into system memory.
