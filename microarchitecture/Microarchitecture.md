@@ -30,7 +30,7 @@ This stage compares the way tags read in the last stage to the physical address 
 
 ## Instruction Decode
 
-The decode stage determines which register operands the instruction needs. It extracts register indices from the instruction and maps them to register file ports. It determines which execution pipeline the instruction will use to track register writeback conflicts.
+The decode stage determines which register operands the instruction needs. It extracts register indices from the instruction and maps them to register file ports. It determines which execution pipeline the instruction will be issued to, which the next stage uses to track register writeback conflicts.
 
 ## Thread Select
 
