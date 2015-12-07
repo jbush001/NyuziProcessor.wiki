@@ -210,7 +210,7 @@ These are benign. The "instructions" it is trying to decode are part of the cons
 * the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, I believe this is technically spec compliant.
 * The compiler emits constants (global addresses, floating point values, large integers, and vector values) immediately before the function that uses them. Code loads them using PC relative addressing.
 * Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. There isn't yet a standard compiler runtime library, so these are in libc.
-* Floating point division operations emit a reciprocal estimate instruction followed by two Newton-Raphson iterations, 9-10 instructions total. 
+* Floating point division operations emit a reciprocal estimate instruction followed by two Newton-Raphson iterations, (9 instructions for reciprocal, 10 for division)
 
 The Nyuzi ELF format supports the following relocation types:
 
@@ -220,8 +220,9 @@ The Nyuzi ELF format supports the following relocation types:
 | R_NYUZI_BRANCH | 20 bit PC-relative offset (branch instruction) |
 | R_NYUZI_PCREL_MEM | 10 bit PC-relative offset (memory instruction with mask) |
 | R_NYUZI_PCREL_MEM_EXT | 15 bit PC-relative offset (memory instruction without mask) |
+| R_NYUZI_PCREL_LEA | 13 bit PC-relative offset (load effective address) |
 
-The ELF machine ID for Nyuzi is currently set to 9999, as there isn't an official ID allocated.
+The ELF machine ID for Nyuzi is currently set to 9999, as it doesn't have an official ID.
 
 ## Other tools
 
