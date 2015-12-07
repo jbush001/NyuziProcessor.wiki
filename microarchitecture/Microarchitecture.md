@@ -14,7 +14,7 @@ This processor uses a deep pipeline to improve clock speed. This diagram shows t
 
 The subsequent sections describe each pipeline stage in detail.
 
-## Instruction Fetch Tag
+## Instruction Cache Tag
 
 This stage has a program counter for each hardware thread. It selects one to fetch each cycle, skipping threads waiting on instruction cache misses or with full instruction FIFOs. It increments the program counter of the issued thread, always predicting branches are not taken.
 
@@ -24,7 +24,7 @@ The stage contains a LRU (least recently used) list of ways for each cache set. 
 
 This stage contains a translation lookaside buffer (TLB), which is a cache of virtual to physical address mappings. It looks up the address translation and passes it to the next stage. The TLB is software managed. If a mapping is not in the TLB, the processor raises an exception. The software exception handler routine can then use special instructions to put a new mapping into the TLB.
 
-## Instruction Fetch Data
+## Instruction Cache Data
 
 This stage compares the way tags read in the last stage to the physical address translated by the TLB (the cache is *virtually indexed/physically tagged*). If they match (a cache hit), it issues the instruction cache data address--formed from the way and the set indices--to instruction cache data memory. If a miss occurs, it enqueues a fill request in the instruction cache load miss queue. The L1 instruction and data caches can process requests while misses are pending, so the pipeline never stalls.
 
