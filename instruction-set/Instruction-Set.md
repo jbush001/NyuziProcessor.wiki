@@ -269,57 +269,46 @@ getcr s8, 30
 
 ### Control Registers
 
-The getcr/setcr instructions transfer control registers to or from general purpose registers. All threads on a core share control registers marked shared below, but threads on other cores do not. Attempting to write to a control register if the processor is not in supervisor mode will raise a fault.
+The getcr/setcr instructions transfer control registers to or from general
+purpose registers. All threads on a core share control registers marked shared
+below, but threads on other cores do not. Attempting to write to a control
+register if the processor is not in supervisor mode will raise a fault.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
 | 0  | r | thread | Processor ID<sup>1</sup> |
 | 1  | rw | shared | Exception Handler Address<sup>2</sup> |
-| 2  | rw | thread | Fault PC<sup>3</sup> |
-| 3  | r | thread | Reason last fault occurred<sup>4</sup> |
-| 4  | rw | thread | Processor flags<sup>5</sup> |
-| 5  | r | thread | Access address of last memory fault |
+| 2  | rw | thread | Fault PC<sup>2</sup> |
+| 3  | r | thread | Reason last fault occurred<sup>2</sup> |
+| 4  | rw | thread | Processor flags<sup>4</sup> |
+| 5  | r | thread | Access address of last memory fault<sup>2</sup> |
 | 6  | r | shared | Count of processor cycles since reset  |
-| 7  | rw | shared | TLB miss handler address (physical address)<sup>6</sup> |
-| 8  | rw | thread | Saved flags value<sup>7</sup> |
-| 9  | rw | thread | Current address space ID<sup>8</sup> |
-| 11 | rw | thread | Scratchpad register 0<sup>9</sup> |
+| 7  | rw | shared | TLB miss handler address (physical address)<sup>3</sup> |
+| 8  | rw | thread | Saved flags value<sup>2/sup> |
+| 9  | rw | thread | Current address space ID<sup>3</sup> |
+| 11 | rw | thread | Scratchpad register 0<sup>2</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
 | 13 | rw | thread | Subcycle of instruction that a fault interrupted (for scatter/gather memory access) |
 
 1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
-2. When an exception or interrupt occurs, the processor jumps to this virtual address
-3. When an exception occurs, the processor copies the PC of the faulting instruction into this register.  For an interrupt, it copies the next PC after the instruction that just completed. The eret instruction will jump back to this address.
-4. Fault reasons:
-    - 0 No fault (reset)
-    - 1 Illegal instruction
-    - 2 Unaligned data access
-    - 3 Interrupt
-    - 4 Unaligned instruction access
-    - 5 ITLB miss
-    - 6 DTLB miss
-    - 7 Write to nonwritable page
-    - 8 Attempt to access supervisor data page in user (not supervisor) mode
-    - 9 Attempt to access supervisor instruction page in user mode
-    - 10 Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert)
-    - 11 System call (syscall instruction executed)
-5. Flags
+2. See <a href="#faultinterrupt-handling">fault handling</a> section.
+3. See <a href="#virtual-memory">memory manager<a/> section.
+4. Flags
 
     | Bit | Usage  |
     |-----|----------|
     | 0 | Interrupt enable. If this is 0, the processor will not dispatch interrupts on the thread. An exception clears this when it occurs. |
     | 1 | MMU enable. When this is one, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
-6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, it will disable the MMU and jump to the fault handler (register 7).
-7. A fault copies the current value of the flags register into this register. The eret instruction copies it back into the flags register.
-8. The address space ID is an additional key for TLB lookups. This is used both when inserting a new TLB entry and when reading the TLB during instruction fetch or data accesses. The address space ID is ignored during lookup if the TLB entry has the `global` bit set. This can be 0-255.
-9. Interrupt service routines can use scratchpad registers to save general purpose registers.
 
 # Branch
 
-Branch instructions cause the program counter to point to another part of the program. Conditional branches use the value in source scalar register to determine whether to take the branch.
+Branch instructions cause the program counter to point to another part of the
+program. Conditional branches use the value in source scalar register to
+determine whether to take the branch.
 
-ball/bnall are useful for performing parallel conditional execution.  They can skip clauses that would otherwise execute in parallel with predication.
+ball/bnall are useful for performing parallel conditional execution. They can
+skip clauses that would otherwise execute in parallel with predication.
 
 ## Encoding
 
@@ -347,7 +336,7 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 ![Instruction Ref](instruction-set/fmtd.png)
 
 * **ptr** – Base pointer, scalar register. For TLB insertion, this is the virtual address
-* **tlb entry** - Index of register that contains 32 bit TLB contents (described below) for dtlb/itlbinsert
+* **tlb entry** - Index of register that contains 32 bit TLB contents (described in ) for dtlb/itlbinsert
 * __op__ - cache operation. `mode` in the table below indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it will raise a fault.
 
    | Opcode | Instruction | Mode | Description  |
@@ -364,11 +353,77 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
 2. TLB instructions only update entries for the current core. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for them to be updated.
 
-If a program generates code,  it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not do as a side effect of memory stores.  If the host processor loads code into system memory, Nyuzi must execute a dinvalidate to ensure L2 has an up-to-date copy of the data, then iinvalidate to remove stale copies from the instruction cache. A program should execute dinvalidate to reload data that an external device or processor DMAed into system memory.
+If a program generates code, it must execute the iinvalidate instruction to
+reload instruction cache lines, which the processor does not do as a side
+effect of memory stores. If the host processor loads code into system memory,
+Nyuzi must execute a dinvalidate to ensure L2 has an up-to-date copy of the
+data, then iinvalidate to remove stale copies from the instruction cache. A
+program should execute dinvalidate to reload data that an external device or
+processor DMAed into system memory.
 
-### TLB Format
+# Fault/Interrupt Handling
 
-The TLB entry includes a physical page number and flag bits. The TLB format is designed so the TLB miss handler can copy page table entries directly into the TLB without changing the format, so it reserves some bits for the handler to use that hardware ignores.
+When a fault or interrupt occurs, the processor performs the following actions:
+1. Copy the contents of the flags control register into the saved flags control register
+2. Copy the contents of the current program counter into the fault program counter control register
+3. Disable interrupts
+4. Set the value of the fault reason control register
+5. Set the mode to supervisor in the 'flags' register.
+6. Jump to the address in the exception handler control register
+
+A TLB miss exception is handled a bit differently, described in the memory manager section
+
+The fault reason control register can have the following values.
+
+ | ID | Description |
+ | ---- | ---- |
+ | 0 | No fault (reset) |
+ | 1 | Illegal instruction |
+ | 2 | Unaligned data access |
+ | 3 | External Interrupt |
+ | 4 | Unaligned instruction access |
+ | 5 | ITLB miss |
+ | 6 | DTLB miss |
+ | 7 | Write to page that doesn't have writable bit set |
+ | 8 | Attempt to access supervisor data page in user (not supervisor) mode |
+ | 9 | Attempt to access supervisor instruction page in user mode |
+ | 10 | Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert) |
+ | 11 | syscall (system call) instruction executed |
+
+Two control registers are reserved to save general purpose registers temporarily
+in the interrupt handler.
+
+When the interrupt handler completes, it can use the `eret` instruction to return.
+This performs the following actions:
+
+1. Copy the contents of the saved flags control register back to the flags control
+register.
+2. Jump to the address in the fault pc control register.
+
+# Virtual Memory
+
+MMU translation can be enabled independently for each thread. When the
+processor boots, the MMU is disabled. The processor has separate translation
+lookaside buffers (TLBs) for the L1 instruction and data caches. Each core has
+its own TLBs that are independent of other cores, but are shared by all threads
+on that core.
+
+The TLB is managed by software. If the processor attempts to access with the
+MMU enabled, and there is not a valid TLB entry for that address, it will raise
+a fault. TLB faults are similar to normal faults, but have a few differences:
+
+1. MMU translation is disabled for the faulting thread.
+2. Instead of jumping to the normal fault handler (which is a virtual address),
+it jumps to the value contained in the TLB fault handler control register, which is a
+*physical* address.
+
+The reason for the TLB miss handler to run with the MMU disabled is to avoid
+a nested TLB miss occurring in the middle if it.
+
+The TLB entry includes a physical page number and flag bits. The TLB format is
+designed so the TLB miss handler can copy page table entries directly into the
+TLB without changing the format, so it reserves some bits for the handler to
+use that hardware ignores.
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, the address space ID is ignored when performing TLB lookup. The page appears in all address spaces.
@@ -377,3 +432,18 @@ The TLB entry includes a physical page number and flag bits. The TLB format is d
 - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
 - **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to check if a page is present.
 
+Each thread has an address space ID control register. This is used as an
+additional key for TLB lookups during instruction and data accesses and
+when inserting a new TLB entry. This has two purposes:
+1. Allow threads on the same core to run in different address spaces (since the
+TLB is shared by all threads, the same virtual address may have multiple mappings).
+This simplifies system software which can schedule without worrying about.
+2. To allow context switches without having to flush the entire TLB.
+
+If the TLB entry has the 'global' bit set, the address space ID is ignored during
+lookup. This is useful to avoid duplicating entries for kernel pages that are shared
+by all address spaces.
+
+The address space ID is 8 bits, which allows up to 256 virtual address spaces. If there
+are more than that, the kernel needs to execute a full TLB flush only when switching to
+an address space that doesn't have an ASID allocated.
