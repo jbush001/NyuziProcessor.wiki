@@ -1,8 +1,8 @@
 # Introduction
-This processor uses a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 30 general purpose scalar registers, and 32 vector registers. Vector registers have 16 lanes. Each lane contains a single precision floating point value or a 32-bit integer. Two scalar registers are special:
+This processor uses a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes, each which contains a single precision floating point value or a 32-bit integer. Two scalar registers are special:
 
 * Register 30 (ra) stores the return address when the processor executes a 'call' instruction. 
-* Register 31 (pc) contains the current program counter. Programs can use this to compute PC relative addresses, and it causes a branch when used as a destination of an instruction.
+* Register 31 (pc) contains the current program counter. Programs can use this to compute PC relative addresses, and it causes a branch when an instruction writes to it.
 
 Instructions are 32-bit fixed length and must be 32-bit aligned. 
 
