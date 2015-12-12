@@ -1,10 +1,10 @@
 # Introduction
 This processor uses a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes, each which contains a single precision floating point value or a 32-bit integer. Two scalar registers are special:
 
-* Register 30 (ra) stores the return address when the processor executes a 'call' instruction. 
+* Register 30 (ra) stores the return address when the processor executes a 'call' instruction.
 * Register 31 (pc) contains the current program counter. Programs can use this to compute PC relative addresses, and it causes a branch when an instruction writes to it.
 
-Instructions are 32-bit fixed length and must be 32-bit aligned. 
+Instructions are 32-bit fixed length and must be 32-bit aligned.
 
 # Register Arithmetic
 
@@ -16,13 +16,13 @@ add_i s1, s2, s3
 
 Vector operations compute each of the 16 lanes separately. When a register has a 'v' prefix, the assembler will use vector registers. This adds vector register 2 to 3 and puts the result in register 1:
 
-```asm  
+```asm
 add_i v1, v2, v3
 ```
 
-A vector operation may mix scalar and vector regiters. It duplicates the scalar value for all 16 lanes. 
+A vector operation may mix scalar and vector regiters. It duplicates the scalar value for all 16 lanes.
 
-```asm  
+```asm
 add_i v4, v5, s2
 ```
 
@@ -39,7 +39,7 @@ An instruction may specify a mask register, which controls which lanes a vector 
 add_i_mask v1, s2, v2, v3
 ```
 
-Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. A one bit in the mask will write the value to the lane.  A zero bit will not: the lane retains the same value.  
+Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. A one bit in the mask will write the value to the lane.  A zero bit will not: the lane retains the same value.
 
 For example:
 
@@ -57,7 +57,7 @@ Programs can use the results of comparisons as masks for  SPMD (single program, 
 if (a > b)
    b = a * 2
 else
-   a = b * 2 
+   a = b * 2
 ```
 
 The following runs 16 instances of this in parallel (with each vector lane representing a single instance of the program):
@@ -85,7 +85,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 101 | Vector | Vector | Vector | Y |
 
 * __mask__ - When the `fmt` field indicates a mask is present, the processor fetches the value from this register. The low 16 bits of the register specify which lanes to update. Comparison instructions do not use a mask register.
-* __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for comparison instructions.  Comparisons  always have a scalar destination. 
+* __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for comparison instructions.  Comparisons  always have a scalar destination.
 * __src1__ -  The instruction fetches a value from this register and uses it as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
 * __src2__ - The instruction fetches a value from this register and uses it as the second source operand.  If this is a binary operation (single operand), it uses `src2` to select the value.  This can encode a binary op with a scalar operand and a vector destination.
 * __opcode__ - Arithmetic operation, one of:
@@ -126,7 +126,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 100001 | sub_f | Floating point subtract<sup>3</sup> |
    | 100010 | mul_f | Floating point multiply<sup>3</sup> |
    | 101010 | itof | Convert signed integer to floating point.   |
-   | 101100 | cmpgt_f  |  Floating point greater than<sup>4</sup> 
+   | 101100 | cmpgt_f  |  Floating point greater than<sup>4</sup>
    | 101101 | cmpge_f |  Floating point greater or equal<sup>4</sup>
    | 101110 | cmplt_f |  Floating point less than<sup>4</sup>
    | 101111 | cmple_f |  Floating point less than or equal<sup>4</sup>
@@ -195,7 +195,7 @@ Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform m
 
 There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. It adds an optional offset to the base pointer. The address must be aligned on a multiple of the vector size (64 bytes). For example:
 
-```asm   
+```asm
 load_v v1, 4(s6)
 ```
 
@@ -215,7 +215,7 @@ load_gath v1, 12(v2)
 
 Which is equivalent to:
 
-```c   
+```c
 for lane = 15 to 0
     if mask[lane] or instruction not masked
          dest[lane] = memory[pointerReg[lane] + immediate offset]
@@ -224,7 +224,7 @@ for lane = 15 to 0
 Synchronized load/store instructions support multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). They can support atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records its address. The following synchronized store checks if any other threads have written to that cache line since the load. If they have, it doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register.  These have a _sync suffix
 
 ```asm
-load_sync s0, 12(s1) 
+load_sync s0, 12(s1)
 ```
 
 And the synchronized store instruction looks like this:
@@ -310,23 +310,23 @@ The getcr/setcr instructions transfer control registers to or from general purpo
     | 0 | Interrupt enable. If this is 0, the processor will not dispatch interrupts on the thread. An exception clears this when it occurs. |
     | 1 | MMU enable. When this is one, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
-6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, it will disable the MMU and jump to the fault handler (register 7). 
+6. A TLB miss will only occur if the MMU is enabled. If a virtual address is not in the TLB, it will disable the MMU and jump to the fault handler (register 7).
 7. A fault copies the current value of the flags register into this register. The eret instruction copies it back into the flags register.
 8. The address space ID is an additional key for TLB lookups. This is used both when inserting a new TLB entry and when reading the TLB during instruction fetch or data accesses. The address space ID is ignored during lookup if the TLB entry has the `global` bit set. This can be 0-255.
 9. Interrupt service routines can use scratchpad registers to save general purpose registers.
 
 # Branch
 
-Branch instructions cause the program counter to point to another part of the program. Conditional branches use the value in source scalar register to determine whether to take the branch. 
+Branch instructions cause the program counter to point to another part of the program. Conditional branches use the value in source scalar register to determine whether to take the branch.
 
-ball/bnall are useful for performing parallel conditional execution.  They can skip clauses that would otherwise execute in parallel with predication. 
+ball/bnall are useful for performing parallel conditional execution.  They can skip clauses that would otherwise execute in parallel with predication.
 
 ## Encoding
 
 ![Instruction Ref](instruction-set/fmte.png)
 
  * __src__ – Source register, described below
- * __offset__ - Signed offset to destination from the address of this instruction + 4.  
+ * __offset__ - Signed offset to destination from the address of this instruction + 4.
  * __op__ – Operation:
 
    | Value | Mnemonic | Description |
@@ -347,26 +347,33 @@ ball/bnall are useful for performing parallel conditional execution.  They can s
 ![Instruction Ref](instruction-set/fmtd.png)
 
 * **ptr** – Base pointer, scalar register. For TLB insertion, this is the virtual address
-* **physaddr** - Physical address for dltbinsert/itlbinsert. This includes flag bits. This instruction allows copying page table entries into the TLB without bit fiddling, so it reserves some bits for software usage that hardware ignores.
-    ![TLB Format](instruction-set/tlb-format.png)
-	- **G: Global** If this is set, the address space ID is ignored when performing TLB lookup. The page appears in all address spaces.
-    - **S: Supervisor** Page is only accessible when thread is in supervisor mode.
-    - **X: Executable** Hardware ignores this, but the software instruction TLB miss handler can raise a fault if this is not set in the page table entry.
-    - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
-    - **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to check if a page is present.
+* **tlb entry** - Index of register that contains 32 bit TLB contents (described below) for dtlb/itlbinsert
 * __op__ - cache operation. `mode` in the table below indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it will raise a fault.
 
    | Opcode | Instruction | Mode | Description  |
    | ---- | ---- | ---- | ---- |
-   | 000 | dltbinsert | S | Insert a new translation from virtual address **ptr** to physical address **physaddr** into the data TLB. If the entry is already in the TLB, update it. If necessary, evict other entries from the TLB to make room for this one. |
-   | 001 | dinvalidate | U/S | Remove a line from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, discard it without writing it back, losing updates. |
-   | 010 | dflush | U/S | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache. |
-   | 011 | iinvalidate | U/S | Remove cache lines with the given address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache. |
-   | 100 | membar | U/S | Memory barrier. Wait for the current thread to commit outstanding stores to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
-   | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address. |
-   | 110 | tlvinvalall | S | Invalidate all entries in instruction and data TLBs. |
-   | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert. |
+   | 000 | dltbinsert | S | Insert a new TLB entry from register **tlb entry** for virtual address **ptr**. If an entry for the virtual address is already in the TLB, update it. If necessary, evict other entries from the TLB to make room for this one.<sup>2</sup> |
+   | 001 | dinvalidate | U/S | Remove a line from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, discard it without writing it back, losing updates.<sup>1</sup> |
+   | 010 | dflush | U/S | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache.<sup>1</sup> |
+   | 011 | iinvalidate | U/S | Remove cache lines with the given address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache.<sup>1</sup> |
+   | 100 | membar | U/S | Memory barrier. Wait for the current thread to commit outstanding stores or cache control commands to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
+   | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address.<sup>2</sup> |
+   | 110 | tlvinvalall | S | Invalidate all entries in instruction and data TLBs.<sup>2</sup> |
+   | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
-dflush, dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
+1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
+2. TLB instructions only update entries for the current core. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for them to be updated.
 
 If a program generates code,  it must execute the iinvalidate instruction to reload instruction cache lines, which the processor does not do as a side effect of memory stores.  If the host processor loads code into system memory, Nyuzi must execute a dinvalidate to ensure L2 has an up-to-date copy of the data, then iinvalidate to remove stale copies from the instruction cache. A program should execute dinvalidate to reload data that an external device or processor DMAed into system memory.
+
+### TLB Format
+
+The TLB entry includes a physical page number and flag bits. The TLB format is designed so the TLB miss handler can copy page table entries directly into the TLB without changing the format, so it reserves some bits for the handler to use that hardware ignores.
+
+![TLB Format](instruction-set/tlb-format.png)
+- **G: Global** If this is set, the address space ID is ignored when performing TLB lookup. The page appears in all address spaces.
+- **S: Supervisor** Page is only accessible when thread is in supervisor mode.
+- **X: Executable** Hardware ignores this, but the software instruction TLB miss handler can raise a fault if this is not set in the page table entry.
+- **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
+- **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to check if a page is present.
+

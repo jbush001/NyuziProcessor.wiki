@@ -1,4 +1,4 @@
-% To regenerate image: 
+% To regenerate image:
 %   pdflatex tlb-format.tex
 
 \documentclass{article}
@@ -9,12 +9,12 @@
 
 \begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
-	\bitbox{20}{page number} 
-	& \bitbox{7}{\color{lightgray}\rule{\width}{\height}} 
-	& \bitbox{1}{G} 
-	& \bitbox{1}{S} 
-	& \bitbox{1}{X} 
-	& \bitbox{1}{W} 
+	\bitbox{20}{physical page number}
+	& \bitbox{7}{\color{lightgray}\rule{\width}{\height}}
+	& \bitbox{1}{G}
+	& \bitbox{1}{S}
+	& \bitbox{1}{X}
+	& \bitbox{1}{W}
 	& \bitbox{1}{P}
 \end{bytefield}
 \end{document}
