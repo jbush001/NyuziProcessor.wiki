@@ -403,9 +403,9 @@ register (which may switch out of supervisor mode and reenable interrupts).
 
 # Virtual Memory
 
-Each thread can independently enable MMU translation for itself. When the processor boots, translation is disabled for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core.
+Each thread can independently enable MMU translation for itself. When the processor boots, translation is disabled for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core. 
 
-A software routine handles TLB misses. If the MMU is enabled and a thread accesses an address that doesn't have a valid TLB entry, it will raise a fault. TLB faults behave like normal faults, except:
+TLBs are software managed. If the MMU is enabled and a thread accesses an address that doesn't have a valid TLB entry, it will raise a fault. An interrupt service routine will fill the TLB. These behave like normal faults, except:
 
 1. They disable MMU translation for the faulting thread.
 2. Instead of jumping to the normal fault handler (which is a virtual address),
