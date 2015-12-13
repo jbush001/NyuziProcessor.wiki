@@ -286,7 +286,7 @@ register if the processor is not in supervisor mode will raise a fault.
 | 7  | rw | shared | TLB miss handler address (physical address)<sup>3</sup> |
 | 8  | rw | thread | Saved flags value<sup>2/sup> |
 | 9  | rw | thread | Current address space ID<sup>3</sup> |
-| 11 | rw | thread | Scratchpad register 0<sup>2</sup> |
+| 11 | rw | thread | Scratchpad register 0<sup>5</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
 | 13 | rw | thread | Subcycle of instruction that a fault interrupted (for scatter/gather memory access) |
 
@@ -300,6 +300,8 @@ register if the processor is not in supervisor mode will raise a fault.
     | 0 | Interrupt enable. If this is 0, the processor will not dispatch interrupts on the thread. An exception clears this when it occurs. |
     | 1 | MMU enable. When this is one, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
+
+5. Available to stash general purpose register values temporarily during the interrupt service routine.
 
 # Branch
 
@@ -351,7 +353,7 @@ skip clauses that would otherwise execute in parallel with predication.
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
-2. TLB instructions only update entries for the current core. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for them to be updated.
+2. TLB instructions only update entries for the current core. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete.
 
 If a program generates code, it must execute the iinvalidate instruction to
 reload instruction cache lines, which the processor does not do as a side
@@ -372,7 +374,7 @@ When a fault or interrupt occurs, the processor performs the following actions:
 5. Set the mode to supervisor in the 'flags' register.
 6. Jump to the address in the exception handler control register
 
-A TLB miss exception is handled a bit differently, described in the memory manager section
+The processor handles a TLB miss exception a bit differently, described in the <a href="#virtual-memory">memory manager</a> section
 
 The fault reason control register can have the following values.
 
@@ -391,9 +393,6 @@ The fault reason control register can have the following values.
 | 10 | Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert) |
 | 11 | syscall (system call) instruction executed |
 
-Two control registers are reserved to save general purpose registers temporarily
-in the interrupt handler.
-
 When the interrupt handler completes, it can use the `eret` instruction to return.
 This performs the following actions:
 
@@ -403,17 +402,16 @@ register.
 
 # Virtual Memory
 
-MMU translation can be enabled independently for each thread. When the
-processor boots, the MMU is disabled. The processor has separate translation
+Each thread can independently enable MMU translation. When the processor boots, it 
+disables translation for all threads. The processor has separate translation
 lookaside buffers (TLBs) for the L1 instruction and data caches. Each core has
-its own TLBs that are independent of other cores, but are shared by all threads
-on that core.
+its own TLBs that are independent of other cores, but all threads on each core share it.
 
-The TLB is managed by software. If the processor attempts to access with the
+The TLB is software managed. If the processor attempts a memory address with the
 MMU enabled, and there is not a valid TLB entry for that address, it will raise
-a fault. TLB faults are similar to normal faults, but have a few differences:
+a fault. TLB faults behave like normal faults, with a few differences:
 
-1. MMU translation is disabled for the faulting thread.
+1. Disables MMU translation for the faulting thread.
 2. Instead of jumping to the normal fault handler (which is a virtual address),
 it jumps to the value contained in the TLB fault handler control register, which is a
 *physical* address.
@@ -427,23 +425,22 @@ TLB without changing the format, so it reserves some bits for the handler to
 use that hardware ignores.
 
 ![TLB Format](instruction-set/tlb-format.png)
-- **G: Global** If this is set, the address space ID is ignored when performing TLB lookup. The page appears in all address spaces.
+- **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
 - **S: Supervisor** Page is only accessible when thread is in supervisor mode.
 - **X: Executable** Hardware ignores this, but the software instruction TLB miss handler can raise a fault if this is not set in the page table entry.
 - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
 - **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to check if a page is present.
 
-Each thread has an address space ID control register. This is used as an
-additional key for TLB lookups during instruction and data accesses and
-when inserting a new TLB entry. This has two purposes:
+Each thread has an address space ID control register. The processor uses this as an
+additional key for TLB lookups and when inserting a new TLB entry. This has two purposes:
 1. Allow threads on the same core to run in different address spaces (since the
-TLB is shared by all threads, the same virtual address may have multiple mappings).
+all threads share the TLB, the same virtual address may have multiple mappings).
 This simplifies system software which can schedule without worrying about.
 2. To allow context switches without having to flush the entire TLB.
 
-If the TLB entry has the 'global' bit set, the address space ID is ignored during
-lookup. This is useful to avoid duplicating entries for kernel pages that are shared
-by all address spaces.
+If the TLB entry has the 'global' bit set, lookups ignore the address space ID. 
+This is useful to avoid duplicating entries for kernel pages that all address 
+spaces share.
 
 The address space ID is 8 bits, which allows up to 256 virtual address spaces. If there
 are more than that, the kernel needs to execute a full TLB flush only when switching to
