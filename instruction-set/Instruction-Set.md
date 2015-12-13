@@ -355,13 +355,13 @@ skip clauses that would otherwise execute in parallel with predication.
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
 2. TLB instructions only update entries for the current core. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete.
 
-If a program generates code, it must execute the iinvalidate instruction to
+- If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation, it must execute the iinvalidate instruction to
 reload instruction cache lines, which the processor does not do as a side
-effect of memory stores. If the host processor loads code into system memory,
-Nyuzi must execute a dinvalidate to ensure L2 has an up-to-date copy of the
-data, then iinvalidate to remove stale copies from the instruction cache. A
-program should execute dinvalidate to reload data that an external device or
-processor DMAed into system memory.
+effect of memory stores. 
+- A program should execute dinvalidate to reload data that an external device or processor 
+DMAed into system memory.
+- If a processor DMAs or executes code loaded into memory by an external device or host processor,
+it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to reload the icache).
 
 # Fault/Interrupt Handling
 
