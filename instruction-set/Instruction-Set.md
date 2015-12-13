@@ -434,6 +434,7 @@ use that hardware ignores.
 
 Each thread has an address space ID control register. The processor uses this as an
 additional key for TLB lookups and when inserting a new TLB entry. This has two purposes:
+
 1. Allow threads on the same core to run in different address spaces (since the
 all threads share the TLB, the same virtual address may have multiple mappings).
 This simplifies system software which can schedule without worrying about.
