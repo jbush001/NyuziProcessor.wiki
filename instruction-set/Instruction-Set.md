@@ -1,7 +1,7 @@
 # Introduction
-This processor uses a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes, each which contains a single precision floating point value or a 32-bit integer. Two scalar registers are special:
+This processor has a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes, each which can contain a single precision floating point value or a 32-bit integer. Two scalar registers are special:
 
-* Register 30 (ra) stores the return address when the processor executes a 'call' instruction.
+* Register 30 (ra) The processor stores the return address here when it executes a 'call' instruction.
 * Register 31 (pc) contains the current program counter. Programs can use this to compute PC relative addresses, and it causes a branch when an instruction writes to it.
 
 Instructions are 32-bit fixed length and must be 32-bit aligned.
@@ -51,7 +51,7 @@ Comparison instructions store their result in scalar registers. This is also tru
 cmpgt_i s1, v1, v2
 ```
 
-Programs can use the results of comparisons as masks for  SPMD (single program, multiple data) style parallel execution. For example, say we have the following high level construct:
+Programs can use the results of comparisons as masks for SPMD (single program, multiple data) style parallel execution. For example, say we have the following high level construct:
 
 ```c
 if (a > b)
@@ -221,21 +221,18 @@ for lane = 15 to 0
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
-Synchronized load/store instructions support multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). They can support atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records its address. The following synchronized store checks if any other threads have written to that cache line since the load. If they have, it doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register.  These have a _sync suffix
+Vector memory instructions cannot access values smaller than 32 bits.
+
+Synchronized load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). They can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
 
 ```asm
 load_sync s0, 12(s1)
-```
-
-And the synchronized store instruction looks like this:
-
-```asm
 store_sync s3, (s1)
 ```
 
-In this example, the instruction updates s3 as a side effect, depending on success.
+In this example, the store_sync instruction updates s3 as a side effect, depending on success.
 
-Control registers have special functions which the next section describes in more detail. These instructions only transfer control registers values to or from a scalar registers. Control registers cannot be operands for other instruction types. There are 32 control registers.
+Control registers have special functions which the next section describes in more detail. These instructions only transfer values between control registers and scalar registers: control registers cannot be operands for other instruction types.
 
 ```asm
 setcr s10, 12
@@ -269,10 +266,11 @@ getcr s8, 30
 
 ### Control Registers
 
-The getcr/setcr instructions transfer control registers to or from general
-purpose registers. All threads on a core share control registers marked shared
-below, but threads on other cores do not. Attempting to write to a control
-register if the processor is not in supervisor mode will raise a fault.
+The getcr instructions transfers a value from a control registers to a general
+purpose register, and the setcr instruction does the opposite. In the table below,
+registers makred 'shared' are shared by all threads on a core, but not by threads on
+other cores. Attempting to write to a control register if the processor is not in 
+supervisor mode will raise a fault.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
@@ -297,7 +295,7 @@ register if the processor is not in supervisor mode will raise a fault.
 
     | Bit | Usage  |
     |-----|----------|
-    | 0 | Interrupt enable. If this is 0, the processor will not dispatch interrupts on the thread. An exception clears this when it occurs. |
+    | 0 | Interrupt enable. If this is 0, the processor will not dispatch interrupts on the thread. |
     | 1 | MMU enable. When this is one, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
 
@@ -305,12 +303,9 @@ register if the processor is not in supervisor mode will raise a fault.
 
 # Branch
 
-Branch instructions cause the program counter to point to another part of the
-program. Conditional branches use the value in source scalar register to
-determine whether to take the branch.
-
-ball/bnall are useful for performing parallel conditional execution. They can
-skip clauses that would otherwise execute in parallel with predication.
+Branch instructions cause the program counter to jump to another address.
+Conditional branches use the value in source scalar register to determine 
+whether or not to take the branch.
 
 ## Encoding
 
@@ -330,6 +325,9 @@ skip clauses that would otherwise execute in parallel with predication.
    | 101 | bnall | Branches if all low 16 bits are not set (not equal to 0xffff) |
    | 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
    | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies previous flags from control register 4 to current flags. Only executable in supervisor mode. |
+
+ball/bnall are useful for performing parallel conditional execution. They can
+skip clauses that would otherwise execute in parallel with predication.
 
 # Cache Control
 
@@ -352,16 +350,16 @@ skip clauses that would otherwise execute in parallel with predication.
    | 110 | tlvinvalall | S | Invalidate all entries in instruction and data TLBs.<sup>2</sup> |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
-1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
-2. TLB instructions only update entries for the current core. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete.
+1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after these instructions will.
+2. TLB instructions only update entries on the core they are issued on. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete.
 
 Other notes
 - If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation, it must execute the iinvalidate instruction to
-reload instruction cache lines, which the processor does not do as a side
+reload instruction cache lines, as the processor does not do this automatically as a side
 effect of memory stores. 
 - A program should execute dinvalidate to reload data that an external device or processor 
 DMAed into system memory.
-- If a processor DMAs or executes code loaded into memory by an external device or host processor,
+- If a processor must execute code DMAed or loaded into memory by an external device or host processor,
 it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to reload the icache).
 
 # Fault/Interrupt Handling
@@ -398,52 +396,47 @@ When the interrupt handler completes, it can use the `eret` instruction to retur
 This performs the following actions:
 
 1. Copy the contents of the saved flags control register back to the flags control
-register.
-2. Jump to the address in the fault pc control register.
+register (which may switch out of supervisor mode and reenable interrupts).
+2. Jump to the address in the fault PC control register.
 
 # Virtual Memory
 
-Each thread can independently enable MMU translation. When the processor boots, it 
-disables translation for all threads. The processor has separate translation
-lookaside buffers (TLBs) for the L1 instruction and data caches. Each core has
-its own TLBs that are independent of other cores, but all threads on each core share it.
+Each thread can independently enable MMU translation for itself. When the processor boots, translation is disabled for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core.
 
-The TLB is software managed. If the processor attempts a memory address with the
-MMU enabled, and there is not a valid TLB entry for that address, it will raise
-a fault. TLB faults behave like normal faults, with a few differences:
+Software handles TLB misses. If the MMU is enabled and a thread accesses an address that doesn't have a valid TLB entry, it will raise a fault. TLB faults behave like normal faults, except:
 
-1. Disables MMU translation for the faulting thread.
+1. They disable MMU translation for the faulting thread.
 2. Instead of jumping to the normal fault handler (which is a virtual address),
 it jumps to the value contained in the TLB fault handler control register, which is a
 *physical* address.
 
-The reason for the TLB miss handler to run with the MMU disabled is to avoid
-a nested TLB miss occurring in the middle if it.
+The reason the TLB miss handler runs with the MMU disabled is to avoid
+a nested TLB miss occurring in the middle if it (which would cause an infinite
+loop).
 
-The TLB entry includes a physical page number and flag bits. The TLB format is
+Each TLB entry includes a physical page number and flag bits. The TLB format is
 designed so the TLB miss handler can copy page table entries directly into the
-TLB without changing the format, so it reserves some bits for the handler to
-use that hardware ignores.
+TLB without changing the format, so it reserves some bits for the software to
+use that the hardware ignores.
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
-- **S: Supervisor** Page is only accessible when thread is in supervisor mode.
-- **X: Executable** Hardware ignores this, but the software instruction TLB miss handler can raise a fault if this is not set in the page table entry.
-- **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
-- **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to check if a page is present.
+- **S: Supervisor** Page can only be read or written if thread is in supervisor mode. If it is not, hardware will raise a fault.
+- **X: Executable** Hardware ignores this, but the instruction TLB miss handler can detect if this is not set in the page table entry.
+- **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, hardware will raise a fault.
+- **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to determine if a page is present.
 
-Each thread has an address space ID control register. The processor uses this as an
+Each thread has an address space identifier (ASID) control register. The processor uses this as an
 additional key for TLB lookups and when inserting a new TLB entry. This has two purposes:
 
 1. Allow threads on the same core to run in different address spaces (since the
-all threads share the TLB, the same virtual address may have multiple mappings).
-This simplifies system software which can schedule without worrying about.
+all threads share the TLB, the same virtual address may have multiple physical mappings).
 2. To allow context switches without having to flush the entire TLB.
 
-If the TLB entry has the 'global' bit set, lookups ignore the address space ID. 
+If the TLB entry has the 'global' bit set, lookups ignore the ASID.
 This is useful to avoid duplicating entries for kernel pages that all address 
 spaces share.
 
-The address space ID is 8 bits, which allows up to 256 virtual address spaces. If there
+The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
 are more than that, the kernel needs to execute a full TLB flush (`tlbinvalall`) only 
 when switching to an address space that doesn't have an ASID allocated.
