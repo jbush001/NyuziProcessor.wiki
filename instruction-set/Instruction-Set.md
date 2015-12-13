@@ -292,7 +292,7 @@ register if the processor is not in supervisor mode will raise a fault.
 
 1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
 2. See <a href="#faultinterrupt-handling">fault handling</a> section.
-3. See <a href="#virtual-memory">memory manager<a/> section.
+3. See <a href="#virtual-memory">virtual memory<a/> section.
 4. Flags
 
     | Bit | Usage  |
@@ -374,7 +374,7 @@ When a fault or interrupt occurs, the processor performs the following actions:
 5. Set the mode to supervisor in the 'flags' register.
 6. Jump to the address in the exception handler control register
 
-The processor handles a TLB miss exception a bit differently, described in the <a href="#virtual-memory">memory manager</a> section
+The processor handles a TLB miss exception a bit differently, described in the <a href="#virtual-memory">virtual memory</a> section
 
 The fault reason control register can have the following values.
 
