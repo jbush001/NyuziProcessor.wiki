@@ -368,10 +368,11 @@ When a fault or interrupt occurs, the processor performs the following actions:
 
 1. Copy the contents of the flags control register into the saved flags control register
 2. Copy the contents of the current program counter into the fault program counter control register
-3. Disable interrupts
-4. Set the value of the fault reason control register
-5. Set the mode to supervisor in the 'flags' register.
-6. Jump to the address in the exception handler control register
+3. For multi-cycle instructions like scatter/gather memory accesses, copy the current subcycle into the subcycle control register.
+4. Disable interrupts
+5. Set the value of the fault reason control register
+6. Set the mode to supervisor in the 'flags' register.
+7. Jump to the address in the exception handler control register
 
 The processor handles a TLB miss exception a bit differently, described in the <a href="#virtual-memory">virtual memory</a> section
 
@@ -397,13 +398,14 @@ This performs the following actions:
 
 1. Copy the contents of the saved flags control register back to the flags control
 register (which may switch out of supervisor mode and reenable interrupts).
-2. Jump to the address in the fault PC control register.
+2. If this is a multi-cycle instruction, restore the subcycle from the subcycle control register.
+3. Jump to the address in the fault PC control register.
 
 # Virtual Memory
 
 Each thread can independently enable MMU translation for itself. When the processor boots, translation is disabled for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core.
 
-Software handles TLB misses. If the MMU is enabled and a thread accesses an address that doesn't have a valid TLB entry, it will raise a fault. TLB faults behave like normal faults, except:
+A software routine handles TLB misses. If the MMU is enabled and a thread accesses an address that doesn't have a valid TLB entry, it will raise a fault. TLB faults behave like normal faults, except:
 
 1. They disable MMU translation for the faulting thread.
 2. Instead of jumping to the normal fault handler (which is a virtual address),
