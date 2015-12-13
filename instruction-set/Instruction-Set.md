@@ -364,6 +364,7 @@ processor DMAed into system memory.
 # Fault/Interrupt Handling
 
 When a fault or interrupt occurs, the processor performs the following actions:
+
 1. Copy the contents of the flags control register into the saved flags control register
 2. Copy the contents of the current program counter into the fault program counter control register
 3. Disable interrupts
@@ -375,20 +376,20 @@ A TLB miss exception is handled a bit differently, described in the memory manag
 
 The fault reason control register can have the following values.
 
- | ID | Description |
- | ---- | ---- |
- | 0 | No fault (reset) |
- | 1 | Illegal instruction |
- | 2 | Unaligned data access |
- | 3 | External Interrupt |
- | 4 | Unaligned instruction access |
- | 5 | ITLB miss |
- | 6 | DTLB miss |
- | 7 | Write to page that doesn't have writable bit set |
- | 8 | Attempt to access supervisor data page in user (not supervisor) mode |
- | 9 | Attempt to access supervisor instruction page in user mode |
- | 10 | Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert) |
- | 11 | syscall (system call) instruction executed |
+| ID | Description |
+| ---- | ---- |
+| 0 | No fault (reset) |
+| 1 | Illegal instruction |
+| 2 | Unaligned data access |
+| 3 | External Interrupt |
+| 4 | Unaligned instruction access |
+| 5 | ITLB miss |
+| 6 | DTLB miss |
+| 7 | Write to page that doesn't have writable bit set |
+| 8 | Attempt to access supervisor data page in user (not supervisor) mode |
+| 9 | Attempt to access supervisor instruction page in user mode |
+| 10 | Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert) |
+| 11 | syscall (system call) instruction executed |
 
 Two control registers are reserved to save general purpose registers temporarily
 in the interrupt handler.
