@@ -355,6 +355,7 @@ skip clauses that would otherwise execute in parallel with predication.
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete. A membar instruction can do that if required.
 2. TLB instructions only update entries for the current core. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete.
 
+Other notes
 - If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation, it must execute the iinvalidate instruction to
 reload instruction cache lines, which the processor does not do as a side
 effect of memory stores. 
