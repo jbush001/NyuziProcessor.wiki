@@ -39,11 +39,14 @@ with open('_Sidebar.md', 'w') as file:
 	for level, name in newToc:
 		newLine = ''
 		if level > currentLevel:
-			file.write((currentLevel * '  ') + '<ul>\n')
+			while level > currentLevel:
+				file.write((currentLevel * '  ') + '<ul>\n')
+				currentLevel += 1
 		elif level < currentLevel:
-			file.write((level * '  ') + '</ul>\n')
+			while level < currentLevel:
+				currentLevel -= 1
+				file.write((currentLevel * '  ') + '</ul>\n')
 
-		currentLevel = level
 		file.write((currentLevel * '  ') + '<li><a href="#' + convertToAnchor(name)
 			+ '">' + name + '</a></li>\n')
 
