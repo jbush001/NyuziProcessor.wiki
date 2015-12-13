@@ -445,5 +445,5 @@ This is useful to avoid duplicating entries for kernel pages that all address
 spaces share.
 
 The address space ID is 8 bits, which allows up to 256 virtual address spaces. If there
-are more than that, the kernel needs to execute a full TLB flush only when switching to
-an address space that doesn't have an ASID allocated.
+are more than that, the kernel needs to execute a full TLB flush (`tlbinvalall`) only 
+when switching to an address space that doesn't have an ASID allocated.
