@@ -284,7 +284,7 @@ register if the processor is not in supervisor mode will raise a fault.
 | 5  | r | thread | Access address of last memory fault<sup>2</sup> |
 | 6  | r | shared | Count of processor cycles since reset  |
 | 7  | rw | shared | TLB miss handler address (physical address)<sup>3</sup> |
-| 8  | rw | thread | Saved flags value<sup>2/sup> |
+| 8  | rw | thread | Saved flags value<sup>2</sup> |
 | 9  | rw | thread | Current address space ID<sup>3</sup> |
 | 11 | rw | thread | Scratchpad register 0<sup>5</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
