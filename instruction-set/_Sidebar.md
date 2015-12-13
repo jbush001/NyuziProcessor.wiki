@@ -18,6 +18,6 @@
 <ul>
   <li><a href="#encoding">Encoding</a></li>
 </ul>
+</ul>
 <li><a href="#faultinterrupt-handling">Fault/Interrupt Handling</a></li>
 <li><a href="#virtual-memory">Virtual Memory</a></li>
-</ul>
