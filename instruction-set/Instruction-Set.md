@@ -351,7 +351,7 @@ skip clauses that would otherwise execute in parallel with predication.
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after these instructions will.
-2. TLB instructions only update entries on the core they are issued on. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete.
+2. TLB instructions only update entries on the core they are issued on. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
 
 Other notes
 - If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation, it must execute the iinvalidate instruction to
