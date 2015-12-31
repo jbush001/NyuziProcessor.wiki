@@ -276,17 +276,17 @@ supervisor mode will raise a fault.
 | ---- | ---- | ---- | ---- |
 | 0  | r | thread | Processor ID<sup>1</sup> |
 | 1  | rw | shared | Exception Handler Address<sup>2</sup> |
-| 2  | rw | thread | Fault PC<sup>2</sup> |
-| 3  | r | thread | Reason last fault occurred<sup>2</sup> |
+| 2  | rw | thread | Trap PC<sup>2</sup> |
+| 3  | r | thread | Reason last trap occurred<sup>2</sup> |
 | 4  | rw | thread | Processor flags<sup>4</sup> |
-| 5  | r | thread | Access address of last memory fault<sup>2</sup> |
+| 5  | r | thread | Access address of last memory trap<sup>2</sup> |
 | 6  | r | shared | Count of processor cycles since reset  |
 | 7  | rw | shared | TLB miss handler address (physical address)<sup>3</sup> |
 | 8  | rw | thread | Saved flags value<sup>2</sup> |
 | 9  | rw | thread | Current address space ID<sup>3</sup> |
 | 11 | rw | thread | Scratchpad register 0<sup>5</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
-| 13 | rw | thread | Subcycle of instruction that a fault interrupted (for scatter/gather memory access) |
+| 13 | rw | thread | Subcycle of instruction that a trap interrupted (for scatter/gather memory access) |
 
 1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
 2. See <a href="#faultinterrupt-handling">fault handling</a> section.
@@ -367,16 +367,16 @@ it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to
 When a fault or interrupt occurs, the processor performs the following actions:
 
 1. Copy the contents of the flags control register into the saved flags control register
-2. Copy the contents of the current program counter into the fault program counter control register
+2. Copy the contents of the current program counter into the trap program counter control register
 3. For multi-cycle instructions like scatter/gather memory accesses, copy the current subcycle into the subcycle control register.
 4. Disable interrupts
-5. Set the value of the fault reason control register
+5. Set the value of the trap reason control register
 6. Set the mode to supervisor in the 'flags' register.
 7. Jump to the address in the exception handler control register
 
 The processor handles a TLB miss exception a bit differently, described in the <a href="#virtual-memory">virtual memory</a> section
 
-The fault reason control register can have the following values.
+The trap reason control register can have the following values.
 
 | ID | Description |
 | ---- | ---- |
@@ -399,17 +399,29 @@ This performs the following actions:
 1. Copy the contents of the saved flags control register back to the flags control
 register (which may switch out of supervisor mode and reenable interrupts).
 2. If this is a multi-cycle instruction, restore the subcycle from the subcycle control register.
-3. Jump to the address in the fault PC control register.
+3. Jump to the address in the trap PC control register.
+
+Nyuzi supports two levels of nested interrupts, which allows handling a TLB miss while in the middle of another trap service routine. When an interrupt arrives, it saves the following trap specific control registers. The eret instruction restores them:
+
+| Index | Description |
+|----|----|
+| 2  | Trap PC |
+| 3  | Reason last trap occurred |
+| 5  | Access address of last memory trap |
+| 8  | Saved flags value |
+| 11 | Scratchpad register 0 |
+| 12 | Scratchpad register 1 |
+| 13 | Subcycle of instruction that a trap interrupted |
 
 # Virtual Memory
 
 Each thread can independently enable MMU translation for itself. When the processor boots, translation is disabled for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core. 
 
-TLBs are software managed. If the MMU is enabled and a thread accesses an address that doesn't have a valid TLB entry, it will raise a fault. An interrupt service routine will fill the TLB. These behave like normal faults, except:
+TLBs are software managed. If the MMU is enabled and a thread accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine will fill the TLB. These behave like normal traps, except:
 
 1. They disable MMU translation for the faulting thread.
-2. Instead of jumping to the normal fault handler (which is a virtual address),
-it jumps to the value contained in the TLB fault handler control register, which is a
+2. Instead of jumping to the normal trap handler (which is a virtual address),
+it jumps to the value contained in the TLB trap handler control register, which is a
 *physical* address.
 
 The reason the TLB miss handler runs with the MMU disabled is to avoid
