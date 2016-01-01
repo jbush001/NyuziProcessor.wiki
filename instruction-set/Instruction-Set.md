@@ -383,7 +383,6 @@ The trap reason control register can have the following values.
 | 0 | No fault (reset) |
 | 1 | Illegal instruction |
 | 2 | Unaligned data access |
-| 3 | External Interrupt |
 | 4 | Unaligned instruction access |
 | 5 | ITLB miss |
 | 6 | DTLB miss |
@@ -392,6 +391,7 @@ The trap reason control register can have the following values.
 | 9 | Attempt to access supervisor instruction page in user mode |
 | 10 | Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert) |
 | 11 | syscall (system call) instruction executed |
+| 16-31 | External interrupt |
 
 When the interrupt handler completes, it can use the `eret` instruction to return.
 This performs the following actions:
