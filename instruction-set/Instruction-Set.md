@@ -1,5 +1,5 @@
 # Introduction
-This processor has a custom instruction set. It is a [load/store architecture](https://en.wikipedia.org/wiki/Load/store_architecture): arithmetic instructions only use register operands and separate instructions transfer values between memory and registers. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes, each which can contain a single precision floating point value or a 32-bit integer. Two scalar registers are special:
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes, each which can contain a single precision floating point value or a 32-bit integer. Two scalar registers are special:
 
 * Register 30 (ra) The processor stores the return address here when it executes a 'call' instruction.
 * Register 31 (pc) contains the current program counter. Programs can use this to compute PC relative addresses, and it causes a branch when an instruction writes to it.
@@ -14,13 +14,13 @@ Arithmetic instructions specify a destination register and one or two source reg
 add_i s1, s2, s3
 ```
 
-Vector operations compute each of the 16 lanes separately. When a register has a 'v' prefix, the assembler will use vector registers. This adds vector register 2 to 3 and puts the result in register 1:
+Vector operations compute each of the 16 lanes separately. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
 
 ```asm
 add_i v1, v2, v3
 ```
 
-A vector operation may mix scalar and vector regiters. It duplicates the scalar value for all 16 lanes.
+A vector operation may mix scalar and vector registers. It duplicates the scalar value for all 16 lanes.
 
 ```asm
 add_i v4, v5, s2
