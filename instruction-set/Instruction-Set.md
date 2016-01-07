@@ -165,8 +165,12 @@ Memory accesses use little-endian byte order. Scalar memory operations access 8,
 Memory instructions specify a base register and an optional offset.  This is the syntax:
 
 ```
-load_32 s1, (s2)  # load the value from address s2 into s1
+load_32 s1, (s2)   # load the value from address s2 into s1
 load_32 s1, 12(s2) # load the value from address s2 + 12 into s1
+load_s8 s1, (s2)   # Load and sign extend byte from addr s2 into s1
+load_u16 s1, (s2)  # Load and zero extend short from addr s2 into s1
+store_32 s1, (s2)  # Store the 32-bit value from s1 into addr s2
+store_8 s1, (s2)   # Store the byte from s1 into addr s2
 ```
 
 If the second parameter is a label, the assembler will convert it into a PC relative load. This is convenient for loading constants:
@@ -221,7 +225,7 @@ for lane = 15 to 0
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
-Vector memory instructions cannot access values smaller than 32 bits.
+Scatter/gather instructions cannot access elements smaller than 32 bits.
 
 Synchronized load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). They can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
 
@@ -274,7 +278,7 @@ supervisor mode will raise a fault.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
-| 0  | r | thread | Processor ID<sup>1</sup> |
+| 0  | r | thread | Global Thread ID<sup>1</sup> |
 | 1  | rw | shared | Exception Handler Address<sup>2</sup> |
 | 2  | rw | thread | Trap PC<sup>2</sup> |
 | 3  | r | thread | Reason last trap occurred<sup>2</sup> |
