@@ -387,6 +387,7 @@ The trap reason control register can have the following values.
 | 0 | No fault (reset) |
 | 1 | Illegal instruction |
 | 2 | Unaligned data access |
+| 3 | Page Fault |
 | 4 | Unaligned instruction access |
 | 5 | ITLB miss |
 | 6 | DTLB miss |
@@ -432,17 +433,14 @@ The reason the TLB miss handler runs with the MMU disabled is to avoid
 a nested TLB miss occurring in the middle if it (which would cause an infinite
 loop).
 
-Each TLB entry includes a physical page number and flag bits. The TLB format is
-designed so the TLB miss handler can copy page table entries directly into the
-TLB without changing the format, so it reserves some bits for the software to
-use that the hardware ignores.
+Each TLB entry includes a physical page number and flag bits.
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
 - **S: Supervisor** Page can only be read or written if thread is in supervisor mode. If it is not, hardware will raise a fault.
 - **X: Executable** Hardware ignores this, but the instruction TLB miss handler can detect if this is not set in the page table entry.
 - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, hardware will raise a fault.
-- **P: Present** Hardware ignores this, but the software TLB miss handler can check this in the page table entry to determine if a page is present.
+- **P: Present** If this is not set in the TLB entry, a page fault exception will be raised when this address is accessed.
 
 Each thread has an address space identifier (ASID) control register. The processor uses this as an
 additional key for TLB lookups and when inserting a new TLB entry. This has two purposes:
