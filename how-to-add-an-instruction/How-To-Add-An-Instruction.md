@@ -1,9 +1,5 @@
 This tutorial will walk through the process of adding a new instruction to the instruction set, implementing it in hardware and the emulator, and exposing it through the compiler/assembler. Although adding an instruction isn't a common task, walking through the process is a good way to get an overview of the various components of this project. Much of this work involves changes to the LLVM target backend.  Having a good understanding of LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot by copying how other instructions are implemented. 
 
-To start, you'll need to have the toolchain repository (In the toolchain repository 
-(https://github.com/jbush001/NyuziToolchain) checked out and built according to the instructions in 
-the README in its top level directory.
-
 For this tutorial, we will add an instruction to branch if the number of set bits in a word is odd 
 (odd parity).
 
@@ -29,7 +25,7 @@ The steps are as follows:
 
 There are three bits that define type for branch instructions.
 
-https://github.com/jbush001/NyuziProcessor/wiki/Instruction-Reference
+https://github.com/jbush001/NyuziProcessor/wiki/Instruction-Set
 
 We'll use an unused code '111':
 
@@ -37,7 +33,7 @@ _Actually it is used now, I added an instruction eret.  However, let's pretend i
 
 ## Add Instruction Encoding Test
 
-This test will ensure the proper binary code is generated for this instruction. The test is contained in the toolchain repository (https://github.com/jbush001/NyuziToolchain), test/MC/Nyuzi.  We'll update 'branch.s'. Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits should be.  This is a little endian machine, so the bytes in brackets are reversed.  The A values represent the offset bits (or bytes) in the instruction that are patched when the program is linked.
+This test will ensure the proper binary code is generated for this instruction. The test is contained in the toolchain repository (tools/NyuziToolchain, which is a git subproject), test/MC/Nyuzi.  We'll update 'branch.s'. Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits should be.  This is a little endian machine, so the bytes in brackets are reversed.  The A values represent the offset bits (or bytes) in the instruction that are patched when the program is linked.
 
 ```gas
     boddp s5, target5 # CHECK: encoding: [0bAAA00111,A,A,0b1111101A]
