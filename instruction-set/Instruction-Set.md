@@ -396,6 +396,7 @@ The trap reason control register can have the following values.
 | 9 | Attempt to access supervisor instruction page in user mode |
 | 10 | Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert) |
 | 11 | syscall (system call) instruction executed |
+| 12 | Attempt to fetch instruction from a page without the execute bit enabled |
 | 16-31 | External interrupt |
 
 When the interrupt handler completes, it can use the `eret` instruction to return.
@@ -429,18 +430,16 @@ TLBs are software managed. If the MMU is enabled and a thread accesses an addres
 it jumps to the value contained in the TLB trap handler control register, which is a
 *physical* address.
 
-The reason the TLB miss handler runs with the MMU disabled is to avoid
-a nested TLB miss occurring in the middle if it (which would cause an infinite
-loop).
+The reason the TLB miss handler runs with the MMU disabled is to avoid a nested TLB miss occurring in the middle if it (which would cause an infinite loop). This also allows it to access page tables directly without needing to worry about where they are mapped in virtual memory.
 
 Each TLB entry includes a physical page number and flag bits.
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
 - **S: Supervisor** Page can only be read or written if thread is in supervisor mode. If it is not, hardware will raise a fault.
-- **X: Executable** Hardware ignores this, but the instruction TLB miss handler can detect if this is not set in the page table entry.
+- **X: Executable** If the processor attempts to fetch an instruction from a page that does not have this bit set, raise a fault.
 - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, hardware will raise a fault.
-- **P: Present** If this is not set in the TLB entry, a page fault exception will be raised when this address is accessed.
+- **P: Present** If this is not set in the TLB entry, a page fault will be raised when this address is accessed.
 
 Each thread has an address space identifier (ASID) control register. The processor uses this as an
 additional key for TLB lookups and when inserting a new TLB entry. This has two purposes:
