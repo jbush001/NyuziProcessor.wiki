@@ -448,10 +448,6 @@ additional key for TLB lookups and when inserting a new TLB entry. This has two 
 all threads share the TLB, the same virtual address may have multiple physical mappings).
 2. To allow context switches without having to flush the entire TLB.
 
-If the TLB entry has the 'global' bit set, lookups ignore the ASID.
-This is useful to avoid duplicating entries for kernel pages that all address 
-spaces share.
-
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
 are more than that, the kernel needs to execute a full TLB flush (`tlbinvalall`) only 
 when switching to an address space that doesn't have an ASID allocated.
