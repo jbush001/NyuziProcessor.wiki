@@ -288,6 +288,7 @@ supervisor mode will raise a fault.
 | 7  | rw | shared | TLB miss handler address (physical address)<sup>3</sup> |
 | 8  | rw | thread | Saved flags value<sup>2</sup> |
 | 9  | rw | thread | Current address space ID<sup>3</sup> |
+| 10 | rw | thread | Current page directory base<sup>6</sup> |
 | 11 | rw | thread | Scratchpad register 0<sup>5</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
 | 13 | rw | thread | Subcycle of instruction that a trap interrupted (for scatter/gather memory access) |
@@ -304,6 +305,7 @@ supervisor mode will raise a fault.
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
 
 5. Available to stash general purpose register values temporarily during the interrupt service routine.
+6. Since TLB misses are handled in software, this currently is just a convenient way to pass the page directory pointer to the TLB miss handler routine. However, if a hardware page walker walker were implemented, it would read from here.
 
 # Branch
 
