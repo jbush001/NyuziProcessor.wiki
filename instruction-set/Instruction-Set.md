@@ -372,13 +372,13 @@ it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to
 
 When a fault or interrupt occurs, the processor performs the following actions:
 
-1. Copy the contents of the flags control register into the saved flags control register
-2. Copy the contents of the current program counter into the trap program counter control register
-3. For multi-cycle instructions like scatter/gather memory accesses, copy the current subcycle into the subcycle control register.
+1. Copy the contents of the `processor flags` control register into the `saved flags` control register
+2. Copy the contents of the current program counter into the `trap program counter` control register
+3. For multi-cycle instructions like scatter/gather memory accesses, copy the current subcycle into the `subcycle` control register.
 4. Disable interrupts
-5. Set the value of the trap reason control register
-6. Set the mode to supervisor in the 'flags' register.
-7. Jump to the address in the exception handler control register
+5. Set the value of the `trap reason` control register
+6. Set the mode to supervisor in the `processor flags` control register.
+7. Jump to the address in the `exception handler address` control register
 
 The processor handles a TLB miss exception a bit differently, described in the <a href="#virtual-memory">virtual memory</a> section
 
@@ -404,12 +404,12 @@ The trap reason control register can have the following values.
 When the interrupt handler completes, it can use the `eret` instruction to return.
 This performs the following actions:
 
-1. Copy the contents of the saved flags control register back to the flags control
+1. Copy the contents of the `saved flags` control register back to the `processor flags` control
 register (which may switch out of supervisor mode and reenable interrupts).
-2. If this is a multi-cycle instruction, restore the subcycle from the subcycle control register.
+2. If this is a multi-cycle instruction, restore the subcycle from the `subcycle` control register.
 3. Jump to the address in the trap PC control register.
 
-Nyuzi supports two levels of nested interrupts, which allows handling a TLB miss while in the middle of another trap service routine. When an interrupt arrives, it saves the following trap specific control registers. The eret instruction restores them:
+Nyuzi supports two levels of nested traps, which allows handling a TLB miss while in the middle of another trap service routine. When an interrupt arrives, it saves the following trap specific control registers. The eret instruction restores them:
 
 | Index | Description |
 |----|----|
@@ -423,13 +423,13 @@ Nyuzi supports two levels of nested interrupts, which allows handling a TLB miss
 
 # Virtual Memory
 
-Each thread can independently enable MMU translation for itself. When the processor boots, translation is disabled for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core. 
+Each thread can independently enable MMU translation for itself using a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core. 
 
 TLBs are software managed. If the MMU is enabled and a thread accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine will fill the TLB. These behave like normal traps, except:
 
 1. They disable MMU translation for the faulting thread.
 2. Instead of jumping to the normal trap handler (which is a virtual address),
-it jumps to the value contained in the TLB trap handler control register, which is a
+it jumps to the value contained in the `TLB trap handler` control register, which is a
 *physical* address.
 
 The reason the TLB miss handler runs with the MMU disabled is to avoid a nested TLB miss occurring in the middle if it (which would cause an infinite loop). This also allows it to access page tables directly without needing to worry about where they are mapped in virtual memory.
@@ -438,7 +438,7 @@ Each TLB entry includes a physical page number and flag bits.
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
-- **S: Supervisor** Page can only be read or written if thread is in supervisor mode. If it is not, hardware will raise a fault.
+- **S: Supervisor** Page can only be read or written if thread is in supervisor mode. If it is not, hardware raises a fault.
 - **X: Executable** If the processor attempts to fetch an instruction from a page that does not have this bit set, raise a fault.
 - **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, hardware will raise a fault.
 - **P: Present** If this is not set in the TLB entry, a page fault will be raised when this address is accessed.
