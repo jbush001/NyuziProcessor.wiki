@@ -16,7 +16,7 @@ Vertices: 59,810<br>
 
 http://graphics.cs.williams.edu/data/meshes.xml
 
-## Quake level (custom renderer), emulator
+## Quake level (custom renderer), FPGA
 ![Quake](gallery/quake.png)
 
 ## Animated Torus, FPGA
