@@ -4,11 +4,14 @@ The Nyuzi core is a component for larger system-on-chip designs and can't do muc
 - UART: 921600 baud, 8N1
 - PS/2 keyboard controller
 - LED/HEX display
-- SDMMC controller (not yet functional)
+- SPI/SDMMC controller
 
 Device registers are described [here](https://github.com/jbush001/NyuziProcessor/blob/master/hardware/README.md#device-registers)
 
-The internal memory bus uses the AMBA AXI protocol. The CPU and VGA controller are AXI masters. There are two AXI slaves, separated by physical addresses: The SDRAM controller and a boot ROM.
+There are two busses internally. A high performance [AMBA AXI](http://www.arm.com/products/system-ip/amba-specifications.php)
+bus connects memory peripherals. The CPU and VGA controller are masters. There are two slaves--
+The SDRAM controller and a boot ROM--selected by physical address. A custom I/O bus is used for controlling and
+configuring peripherals via memory mapped registers.
 
 <center>![FPGA Architecture Diagram](fpga-test-environment/fpga-config.png)</center>
 
