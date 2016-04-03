@@ -169,24 +169,21 @@ int __builtin_nyuzi_mask_cmpf_ne(vecf16 a, vecf16 b);
 
 ## Disassembler
 
-It is often useful to see a disassembled listing of the executable to debug issues. The llvm-objdump command disassembles ELF output files from the compiler. It is common to see a message about invalid instruction encoding when disassembling:
+It is often useful to see a disassembled listing of the executable to debug issues. The llvm-objdump command disassembles ELF output files from the compiler. 
 
 <pre>
 /usr/local/llvm-nyuzi/bin/llvm-objdump --disassemble program.elf
 ...
 
-     3e8:    e0 03 ff c0                                      move pc, ra
-llvm-objdump: warning: invalid instruction encoding
-     3f0:    f1 f0 f0 f0                                      load_v_mask v7, fp, 481(s17)
-     3f4:    44 08 00 00                                      or s2, s4, 2
-llvm-objdump: warning: invalid instruction encoding
-     3fc:    88 08 00 00                                      or s4, s8, 2
-
-_Z7testKeyPKc:
-     400:    bd 03 01 03                                      sub_i sp, sp, 64
+vsnprintf:
+    95b8:	bd 03 ff 02 	add_i sp, sp, -64
+    95bc:	1d f3 00 88 	store_32 s24, 60(sp)
+    95c0:	3d e3 00 88 	store_32 s25, 56(sp)
+    95c4:	5d d3 00 88 	store_32 s26, 52(sp)
+    95c8:	dd c3 00 88 	store_32 ra, 48(sp)
+    95cc:	1d 60 00 88 	store_32 s0, 24(sp)
 </pre>
 
-These are benign. The "instructions" it is trying to decode are part of the constant data pool at the beginning of the next function. It usually occurs between the 'move pc, ra' instruction at the end of the last function and the begin label for the next function.
 
 ## ABI/Code Generation
 
