@@ -423,25 +423,25 @@ Nyuzi supports two levels of nested traps, which allows handling a TLB miss whil
 
 # Virtual Memory
 
-Each thread can independently enable MMU translation for itself using a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core. 
+Each thread can independently enable MMU translation for itself using a bit in the `processor flags` control register. When the processor boots, it disables translation for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core. 
 
-TLBs are software managed. If the MMU is enabled and a thread accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine will fill the TLB. These behave like normal traps, except:
+TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine will fill the TLB. TLB misses behave like normal traps, except:
 
 1. They disable MMU translation for the faulting thread.
 2. Instead of jumping to the normal trap handler (which is a virtual address),
 it jumps to the value contained in the `TLB trap handler` control register, which is a
 *physical* address.
 
-The reason the TLB miss handler runs with the MMU disabled is to avoid a nested TLB miss occurring in the middle if it (which would cause an infinite loop). This also allows it to access page tables directly without needing to worry about where they are mapped in virtual memory.
+The reason the TLB miss handler runs with the MMU disabled is to avoid a nested TLB miss occurring in the middle if it, which would cause an infinite loop. This also allows it to access page tables directly without needing to worry about where they are mapped in virtual memory.
 
 Each TLB entry includes a physical page number and flag bits.
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
-- **S: Supervisor** Page can only be read or written if thread is in supervisor mode. If it is not, hardware raises a fault.
-- **X: Executable** If the processor attempts to fetch an instruction from a page that does not have this bit set, raise a fault.
-- **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, hardware will raise a fault.
-- **P: Present** If this is not set in the TLB entry, a page fault will be raised when this address is accessed.
+- **S: Supervisor** Thread can only read or write page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it will raise a fault.
+- **X: Executable** If the processor attempts to fetch an instruction from a page that does not have this bit set, it will raise a fault.
+- **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
+- **P: Present** If this is clear in the TLB entry, accessing the page will raise a page fault.
 
 Each thread has an address space identifier (ASID) control register. The processor uses this as an
 additional key for TLB lookups and when inserting a new TLB entry. This has two purposes:
