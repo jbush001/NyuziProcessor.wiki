@@ -353,11 +353,11 @@ skip clauses that would otherwise execute in parallel with predication.
    | 011 | iinvalidate | U/S | Remove cache lines with the given address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache.<sup>1</sup> |
    | 100 | membar | U/S | Memory barrier. Wait for the current thread to commit outstanding stores or cache control commands to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
    | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address.<sup>2</sup> |
-   | 110 | tlvinvalall | S | Invalidate all entries in instruction and data TLBs.<sup>2</sup> |
+   | 110 | tlvinvalall | S | Invalidate all entries in instruction and data TLBs for all ASIDs.<sup>2</sup> |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after these instructions will.
-2. TLB instructions only update entries on the core they are issued on. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
+2. TLB instructions only update entries on the core they are issued on. This will only invalidate entries for the current ASID, unless the page at the address is global, in which case it will invalidate it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
 
 Other notes
 - If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation, it must execute the iinvalidate instruction to
