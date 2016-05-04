@@ -313,6 +313,17 @@ Branch instructions cause the program counter to jump to another address.
 Conditional branches use the value in source scalar register to determine 
 whether or not to take the branch.
 
+```asm
+goto label
+btrue s0, label
+bfalse s0, label
+ball s0, label
+bnall s0, label
+call label
+call s0
+eret
+```
+
 ## Encoding
 
 ![Instruction Ref](instruction-set/fmte.png)
@@ -337,6 +348,17 @@ skip clauses that would otherwise execute in parallel with predication.
 
 # Cache Control
 
+```asm
+itlbinsert s0, s1    (where s0 is the virtual address and s1 is the TLB contents)
+dtlbinsert s0, s1
+tlbinval s0
+tlbinvalall
+dinvalidate s0
+iinvalidate s0
+dflush s0
+membar
+```
+
 ## Encoding
 
 ![Instruction Ref](instruction-set/fmtd.png)
@@ -353,7 +375,7 @@ skip clauses that would otherwise execute in parallel with predication.
    | 011 | iinvalidate | U/S | Remove cache lines with the given address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache.<sup>1</sup> |
    | 100 | membar | U/S | Memory barrier. Wait for the current thread to commit outstanding stores or cache control commands to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
    | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address.<sup>2</sup> |
-   | 110 | tlvinvalall | S | Invalidate all entries in instruction and data TLBs for all ASIDs.<sup>2</sup> |
+   | 110 | tlbinvalall | S | Invalidate all entries in instruction and data TLBs for all ASIDs.<sup>2</sup> |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after these instructions will.
