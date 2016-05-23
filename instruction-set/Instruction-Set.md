@@ -421,7 +421,7 @@ The trap reason control register can have the following values.
 | 10 | Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert) |
 | 11 | syscall (system call) instruction executed |
 | 12 | Attempt to fetch instruction from a page without the execute bit enabled |
-| 16-31 | External interrupt |
+| 13 | External interrupt |
 
 When the interrupt handler completes, it can use the `eret` instruction to return.
 This performs the following actions:
