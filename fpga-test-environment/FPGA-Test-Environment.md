@@ -99,7 +99,7 @@ displayed and in focus. For the FPGA, they come from the PS/2 port on the board.
 SD GPIO and SD SPI are mutually exclusive. SD GPIO is if BITBANG_SDMMC is
 set in hardware/fpga/de2_115/de2_115_top.sv, SPI otherwise.
 
-### SPI Configuration
+### SPI Mode
 
 The SPI controller is hard coded as a master. When a value is written to the
 'write byte' register, it will drive eight clocks and transfer a single byte
