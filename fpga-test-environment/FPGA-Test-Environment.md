@@ -52,6 +52,10 @@ which environments support it: F = fpga, E = emulator, V = verilator.
 1. When this register is written, the UART loopback TX line will be forced low.
 This is used by tests to simulate a framing error. This only works in the Verilator
 environment.
+2. The cosimulation timer only triggers in the Verilator environment. When it triggers,
+it causes an interrupt on the processor, but also dumps a cosimulation event. The
+emulator reads this and triggers a synchronized interrupt on its side. This mechanism
+allows the interrupt to occur on the same instruction boundary in both environments.
 
 ## UART
 
