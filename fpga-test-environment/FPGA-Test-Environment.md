@@ -124,15 +124,14 @@ At this point, the program may read the 'SPI read byte' register.
 
 SD GPIO pins map to the following direction/value register bits:
 
-    |Bit |Connection|
-    |----|----------|
-    |  0 | dat[0]   |
-    |  1 | dat[1]   |
-    |  2 | dat[2]   |
-    |  3 | dat[3]   |
-    |  4 | cmd      |
-    |  5 | clk      |
-
+|Bit |Connection|
+|----|----------|
+|  0 | dat[0]   |
+|  1 | dat[1]   |
+|  2 | dat[2]   |
+|  3 | dat[3]   |
+|  4 | cmd      |
+|  5 | clk      |
 
 ## Interrupt Controller
 
