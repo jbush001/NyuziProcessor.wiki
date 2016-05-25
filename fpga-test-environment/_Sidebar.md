@@ -1,7 +1,7 @@
 <ul>
   <li><a href="#leds-and-misc-devices">LEDs and Misc Devices</a></li>
   <li><a href="#uart">UART</a></li>
-  <li><a href="#ps2-connector">PS/2 Connector</a></li>
+  <li><a href="#ps2-controller">PS/2 Controller</a></li>
   <li><a href="#sd-card">SD Card</a></li>
   <ul>
     <li><a href="#spi-mode">SPI Mode</a></li>

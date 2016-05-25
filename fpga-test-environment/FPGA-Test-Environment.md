@@ -57,7 +57,7 @@ environment.
 
 This is a bidirectional serial port. It is hardcoded for 8 data bits, one stop bit,
 and no parity. The clock rate is configured by programming the UART divider register,
-which configures the number of clocks per bit (it should be set to clocks minus one). 
+which configures the number of clocks per bit (it should be set to clocks minus one).
 The UART runs off the 50 MHz system clock, so the value should be:
 
     divider = (50000000 / baud_rate) - 1
@@ -83,7 +83,7 @@ The overrun and framing error bits are cleared when the UART read register is re
 Serial writes (including printfs from software) print to standard out in
 Verilator and the emulator.
 
-## PS/2 Connector
+## PS/2 Controller
 
 In the Verilator environment, keyboard scancodes are just an incrementing
 pattern. For the emulator, they are only returned if the framebuffer window is
@@ -160,7 +160,7 @@ by UART unit tests and only exists in the Verilator environment.
 
 ## VGA Controller
 
-The VGA controller is hardcoded for 32 bits per pixel. 
+The VGA controller is hardcoded for 32 bits per pixel.
 
 | Address  |r/w |Environment|Description|
 |----------|----|-----|-----------------|
