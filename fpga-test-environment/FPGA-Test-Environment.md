@@ -12,13 +12,13 @@ Device registers are described [here](https://github.com/jbush001/NyuziProcessor
 There are two busses internally. A high performance [AMBA AXI](http://www.arm.com/products/system-ip/amba-specifications.php)
 bus connects memory peripherals. The CPU and VGA controller are masters. There are two slaves--
 The SDRAM controller and a boot ROM--selected by physical address. A custom I/O bus is used for controlling and
-configuring peripherals via memory mapped registers.
+configuring peripherals via memory mapped registers. All of these run in a single 50 MHz clock domain.
 
 <center>![FPGA Architecture Diagram](fpga-test-environment/fpga-config.png)</center>
 
-The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot ROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0.
+The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot ROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0. It configures the UART for 921600 baud by default.
 
-The timings for the SDRAM and UART are hardcoded as synthesis parameters, so configuration is not necessary at boot. This project utilizes around 70k logic elements for a single core on an Altera Cyclone IV chip. The core has a maximum frequency of ~60 Mhz, but everything runs at 50 Mhz.
+The timings for the SDRAM are hardcoded as synthesis parameters, so configuration is not necessary at boot. This project utilizes around 70k logic elements for a single core on an Altera Cyclone IV chip. The core has a maximum frequency of ~60 Mhz, but everything runs at 50 Mhz.
 
 Physical Address space:
 <table>
@@ -47,7 +47,7 @@ which environments support it: F = fpga, E = emulator, V = verilator.
 | ffff0014 |  w | F   | Set value of 7 segment display 3 |
 | ffff0018 |  w |  E  | Sends interrupt to host via pipe in emulator |
 | ffff001c |  w |   V | Force loopback UART tx line low <sup>1</sup>|
-| ffff0020 |  w |   V | Set cosimulatin interrupt timer interval |
+| ffff0020 |  w |   V | Set cosimulation interrupt timer interval |
 
 1. When this register is written, the UART loopback TX line will be forced low.
 This is used by tests to simulate a framing error. This only works in the Verilator
@@ -55,14 +55,19 @@ environment.
 
 ## UART
 
-This is a bidirectional serial port.
+This is a bidirectional serial port. It is hardcoded for 8 data bits, one stop bit,
+and no parity. The clock rate is configured by programming the UART divider register,
+which configures the number of clocks per bit (it should be set to clocks minus one). 
+The UART runs off the 50 MHz system clock, so the value should be:
+
+    divider = (50000000 / baud_rate) - 1
 
 | Address  |r/w |Environment|Description|
 |----------|----|-----|-----------------|
 | ffff0040 | r  | FEV | UART status |
 | ffff0044 | r  | F   | UART read |
 | ffff0048 |  w | FEV | UART write |
-| ffff004c |  w | F   | UART divider (clocks per bit) |
+| ffff004c |  w | F   | UART divider |
 
 UART status bits:
 
@@ -72,6 +77,8 @@ UART status bits:
 |  1  | Bytes in read FIFO |
 |  2  | Receive FIFO overrun |
 |  3  | Receive Framing error |
+
+The overrun and framing error bits are cleared when the UART read register is read.
 
 Serial writes (including printfs from software) print to standard out in
 Verilator and the emulator.
@@ -154,22 +161,18 @@ by UART unit tests and only exists in the Verilator environment.
 
 ## VGA Controller
 
-The VGA controller is hardcoded for 32 bits per pixel. It has a programmable timing
-generator.
+The VGA controller is hardcoded for 32 bits per pixel. 
 
 | Address  |r/w |Environment|Description|
 |----------|----|-----|-----------------|
 | ffff0180 |  w | FE  | VGA sequencer enable |
 | ffff0184 |  w | F   | VGA microcode write |
 | ffff0188 |  w | FE  | VGA frame buffer base address |
-| ffff018c |  w | F   | VGA frame buffer length |
+| ffff018c |  w | F   | VGA frame buffer length (total pixels) |
 
-The processor can send a small microprogram to the VGA controller by first disabling
-the sequencer, then writing each instruction sequentially to the microcode write register,
-then re-enabling the sequencer.  Each instruction is 18 bits, right aligned in the
-register word.
-
-The microinstruction is formatted as follows:
+The controller has a programmable timing generator. It executes small
+microprograms. The pixel clock is hard coded for 25 MHz. It executes
+one instruction per cycle. The microinstruction is formatted as follows:
 
     +---------+----------------+----------+----------+----------+------------+
     |  op(1)  | immediate (13) | vsync(1) | hsync(1) | frame(1) | visible(1) |
@@ -187,8 +190,15 @@ The microinstruction is formatted as follows:
    configure the analog circuitry to output video signal (it will be at zero volts otherwise to
    give a valid reference signal)
 
+The processor can load the microprogram into the VGA controller with the following sequence:
+1. Disable the sequencer by writing zero into the sequencer enable register.
+2. Write each instruction sequentially to the microcode write register. Each instruction is 18 bits, right aligned in the register word.
+3. Re-enable the sequencer by writing a 1 to the sequencer enable register.
 
 ## Performance Counters
+
+Performance counters measure the number of discrete events of a certain
+type that occur.
 
 | Address  |r/w |Environment|Description|
 |----------|----|-----|-----------------|
@@ -223,4 +233,3 @@ The following performance events are available
 | 15    | Conditional branch, not taken |
 
 Events 3-15 are duplicated for each core, starting at index 16
-
