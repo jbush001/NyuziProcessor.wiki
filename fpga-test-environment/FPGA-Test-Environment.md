@@ -144,11 +144,11 @@ SD GPIO pins map to the following direction/value register bits:
 | ffff0100 |  w | FEV | Thread resume mask. A 1 bit starts a thread. (bit 0 = thread 0) |
 | ffff0104 |  w | FEV | Thread halt mask. A 1 bit halts a thread. (bit 0 = thread 0) |
 | ffff0108 |  w | F V | Trigger type: 0 - edge triggered 1 - level triggered. one bit per interrupt |
-| ffff010c |  w | F V | Interrupt acknowledge (edge triggered only) |
-| ffff010c | r  | F V | Pending interrupt bitmap |
-| ffff0110 |  w | F V | Thread 0 interrupt mask |
+| ffff010c |  w | FEV | Interrupt acknowledge (edge triggered only) |
+| ffff010c | r  | FEV | Pending interrupt bitmap |
+| ffff0110 |  w | FEV | Thread 0 interrupt mask |
 |  ...     |    |     | ... |
-| ffff013c |  w | F V | Thread 15 interrupt mask |
+| ffff013c |  w | FEV | Thread 15 interrupt mask |
 
 ## Loopback UART
 
