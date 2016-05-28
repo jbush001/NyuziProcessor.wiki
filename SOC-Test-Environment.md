@@ -47,7 +47,6 @@ which environments support it: F = fpga, E = emulator, V = verilator.
 | ffff0014 |  w | F   | Set value of 7 segment display 3 |
 | ffff0018 |  w |  E  | Sends interrupt to host via pipe in emulator |
 | ffff001c |  w |   V | Force loopback UART tx line low <sup>1</sup>|
-| ffff0020 |  w |   V | Set cosimulation interrupt timer interval |
 
 1. When this register is written, the UART loopback TX line will be forced low.
 This is used by tests to simulate a framing error. This only works in the Verilator
@@ -56,6 +55,17 @@ environment.
 it causes an interrupt on the processor, but also dumps a cosimulation event. The
 emulator reads this and triggers a synchronized interrupt on its side. This mechanism
 allows the interrupt to occur on the same instruction boundary in both environments.
+
+## Cosimulation Timer
+
+In the verilator environment, the cosimulation timer raises an interrupt and prints a 
+cosimulation event. The emulator will raise the timer when it sees the event. This allows
+synchronizing the interrupts so they occur at the same instruction boundary in both 
+environments.
+
+| Address  |r/w |Environment|Description|
+|----------|----|-----|-----------------|
+| ffff0020 |  w |   V | cosimulation interrupt timer interval |
 
 ## UART
 
