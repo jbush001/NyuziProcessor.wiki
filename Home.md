@@ -11,7 +11,7 @@ This has been synthesized using the [Nangate 45nm cell library](http://www.nanga
 * [Emulator](https://github.com/jbush001/NyuziProcessor/blob/master/tools/emulator/README.md)
 * [Thread State Visualizer](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
 * [[Compiler/ABI]]
-* [[FPGA Test Environment|FPGA Test Environment]]
+* [[SOC Test Environment|SOC Test Environment]]
 * [[V2 Microarchitecture Changes|V2 Microarchitecture Changes]]
 * [[How To Add An Instruction|How To Add An Instruction]]
 * [[Memory Mapped Peripherals|Memory Mapped Peripherals]]
