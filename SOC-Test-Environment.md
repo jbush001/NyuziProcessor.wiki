@@ -1,13 +1,12 @@
 The Nyuzi core is a component for larger system-on-chip designs and can't do much by itself.
-To run on FPGA, I've created a reference design with some simple peripherals:
+To run on FPGA and execute more complex programs, I've created a reference design with some 
+simple peripherals. These are not part of Nyuzi proper.
 - SDRAM controller: Single data rate, 128 MB on the DE2-115 board
 - VGA controller
 - UART
 - PS/2 keyboard controller
 - LED/HEX display
 - SPI/SDMMC controller
-
-Device registers are described [here](https://github.com/jbush001/NyuziProcessor/blob/master/hardware/README.md#device-registers)
 
 There are two busses internally. A high performance [AMBA AXI](http://www.arm.com/products/system-ip/amba-specifications.php)
 bus connects memory peripherals. The CPU and VGA controller are masters. There are two slaves--
