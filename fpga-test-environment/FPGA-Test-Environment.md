@@ -239,3 +239,13 @@ The following performance events are available
 | 15    | Conditional branch, not taken |
 
 Events 3-15 are duplicated for each core, starting at index 16
+
+## Programmable Interrupt Timer
+
+The programmable interrupt timer is a one shot timer that raises an interrupt
+when a specified number of clocks have elapsed. The timer is started as a side
+effect of writing a non-zero value to the interval register.
+
+| Address  |r/w |Environment|Description|
+|----------|----|-----|-----------------|
+| ffff0240 |  w | F V | Timer interval (clocks) |

@@ -11,4 +11,5 @@
   <li><a href="#loopback-uart">Loopback UART</a></li>
   <li><a href="#vga-controller">VGA Controller</a></li>
   <li><a href="#performance-counters">Performance Counters</a></li>
+  <li><a href="#programmable-interrupt-timer">Programmable Interrupt Timer</a></li>
 </ul>
