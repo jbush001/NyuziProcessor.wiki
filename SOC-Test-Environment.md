@@ -182,22 +182,23 @@ The VGA controller is hardcoded for 32 bits per pixel.
 | ffff0188 |  w | FE  | VGA frame buffer base address |
 | ffff018c |  w | F   | VGA frame buffer length (total pixels) |
 
-The controller has a programmable timing generator. It executes small
-microprograms. The pixel clock is hard coded for 25 MHz. It executes
-one instruction per cycle. The microinstruction is formatted as follows:
+The controller has a programmable timing generator that executes small
+microprograms. It executes one instruction per pixel clock, which is 
+hard coded for 25 MHz. The microinstruction is formatted as follows:
 
-    +---------+----------------+----------+----------+----------+------------+
-    |  op(1)  | immediate (13) | vsync(1) | hsync(1) | frame(1) | visible(1) |
-    +---------+----------------+----------+----------+----------+------------+
+    +------+-------+----------------+----------+----------+----------+------------+
+    | op(1)|cntr(1)| immediate (13) | vsync(1) | hsync(1) | frame(1) | visible(1) |
+    +------+-------+----------------+----------+----------+----------+------------+
 
- - **op**: Operation. A 0 will load the immediate value into a counter. A 1 will test the given
-   counter and branch to the instruction offset given in immediate if it is zero, fall through
-   otherwise.
+ - **op**: Operation. A 0 will load the immediate value into a counter. A 1 will decrement and test the given
+   counter. If it is zero, it will branch to the instruction offset given in immediate field. Otherwise, it will  
+   fall through to the next instruction.
+ - **cntr**: Which counter this instruction uses. There are two counters: horizontal and vertical, although the hardware doesn't care which counter is used for what.
  - **immediate**: Either a counter value or branch destination
  - **vsync**: Value of vertical sync output when this instruction is executed
  - **hsync**: Value of horizontal sync output when this instruction is executed
  - **frame**: Indicates new frame. This will jump back to the first instruction of the program
-   and restart the DMA engine on the frame buffer base address
+   and restart the DMA engine from the frame buffer base address
  - **visible**: If this is set, this will pull the next pixel out of the DMA FIFO and will
    configure the analog circuitry to output video signal (it will be at zero volts otherwise to
    give a valid reference signal)
@@ -208,7 +209,7 @@ The processor can load the microprogram into the VGA controller with the followi
 2. Write each instruction sequentially to the microcode write register. Each instruction is 18 bits, right aligned in the register word.
 3. Re-enable the sequencer by writing a 1 to the sequencer enable register.
 
-In the emulator environment, the timing generator program is ignored. The frame buffer size is configured by command line parameters. The VGA frame buffer registers are still used to configure what gets displayed to the frame buffer window.
+In the emulator environment, the timing generator program is ignored. The frame buffer size is configured by command line parameters. The VGA frame buffer base address/length registers are still used to configure what gets displayed to the frame buffer window.
 
 ## Performance Counters
 
