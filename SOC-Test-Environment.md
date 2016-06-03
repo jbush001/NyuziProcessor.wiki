@@ -17,7 +17,7 @@ configuring peripherals via memory mapped registers. All of these run in a singl
 
 The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot ROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0. It configures the UART for 921600 baud by default.
 
-The timings for the SDRAM are hardcoded as synthesis parameters, so configuration is not necessary at boot. This project utilizes around 70k logic elements for a single core on an Altera Cyclone IV chip. The core has a maximum frequency of ~60 Mhz, but everything runs at 50 Mhz.
+The timings for the SDRAM are hardcoded as synthesis parameters, so configuration is not necessary at boot. This project utilizes around 70k logic elements for a single core on an Altera Cyclone IV chip. 
 
 Physical Address space:
 <table>
