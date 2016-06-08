@@ -423,7 +423,7 @@ The trap reason control register can have the following values.
 | 12 | Attempt to fetch instruction from a page without the execute bit enabled |
 | 13 | External interrupt |
 
-When the interrupt handler completes, it can use the `eret` instruction to return.
+When the trap handler completes, it can use the `eret` instruction to return.
 This performs the following actions:
 
 1. Copy the contents of the `saved flags` control register back to the `processor flags` control
@@ -431,7 +431,7 @@ register (which may switch out of supervisor mode and reenable interrupts).
 2. If this is a multi-cycle instruction, restore the subcycle from the `subcycle` control register.
 3. Jump to the address in the trap PC control register.
 
-Nyuzi supports two levels of nested traps, which allows handling a TLB miss while in the middle of another trap service routine. When an interrupt arrives, it saves the following trap specific control registers. The eret instruction restores them:
+Nyuzi supports two levels of nested traps, which allows handling a TLB miss while in the middle of another trap service routine. When a trap occurs, it saves the following trap specific control registers. The eret instruction restores them:
 
 | Index | Description |
 |----|----|
