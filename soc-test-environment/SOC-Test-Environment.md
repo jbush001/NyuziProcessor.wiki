@@ -1,5 +1,5 @@
 The Nyuzi core is a component for larger system-on-chip designs and can't do much by itself.
-To run on FPGA and execute more complex programs, I've created a reference design with some 
+To run on FPGA and execute more complex programs, I've created a reference design with some
 simple peripherals. These are not part of Nyuzi proper.
 - SDRAM controller: Single data rate, 128 MB on the DE2-115 board
 - VGA controller
@@ -13,11 +13,11 @@ bus connects memory peripherals. The CPU and VGA controller are masters. There a
 The SDRAM controller and a boot ROM--selected by physical address. A custom I/O bus is used for controlling and
 configuring peripherals via memory mapped registers. All of these run in a single 50 MHz clock domain.
 
-<center>![FPGA Architecture Diagram](fpga-test-environment/fpga-config.png)</center>
+<center>![FPGA Architecture Diagram](soc-test-environment/fpga-config.png)</center>
 
 The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot ROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0. It configures the UART for 921600 baud by default.
 
-The timings for the SDRAM are hardcoded as synthesis parameters, so configuration is not necessary at boot. This project utilizes around 70k logic elements for a single core on an Altera Cyclone IV chip. 
+The timings for the SDRAM are hardcoded as synthesis parameters, so configuration is not necessary at boot. This project utilizes around 70k logic elements for a single core on an Altera Cyclone IV chip.
 
 Physical Address space:
 <table>
@@ -57,9 +57,9 @@ allows the interrupt to occur on the same instruction boundary in both environme
 
 ## Cosimulation Timer
 
-In the verilator environment, the cosimulation timer raises an interrupt and prints a 
+In the verilator environment, the cosimulation timer raises an interrupt and prints a
 cosimulation event. The emulator will raise the timer when it sees the event. This allows
-synchronizing the interrupts so they occur at the same instruction boundary in both 
+synchronizing the interrupts so they occur at the same instruction boundary in both
 environments.
 
 | Address  |r/w |Environment|Description|
@@ -183,7 +183,7 @@ The VGA controller is hardcoded for 32 bits per pixel.
 | ffff018c |  w | F   | VGA frame buffer length (total pixels) |
 
 The controller has a programmable timing generator that executes small
-microprograms. It executes one instruction per pixel clock, which is 
+microprograms. It executes one instruction per pixel clock, which is
 hard coded for 25 MHz. The microinstruction is formatted as follows:
 
     +------+-------+----------------+----------+----------+----------+------------+
@@ -191,7 +191,7 @@ hard coded for 25 MHz. The microinstruction is formatted as follows:
     +------+-------+----------------+----------+----------+----------+------------+
 
  - **op**: Operation. A 0 will load the immediate value into a counter. A 1 will decrement and test the given
-   counter. If it is zero, it will branch to the instruction offset given in immediate field. Otherwise, it will  
+   counter. If it is zero, it will branch to the instruction offset given in immediate field. Otherwise, it will
    fall through to the next instruction.
  - **cntr**: Which counter this instruction uses. There are two counters: horizontal and vertical, although the hardware doesn't care which counter is used for what.
  - **immediate**: Either a counter value or branch destination
