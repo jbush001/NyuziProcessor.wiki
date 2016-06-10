@@ -1,0 +1,18 @@
+% To regenerate image:
+%   pdflatex tlb-format.tex
+
+\documentclass{article}
+\usepackage{bytefield}
+\usepackage[usenames,dvipsnames,svgnames,table]{xcolor}
+
+\begin{document}
+
+\begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
+	\bitheader{0-31} \\
+	\bitbox{26}{unused}
+	& \bitbox{1}{C}
+	& \bitbox{1}{S}
+	& \bitbox{4}{type}
+\end{bytefield}
+\end{document}
+

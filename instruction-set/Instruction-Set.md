@@ -273,7 +273,7 @@ getcr s8, 30
 The getcr instructions transfers a value from a control registers to a general
 purpose register, and the setcr instruction does the opposite. In the table below,
 registers makred 'shared' are shared by all threads on a core, but not by threads on
-other cores. Attempting to write to a control register if the processor is not in 
+other cores. Attempting to write to a control register if the processor is not in
 supervisor mode will raise a fault.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
@@ -281,7 +281,7 @@ supervisor mode will raise a fault.
 | 0  | r | thread | Global Thread ID<sup>1</sup> |
 | 1  | rw | shared | Exception Handler Address<sup>2</sup> |
 | 2  | rw | thread | Trap PC<sup>2</sup> |
-| 3  | r | thread | Reason last trap occurred<sup>2</sup> |
+| 3  | r | thread | Trap Cause<sup>2</sup> |
 | 4  | rw | thread | Processor flags<sup>4</sup> |
 | 5  | r | thread | Access address of last memory trap<sup>2</sup> |
 | 6  | r | shared | Count of processor cycles since reset  |
@@ -310,7 +310,7 @@ supervisor mode will raise a fault.
 # Branch
 
 Branch instructions cause the program counter to jump to another address.
-Conditional branches use the value in source scalar register to determine 
+Conditional branches use the value in source scalar register to determine
 whether or not to take the branch.
 
 ```asm
@@ -384,8 +384,8 @@ membar
 Other notes
 - If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation, it must execute the iinvalidate instruction to
 reload instruction cache lines, as the processor does not do this automatically as a side
-effect of memory stores. 
-- A program should execute dinvalidate to reload data that an external device or processor 
+effect of memory stores.
+- A program should execute dinvalidate to reload data that an external device or processor
 DMAed into system memory.
 - If a processor must execute code DMAed or loaded into memory by an external device or host processor,
 it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to reload the icache).
@@ -398,30 +398,35 @@ When a fault or interrupt occurs, the processor performs the following actions:
 2. Copy the contents of the current program counter into the `trap program counter` control register
 3. For multi-cycle instructions like scatter/gather memory accesses, copy the current subcycle into the `subcycle` control register.
 4. Disable interrupts
-5. Set the value of the `trap reason` control register
+5. Set the value of the `trap cause` control register
 6. Set the mode to supervisor in the `processor flags` control register.
 7. Jump to the address in the `exception handler address` control register
 
 The processor handles a TLB miss exception a bit differently, described in the <a href="#virtual-memory">virtual memory</a> section
 
-The trap reason control register can have the following values.
+The trap cause control register has the following format:
 
-| ID | Description |
-| ---- | ---- |
-| 0 | No fault (reset) |
-| 1 | Illegal instruction |
-| 2 | Unaligned data access |
-| 3 | Page Fault |
-| 4 | Unaligned instruction access |
-| 5 | ITLB miss |
-| 6 | DTLB miss |
-| 7 | Write to page that doesn't have writable bit set |
-| 8 | Attempt to access supervisor data page in user (not supervisor) mode |
-| 9 | Attempt to access supervisor instruction page in user mode |
-| 10 | Privileged op in user mode (setcr, eret, itlbinsert, dtlbinsert) |
-| 11 | syscall (system call) instruction executed |
-| 12 | Attempt to fetch instruction from a page without the execute bit enabled |
-| 13 | External interrupt |
+![Trap Cause](instruction-set/trap-cause.png)
+
+- **C** Cache type. 0 - Instruction Cache 1 - Data Cache. Only valid for memory access traps.
+- **S** Store. 0 - load operation caused fault 1 - store operation caused fault. Only valid for memory access traps.
+- Type of trap:
+
+    | ID | Description |
+    | ---- | ---- |
+    | 0 | No fault (reset) |
+    | 1 | Illegal instruction |
+    | 2 | Privileged operation in user mode (setcr, eret, itlbinsert,
+    | 3 | External interrupt |
+    | 4 | syscall (system call) instruction executed |
+
+    | 5 | Unaligned memory access |
+    | 6 | Page fault (page not present) |
+    | 7 | TLB miss |
+    | 8 | Write to read only page |
+    | 9 | Attempt to access supervisor page from user process |
+dtlbinsert) |
+    | 10 | Attempt to fetch instruction from a page without the execute bit set|
 
 When the trap handler completes, it can use the `eret` instruction to return.
 This performs the following actions:
@@ -445,7 +450,7 @@ Nyuzi supports two levels of nested traps, which allows handling a TLB miss whil
 
 # Virtual Memory
 
-Each thread can independently enable MMU translation for itself using a bit in the `processor flags` control register. When the processor boots, it disables translation for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core. 
+Each thread can independently enable MMU translation for itself using a bit in the `processor flags` control register. When the processor boots, it disables translation for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core.
 
 TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine will fill the TLB. TLB misses behave like normal traps, except:
 
@@ -473,5 +478,5 @@ all threads share the TLB, the same virtual address may have multiple physical m
 2. To allow context switches without having to flush the entire TLB.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
-are more than that, the kernel needs to execute a full TLB flush (`tlbinvalall`) only 
+are more than that, the kernel needs to execute a full TLB flush (`tlbinvalall`) only
 when switching to an address space that doesn't have an ASID allocated.
