@@ -416,16 +416,14 @@ The trap cause control register has the following format:
     | ---- | ---- |
     | 0 | No fault (reset) |
     | 1 | Illegal instruction |
-    | 2 | Privileged operation in user mode (setcr, eret, itlbinsert,
+    | 2 | Privileged operation in user mode (setcr, eret, itlbinsert, dtlbinsert)
     | 3 | External interrupt |
     | 4 | syscall (system call) instruction executed |
-
     | 5 | Unaligned memory access |
     | 6 | Page fault (page not present) |
     | 7 | TLB miss |
     | 8 | Write to read only page |
     | 9 | Attempt to access supervisor page from user process |
-dtlbinsert) |
     | 10 | Attempt to fetch instruction from a page without the execute bit set|
 
 When the trap handler completes, it can use the `eret` instruction to return.
