@@ -227,7 +227,7 @@ for lane = 15 to 0
 
 Scatter/gather instructions cannot access elements smaller than 32 bits.
 
-Synchronized load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). They can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
+Synchronized load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
 
 ```asm
 load_sync s0, 12(s1)
@@ -247,7 +247,7 @@ getcr s8, 30
 
 ![Instruction Ref](instruction-set/fmtc.png)
 
-* __L__ - If this is one, load from memory to a register, otherwise it is a store from a register to memory. For control register accesses, a load indicates a transfer from a control register to a general purpose register, and vice versa.
+* __L__ - If this is one, load from memory to a register, otherwise store from a register to memory. For control register accesses, a load indicates a transfer from a control register to a general purpose register, and vice versa.
 * __dest/src__ – For loads, write the fetched value into this register. For stores, store this value from this register to memory. A synchronized store also updates this register to indicate success.
 * __ptr__ – For control register accesses, this is the index of the control register. Other memory transfers use this register value to compute addresses based on the access type (described below).
 * __mask__ - Controls which lanes to transfer. Lanes disabled via the mask do not generate memory access cycles.
@@ -379,7 +379,7 @@ membar
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after these instructions will.
-2. TLB instructions only update entries on the core they are issued on. This will only invalidate entries for the current ASID, unless the page at the address is global, in which case it will invalidate it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
+2. TLB instructions only update entries on the core they are issued on. They will only invalidate entries for the current ASID, unless the page at the address is global, in which case it will invalidate it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
 
 Other notes
 - If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation, it must execute the iinvalidate instruction to
