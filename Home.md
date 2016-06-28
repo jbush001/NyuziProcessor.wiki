@@ -7,14 +7,14 @@ This has been synthesized using the [Nangate 45nm cell library](http://www.nanga
 # Documentation 
 * [[Instruction Set|Instruction Set]]
 * [[Microarchitecture|Microarchitecture]]
-* [Verification](https://github.com/jbush001/NyuziProcessor/blob/master/tests/cosimulation/README.md)
-* [Emulator](https://github.com/jbush001/NyuziProcessor/blob/master/tools/emulator/README.md)
-* [Thread State Visualizer](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
 * [[Compiler/ABI]]
 * [[SOC Test Environment|SOC Test Environment]]
-* [[V2 Microarchitecture Changes|V2 Microarchitecture Changes]]
+* [Emulator](https://github.com/jbush001/NyuziProcessor/blob/master/tools/emulator/README.md)
+* [Verification](https://github.com/jbush001/NyuziProcessor/blob/master/tests/cosimulation/README.md)
 * [[How To Add An Instruction|How To Add An Instruction]]
 * [[Memory Mapped Peripherals|Memory Mapped Peripherals]]
+* [Thread State Visualizer](https://github.com/jbush001/NyuziProcessor/blob/master/tools/visualizer/README.md)
+* [[V2 Microarchitecture Changes|V2 Microarchitecture Changes]]
 
 # Misc
 
