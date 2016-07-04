@@ -148,6 +148,8 @@ SD GPIO pins map to the following direction/value register bits:
 
 ## Thread Control
 
+These registers can be used to start and stop hardware threads.
+
 | Address  |r/w |Environment|Description|
 |----------|----|-----|-----------------|
 | ffff0100 |  w | FEV | Thread resume mask. A 1 bit starts a thread. (bit 0 = thread 0) |
