@@ -292,6 +292,10 @@ supervisor mode will raise a fault.
 | 11 | rw | thread | Scratchpad register 0<sup>5</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
 | 13 | rw | thread | Subcycle of instruction that a trap interrupted (for scatter/gather memory access) |
+| 14 |  w | thread | Interrupt Mask. One bit per external interrupt, a set bit will raise an interrupt on the current thread when the interupt is asserted. |
+| 15 |  w | thread | Interrupt Ack. One bit per external interrupt. A set bit in a position will clear the interrupt for an edge triggered interrupt. |
+| 16 | r  | thread | Interrupt Pending. One bit per external interrupt. A one bit means an interrupt is pending. |
+| 17 |  w | shared | Interrupt Trigger mode. One bit per external interrupt. A one bit causes the interrupt to be level triggered. Otherwise it is edge triggered. |
 
 1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
 2. See <a href="#faultinterrupt-handling">fault handling</a> section.
