@@ -215,7 +215,6 @@ The Nyuzi ELF format supports the following relocation types:
 |----|----|
 | R_NYUZI_ABS32 | 32 bit absolute relocation |
 | R_NYUZI_BRANCH | 20 bit PC-relative offset (branch instruction) |
-| R_NYUZI_PCREL_MEM | 10 bit PC-relative offset (memory instruction with mask) |
 | R_NYUZI_PCREL_MEM_EXT | 15 bit PC-relative offset (memory instruction without mask) |
 | R_NYUZI_PCREL_LEA | 13 bit PC-relative offset (load effective address) |
 
