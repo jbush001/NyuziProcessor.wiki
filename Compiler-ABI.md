@@ -223,5 +223,6 @@ The ELF machine ID for Nyuzi is currently set to 9999, as it doesn't have an off
 ## Other tools
 
 The elf2hex tool builds memory images that tools load:
+- It uses the format that the Verilog $readmemh system function understands. Each line is 8 characters hexadecimal ASCII, which encodes four bytes. The processor is little endian, so, if a line is "002600f6", the processor will read the instruction as 0xf6002600.
 - It unpacks the ELF file into a flat memory representation with the segments at their proper addresses, BSS regions cleared, etc.
 - It clobbers the first word of the unused ELF header with a jump instruction to the start address.
