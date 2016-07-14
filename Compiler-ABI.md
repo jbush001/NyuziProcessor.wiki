@@ -21,9 +21,9 @@ asm("store_v %0, (%1)" : : "v" (value), "r" (address));
 The compiler supports vector types using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html). The 'vector_size' attribute indicates vector types:
 
 ```c++
-typedef int veci16_t __attribute__((__vector_size__(16 * sizeof(int))));
-typedef unsigned int vecu16_t __attribute__((__vector_size__(16 * sizeof(int))));
-typedef float vecf16_t __attribute__((__vector_size__(16 * sizeof(float))));
+typedef int veci16_t __attribute__((ext_vector_type(16)));
+typedef unsigned int vecu16_t __attribute__((ext_vector_type(16)));
+typedef float vecf16_t __attribute__((ext_vector_type(16)));
 ```
 
 Vectors are first class types that can be local variables, global variables, parameters, or struct/class members. They use registers wherever possible.
@@ -65,7 +65,7 @@ You can also use non-constant members, in which case the compiler will generate 
   veci16_t values = { a, b, c, d, a, b, c, d, a, b, c, d, a, b, c, d };
 ```
 
-Although GCC supports mixing scalar and vector values, clang returns an error if you try this:
+Scalar and vector values can be mixed:
 
 ```c++
     veci16_t foo;
@@ -75,22 +75,7 @@ Although GCC supports mixing scalar and vector values, clang returns an error if
     foo = baz + bar;
 ```
 
-<pre>
-error: can't convert between vector values of different size
-      ('int' and 'veci16')
-</pre>
-
-However, 'makevector' builtins promote a scalar to a vector: 
-
-```c++
-    veci16_t foo;
-    int bar;
-    veci16_t baz;
-
-    foo = baz + __builtin_nyuzi_makevectori(bar);
-```
-
-The makevector builtins do not necessarily emit instructions, but are hints to the compiler. The backend recognizes when it can use mixed vector/scalar instructions. For example:
+The backend recognizes when it can use mixed vector/scalar instructions. For example:
 
 ```asm
     add_i v0, v0, s0
