@@ -21,8 +21,9 @@ asm("store_v %0, (%1)" : : "v" (value), "r" (address));
 The compiler supports vector types using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html). The 'vector_size' attribute indicates vector types:
 
 ```c++
-typedef int veci16 __attribute__ ((vector_size(16 * sizeof(int))));
-typedef float vecf16 __attribute__ ((vector_size(16 * sizeof(float))));
+typedef int veci16_t __attribute__((__vector_size__(16 * sizeof(int))));
+typedef unsigned int vecu16_t __attribute__((__vector_size__(16 * sizeof(int))));
+typedef float vecf16_t __attribute__((__vector_size__(16 * sizeof(float))));
 ```
 
 Vectors are first class types that can be local variables, global variables, parameters, or struct/class members. They use registers wherever possible.
@@ -32,9 +33,9 @@ Vectors are first class types that can be local variables, global variables, par
 Standard arithmetic operators are available for vector operations. For example, to add two vectors:
 
 ```c++
-    veci16 foo;
-    veci16 bar;
-    veci16 baz;
+    veci16_t foo;
+    veci16_t bar;
+    veci16_t baz;
 ...
     foo = bar + baz;
 ```
@@ -42,7 +43,7 @@ Standard arithmetic operators are available for vector operations. For example, 
 Individual elements of a vector are set/read using the array operator. These compile to the `getlane` instruction and mask register moves. 
 
 ```c++
-    veci16 foo;
+    veci16_t foo;
     int total;
     for (int i = 0; i < 16; i++)
     {
@@ -53,7 +54,7 @@ Individual elements of a vector are set/read using the array operator. These com
 Vectors can be initialized using curly bracket syntax. If the members are constant, this is loaded from the constant pool. 
 
 ```c++
-  const veci16 steps = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+  const veci16_t steps = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
 ```
 
 You can also use non-constant members, in which case the compiler will generate a series of masked moves to load the vector.
@@ -61,15 +62,15 @@ You can also use non-constant members, in which case the compiler will generate 
 ```
   int a, b, c, d;
 ...
-  veci16 values = { a, b, c, d, a, b, c, d, a, b, c, d, a, b, c, d };
+  veci16_t values = { a, b, c, d, a, b, c, d, a, b, c, d, a, b, c, d };
 ```
 
 Although GCC supports mixing scalar and vector values, clang returns an error if you try this:
 
 ```c++
-    veci16 foo;
+    veci16_t foo;
     int bar;
-    veci16 baz;
+    veci16_t baz;
 
     foo = baz + bar;
 ```
@@ -82,9 +83,9 @@ error: can't convert between vector values of different size
 However, 'makevector' builtins promote a scalar to a vector: 
 
 ```c++
-    veci16 foo;
+    veci16_t foo;
     int bar;
-    veci16 baz;
+    veci16_t baz;
 
     foo = baz + __builtin_nyuzi_makevectori(bar);
 ```
@@ -98,8 +99,8 @@ The makevector builtins do not necessarily emit instructions, but are hints to t
 There is weirdness around floating point conversions. Consider the following code:
 
 ```c++
-    veci16 i;
-    vecf16 f;
+    veci16_t i;
+    vecf16_t f;
 
     f = i;
 ```
@@ -114,7 +115,7 @@ The GCC syntax supports vector comparisons that result in another vector type. T
 Two flexible compiler builtins support predicated instructions: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions. Each one takes a mask and two vectors. Each of the low 16 bits in the mask selects whether the vector lane value comes from the first parameter or the second. A one bit pulls from the first, a zero from the second. These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible. For example:
 
 ```c++
-   vecf16 a = __builtin_nyuzi_vector_mixf(mask, a + b, a);
+   vecf16_t a = __builtin_nyuzi_vector_mixf(mask, a + b, a);
 ```
 
 Generates a single instruction:
@@ -131,40 +132,40 @@ While the LLVM toolchain supports auto-vectorization, the backend for this proce
 ```c++
 int __builtin_nyuzi_read_control_reg(int index);
 void __builtin_nyuzi_write_control_reg(int index, int value);
-veci16 __builtin_nyuzi_vector_mixi(int mask, veci16 a, veci16 b);
-vecf16 __builtin_nyuzi_vector_mixf(int mask, vecf16 a, vecf16 b);
-veci16 __builtin_nyuzi_shufflei(veci16 sourceVector, veci16 laneIndices);
-vecf16 __builtin_nyuzi_shufflef(vecf16 sourceVector, veci16 laneIndices);
-veci16 __builtin_nyuzi_gather_loadi(veci16 sourcePtrs); 
-veci16 __builtin_nyuzi_gather_loadi_masked(veci16 sourcePtrs, int mask);
-veci16 __builtin_nyuzi_gather_loadf(veci16 pointers);
-veci16 __builtin_nyuzi_gather_loadf_masked(veci16 pointers, int mask);
-void __builtin_nyuzi_scatter_storei(veci16 destPtrs, veci16 sourceValue);
-void __builtin_nyuzi_scatter_storei_masked(veci16 destPtrs, veci16 sourceValue, int mask);
-void __builtin_nyuzi_scatter_storef(veci16 destPtrs, vecf16 sourceValue);
-void __builtin_nyuzi_scatter_storef_masked(veci16 destPtrs, vecf16 sourceValue, int mask);
-veci16 __builtin_nyuzi_block_loadi_masked(veci16 *source, int mask);
-vecf16 __builtin_nyuzi_block_loadf_masked(vecf16 *source, int mask);
-void __builtin_nyuzi_block_storei_masked(veci16 *dest, veci16 values, int mask);
-void __builtin_nyuzi_block_storef_masked(vecf16 *dest, vecf16 values, int mask);
-veci16 __builtin_nyuzi_makevectori(int scalarVal);
-vecf16 __builtin_nyuzi_makevectorf(float scalarVal);
-int __builtin_nyuzi_mask_cmpi_ugt(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpi_uge(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpi_ult(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpi_ule(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpi_sgt(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpi_sge(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpi_slt(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpi_sle(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpi_eq(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpi_ne(veci16 a, veci16 b);
-int __builtin_nyuzi_mask_cmpf_gt(vecf16 a, vecf16 b);
-int __builtin_nyuzi_mask_cmpf_ge(vecf16 a, vecf16 b);
-int __builtin_nyuzi_mask_cmpf_lt(vecf16 a, vecf16 b);
-int __builtin_nyuzi_mask_cmpf_le(vecf16 a, vecf16 b);
-int __builtin_nyuzi_mask_cmpf_eq(vecf16 a, vecf16 b);
-int __builtin_nyuzi_mask_cmpf_ne(vecf16 a, vecf16 b);
+veci16_t __builtin_nyuzi_vector_mixi(int mask, veci16_t a, veci16_t b);
+vecf16_t __builtin_nyuzi_vector_mixf(int mask, vecf16_t a, vecf16_t b);
+veci16_t __builtin_nyuzi_shufflei(veci16_t sourceVector, veci16_t laneIndices);
+vecf16_t __builtin_nyuzi_shufflef(vecf16_t sourceVector, veci16_t laneIndices);
+veci16_t __builtin_nyuzi_gather_loadi(veci16_t sourcePtrs); 
+veci16_t __builtin_nyuzi_gather_loadi_masked(veci16_t sourcePtrs, int mask);
+veci16_t __builtin_nyuzi_gather_loadf(veci16_t pointers);
+veci16_t __builtin_nyuzi_gather_loadf_masked(veci16_t pointers, int mask);
+void __builtin_nyuzi_scatter_storei(veci16_t destPtrs, veci16_t sourceValue);
+void __builtin_nyuzi_scatter_storei_masked(veci16_t destPtrs, veci16_t sourceValue, int mask);
+void __builtin_nyuzi_scatter_storef(veci16_t destPtrs, vecf16_t sourceValue);
+void __builtin_nyuzi_scatter_storef_masked(veci16_t destPtrs, vecf16_t sourceValue, int mask);
+veci16_t __builtin_nyuzi_block_loadi_masked(veci16_t *source, int mask);
+vecf16_t __builtin_nyuzi_block_loadf_masked(vecf16_t *source, int mask);
+void __builtin_nyuzi_block_storei_masked(veci16_t *dest, veci16_t values, int mask);
+void __builtin_nyuzi_block_storef_masked(vecf16_t *dest, vecf16_t values, int mask);
+veci16_t __builtin_nyuzi_makevectori(int scalarVal);
+vecf16_t __builtin_nyuzi_makevectorf(float scalarVal);
+int __builtin_nyuzi_mask_cmpi_ugt(vecu16_t a, vecu16_t b);
+int __builtin_nyuzi_mask_cmpi_uge(vecu16_t a, vecu16_t b);
+int __builtin_nyuzi_mask_cmpi_ult(vecu16_t a, vecu16_t b);
+int __builtin_nyuzi_mask_cmpi_ule(vecu16_t a, vecu16_t b);
+int __builtin_nyuzi_mask_cmpi_sgt(veci16_t a, veci16_t b);
+int __builtin_nyuzi_mask_cmpi_sge(veci16_t a, veci16_t b);
+int __builtin_nyuzi_mask_cmpi_slt(veci16_t a, veci16_t b);
+int __builtin_nyuzi_mask_cmpi_sle(veci16_t a, veci16_t b);
+int __builtin_nyuzi_mask_cmpi_eq(veci16_t a, veci16_t b);
+int __builtin_nyuzi_mask_cmpi_ne(veci16_t a, veci16_t b);
+int __builtin_nyuzi_mask_cmpf_gt(vecf16_t a, vecf16_t b);
+int __builtin_nyuzi_mask_cmpf_ge(vecf16_t a, vecf16_t b);
+int __builtin_nyuzi_mask_cmpf_lt(vecf16_t a, vecf16_t b);
+int __builtin_nyuzi_mask_cmpf_le(vecf16_t a, vecf16_t b);
+int __builtin_nyuzi_mask_cmpf_eq(vecf16_t a, vecf16_t b);
+int __builtin_nyuzi_mask_cmpf_ne(vecf16_t a, vecf16_t b);
 ```
 
 ## Disassembler
