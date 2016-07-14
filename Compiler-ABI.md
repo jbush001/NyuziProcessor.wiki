@@ -81,6 +81,14 @@ The backend recognizes when it can use mixed vector/scalar instructions. For exa
     add_i v0, v0, s0
 ```
 
+In some situations, you may need to cast a scalar type to widen it:
+
+```c
+   void somefunc(vecu16_t f);
+
+   somefunc((vecu16_t) 12);
+```
+
 There is weirdness around floating point conversions. Consider the following code:
 
 ```c++
