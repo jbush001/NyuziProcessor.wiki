@@ -40,7 +40,7 @@ Standard arithmetic operators are available for vector operations. For example, 
     foo = bar + baz;
 ```
 
-Individual elements of a vector are set/read using the array operator. These compile to the `getlane` instruction and mask register moves. 
+Individual elements of a vector are set/read using the array operator. These compile to the `getlane` instruction and mask register moves.
 
 ```c++
     veci16_t foo;
@@ -51,7 +51,7 @@ Individual elements of a vector are set/read using the array operator. These com
         foo[i] += i;
     }
 ```
-Vectors can be initialized using curly bracket syntax. If the members are constant, this is loaded from the constant pool. 
+Vectors can be initialized using curly bracket syntax. If the members are constant, this is loaded from the constant pool.
 
 ```c++
   const veci16_t steps = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
@@ -103,7 +103,7 @@ If these were scalar types, this would cause an integer to floating point conver
     vecu16_t a;
     vecf16_t b = __builtin_convertvector(a, vecf16_t);
 
-The GCC syntax supports vector comparisons that result in another vector type. This processor does not natively support this, but instead uses bitmasks stored in scalar registers. The compiler emulates the former behavior using masked move instructions. Builtins support native bitmask comparisons (f is for floats, i is for ints). 
+The GCC syntax supports vector comparisons that result in another vector type. This processor does not natively support this, but instead uses bitmasks stored in scalar registers. The compiler emulates the former behavior using masked move instructions. Builtins support native bitmask comparisons (f is for floats, i is for ints).
 
 Two flexible compiler builtins support predicated instructions: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions. Each one takes a mask and two vectors. Each of the low 16 bits in the mask selects whether the vector lane value comes from the first parameter or the second. A one bit pulls from the first, a zero from the second. These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible. For example:
 
@@ -129,7 +129,7 @@ veci16_t __builtin_nyuzi_vector_mixi(int mask, veci16_t a, veci16_t b);
 vecf16_t __builtin_nyuzi_vector_mixf(int mask, vecf16_t a, vecf16_t b);
 veci16_t __builtin_nyuzi_shufflei(veci16_t sourceVector, veci16_t laneIndices);
 vecf16_t __builtin_nyuzi_shufflef(vecf16_t sourceVector, veci16_t laneIndices);
-veci16_t __builtin_nyuzi_gather_loadi(veci16_t sourcePtrs); 
+veci16_t __builtin_nyuzi_gather_loadi(veci16_t sourcePtrs);
 veci16_t __builtin_nyuzi_gather_loadi_masked(veci16_t sourcePtrs, int mask);
 veci16_t __builtin_nyuzi_gather_loadf(veci16_t pointers);
 veci16_t __builtin_nyuzi_gather_loadf_masked(veci16_t pointers, int mask);
@@ -141,8 +141,6 @@ veci16_t __builtin_nyuzi_block_loadi_masked(veci16_t *source, int mask);
 vecf16_t __builtin_nyuzi_block_loadf_masked(vecf16_t *source, int mask);
 void __builtin_nyuzi_block_storei_masked(veci16_t *dest, veci16_t values, int mask);
 void __builtin_nyuzi_block_storef_masked(vecf16_t *dest, vecf16_t values, int mask);
-veci16_t __builtin_nyuzi_makevectori(int scalarVal);
-vecf16_t __builtin_nyuzi_makevectorf(float scalarVal);
 int __builtin_nyuzi_mask_cmpi_ugt(vecu16_t a, vecu16_t b);
 int __builtin_nyuzi_mask_cmpi_uge(vecu16_t a, vecu16_t b);
 int __builtin_nyuzi_mask_cmpi_ult(vecu16_t a, vecu16_t b);
@@ -163,7 +161,7 @@ int __builtin_nyuzi_mask_cmpf_ne(vecf16_t a, vecf16_t b);
 
 ## Disassembler
 
-It is often useful to see a disassembled listing of the executable to debug issues. The llvm-objdump command disassembles ELF output files from the compiler. 
+It is often useful to see a disassembled listing of the executable to debug issues. The llvm-objdump command disassembles ELF output files from the compiler.
 
 <pre>
 /usr/local/llvm-nyuzi/bin/llvm-objdump --disassemble program.elf
