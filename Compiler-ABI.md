@@ -18,7 +18,7 @@ asm("store_v %0, (%1)" : : "v" (value), "r" (address));
 
 ## Vector Support
 
-The compiler supports vector types using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html). The 'vector_size' attribute indicates vector types:
+The compiler supports vector types using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html). The 'ext_vector_type' attribute indicates vector types:
 
 ```c++
 typedef int veci16_t __attribute__((ext_vector_type(16)));
