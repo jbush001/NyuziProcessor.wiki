@@ -467,7 +467,7 @@ TLBs are managed by software. If a thread has enabled the MMU and accesses an ad
 it jumps to the value contained in the `TLB trap handler` control register, which is a
 *physical* address.
 
-The reason the TLB miss handler runs with the MMU disabled is to avoid a nested TLB miss occurring in the middle if it, which would cause an infinite loop. This also allows it to access page tables directly without needing to worry about where they are mapped in virtual memory.
+The reason the TLB miss handler runs with the MMU disabled is to avoid a nested TLB miss occurring in the middle if it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory.
 
 Each TLB entry includes a physical page number and flag bits.
 
