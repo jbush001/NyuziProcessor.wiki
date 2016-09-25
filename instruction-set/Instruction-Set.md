@@ -396,6 +396,13 @@ it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to
 
 # Trap/Interrupt Handling
 
+The following types of traps may occur:
+- A *fault* occurs when a thread performs an invalid action, like an unaligned access. Faults are triggered by specific instructions.
+- An *interrupt* occurs when an external device requests access. These will occur at an instruction boundary. The processor will only dispatch an interrupt if the thread has enabled it in the `processor flags` control register.
+- The `syscall` instruction raises a trap. It switches from user to supervisor mode and jumps into kernel code.
+
+Traps are *precise* in this architecture: the processor guarantees that all instructions before the instruction at which the trap occurred will have completed, and all instruction after that instruction will not. This allows the thread to resume properly after the trap handler software routine returns.
+
 When a trap or interrupt occurs, the processor performs the following actions:
 
 1. Copy the contents of the `processor flags` control register into the `saved flags` control register
@@ -404,7 +411,7 @@ When a trap or interrupt occurs, the processor performs the following actions:
 4. Disable interrupts
 5. Set the value of the `trap cause` control register
 6. Set the mode to supervisor in the `processor flags` control register.
-7. Jump to the address in the `exception handler address` control register
+7. Set the program counter to the address in the `exception handler address` control register
 
 The processor handles a TLB miss exception a bit differently, described in the <a href="#virtual-memory">virtual memory</a> section
 
@@ -458,33 +465,34 @@ There are four control registers (14-17) that configure external interrupt handl
 
 # Virtual Memory
 
-Each thread can independently enable MMU translation for itself using a bit in the `processor flags` control register. When the processor boots, it disables translation for all threads. The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core.
+Each thread can independently enable virtual address translation for itself using a bit in the `processor flags` control register. When the processor boots, it disables translation for all threads. 
 
-TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine will fill the TLB. TLB misses behave like normal traps, except:
+The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine reads the page table and inserts an entry into the TLB. TLB misses behave like normal traps, except:
 
 1. They disable MMU translation for the trapping thread.
 2. Instead of jumping to the normal trap handler (which is a virtual address),
 it jumps to the value contained in the `TLB trap handler` control register, which is a
 *physical* address.
 
-The reason the TLB miss handler runs with the MMU disabled is to avoid a nested TLB miss occurring in the middle if it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory.
+The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occurring in the middle of it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory.
 
 Each TLB entry includes a physical page number and flag bits.
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
 - **S: Supervisor** Thread can only read or write page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it will raise a fault.
-- **X: Executable** If the processor attempts to fetch an instruction from a page that does not have this bit set, it will raise a fault.
-- **W: Writeable** If this is not set on a data TLB entry and the program attempts a write, it will raise a fault.
+- **X: Executable** If a thread attempts to fetch an instruction from a page that does not have this bit set, it will raise a fault.
+- **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it will raise a fault.
 - **P: Present** If this is clear in the TLB entry, accessing the page will raise a page fault.
 
 Each thread has an address space identifier (ASID) control register. The processor uses this as an
 additional key for TLB lookups and when inserting a new TLB entry. This has two purposes:
 
-1. Allow threads on the same core to run in different address spaces (since the
+1. Allow threads on the same core to run in different address spaces (since
 all threads share the TLB, the same virtual address may have multiple physical mappings).
 2. To allow context switches without having to flush the entire TLB.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
-are more than that, the kernel needs to execute a full TLB flush (`tlbinvalall`) only
-when switching to an address space that doesn't have an ASID allocated.
+are more than that, the kernel may dynamically reassign them, but must 
+execute a full TLB flush instruction (`tlbinvalall`) to invalidate other mappings 
+for that ASID.
