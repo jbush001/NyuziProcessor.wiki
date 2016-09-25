@@ -298,7 +298,7 @@ supervisor mode will raise a fault.
 | 17 |  w | shared | Interrupt Trigger mode<sup>2</sup> |
 
 1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
-2. See <a href="#faultinterrupt-handling">fault handling</a> section.
+2. See <a href="#trapinterrupt-handling">trap handling</a> section.
 3. See <a href="#virtual-memory">virtual memory<a/> section.
 4. Flags
 
@@ -394,9 +394,9 @@ DMAed into system memory.
 - If a processor must execute code DMAed or loaded into memory by an external device or host processor,
 it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to reload the icache).
 
-# Fault/Interrupt Handling
+# Trap/Interrupt Handling
 
-When a fault or interrupt occurs, the processor performs the following actions:
+When a trap or interrupt occurs, the processor performs the following actions:
 
 1. Copy the contents of the `processor flags` control register into the `saved flags` control register
 2. Copy the contents of the current program counter into the `trap program counter` control register
@@ -413,12 +413,12 @@ The trap cause control register has the following format:
 ![Trap Cause](instruction-set/trap-cause.png)
 
 - **C** Cache type. 0 - Instruction Cache 1 - Data Cache. Only valid for memory access traps.
-- **S** Store. 0 - load operation caused fault 1 - store operation caused fault. Only valid for memory access traps.
+- **S** Store. 0 - load operation caused trap 1 - store operation caused trap. Only valid for memory access traps.
 - Type of trap:
 
     | ID | Description |
     | ---- | ---- |
-    | 0 | No fault (reset) |
+    | 0 | No trap (reset) |
     | 1 | Illegal instruction |
     | 2 | Privileged operation in user mode (setcr, eret, itlbinsert, dtlbinsert)
     | 3 | External interrupt |
@@ -454,7 +454,7 @@ There are four control registers (14-17) that configure external interrupt handl
 - **Interrupt Mask**: This configured which external interrupt sources will cause an interrupt for the each thread (any writes to this register take effect for the current thread).
 - **Interrupt Ack**: This is only valid for edge triggered interrupts. For any interrupts where there is a 1 bit, this will reset the latched interrupt until the next rising edge. This must be done at the end of an ISR for an edge triggered interrupt.
 - **Interrupt Pending**: Indicates which interrupts are currently pending. The software routine can iterate through the bits and handle the interrupts in turn.
-- **Interrupt Trigger Mode**: A 1 bit indicates the interrupt is level triggered and will be raised if the interrupt input is in the high state. A 0 bit indicates the interrupt is edge triggered and will be latched when the signal transitions from low to high. 
+- **Interrupt Trigger Mode**: A 1 bit indicates the interrupt is level triggered and will be raised if the interrupt input is in the high state. A 0 bit indicates the interrupt is edge triggered and will be latched when the signal transitions from low to high.
 
 # Virtual Memory
 
@@ -462,7 +462,7 @@ Each thread can independently enable MMU translation for itself using a bit in t
 
 TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine will fill the TLB. TLB misses behave like normal traps, except:
 
-1. They disable MMU translation for the faulting thread.
+1. They disable MMU translation for the trapping thread.
 2. Instead of jumping to the normal trap handler (which is a virtual address),
 it jumps to the value contained in the `TLB trap handler` control register, which is a
 *physical* address.

@@ -19,6 +19,6 @@
 <ul>
   <li><a href="#encoding">Encoding</a></li>
 </ul>
-<li><a href="#faultinterrupt-handling">Fault/Interrupt Handling</a></li>
+<li><a href="#trapinterrupt-handling">Trap/Interrupt Handling</a></li>
 <li><a href="#virtual-memory">Virtual Memory</a></li>
 </ul>
