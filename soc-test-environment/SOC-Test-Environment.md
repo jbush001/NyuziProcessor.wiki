@@ -55,6 +55,15 @@ it causes an interrupt on the processor, but also dumps a cosimulation event. Th
 emulator reads this and triggers a synchronized interrupt on its side. This mechanism
 allows the interrupt to occur on the same instruction boundary in both environments.
 
+## Interrupts
+
+| Vector | Type | Description |
+| 0 | edge | Cosimulation interrupt timer (simulation only) |
+| 1 | edge | Programmable timer |
+| 2 | level | UART RX bytes available |
+| 3 | level | PS/2 controller bytes available |
+| 4 | edge | VGA new frame |
+
 ## Cosimulation Timer
 
 In the verilator environment, the cosimulation timer raises an interrupt and prints a
