@@ -34,6 +34,17 @@ The emulator and verilator environments support many of the peripherals on FPGA.
 In the device register descriptions below, the 'environment' column indicates
 which environments support it: F = fpga, E = emulator, V = verilator.
 
+## Interrupts
+
+| Vector | Type | Description |
+|----|----|----|
+| 0 | edge | Cosimulation interrupt timer (simulation only) |
+| 1 | edge | Programmable timer |
+| 2 | level | UART RX bytes available |
+| 3 | level | PS/2 controller bytes available |
+| 4 | edge | VGA new frame |
+
+
 ## LEDs and Misc Devices
 
 | Address  |r/w |Environment|Description|
@@ -54,15 +65,6 @@ environment.
 it causes an interrupt on the processor, but also dumps a cosimulation event. The
 emulator reads this and triggers a synchronized interrupt on its side. This mechanism
 allows the interrupt to occur on the same instruction boundary in both environments.
-
-## Interrupts
-
-| Vector | Type | Description |
-| 0 | edge | Cosimulation interrupt timer (simulation only) |
-| 1 | edge | Programmable timer |
-| 2 | level | UART RX bytes available |
-| 3 | level | PS/2 controller bytes available |
-| 4 | edge | VGA new frame |
 
 ## Cosimulation Timer
 
