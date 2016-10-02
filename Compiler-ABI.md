@@ -212,7 +212,7 @@ vsnprintf:
 * s29 is the stack pointer, which is 64 byte (vector width) aligned.
 * the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, I believe this is technically spec compliant.
 * The compiler emits constants (global addresses, floating point values, large integers, and vector values) immediately before the function that uses them. Code loads them using PC relative addressing.
-* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. These are in compiler_rt.a (software/libs/compiler-rt)[https://github.com/jbush001/NyuziProcessor/tree/master/software/libs/compiler-rt].
+* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. These are in compiler_rt.a [software/libs/compiler-rt](https://github.com/jbush001/NyuziProcessor/tree/master/software/libs/compiler-rt).
 * Floating point division operations emit a reciprocal estimate instruction followed by two Newton-Raphson iterations, (9 instructions for reciprocal, 10 for division)
 
 The Nyuzi ELF format supports the following relocation types:
