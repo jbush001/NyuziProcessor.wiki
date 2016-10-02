@@ -9,6 +9,15 @@ There is not a C++ standard library port yet.
 
 The compiler defines the preprocessor macro \_\_NYUZI\_\_ .
 
+The toolchain is installed by default in /usr/local/llvm-nyuzi. The tools are in the bin/ directory:
+
+- **clang/clang++**: C/C++ compiler with integrated assembler
+- **ld.lld**: LLD linker (this symlink invokes the 'ld' flavor of LLD)
+- **lldb**: Symbolic debugger http://lldb.llvm.org/
+- **elf2hex**: Converts ELF executables into a format that can be run in simulator/emulator/FPGA
+- **llvm-ar**: LLVM version of AR for creating static libraries
+- **llvm-objdump**: Object dump utility. Useful for seeing assembly listing of generated file.
+
 ## Inline assembly
 
 Inline assembler statements are available using GCC's extended assembler syntax (http://www.ibiblio.org/gferg/ldp/GCC-Inline-Assembly-HOWTO.html). The 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
