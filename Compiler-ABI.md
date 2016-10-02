@@ -1,11 +1,11 @@
-An [LLVM](http://llvm.org/) backend generates code for this architecture and supports scalar and vector operations. The LLVM infrastructure can be a backend for any language, but focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
+An [LLVM](http://llvm.org/) backend targets this architecture and supports scalar and vector operations. The LLVM infrastructure can be a backend for any language, but focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
 
 This backend does not support:
 * Exceptions
 * Thread local storage (__thread variable attribute)
 * Position independent code
 
-There is not a C++ standard library (STL, etc) port yet.
+There is not a C++ standard library port yet.
 
 The compiler defines the preprocessor macro \_\_NYUZI\_\_ .
 
@@ -26,7 +26,7 @@ typedef unsigned int vecu16_t __attribute__((ext_vector_type(16)));
 typedef float vecf16_t __attribute__((ext_vector_type(16)));
 ```
 
-Vectors are first class types that can be local variables, global variables, parameters, or struct/class members. They use registers wherever possible.
+Vectors are first class types that can be local variables, global variables, parameters, or struct/class members. The compiler uses registers to store these wherever possible.
 
 **If a vector is a member of the structure, you must align that structure on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure, stack allocated local variables, and global variables. However, if a structure is heap allocated, the heap implementation must align it.
 
@@ -89,21 +89,35 @@ In some situations, you may need to cast a scalar type to widen it:
    somefunc((vecu16_t) 12);
 ```
 
-There is weirdness around floating point conversions. Consider the following code:
+Floating point conversions are a little weird. Consider the following code:
 
 ```c++
     veci16_t i;
     vecf16_t f;
 
-    f = i;
+    f = (vecf16_t) i;
 ```
 
-If these were scalar types, this would cause an integer to floating point conversion (eg. 1 would become 1.0). However, because they are vectors it does a bitcast instead. This seems to be intentional. The discussion I've seen suggests this was a related to AltiVec support in GCC. The __builtin_convertvector intrinsic can perform the conversion:
+If these were scalar types, this would cause an integer to floating point conversion (eg. 1 would become 1.0). However, because they are vectors it does a bitcast instead. This is standard GCC behavior. Use  __builtin_convertvector to convert the type:
 
+```c++
     vecu16_t a;
     vecf16_t b = __builtin_convertvector(a, vecf16_t);
+```
 
-The GCC syntax supports vector comparisons that result in another vector type. This processor does not natively support this, but instead uses bitmasks stored in scalar registers. The compiler emulates the former behavior using masked move instructions. Builtins support native bitmask comparisons (f is for floats, i is for ints).
+The GCC syntax supports vector comparisons that result in another vector type. For example:
+
+```c++
+    veci16_t a, b, c;
+    a = b > c;
+```
+
+The instruction set does not natively support this. Comparisons set bitmasks in scalar registers. The compiler emulates the former behavior using masked move instructions. Builtins support native bitmask comparisons (f is for floats, i is for ints), for example:
+
+```c++
+    veci16_t b, c;
+    uint32_t a = __builtin_nyuzi_mask_cmpi_sgt(b, c);  // Signed greater than
+```
 
 Two flexible compiler builtins support predicated instructions: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions. Each one takes a mask and two vectors. Each of the low 16 bits in the mask selects whether the vector lane value comes from the first parameter or the second. A one bit pulls from the first, a zero from the second. These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible. For example:
 
@@ -198,7 +212,7 @@ vsnprintf:
 * s29 is the stack pointer, which is 64 byte (vector width) aligned.
 * the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, I believe this is technically spec compliant.
 * The compiler emits constants (global addresses, floating point values, large integers, and vector values) immediately before the function that uses them. Code loads them using PC relative addressing.
-* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. These are in compiler_rt.a.
+* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. These are in compiler_rt.a (software/libs/compiler-rt)[https://github.com/jbush001/NyuziProcessor/tree/master/software/libs/compiler-rt].
 * Floating point division operations emit a reciprocal estimate instruction followed by two Newton-Raphson iterations, (9 instructions for reciprocal, 10 for division)
 
 The Nyuzi ELF format supports the following relocation types:
