@@ -214,6 +214,7 @@ vsnprintf:
 | double | 4 bytes (see below) |
 
 * The compiler passes the first 8 scalar and vector function arguments in registers. It pushes the rest of the arguments on the stack in order, aligned by size.
+* 64-bit values are passed in two adjacent scalar registers, with the lower numbered register being the least significant word.
 * If a function is has variable number of arguments, then it pushes all arguments on the stack.
 * When a function returns a struct by value, the caller reserves space for the result in its own stack frame and passes the address of that region in s0. The parameters of the function then start at s1.
 * Scalar regs 24-27 and vector regs 26-31 are callee save. The others are caller save.
