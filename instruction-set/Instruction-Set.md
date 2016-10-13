@@ -386,7 +386,7 @@ membar
 2. TLB instructions only update entries on the core they are issued on. They will only invalidate entries for the current ASID, unless the page at the address is global, in which case it will invalidate it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
 
 Other notes
-- If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation, it must execute the iinvalidate instruction to
+- If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation), it must execute the iinvalidate instruction to
 reload instruction cache lines, as the processor does not do this automatically as a side
 effect of memory stores.
 - A program should execute dinvalidate to reload data that an external device or processor
