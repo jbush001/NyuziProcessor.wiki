@@ -377,7 +377,7 @@ membar
    | 001 | dinvalidate | S | Remove a line from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, discard it without writing it back, losing updates.<sup>1</sup> |
    | 010 | dflush | U/S | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache.<sup>1</sup> |
    | 011 | iinvalidate | U/S | Remove cache lines with the given address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache.<sup>1</sup> |
-   | 100 | membar | U/S | Memory barrier. Wait for the current thread to commit outstanding stores or cache control commands to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
+   | 100 | membar | U/S | Memory barrier. This processor uses a relaxed memory consistency model. It preserves read-to-read, and write-to-write ordering, but does not guarantee write-to-read ordering. This instruction allows forcing write-to-read ordering by waiting for the current thread to commit outstanding stores (or cache control commands) to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
    | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address.<sup>2</sup> |
    | 110 | tlbinvalall | S | Invalidate all entries in instruction and data TLBs for all ASIDs.<sup>2</sup> |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
@@ -467,7 +467,7 @@ There are four control registers (14-17) that configure external interrupt handl
 
 Each thread can independently enable virtual address translation for itself using a bit in the `processor flags` control register. When the processor boots, it disables translation for all threads. 
 
-The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are independent of other cores, but shared by all threads on each core. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine reads the page table and inserts an entry into the TLB. TLB misses behave like normal traps, except:
+The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine reads the page table and inserts an entry into the TLB. TLB misses behave like normal traps, except:
 
 1. They disable MMU translation for the trapping thread.
 2. Instead of jumping to the normal trap handler (which is a virtual address),
