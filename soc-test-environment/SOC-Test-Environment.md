@@ -8,7 +8,7 @@ simple peripherals. These are not part of Nyuzi proper.
 - LED/HEX display
 - SPI/SDMMC controller
 
-There are two buses internally. A high performance [AMBA AXI](http://www.arm.com/products/system-ip/amba-specifications.php)
+There are two buses internally. An [AMBA AXI](http://www.arm.com/products/system-ip/amba-specifications.php)
 bus connects memory peripherals. The CPU and VGA controller are masters. There are two slaves--
 The SDRAM controller and a boot ROM--selected by physical address. A custom I/O bus is used for controlling and
 configuring peripherals via memory mapped registers. All of these run in a single 50 MHz clock domain.
