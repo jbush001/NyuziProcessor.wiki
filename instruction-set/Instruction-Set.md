@@ -275,8 +275,8 @@ purpose register, and the setcr instruction does the opposite. In the table belo
 registers makred 'shared' are shared by all threads on a core, but not by threads on
 other cores. 
 
-If the processor is not in supervisor mode, attempting to write any control register, 
-or to read a control register except 0 and 6 will raise a fault. 
+Accessing any control register (read or write) when the processor is not in supervisor mode will
+raise a fault.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
