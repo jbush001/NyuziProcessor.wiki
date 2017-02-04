@@ -276,6 +276,8 @@ registers makred 'shared' are shared by all threads on a core, but not by thread
 other cores. Attempting to write to a control register if the processor is not in
 supervisor mode will raise a fault.
 
+_Reading a control register does not raise a fault in non-privileged mode. This is because some control registers are useful from this mode (global thread ID & cycle count). However, this violates [Popek & Goldberg](https://www.cse.iitb.ac.in/~puru/courses/spring12/cs695/downloads/popekgoldberg.pdf) Virtualization requirements._
+
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
 | 0  | r | thread | Global Thread ID<sup>1</sup> |
