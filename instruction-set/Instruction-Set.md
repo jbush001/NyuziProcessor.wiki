@@ -273,10 +273,10 @@ getcr s8, 30
 The getcr instructions transfers a value from a control registers to a general
 purpose register, and the setcr instruction does the opposite. In the table below,
 registers makred 'shared' are shared by all threads on a core, but not by threads on
-other cores. Attempting to write to a control register if the processor is not in
-supervisor mode will raise a fault.
+other cores. 
 
-_Reading a control register does not raise a fault in non-privileged mode. This is because some control registers are useful from this mode (global thread ID & cycle count). However, this violates [Popek & Goldberg](https://www.cse.iitb.ac.in/~puru/courses/spring12/cs695/downloads/popekgoldberg.pdf) Virtualization requirements._
+If the processor is not in supervisor mode, attempting to write any control register, 
+or to read a control register except 0 and 6 will raise a fault. 
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
