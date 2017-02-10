@@ -245,6 +245,8 @@ getcr s8, 30
 
 ## Encoding
 
+There are two variants of memory access instructions: one has a mask, one does not. The presence of the mask field is determined by the op field (instructions with a _masked suffix have it, others do not).
+
 ![Instruction Ref](instruction-set/fmtc.png)
 
 * __L__ - If this is one, load from memory to a register, otherwise store from a register to memory. For control register accesses, a load indicates a transfer from a control register to a general purpose register, and vice versa.
