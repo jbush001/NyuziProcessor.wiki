@@ -88,7 +88,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 * __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for comparison instructions.  Comparisons  always have a scalar destination.
 * __src1__ -  The instruction fetches a value from this register and uses it as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
 * __src2__ - The instruction fetches a value from this register and uses it as the second source operand.  If this is a binary operation (single operand), it uses `src2` to select the value.  This can encode a binary op with a scalar operand and a vector destination.
-* __opcode__ - Arithmetic operation, one of:
+* __opcode__ - Arithmetic operation. *The implementation currently does not raise a fault if an invalid opcode is used*
 
    | Opcode | Mnemonic | Description |
    | ----- | -----| ------------------------------|
