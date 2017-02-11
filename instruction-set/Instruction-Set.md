@@ -274,7 +274,7 @@ There are two variants of memory access instructions: one has a mask, one does n
 
 The getcr instructions transfers a value from a control registers to a general
 purpose register, and the setcr instruction does the opposite. In the table below,
-registers makred 'shared' are shared by all threads on a core, but not by threads on
+registers marked 'shared' are shared by all threads on a core, but not by threads on
 other cores. 
 
 Accessing any control register (read or write) when the processor is not in supervisor mode will
