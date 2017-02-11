@@ -27,9 +27,7 @@ There are three bits that define type for branch instructions.
 
 https://github.com/jbush001/NyuziProcessor/wiki/Instruction-Set
 
-We'll use an unused code '111':
-
-_Actually it is used now, I added an instruction eret.  However, let's pretend it isn't for now._ :)
+We'll use an unused code '000':
 
 ## Add Instruction Encoding Test
 
