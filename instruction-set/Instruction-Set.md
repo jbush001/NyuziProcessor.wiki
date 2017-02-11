@@ -45,7 +45,7 @@ For example:
 
 ![Predication](instruction-set/predication.png)
 
-Comparison instructions store their result in scalar registers. This is also true for vector comparisons, where each bit in the destination corresponds to one lane.  For example:
+Comparison instructions store their result in scalar registers. This is also true for vector comparisons, where each bit in the low 16 bits of the destination corresponds to one lane.  For example:
 
 ```asm
 cmpgt_i s1, v1, v2
