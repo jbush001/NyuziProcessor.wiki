@@ -25,7 +25,7 @@ The steps are as follows:
 
 There are three bits that define type for branch instructions.
 
-https://github.com/jbush001/NyuziProcessor/wiki/Instruction-Set
+https://github.com/jbush001/NyuziProcessor/wiki/Instruction-Set#branch
 
 We'll use an unused code '000':
 
@@ -93,9 +93,7 @@ void executeBranchInstruction(Thread *thread, unsigned int instr)
 
 	switch (bitField(instr, 25, 3))
 	{
-...
-
-        case 7: // boddp
+        case 0: // boddp
             branchTaken = __builtin_popcount(getThreadScalarReg(thread, srcReg)) & 1;
             break;
 ```
@@ -132,9 +130,8 @@ In rtl/core/defines.v, add a new enumeration for this branch encoding:
 ```verilog
 // Instruction format E operation types
 typedef enum logic[2:0] {
-    BRANCH_ALL           = 3'b000,
+    BRANCH_ODDP           = 3'b000,
 ...
-    BRANCH_ODDP          = 3'b111
 ```
 
 Here's the meat of the implementation.  In rtl/core/int_cycle_execute_stage.v:
@@ -142,10 +139,12 @@ Here's the meat of the implementation.  In rtl/core/int_cycle_execute_stage.v:
 ```verilog
     if (of_instruction.is_branch)
     begin
-        unique case (of_instruction.branch_type)
-            BRANCH_ALL:  ix_rollback_en <= of_operand1[0][15:0] == 16'hffff;
-...
-            BRANCH_ODDP: ix_rollback_en <= ^of_operand1;
+        case (of_instruction.branch_type)
+            BRANCH_ODDP: 
+            begin
+                branch_taken = ^of_operand1;
+                is_conditional_branch = 1;
+            end
 ```
 
 Rebuild the verilog model by typing 'make' in the rtl/ directory.  Re-run the test from tests/cosimulation:
@@ -162,9 +161,8 @@ In generate_random.py:
 
 ```python
 BRANCH_TYPES = [
-    ('bfalse', True),
-...
     ('boddp', True)
+...
 ```
 
 
