@@ -132,13 +132,15 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 101111 | cmple_f |  Floating point less than or equal<sup>4</sup>
    | 110000 | cmpeq_f |  Floating point equal<sup>4</sup>
    | 110001 | cmpne_f |  Floating point not equal<sup>4</sup>
-   | 111111 | syscall | System Call<sup>5</sup>
+   | 111110 | breakpoint | Breakpoint<sup>5</sup>
+   | 111111 | syscall | System Call<sup>6</sup>
 
 <sup>1</sup>Only uses the low 5 bits of the shift amount, ignoring high bits<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
 <sup>3</sup>Floating point operations use round toward nearest, tie to even<br>
 <sup>4</sup>Floating point comparisons return false if either operand is NaN.<br>
-<sup>5</sup>This instruction will raise a system call exception. It does not take any operands.
+<sup>5</sup>This instruction will raise a breakpoint exception. It does not take any operands.
+<sup>6</sup>This instruction will raise a system call exception. It does not take any operands.
 
 ## Immediate Encoding
 
@@ -398,7 +400,7 @@ it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to
 The following types of traps may occur:
 - A *fault* occurs when a thread performs an invalid action, like an unaligned access. Faults are triggered by specific instructions.
 - An *interrupt* occurs when an external device requests access. These will occur at an instruction boundary. The processor will only dispatch an interrupt if the thread has enabled it in the `processor flags` control register.
-- The `syscall` instruction raises a trap. It switches from user to supervisor mode and jumps into kernel code.
+- The `syscall` and `breakpoint` instructions raise a trap. They switch from user to supervisor mode and jump into kernel code.
 
 Traps are *precise* in this architecture: the processor guarantees that all instructions before the instruction at which the trap occurred will have completed, and all instruction after that instruction will not. This allows the thread to resume properly after the trap handler software routine returns.
 
@@ -435,6 +437,7 @@ The trap cause control register has the following format:
     | 8 | Write to read only page |
     | 9 | Attempt to access supervisor page from user process |
     | 10 | Attempt to fetch instruction from a page without the execute bit set|
+    | 11 | breakpoint instruction executed |
 
 When the trap handler completes, it can use the `eret` instruction to return.
 This performs the following actions:
