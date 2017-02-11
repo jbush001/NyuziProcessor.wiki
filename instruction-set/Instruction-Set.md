@@ -324,9 +324,9 @@ Conditional branches use the value in source scalar register to determine
 whether or not to take the branch.
 
 ```asm
-goto label
-btrue s0, label
-bfalse s0, label
+b label
+bnz s0, label
+bz s0, label
 call label
 call s0
 eret
@@ -342,11 +342,11 @@ eret
 
    | Value | Mnemonic | Description |
    | ---- | ---- | ---- |
-   | 001 | bfalse | Branches if the source register is zero |
-   | 010 | btrue | Branches if the source register is not zero |
-   | 011 | goto | goto.  Jumps to address unconditionally. |
-   | 100 | call | calls function, uses pc + offset as destination.  Saves next PC into r30 |
-   | 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
+   | 001 | bz | Branch if the source register is zero |
+   | 010 | bnz | Branch if the source register is not zero |
+   | 011 | b | Branch unconditionally. |
+   | 100 | call | call function, uses pc + offset as destination.  Saves next PC into r30 |
+   | 110 | call | call function, use value in src register as destination.  Save next PC into r30 |
    | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies previous flags from control register 4 to current flags. Only executable in supervisor mode. |
 
 Executing a branch instruction with an operation that is not in this list will raise a fault.
