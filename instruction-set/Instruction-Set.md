@@ -74,7 +74,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 ## Register/Register Encoding
 
 ![Instruction Ref](instruction-set/fmta.png)
-* __fmt__ - Describes operand types and mask usage:
+* __fmt__ - Describes operand types and mask usage.  Using a format not in this list will raise a fault.
 
    |Value|dest|src1|src2|Masked|
    |-----|-----|-----|-----|-----|-----|
@@ -144,7 +144,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 
 ![Instruction Ref](instruction-set/fmtb.png)
 
-* __fmt__ - describes operand types:
+* __fmt__ - describes operand types. Using a format not in this list will raise a fault.
 
    | Value | dest | src1 | Masked |
    | ---- | ---- | ---- | ---- |
@@ -254,7 +254,7 @@ There are two variants of memory access instructions: one has a mask, one does n
 * __ptr__ – For control register accesses, this is the index of the control register. Other memory transfers use this register value to compute addresses based on the access type (described below).
 * __mask__ - Controls which lanes to transfer. Lanes disabled via the mask do not generate memory access cycles.
 * __offset__ – Offset in bytes to add to pointer (in a manner dependent on addressing mode). The processor sign extends this before addition, allowing negative and positive offsets.
-* __op__ – Encodes the access type:
+* __op__ – Encodes the access type. Using an op not in this list will raise a fault.
 
    | Value | Size | Mnemonic | Description |
    | ---- | ---- | ---- | ---- |
@@ -325,8 +325,6 @@ whether or not to take the branch.
 goto label
 btrue s0, label
 bfalse s0, label
-ball s0, label
-bnall s0, label
 call label
 call s0
 eret
@@ -342,17 +340,14 @@ eret
 
    | Value | Mnemonic | Description |
    | ---- | ---- | ---- |
-   | 000 | ball | Branches if all low 16 bits are set |
    | 001 | bfalse | Branches if the source register is zero |
    | 010 | btrue | Branches if the source register is not zero |
    | 011 | goto | goto.  Jumps to address unconditionally. |
    | 100 | call | calls function, uses pc + offset as destination.  Saves next PC into r30 |
-   | 101 | bnall | Branches if all low 16 bits are not set (not equal to 0xffff) |
    | 110 | call | calls function, use value in src register as destination.  Save next PC into r30 |
    | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies previous flags from control register 4 to current flags. Only executable in supervisor mode. |
 
-ball/bnall are useful for performing parallel conditional execution. They can
-skip clauses that would otherwise execute in parallel with predication.
+Executing a branch instruction with an operation that is not in this list will raise a fault.
 
 # Cache Control
 
