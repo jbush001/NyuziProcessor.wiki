@@ -4,7 +4,7 @@ This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/sto
 * Register 30 (ra) The processor stores the return address here when it executes a 'call' instruction.
 * Register 31 (pc) contains the current program counter. Programs can use this to compute PC relative addresses. Writes to this register cause the processor to branch to the written address.
 
-Instructions are 32-bit fixed length and must be 32-bit aligned.
+Instructions are 32-bit fixed length and 32-bit aligned.
 
 # Register Arithmetic
 
@@ -197,9 +197,9 @@ lea s0, my_label
 
 The assembler converts this to an add with the PC as the first operand and a constant of the difference between the label address and the current location as the second.
 
-Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads.
+Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads. If they are not, behavior is undefined.
 
-There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. It adds an optional offset to the base pointer. The address must be aligned on a multiple of the vector size (64 bytes). For example:
+There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. It adds an optional offset to the base pointer. The computed address must be aligned on a multiple of the vector size (64 bytes) or it will raise an alignment fault. For example:
 
 ```asm
 load_v v1, 4(s6)
@@ -213,7 +213,7 @@ for lane = 15 to 0
         dest[lane] = memory[pointerReg + (15 - lane) * 4 + immediate offset]
 ```
 
-A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. It may add an immediate offset to each one. It cannot load values smaller than 32 bits. It may also specify a mask:
+A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. It may add an immediate offset to each one. It only loads 32-bit values. Each computed lane address must be aligned on a 32-bit boundary, or the instruction will raise an alignment fault. These instructions may also specify a mask:
 
 ```asm
 load_gath v1, 12(v2)
@@ -227,8 +227,6 @@ for lane = 15 to 0
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
-Scatter/gather instructions cannot access elements smaller than 32 bits.
-
 Synchronized load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
 
 ```asm
@@ -236,7 +234,7 @@ load_sync s0, 12(s1)
 store_sync s3, (s1)
 ```
 
-In this example, the store_sync instruction updates s3 as a side effect, depending on success.
+In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
 
 Control registers have special functions which the next section describes in more detail. These instructions only transfer values between control registers and scalar registers: control registers cannot be operands for other instruction types.
 
