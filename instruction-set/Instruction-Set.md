@@ -74,7 +74,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 ## Register/Register Encoding
 
 ![Instruction Ref](instruction-set/fmta.png)
-* __fmt__ - Describes operand types and mask usage.  Using a format not in this list will raise a fault.
+* __fmt__ - Describes operand types and mask usage.  Using a format not in this list will raise an invalid instruction fault.
 
    |Value|dest|src1|src2|Masked|
    |-----|-----|-----|-----|-----|-----|
@@ -146,7 +146,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 
 ![Instruction Ref](instruction-set/fmtb.png)
 
-* __fmt__ - describes operand types. Using a format not in this list will raise a fault.
+* __fmt__ - describes operand types. Using a format not in this list will raise an invalid instruction fault.
 
    | Value | dest | src1 | Masked |
    | ---- | ---- | ---- | ---- |
@@ -162,7 +162,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 
 # Memory access
 
-Memory accesses use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values, which must be aligned on their size. Load instructions that are smaller than 32 bits and have the 's' suffix will sign extend the result. Instructions with the 'u' suffix will not.
+Memory accesses use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. These must be aligned on their size or they will raise an alignment fault. Load instructions that are smaller than 32 bits and have the 's' suffix will sign extend the result. Instructions with the 'u' suffix will not.
 
 Memory instructions specify a base register and an optional offset.  This is the syntax:
 
@@ -256,7 +256,7 @@ There are two variants of memory access instructions: one has a mask, one does n
 * __ptr__ – For control register accesses, this is the index of the control register. Other memory transfers use this register value to compute addresses based on the access type (described below).
 * __mask__ - Controls which lanes to transfer. Lanes disabled via the mask do not generate memory access cycles.
 * __offset__ – Offset in bytes to add to pointer (in a manner dependent on addressing mode). The processor sign extends this before addition, allowing negative and positive offsets.
-* __op__ – Encodes the access type. Using an op not in this list will raise a fault.
+* __op__ – Encodes the access type. Using an op not in this list will raise an invalid instruction fault.
 
    | Value | Size | Mnemonic | Description |
    | ---- | ---- | ---- | ---- |
@@ -280,7 +280,7 @@ registers marked 'shared' are shared by all threads on a core, but not by thread
 other cores. 
 
 Accessing any control register (read or write) when the processor is not in supervisor mode will
-raise a fault.
+raise a privileged operation fault.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
@@ -337,19 +337,19 @@ eret
 ![Instruction Ref](instruction-set/fmte.png)
 
  * __src__ – Source register, described below
- * __offset__ - Signed offset to destination from the address of this instruction + 4.
+ * __offset__ - Signed offset to destination address from the address of this instruction + 4.
  * __op__ – Operation:
 
    | Value | Mnemonic | Description |
    | ---- | ---- | ---- |
-   | 001 | bz | Branch if the source register is zero |
-   | 010 | bnz | Branch if the source register is not zero |
-   | 011 | b | Branch unconditionally. |
-   | 100 | call | call function, uses pc + offset as destination.  Saves next PC into r30 |
-   | 110 | call | call function, use value in src register as destination.  Save next PC into r30 |
-   | 111 | eret | Return from exception.  Jumps to address in control register 2 and copies previous flags from control register 4 to current flags. Only executable in supervisor mode. |
+   | 001 | bz | If the source register is zero, branch to pc + 4 + __offset__ |
+   | 010 | bnz | If the source register is not zero, branch to pc + 4 + __offset__ |
+   | 011 | b | Branch unconditionally to pc + 4 + __offset__ |
+   | 100 | call | Branch to pc + 4 + __offset__ and save pc + 4 into ra (return address) register |
+   | 110 | call | Branch to address in source register and save pc + 4 into ra register |
+   | 111 | eret | Return from exception.  Jump to address in control register 2 and copy previous flags from control register 4 to current flags. This will raise a privileged operation fault if not executed in supervisor mode. |
 
-Executing a branch instruction with an operation that is not in this list will raise a fault.
+Executing a branch instruction with an operation that is not in this list will raise an invalid instruction fault.
 
 # Cache Control
 
@@ -370,7 +370,7 @@ membar
 
 * **ptr** – Base pointer, scalar register. For TLB insertion, this is the virtual address
 * **tlb entry** - Index of register that contains 32 bit TLB contents (described in ) for dtlb/itlbinsert
-* __op__ - cache operation. `mode` in the table below indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it will raise a fault.
+* __op__ - cache operation. `mode` in the table below indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it will raise a privileged operation fault.
 
    | Opcode | Instruction | Mode | Description  |
    | ---- | ---- | ---- | ---- |
@@ -482,9 +482,9 @@ Each TLB entry includes a physical page number and flag bits.
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
-- **S: Supervisor** Thread can only read or write page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it will raise a fault.
-- **X: Executable** If a thread attempts to fetch an instruction from a page that does not have this bit set, it will raise a fault.
-- **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it will raise a fault.
+- **S: Supervisor** Thread can only read or write page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it will raise a privileged operation fault.
+- **X: Executable** If a thread attempts to fetch an instruction from a page that does not have this bit set, it will raise an execute fault.
+- **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it will raise a write protect fault.
 - **P: Present** If this is clear in the TLB entry, accessing the page will raise a page fault.
 
 Each thread has an address space identifier (ASID) control register. The processor uses this as an
