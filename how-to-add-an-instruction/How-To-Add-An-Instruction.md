@@ -106,13 +106,13 @@ In the NyuziProcessor tree, tests/cosimulation/branch.s:
  # bodd, taken
  2:			boddp s1, 1f
  			move s10, 1
- 			goto 2f
+ 			b 2f
  1:			move s10, 2
 
  # bodd, not taken
  2:			boddp s0, 1f
  			move s10, 1
- 			goto 2f
+ 			b 2f
  1:			move s10, 2
 ```
 
