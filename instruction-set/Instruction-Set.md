@@ -139,8 +139,8 @@ This runs both clauses of the if construct, using masks to control which lanes i
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
 <sup>3</sup>Floating point operations use round toward nearest, tie to even<br>
 <sup>4</sup>Floating point comparisons return false if either operand is NaN.<br>
-<sup>5</sup>This instruction will raise a breakpoint exception. It does not take any operands.
-<sup>6</sup>This instruction will raise a system call exception. It does not take any operands.
+<sup>5</sup>This instruction will raise a breakpoint trap. It does not take any operands.<br>
+<sup>6</sup>This instruction will raise a system call trap. It does not take any operands.
 
 ## Immediate Encoding
 
