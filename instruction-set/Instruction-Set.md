@@ -345,7 +345,7 @@ eret
    | 011 | b | Branch unconditionally to pc + 4 + __offset__ |
    | 100 | call | Branch to pc + 4 + __offset__ and save pc + 4 into ra (return address) register |
    | 110 | call | Branch to address in __src__ and save pc + 4 into ra register |
-   | 111 | eret | Return from exception.  Jump to address in control register 2 and copy previous flags from control register 4 to current flags. This will raise a privileged operation fault if not executed in supervisor mode. |
+   | 111 | eret | Return from exception.  Jump to address in control register 2 and copy previous control register state back to current (see <a href="#trapinterrupt-handling">trap/interrupt handling<a/> section for more details). This will raise a privileged operation fault if not executed in supervisor mode. |
 
 Executing a branch instruction with an operation that is not in this list will raise an invalid instruction fault.
 
