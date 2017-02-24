@@ -31,7 +31,7 @@ We'll use an unused code '000':
 
 ## Add Instruction Encoding Test
 
-This test will ensure the proper binary code is generated for this instruction. The test is contained in the toolchain repository (tools/NyuziToolchain, which is a git subproject), test/MC/Nyuzi.  We'll update 'branch.s'. Note the 111 in the first encoding byte. We can look at the instruction encoding wiki to see where the bits should be.  This is a little endian machine, so the bytes in brackets are reversed.  The A values represent the offset bits (or bytes) in the instruction that are patched when the program is linked.
+This test will ensure the proper binary code is generated for this instruction. The test is contained in the toolchain repository (tools/NyuziToolchain, which is a git subproject), test/MC/Nyuzi.  We'll update 'branch.s'.  We can look at the instruction encoding wiki to see where the bits should be.  This is a little endian machine, so the bytes in brackets are reversed.  The A values represent the offset bits (or bytes) in the instruction that are patched when the program is linked.
 
 ```gas
     boddp s5, target5 # CHECK: encoding: [0bAAA00101,A,A,0b1111000A]
