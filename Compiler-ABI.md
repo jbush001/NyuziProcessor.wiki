@@ -15,7 +15,7 @@ The toolchain is installed by default in /usr/local/llvm-nyuzi. The tools are in
 - **ld.lld**: LLD linker (this symlink invokes the 'ld' flavor of LLD)
 - **lldb**: Symbolic debugger http://lldb.llvm.org/
 - **elf2hex**: Converts ELF executables into a format that can be run in simulator/emulator/FPGA
-- **llvm-ar**: LLVM version of AR for creating static libraries
+- **llvm-ar**: LLVM version of [ar](https://en.wikipedia.org/wiki/Ar_(Unix)) for creating static libraries
 - **llvm-objdump**: Object dump utility. Useful for seeing assembly listing of generated file.
 
 ## Inline assembly
