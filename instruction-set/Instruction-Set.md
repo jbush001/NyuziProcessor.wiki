@@ -77,7 +77,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 * __fmt__ - Describes operand types and mask usage.  Using a format not in this list will raise an invalid instruction fault.
 
    |Value|dest|src1|src2|Masked|
-   |-----|-----|-----|-----|-----|-----|
+   |-----|-----|-----|-----|-----|
    | 000 | Scalar | Scalar | Scalar | N |
    | 001 | Vector | Vector | Scalar | N |
    | 010 | Vector | Vector | Scalar | Y |
