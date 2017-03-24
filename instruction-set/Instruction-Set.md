@@ -205,12 +205,12 @@ There are two vector addressing modes. A block load uses a scalar base pointer a
 load_v v1, 4(s6)
 ```
 
-Which is equivalent to this pseudocode:
+Which is equivalent to this pseudocode (assuming bit 0 of the mask is the least significant bit)
 
 ```c
-for lane = 15 to 0
-    if mask[lane] or instruction not masked
-        dest[lane] = memory[pointerReg + (15 - lane) * 4 + immediate offset]
+for lane = 0 to 15
+    if mask[15 - lane] or instruction not masked
+        dest[lane] = memory[pointerReg + lane * 4 + immediate offset]
 ```
 
 A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. It may add an immediate offset to each one. It only loads 32-bit values. Each computed lane address must be aligned on a 32-bit boundary, or the instruction will raise an alignment fault. These instructions may also specify a mask:
@@ -222,8 +222,8 @@ load_gath v1, 12(v2)
 Which is equivalent to:
 
 ```c
-for lane = 15 to 0
-    if mask[lane] or instruction not masked
+for lane = 0 to 15
+    if mask[15 - lane] or instruction not masked
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
