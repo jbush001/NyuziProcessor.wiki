@@ -39,7 +39,7 @@ An instruction may specify a mask register, which controls which lanes a vector 
 add_i_mask v1, s2, v2, v3
 ```
 
-Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. A one bit in the mask will write the value to the lane.  A zero bit will not: the lane retains the same value.
+Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. The least significant bit cooresponds to lane 0. A one bit in the mask will write the value to the lane.  A zero bit will not: the lane retains the same value.
 
 For example:
 
@@ -209,7 +209,7 @@ Which is equivalent to this pseudocode (assuming bit 0 of the mask is the least 
 
 ```c
 for lane = 0 to 15
-    if mask[15 - lane] or instruction not masked
+    if mask[lane] or instruction not masked
         dest[lane] = memory[pointerReg + lane * 4 + immediate offset]
 ```
 
@@ -223,7 +223,7 @@ Which is equivalent to:
 
 ```c
 for lane = 0 to 15
-    if mask[15 - lane] or instruction not masked
+    if mask[lane] or instruction not masked
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
