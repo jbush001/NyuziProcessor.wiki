@@ -39,13 +39,13 @@ An instruction may specify a mask register, which controls which lanes a vector 
 add_i_mask v1, s2, v2, v3
 ```
 
-Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. The least significant bit cooresponds to lane 0. A one bit in the mask will write the value to the lane.  A zero bit will not: the lane retains the same value.
+Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. The least significant bit corresponds to lane 0. A one bit in the mask will write the value to the lane.  A zero bit will not: the lane retains the same value.
 
 For example:
 
 ![Predication](instruction-set/predication.png)
 
-Comparison instructions store their result in scalar registers. This is also true for vector comparisons, where each bit in the low 16 bits of the destination corresponds to one lane.  For example:
+Comparison instructions store their result in scalar registers. This is also true for vector comparisons, where each bit in the low 16 bits of the destination corresponds to one lane, with the same format as masked instructions.  For example:
 
 ```asm
 cmpgt_i s1, v1, v2
@@ -245,7 +245,7 @@ getcr s8, 30
 
 ## Encoding
 
-There are two variants of memory access instructions: one has a mask, one does not. The presence of the mask field is determined by the op field (instructions with a _masked suffix have it, others do not).
+There are two variants of memory access instructions: one with a mask, one without. The presence of the mask field is determined by the op field. Instructions that have a mask field have the _masked suffix on their mnemonic.
 
 ![Instruction Ref](instruction-set/fmtc.png)
 
@@ -273,12 +273,13 @@ There are two variants of memory access instructions: one has a mask, one does n
 ### Control Registers
 
 The getcr instructions transfers a value from a control registers to a general
-purpose register, and the setcr instruction does the opposite. In the table below,
-registers marked 'shared' are shared by all threads on a core, but not by threads on
-other cores. 
+purpose register. The setcr instruction does the opposite. In the table below,
+registers marked 'thread' have a separate instance per thread. Those marked
+'shared' have a single instance per core that is visible to all thread
+(but not by threads on other cores). 
 
-Accessing any control register (read or write) when the processor is not in supervisor mode will
-raise a privileged operation fault.
+Accessing any control register (read or write) when the processor is not in 
+supervisor mode will raise a privileged operation fault.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
