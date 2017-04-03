@@ -1,6 +1,6 @@
 This repository contains the second generation microarchitecture, which was completely redesigned (the last change containing the first generation is tagged in git as 'v1_uarch').  Here is a diagram of the version 1 microarchitecture:
 
-<center>[[v2-microarchitecture-changes/v1-execute-pipeline.png]]</center>
+<center>![Pipeline Diagram](wiki/v2-microarchitecture-changes/v1-execute-pipeline.png)</center>
 
 And here is the version 2:
 
