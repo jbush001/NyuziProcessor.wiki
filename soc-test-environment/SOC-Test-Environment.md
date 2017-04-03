@@ -13,7 +13,7 @@ bus connects memory peripherals. The CPU and VGA controller are masters. There a
 The SDRAM controller and a boot ROM--selected by physical address. A custom I/O bus is used for controlling and
 configuring peripherals via memory mapped registers. All of these run in a single 50 MHz clock domain.
 
-<center>![FPGA Architecture Diagram](soc-test-environment/fpga-config.png)</center>
+![FPGA Architecture Diagram](soc-test-environment/fpga-config.png)
 
 The CPU starts execution at the beginning of boot ROM region (source code is in software/bootrom). The boot ROM waits for the host computer to load a program over the serial interface into the beginning of SDRAM, then jumps to address 0. It configures the UART for 921600 baud by default.
 
