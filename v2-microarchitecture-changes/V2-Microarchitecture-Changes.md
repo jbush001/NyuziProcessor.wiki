@@ -1,6 +1,6 @@
 This repository contains the second generation microarchitecture, which was completely redesigned (the last change containing the first generation is tagged in git as 'v1_uarch').  Here is a diagram of the version 1 microarchitecture:
 
-<center>![Pipeline Diagram](https://github.com/jbush001/NyuziProcessor/wiki/v2-microarchitecture-changes/v1-execute-pipeline.png)</center>
+![Pipeline Diagram](https://github.com/jbush001/NyuziProcessor/wiki/v2-microarchitecture-changes/v1-execute-pipeline.png)
 
 And here is the version 2:
 
