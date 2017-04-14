@@ -152,7 +152,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | ---- | ---- | ---- | ---- |
    | 00 | Scalar | Scalar | N |
    | 01 | Vector | Vector | N |
-   | 10 | Vector | Vector | Y |
+   | 11 | Vector | Vector | Y |
 
 * __mask__, __dest__, __src1__ - Same as register arithmetic, described above
 * __imm__ -  Immediate operand.  Processor sign extends this value and uses it as the second operand. If this instruction does not have a mask, it uses the alternative format with a larger immediate field.
