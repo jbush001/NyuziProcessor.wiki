@@ -73,7 +73,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 
 ## Register/Register Encoding
 
-![Instruction Ref](instruction-set/fmta.png)
+![Instruction Ref](instruction-set/fmtr.png)
 * __fmt__ - Describes operand types and mask usage.  Using a format not in this list will raise an invalid instruction fault.
 
    |Value|dest|src1|src2|Masked|
@@ -144,17 +144,15 @@ This runs both clauses of the if construct, using masks to control which lanes i
 
 ## Immediate Encoding
 
-![Instruction Ref](instruction-set/fmtb.png)
+![Instruction Ref](instruction-set/fmti.png)
 
 * __fmt__ - describes operand types. Using a format not in this list will raise an invalid instruction fault.
 
    | Value | dest | src1 | Masked |
    | ---- | ---- | ---- | ---- |
-   | 000 | Scalar | Scalar | N |
-   | 001 | Vector | Vector | N |
-   | 010 | Vector | Vector | Y |
-   | 100 | Vector | Scalar | N |
-   | 101 | Vector | Scalar | Y |
+   | 00 | Scalar | Scalar | N |
+   | 01 | Vector | Vector | N |
+   | 10 | Vector | Vector | Y |
 
 * __mask__, __dest__, __src1__ - Same as register arithmetic, described above
 * __imm__ -  Immediate operand.  Processor sign extends this value and uses it as the second operand. If this instruction does not have a mask, it uses the alternative format with a larger immediate field.
@@ -247,7 +245,7 @@ getcr s8, 30
 
 There are two variants of memory access instructions: one with a mask, one without. The presence of the mask field is determined by the op field. Instructions that have a mask field have the _masked suffix on their mnemonic.
 
-![Instruction Ref](instruction-set/fmtc.png)
+![Instruction Ref](instruction-set/fmtm.png)
 
 * __L__ - If this is one, load from memory to a register, otherwise store from a register to memory. For control register accesses, a load indicates a transfer from a control register to a general purpose register, and vice versa.
 * __dest/src__ – For loads, write the fetched value into this register. For stores, store this value from this register to memory. A synchronized store also updates this register to indicate success.
@@ -276,9 +274,9 @@ The getcr instructions transfers a value from a control registers to a general
 purpose register. The setcr instruction does the opposite. In the table below,
 registers marked 'thread' have a separate instance per thread. Those marked
 'shared' have a single instance per core that is visible to all thread
-(but not by threads on other cores). 
+(but not by threads on other cores).
 
-Accessing any control register (read or write) when the processor is not in 
+Accessing any control register (read or write) when the processor is not in
 supervisor mode will raise a privileged operation fault.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
@@ -333,7 +331,7 @@ eret
 
 ## Encoding
 
-![Instruction Ref](instruction-set/fmte.png)
+![Instruction Ref](instruction-set/fmtb.png)
 
  * __src__ – Source register, described below
  * __offset__ - Signed offset to destination address
@@ -365,7 +363,7 @@ membar
 
 ## Encoding
 
-![Instruction Ref](instruction-set/fmtd.png)
+![Instruction Ref](instruction-set/fmtc.png)
 
 * **ptr** – Base pointer, scalar register. For TLB insertion, this is the virtual address
 * **tlb entry** - Index of register that contains 32 bit TLB contents (described in ) for dtlb/itlbinsert
@@ -466,7 +464,7 @@ There are four control registers (14-17) that configure external interrupt handl
 
 # Virtual Memory
 
-Each thread can independently enable virtual address translation for itself using a bit in the `processor flags` control register. When the processor boots, it disables translation for all threads. 
+Each thread can independently enable virtual address translation for itself using a bit in the `processor flags` control register. When the processor boots, it disables translation for all threads.
 
 The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine reads the page table and inserts an entry into the TLB. TLB misses behave like normal traps, except:
 
@@ -494,6 +492,6 @@ all threads share the TLB, the same virtual address may have multiple physical m
 2. To allow context switches without having to flush the entire TLB.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
-are more than that, the kernel may dynamically reassign them, but must 
-execute a full TLB flush instruction (`tlbinvalall`) to invalidate other mappings 
+are more than that, the kernel may dynamically reassign them, but must
+execute a full TLB flush instruction (`tlbinvalall`) to invalidate other mappings
 for that ASID.

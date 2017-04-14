@@ -4,6 +4,7 @@
 
 \begin{document}
 
+% Register Arithmetic
 \begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
 	\bitbox{1}{1}
@@ -17,24 +18,26 @@
 	& \bitbox{5}{src1(5)}
 \end{bytefield}\\
 
+% Immediate arithmetic
 \begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
 	\bitbox{1}{0}
-	& \bitbox{3}{fmt(3)}
+	& \bitbox{2}{fmt}
 	& \bitbox{5}{opcode(5)}
-	& \bitbox{8}{immediate(8)}
+	& \bitbox{9}{immediate(9)}
 	& \bitbox{5}{mask(5)}
 	& \bitbox{5}{dest(5)}
 	& \bitbox{5}{src1(5)} \\
 
 	\bitbox{1}{0}
-	& \bitbox{3}{fmt(3)}
+	& \bitbox{2}{fmt}
 	& \bitbox{5}{opcode(5)}
-	& \bitbox{13}{immediate(13)}
+	& \bitbox{14}{immediate(14)}
 	& \bitbox{5}{dest(5)}
-	& \bitbox{5}{src1(5)} 
+	& \bitbox{5}{src1(5)}
 \end{bytefield} \\
 
+% Memory Access
 \begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
 	\bitbox{1}{1}
@@ -55,7 +58,7 @@
 	& \bitbox{5}{ptr(5)}
 \end{bytefield} \\
 
-
+% Cache Control
 \begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
 	\bitbox{1}{1}
@@ -69,6 +72,7 @@
 	& \bitbox{5}{ptr(5)}
 \end{bytefield}\\
 
+% Branch
 \begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
 	\bitbox{1}{1}
