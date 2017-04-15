@@ -260,7 +260,7 @@ There are two variants of memory access instructions: one with a mask, one witho
 * __offset__ – Offset in bytes to add to pointer (in a manner dependent on addressing mode). The processor sign extends this before addition, allowing negative and positive offsets.
 * __op__ – Encodes the access type. Using an op not in this list will raise an invalid instruction fault.
 
-   | Value | Size | Encoding | Mnemonic | Description |
+   | Value | Size | Enc | Mnemonic | Description |
    | ---- | ---- | ---- | ---- | ---- |
    | 0000 | 8 bit | B | load_u8/store_8 |
    | 0001 | 8 bit ext | B | load_s8 |  loads sign extended to 32-bit |
