@@ -19,27 +19,42 @@
 \end{bytefield}\\
 
 % Immediate arithmetic
-\begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
+\begin{bytefield}[rightcurly=.,endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
+  \begin{rightwordgroup} {A}
 	\bitbox{1}{0}
 	& \bitbox{2}{fmt}
 	& \bitbox{5}{opcode(5)}
 	& \bitbox{9}{immediate(9)}
 	& \bitbox{5}{mask(5)}
 	& \bitbox{5}{dest(5)}
-	& \bitbox{5}{src1(5)} \\
+	& \bitbox{5}{src1(5)}
+  \end{rightwordgroup}\\
 
+  \begin{rightwordgroup} {B}
 	\bitbox{1}{0}
 	& \bitbox{2}{fmt}
 	& \bitbox{5}{opcode(5)}
 	& \bitbox{14}{immediate(14)}
 	& \bitbox{5}{dest(5)}
 	& \bitbox{5}{src1(5)}
+  \end{rightwordgroup}\\
+
+  \begin{rightwordgroup} {C}
+	\bitbox{1}{0}
+	& \bitbox{2}{fmt}
+	& \bitbox{5}{opcode(5)}
+	& \bitbox{14}{immediate[18:5]}
+	& \bitbox{5}{dest(5)}
+	& \bitbox{5}{imm[4:0]}
+  \end{rightwordgroup}
 \end{bytefield} \\
 
 % Memory Access
-\begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
+\begin{bytefield}[rightcurly=.,endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
+
+  \begin{rightwordgroup} {A}
 	\bitbox{1}{1}
 	\bitbox{1}{0}
 	\bitbox{1}{L}
@@ -47,8 +62,10 @@
 	& \bitbox{10}{offset(10)}
 	& \bitbox{5}{mask(5)}
 	& \bitbox{5}{dest/src(5)}
-	& \bitbox{5}{ptr(5)} \\
+	& \bitbox{5}{ptr(5)}
+  \end{rightwordgroup} \\
 
+  \begin{rightwordgroup} {B}
 	\bitbox{1}{1}
 	\bitbox{1}{0}
 	\bitbox{1}{L}
@@ -56,6 +73,7 @@
 	& \bitbox{15}{offset(15)}
 	& \bitbox{5}{dest/src(5)}
 	& \bitbox{5}{ptr(5)}
+  \end{rightwordgroup}
 \end{bytefield} \\
 
 % Cache Control

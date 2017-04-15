@@ -146,17 +146,23 @@ This runs both clauses of the if construct, using masks to control which lanes i
 
 ![Instruction Ref](instruction-set/fmti.png)
 
-* __fmt__ - describes operand types. Using a format not in this list will raise an invalid instruction fault.
+* __fmt__ - describes operand types.
 
-   | Value | dest | src1 | Masked |
-   | ---- | ---- | ---- | ---- |
-   | 00 | Scalar | Scalar | N |
-   | 01 | Vector | Vector | N |
-   | 11 | Vector | Vector | Y |
+   | Value | dest | src1 | Masked | Encoding |
+   | ---- | ---- | ---- | ---- | ---- |
+   | 00 | Scalar | Scalar | N | B |
+   | 01 | Vector | Vector | N | B |
+   | 10 | Scalar | n/a    | N | C |
+   | 11 | Vector | Vector | Y | A |
 
 * __mask__, __dest__, __src1__ - Same as register arithmetic, described above
 * __imm__ -  Immediate operand.  Processor sign extends this value and uses it as the second operand. If this instruction does not have a mask, it uses the alternative format with a larger immediate field.
 * __opcode__ - Immediate instructions share the same opcodes as register arithmetic instructions, but only encode the low 5 bits.
+
+The 'movehi' instruction uses format 2 with the 'move' opcode. It copies the 19
+bit immediate value to the most significant 19 bits of the destination register
+and sets the least significant 13 bits of the destination register to zero. It can
+be used with a subsequent 'or' instruction to copy a 32-bit value into a register.
 
 # Memory access
 
@@ -254,19 +260,19 @@ There are two variants of memory access instructions: one with a mask, one witho
 * __offset__ – Offset in bytes to add to pointer (in a manner dependent on addressing mode). The processor sign extends this before addition, allowing negative and positive offsets.
 * __op__ – Encodes the access type. Using an op not in this list will raise an invalid instruction fault.
 
-   | Value | Size | Mnemonic | Description |
-   | ---- | ---- | ---- | ---- |
-   | 0000 | 8 bit | load_u8/store_8 |
-   | 0001 | 8 bit ext | load_s8 |  loads sign extended to 32-bit |
-   | 0010 | 16 bit | load_u16/store_16 |
-   | 0011 | 16 bit ext | load_s16 | loads sign extended to 32-bit |
-   | 0100 | 32 bit | load_32/store_32 |
-   | 0101 | 32 bit | load_sync/store_sync |synchronized load/store |
-   | 0110 | 32 bit | getcr/setcr | load/store control register |
-   | 0111 | 32 bit | load_v/store_v | Block vector access |
-   | 1000 | 32 bit | load_v_mask/store_v_mask | Masked Block vector access |
-   | 1101 | 32 bit | load_gath/store_scat | Scatter/Gather Access |
-   | 1110 | 32 bit | load_gath_mask/store_scat_mask | Masked Scatter/Gather Access
+   | Value | Size | Encoding | Mnemonic | Description |
+   | ---- | ---- | ---- | ---- | ---- |
+   | 0000 | 8 bit | B | load_u8/store_8 |
+   | 0001 | 8 bit ext | B | load_s8 |  loads sign extended to 32-bit |
+   | 0010 | 16 bit | B | load_u16/store_16 |
+   | 0011 | 16 bit ext | B | load_s16 | loads sign extended to 32-bit |
+   | 0100 | 32 bit | B | load_32/store_32 |
+   | 0101 | 32 bit | B | load_sync/store_sync |synchronized load/store |
+   | 0110 | 32 bit | B | getcr/setcr | load/store control register |
+   | 0111 | 32 bit | B | load_v/store_v | Block vector access |
+   | 1000 | 32 bit | A | load_v_mask/store_v_mask | Masked Block vector access |
+   | 1101 | 32 bit | B | load_gath/store_scat | Scatter/Gather Access |
+   | 1110 | 32 bit | A | load_gath_mask/store_scat_mask | Masked Scatter/Gather Access
 
 ### Control Registers
 
