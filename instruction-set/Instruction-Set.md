@@ -164,6 +164,11 @@ bit immediate value to the most significant 19 bits of the destination register
 and sets the least significant 13 bits of the destination register to zero. It can
 be used with a subsequent 'or' instruction to copy a 32-bit value into a register.
 
+The 'li' pseudo instruction will load any 32-bit value into a register, emitting
+the movehi/or/move instructions as necessary.
+
+    li s0, 0x12345678
+
 # Memory access
 
 Memory accesses use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. These must be aligned on their size or they will raise an alignment fault. Load instructions that are smaller than 32 bits and have the 's' suffix will sign extend the result. Instructions with the 'u' suffix will not.
