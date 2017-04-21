@@ -333,6 +333,7 @@ whether or not to take the branch.
 
 ```asm
 b label
+b reg
 bnz s0, label
 bz s0, label
 call label
@@ -350,6 +351,7 @@ eret
 
    | Value | Mnemonic | Description |
    | ---- | ---- | ---- |
+   | 000 | b | Branch unconditionally to address in __src__ |
    | 001 | bz | If value in __src__ is zero, branch to pc + 4 + __offset__ |
    | 010 | bnz | If value in __src__ is not zero, branch to pc + 4 + __offset__ |
    | 011 | b | Branch unconditionally to pc + 4 + __offset__ |
