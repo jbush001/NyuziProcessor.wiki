@@ -231,8 +231,8 @@ The Nyuzi ELF format supports the following relocation types:
 |----|----|----|
 | 1 | R_NYUZI_ABS32 | 32 bit absolute relocation |
 | 2 | R_NYUZI_BRANCH | 20 bit PC-relative offset (branch instruction) |
-| 4 | R_NYUZI_PCREL_MEM_EXT | 15 bit PC-relative offset (memory instruction without mask) |
-| 5 | R_NYUZI_PCREL_LEA | 13 bit PC-relative offset (load effective address) |
+| 3 | R_NYUZI_HI19 | movehi instruction that loads upper 19 bits of absolute address |
+| 4 | R_NYUZI_IMM_LO13 | updates immediate field of RI instruction with low 13 bits of absolute address |
 
 The ELF machine ID for Nyuzi is currently set to 9999, as it doesn't have an official ID.
 
