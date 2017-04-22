@@ -184,27 +184,13 @@ store_32 s1, (s2)  # Store the 32-bit value from s1 into addr s2
 store_8 s1, (s2)   # Store the byte from s1 into addr s2
 ```
 
-If the second parameter is a label, the assembler will convert it into a PC relative load. This is convenient for loading constants:
-
-```
-load_32 s1, my_constant_value
-...
-my_constant_value: .long 0x12345678
-```
-
-Converts to:
-
-```
-load_32 s1, <my_constant_value - current_location + 4>(pc)
-```
-
 The `lea` pseudo instruction finds the address of a label:
 
 ```
 lea s0, my_label
 ```
 
-The assembler converts this to an add with the PC as the first operand and a constant of the difference between the label address and the current location as the second.
+The assembler will convert this to multiple instructions (a movehi/or combination).
 
 Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads. If they are not, behavior is undefined.
 
