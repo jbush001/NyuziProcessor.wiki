@@ -316,7 +316,7 @@ whether or not to take the branch.
 
 ```asm
 b label
-b reg
+b s0
 bnz s0, label
 bz s0, label
 call label
