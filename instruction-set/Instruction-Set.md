@@ -1,5 +1,5 @@
 # Introduction
-This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. Register 31 (ra) is special. The processor stores the return address here when it executes a 'call' instruction.
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. Register 31 (ra) stores the return address when the processor executes a 'call' instruction.
 
 Instructions are 32-bit fixed length and 32-bit aligned.
 
@@ -30,13 +30,13 @@ add_i s1, s2, 27
 add_i v1, v2, 13
 ```
 
-An instruction may specify a mask register, which controls which lanes a vector operation updates. When present, it is the second parameter. Masks are scalar registers.
+A vector instruction may specify a mask register, which controls which lanes it updates. When present, it is the second parameter in assembly form. It is one of the scalar registers.
 
 ```asm
 add_i_mask v1, s2, v2, v3
 ```
 
-Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. The least significant bit corresponds to lane 0. A one bit in the mask will write the value to the lane.  A zero bit will not: the lane retains the same value.
+Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. The least significant bit corresponds to lane 0. A one bit in the mask will write the value to the lane.  A zero bit will not: the lane retains the old value.
 
 For example:
 
@@ -82,7 +82,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 101 | Vector | Vector | Vector | Y |
 
 * __mask__ - When the `fmt` field indicates a mask is present, the processor fetches the value from this register. The low 16 bits of the register specify which lanes to update. Comparison instructions do not use a mask register.
-* __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for comparison instructions.  Comparisons  always have a scalar destination.
+* __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for comparison instructions. Comparisons  always have a scalar destination.
 * __src1__ -  The instruction fetches a value from this register and uses it as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
 * __src2__ - The instruction fetches a value from this register and uses it as the second source operand.  If this is a binary operation (single operand), it uses `src2` to select the value.  This can encode a binary op with a scalar operand and a vector destination.
 * __opcode__ - Arithmetic operation. *The implementation currently does not raise a fault if an invalid opcode is used*
@@ -310,7 +310,7 @@ supervisor mode will raise a privileged operation fault.
 
 # Branch
 
-Branch instructions cause the program counter to jump to another address.
+Branch instructions cause the program counter to switch to another address.
 Conditional branches use the value in source scalar register to determine
 whether or not to take the branch.
 
@@ -489,5 +489,5 @@ all threads share the TLB, the same virtual address may have multiple physical m
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
 are more than that, the kernel may dynamically reassign them, but must
-execute a full TLB flush instruction (`tlbinvalall`) to invalidate other mappings
-for that ASID.
+execute a full TLB flush instruction (`tlbinvalall`) when switching address spaces
+to invalidate other mappings for that ASID.
