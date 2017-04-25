@@ -4,6 +4,7 @@ This backend does not support:
 * Exceptions
 * Thread local storage (__thread variable attribute)
 * Position independent code
+* Double precision floating point (the 'double' type is treated as single precision)
 
 There is not a C++ standard library port yet.
 
@@ -37,7 +38,7 @@ typedef float vecf16_t __attribute__((ext_vector_type(16)));
 
 Vectors are first class types that can be local variables, global variables, parameters, or struct/class members. The compiler uses registers to store these wherever possible.
 
-**If a vector is a member of the structure, you must align that structure on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure, stack allocated local variables, and global variables. However, if a structure is heap allocated, the heap implementation must align it.
+**If a vector is a member of the structure, you must align that structure on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure, stack allocated local variables, and global variables. However, if a structure is heap allocated, the heap implementation must align it (this is not the default behavior of most implementations).
 
 Standard arithmetic operators are available for vector operations. For example, to add two vectors:
 
@@ -222,7 +223,6 @@ vsnprintf:
 * s30 is the stack pointer, which is 64 byte (vector width) aligned.
 * The hardware uses s31 as the return address register. It sets this when a call instruction is executed.
 * the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, I believe this is technically spec compliant.
-* The compiler emits constants (global addresses, floating point values, large integers, and vector values) immediately before the function that uses them. Code loads them using PC relative addressing.
 * Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. These are in compiler_rt.a [software/libs/compiler-rt](https://github.com/jbush001/NyuziProcessor/tree/master/software/libs/compiler-rt).
 * Floating point division operations emit a reciprocal estimate instruction followed by two Newton-Raphson iterations, (9 instructions for reciprocal, 10 for division)
 
