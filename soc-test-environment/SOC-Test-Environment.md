@@ -213,7 +213,7 @@ hard coded for 25 MHz. The microinstruction is formatted as follows:
 The processor can load the microprogram into the VGA controller with the following sequence:
 
 1. Disable the sequencer by writing zero into the sequencer enable register.
-2. Write each instruction sequentially to the microcode write register. Each instruction is 18 bits, right aligned in the register word.
+2. Write each instruction sequentially to the microcode write register. Each instruction is 18 bits, LSB aligned in the register word.
 3. Re-enable the sequencer by writing a 1 to the sequencer enable register.
 
 In the emulator environment, the timing generator program is ignored. The frame buffer size is configured by command line parameters. The VGA frame buffer base address/length registers are still used to configure what gets displayed to the frame buffer window.
