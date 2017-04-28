@@ -4,7 +4,6 @@ This backend does not support:
 * Exceptions
 * Thread local storage (__thread variable attribute)
 * Position independent code
-* Double precision floating point (the 'double' type is treated as single precision)
 
 There is not a C++ standard library port yet.
 
