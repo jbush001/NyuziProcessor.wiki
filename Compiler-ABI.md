@@ -160,8 +160,6 @@ void __builtin_nyuzi_scatter_storei(veci16_t destPtrs, veci16_t sourceValue);
 void __builtin_nyuzi_scatter_storei_masked(veci16_t destPtrs, veci16_t sourceValue, int mask);
 void __builtin_nyuzi_scatter_storef(veci16_t destPtrs, vecf16_t sourceValue);
 void __builtin_nyuzi_scatter_storef_masked(veci16_t destPtrs, vecf16_t sourceValue, int mask);
-veci16_t __builtin_nyuzi_block_loadi_masked(veci16_t *source, int mask);
-vecf16_t __builtin_nyuzi_block_loadf_masked(vecf16_t *source, int mask);
 void __builtin_nyuzi_block_storei_masked(veci16_t *dest, veci16_t values, int mask);
 void __builtin_nyuzi_block_storef_masked(vecf16_t *dest, vecf16_t values, int mask);
 int __builtin_nyuzi_mask_cmpi_ugt(vecu16_t a, vecu16_t b);
