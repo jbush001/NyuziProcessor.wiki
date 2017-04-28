@@ -91,8 +91,10 @@
 \end{bytefield}\\
 
 % Branch
-\begin{bytefield}[endianness=big,bitwidth=1.25em]{32}
+\begin{bytefield}[rightcurly=.,endianness=big,bitwidth=1.25em]{32}
 	\bitheader{0-31} \\
+
+  \begin{rightwordgroup} {A}
 	\bitbox{1}{1}
 	& \bitbox{1}{1}
 	& \bitbox{1}{1}
@@ -100,6 +102,16 @@
 	& \bitbox{3}{op(3)}
 	& \bitbox{20}{offset(20)}
 	& \bitbox{5}{src(5)}
+  \end{rightwordgroup}\\
+
+  \begin{rightwordgroup} {B}
+	\bitbox{1}{1}
+	& \bitbox{1}{1}
+	& \bitbox{1}{1}
+	& \bitbox{1}{1}
+	& \bitbox{3}{op(3)}
+	& \bitbox{25}{offset(25)}
+  \end{rightwordgroup}
 \end{bytefield}\\
 
 \end{document}
