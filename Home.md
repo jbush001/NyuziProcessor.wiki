@@ -22,6 +22,6 @@ This has been synthesized using the [Nangate 45nm cell library](http://www.nanga
 * [Backlog](https://trello.com/b/ywPdjo0A/nyuziprocessorbacklog)
 * [ISPASS 2015 Paper](http://www.cs.binghamton.edu/~millerti/nyami-ispass2015.pdf) (Microarchitectural details are for older v1 architecture)
 * [ISPASS 2016 Paper](http://www.cs.binghamton.edu/~millerti/nyuziraster.pdf)
-* [Similar Projects]
+* [[Similar Projects]]
 * [_What the name means_](https://translate.google.com/#sw/en/Nyuzi)
 
