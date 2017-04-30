@@ -335,10 +335,10 @@ eret
    | Value | Fmt | Mnemonic | Description |
    | ---- | ---- | ---- | ---- |
    | 000 | A | b | Branch unconditionally to address in __src__ |
-   | 001 | A | bz | If value in __src__ is zero, branch to address referenced by __offset__. |
-   | 010 | A | bnz | If value in __src__ is not zero, branch to address referenced by __offset__. |
-   | 011 | B | b | Branch unconditionally to branch to address referenced by __offset__. |
-   | 100 | B | call | Branch to branch to address referenced by __offset__ and save pc + 4 into ra (return address) register |
+   | 001 | A | bz | If value in __src__ is zero, branch to address indicated by __offset__. |
+   | 010 | A | bnz | If value in __src__ is not zero, branch to address indicated by __offset__. |
+   | 011 | B | b | Branch unconditionally to branch to address indicated by __offset__. |
+   | 100 | B | call | Branch to branch to address indicated by __offset__ and save pc + 4 into ra (return address) register |
    | 110 | A | call | Branch to address in __src__ and save pc + 4 into ra register |
    | 111 | A | eret | Return from exception.  Jump to address in control register 2 and copy previous control register state back to current (see <a href="#trapinterrupt-handling">trap/interrupt handling<a/> section for more details). This will raise a privileged operation fault if not executed in supervisor mode. |
 
