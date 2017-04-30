@@ -1,5 +1,5 @@
 # Introduction
-This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. Register 31 (ra) stores the return address when the processor executes a 'call' instruction.
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. The 'call' instruction stores the return address in register 31 (ra). The ABI by convention uses r30 as the stack pointer, but it is a normal register from the hardware perspective and has no special support for it.
 
 Instructions are 32-bit fixed length and 32-bit aligned.
 
