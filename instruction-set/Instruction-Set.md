@@ -11,7 +11,9 @@ Arithmetic instructions specify a destination register and one or two source reg
 add_i s1, s2, s3
 ```
 
-Vector operations compute each of the 16 lanes separately. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
+Operations may operate on register values as floating point or 32-bit integers. There is no direct support for 16 or 8-bit arithmetic operations. Signed arithmetic sign extends these values to the full 32-bits, and the compiler can insert code to handle overflow cases.
+
+Vector operations compute each of the 16 lanes independently. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
 
 ```asm
 add_i v1, v2, v3
