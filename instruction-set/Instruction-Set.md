@@ -329,7 +329,7 @@ eret
 ![Instruction Ref](instruction-set/fmtb.png)
 
  * __src__ – Source register, described below
- * __offset__ - Signed offset to destination address, divided by four bytes, from the next instruction (dest_pc - (source_pc + 4)) / 4. For example, if an instruction at address 0x1000 wants to branch to address 0x1234, the offset field would contain 0x230.
+ * __offset__ - Signed offset to destination address, divided by four bytes, from the next instruction (dest_pc - (source_pc + 4)) / 4. For example, if an instruction at address 0x1000 wants to branch to address 0x1234, the offset field would contain 0x8c.
  * __op__ – Operation:
 
    | Value | Fmt | Mnemonic | Description |
