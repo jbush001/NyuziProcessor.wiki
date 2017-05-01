@@ -1,5 +1,5 @@
 # Introduction
-This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. The 'call' instruction stores the return address in register 31 (ra). The ABI uses r30 as the stack pointer, but it is a normal register from the hardware perspective.
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. The 'call' instruction stores the return address in register 31 (ra).
 
 Instructions are 32-bit fixed length and 32-bit aligned.
 
@@ -11,7 +11,7 @@ Arithmetic instructions specify a destination register and one or two source reg
 add_i s1, s2, s3
 ```
 
-Depending on the instruction, operations may treat register values as floating point or 32-bit integers. There is no direct support for 16 or 8-bit arithmetic operations. Signed arithmetic sign extends these values to the full 32-bits and operates on them in two's complement, and the compiler can insert code to handle overflow cases.
+Depending on the instruction, operations may treat register values as floating point or 32-bit integers. There is no support for 16 or 8-bit arithmetic operations, but signed arithmetic extends these values to the full 32-bits and operates on them in two's complement, and the compiler can insert code to handle overflow cases.
 
 Vector operations compute each of the 16 lanes independently. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
 
@@ -86,7 +86,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 * __mask__ - When the `fmt` field indicates a mask is present, the processor fetches the value from this register. The low 16 bits of the register specify which lanes to update. Comparison instructions do not use a mask register.
 * __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for comparison instructions. Comparisons  always have a scalar destination.
 * __src1__ -  The instruction fetches a value from this register and uses it as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
-* __src2__ - The instruction fetches a value from this register and uses it as the second source operand.  If this is a binary operation (single operand), it uses `src2` to select the value.  This can encode a binary op with a scalar operand and a vector destination.
+* __src2__ - The instruction fetches a value from this register and uses it as the second source operand. Unary operations use __src2__ as their operand.
 * __opcode__ - Arithmetic operation. *The implementation currently does not raise a fault if an invalid opcode is used*
 
    | Opcode | Mnemonic | Description |
@@ -101,9 +101,9 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 001001 | ashr| Shift right (signed)<sup>1</sup> |
    | 001010 | shr | Shift right (unsigned)<sup>1</sup> |
    | 001011 | shl | Shift left<sup>1</sup> |
-   | 001100 | clz | Count leading zeros<sup>2</sup> |
+   | 001100 | clz | Count leading zeros &dagger;<sup>2</sup> |
    | 001101 | shuffle | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
-   | 001110 | ctz | Count trailing zeros<sup>2</sup>  |
+   | 001110 | ctz | Count trailing zeros &dagger; <sup>2</sup>  |
    | 001111 | move | Copy.  Uses op2 as the result.  Supports immediate and register transfers. |
    | 010000 | cmpeq_i | Is equal |
    | 010001 | cmpne_i | Not equal |
@@ -116,15 +116,15 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 011000 | cmplt_u | Integer less than |
    | 011001 | cmple_u | Integer less than or equal |
    | 011010 | getlane | Copy vector lane into scalar register |
-   | 011011 | ftoi | Convert floating point value to integer |
-   | 011100 | reciprocal | Ra ~= 1.0 / rB.  Floating point reciprocal estimate with 6 bits of precision. |
-   | 011101 | sext8 | Sign extend an 8 bit value to 32 bits |
-   | 011110 | sext16 | Sign extend a 16 bit value to 32 bits |
+   | 011011 | ftoi | Convert floating point value to integer&dagger; |
+   | 011100 | reciprocal | Ra ~= 1.0 / rB.  Floating point reciprocal estimate with 6 bits of precision.&dagger; |
+   | 011101 | sext8 | Sign extend an 8 bit value to 32 bits&dagger; |
+   | 011110 | sext16 | Sign extend a 16 bit value to 32 bits&dagger; |
    | 011111 | mulh_i | Upper 32 bits of integer multiplication, sign extended values  |
    | 100000 | add_f | Floating point add<sup>3</sup> |
    | 100001 | sub_f | Floating point subtract<sup>3</sup> |
    | 100010 | mul_f | Floating point multiply<sup>3</sup> |
-   | 101010 | itof | Convert signed integer to floating point.   |
+   | 101010 | itof | Convert signed integer to floating point&dagger;   |
    | 101100 | cmpgt_f  |  Floating point greater than<sup>4</sup>
    | 101101 | cmpge_f |  Floating point greater or equal<sup>4</sup>
    | 101110 | cmplt_f |  Floating point less than<sup>4</sup>
@@ -134,6 +134,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 111110 | breakpoint | Breakpoint<sup>5</sup>
    | 111111 | syscall | System Call<sup>6</sup>
 
+&dagger; Unary Operation<br>
 <sup>1</sup>Only uses the low 5 bits of the shift amount, ignoring high bits<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
 <sup>3</sup>Floating point operations use round toward nearest, tie to even<br>
