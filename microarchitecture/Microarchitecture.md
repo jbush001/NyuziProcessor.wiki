@@ -68,8 +68,6 @@ This stage has two substages. The first computes the scoreboard mask for the nex
 
 The operand fetch stage contain vector and scalar registers for all threads. The register memories have one cycle of latency. Each register file has two read ports and one write port. The writeback stage controls the write port.
 
-There are two internal substages. The first fetches the operands. The second steers the results the appropriate output ports to the next stages, one of the following:
-
 ## Floating Point Arithmetic Pipeline
 This five stage pipeline performs floating point operations and integer multiplication.
 
