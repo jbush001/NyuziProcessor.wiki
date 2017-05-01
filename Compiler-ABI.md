@@ -215,7 +215,7 @@ vsnprintf:
 * 64-bit values are passed in two adjacent scalar registers, with the lower numbered register being the least significant word.
 * If a function is has variable number of arguments, then it pushes all arguments on the stack.
 * When a function returns a struct by value, the caller reserves space for the result in its own stack frame and passes the address of that region in s0. The parameters of the function then start at s1.
-* Scalar regs 24-27 and vector regs 26-31 are callee save. The others are caller save.
+* Scalar regs 24-28 and vector regs 26-31 are callee save. The others are caller save.
 * s29 is as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the function uses the frame or return address with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
 * s30 is the stack pointer, which is 64 byte (vector width) aligned.
 * The hardware uses s31 as the return address register. It sets this when a call instruction is executed.
