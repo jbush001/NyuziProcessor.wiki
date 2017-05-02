@@ -79,7 +79,7 @@ This five stage pipeline performs floating point operations and integer multipli
 | 4 | Leading zero detection on significand for normalization. | multiply |
 | 5 | Normalize shift left. Post normalization rounding (only necessary for overflows). | Normalize/Round |
 
-_The current implementation performs multiplications in a single stage (stage 2), and passes the result through stages 3 & 4. This could use something more sophisticated like a Booth encoder/Wallace tree to reduce delay and improve clock speed (although this is not critical path on FPGA)._
+_The current implementation performs multiplications in a single stage (stage 2), and passes the result through stages 3 & 4. This could use something more sophisticated like a Booth encoder/Wallace tree to reduce delay and improve clock speed (This is not critical path on FPGA, but is for ASIC synthesis)._
 
 ## Integer Arithmetic
 A single stage executes simple integer instructions like integer addition and bitwise logical operations. Despite its name, it also performs some simple floating point operations like reciprocal estimate. This stage also checks for branches.
