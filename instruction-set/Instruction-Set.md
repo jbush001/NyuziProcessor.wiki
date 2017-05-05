@@ -142,6 +142,8 @@ This runs both clauses of the if construct, using masks to control which lanes i
 <sup>5</sup>This instruction will raise a breakpoint trap. It does not take any operands.<br>
 <sup>6</sup>This instruction will raise a system call trap. It does not take any operands.
 
+The 'nop' instruction is encoded as 00000000. This is equivalent to 'or s0, s0, s0', but hardware detects this specific encoding and treats it specially.
+
 ## Immediate Encoding
 
 ![Instruction Ref](instruction-set/fmti.png)
