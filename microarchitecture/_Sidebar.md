@@ -1,7 +1,7 @@
 <li><a href="#execution-pipeline">Execution Pipeline</a></li>
 <ul>
-  <li><a href="#instruction-fetch-tag">Instruction Fetch Tag</a></li>
-  <li><a href="#instruction-fetch-data">Instruction Fetch Data</a></li>
+  <li><a href="#instruction-cache-tag">Instruction Cache Tag</a></li>
+  <li><a href="#instruction-cache-data">Instruction Cache Data</a></li>
   <li><a href="#instruction-decode">Instruction Decode</a></li>
   <li><a href="#thread-select">Thread Select</a></li>
   <li><a href="#operand-fetch">Operand fetch</a></li>
@@ -17,10 +17,4 @@
   <li><a href="#l2-cache-pipeline">L2 Cache Pipeline</a></li>
   <li><a href="#cache-coherence">Cache Coherence</a></li>
   <li><a href="#synchronized-loadstores">Synchronized load/stores</a></li>
-</ul>
-<li><a href="#comparisons-with-similar-architectures">Comparisons with Similar Architectures</a></li>
-<ul>
-  <li><a href="#larrabeemicxeon-phi">Larrabee/MIC/Xeon Phi</a></li>
-  <li><a href="#opensparc">OpenSPARC</a></li>
-  <li><a href="#gpgpu-sim">GPGPU-sim</a></li>
 </ul>
