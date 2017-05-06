@@ -145,33 +145,78 @@ While the LLVM toolchain supports auto-vectorization, the backend for this proce
 
 ## Built-in functions
 
+Read and write control registers:
+
 ```c++
 int __builtin_nyuzi_read_control_reg(int index);
 void __builtin_nyuzi_write_control_reg(int index, int value);
+```
+
+Each of the 16 bits of 'mask' correspond to a vector lane. A 1 bit in the lane selects
+from vector 'a', a zero from vector 'b':
+
+```c++
 veci16_t __builtin_nyuzi_vector_mixi(unsigned short mask, veci16_t a, veci16_t b);
 vecf16_t __builtin_nyuzi_vector_mixf(unsigned short mask, vecf16_t a, vecf16_t b);
+```
+
+Return a new vector where each lane in the 'laneIndices' vector selects a lane
+from sourceVector.
+```c++
 veci16_t __builtin_nyuzi_shufflei(veci16_t sourceVector, veci16_t laneIndices);
 vecf16_t __builtin_nyuzi_shufflef(vecf16_t sourceVector, veci16_t laneIndices);
+```
+
+Each lane in 'sourcePtr' is a pointer to a 32-bit value. This loads one value for each
+lane into a destination vector. For _masked versions, each bit in the mask register corresponds to a lane. If there is a 1 bit in the lane, the value will be fetched, if there is a zero, the lane will be ignored (the resulting value in the result is undefined).
+
+```
 veci16_t __builtin_nyuzi_gather_loadi(veci16_t sourcePtrs);
 veci16_t __builtin_nyuzi_gather_loadi_masked(veci16_t sourcePtrs, unsigned short mask);
 veci16_t __builtin_nyuzi_gather_loadf(veci16_t pointers);
 veci16_t __builtin_nyuzi_gather_loadf_masked(veci16_t pointers, unsigned short mask);
+```
+
+Opposite of the load functions
+
+```
 void __builtin_nyuzi_scatter_storei(veci16_t destPtrs, veci16_t sourceValue);
 void __builtin_nyuzi_scatter_storei_masked(veci16_t destPtrs, veci16_t sourceValue, unsigned short mask);
 void __builtin_nyuzi_scatter_storef(veci16_t destPtrs, vecf16_t sourceValue);
 void __builtin_nyuzi_scatter_storef_masked(veci16_t destPtrs, vecf16_t sourceValue, unsigned short mask);
 void __builtin_nyuzi_block_storei_masked(veci16_t *dest, veci16_t values, unsigned short mask);
 void __builtin_nyuzi_block_storef_masked(vecf16_t *dest, vecf16_t values, unsigned short mask);
+```
+
+Vector unsigned integer comparisons. Each bit in the return value corresponds to a lane.
+- gt Greater than
+- ge Greater than or equal
+- lt Less than
+- le Less than or equal
+- eq Equal
+- ne Not equal
+
+```c++
 unsigned short __builtin_nyuzi_mask_cmpi_ugt(vecu16_t a, vecu16_t b);
 unsigned short __builtin_nyuzi_mask_cmpi_uge(vecu16_t a, vecu16_t b);
 unsigned short __builtin_nyuzi_mask_cmpi_ult(vecu16_t a, vecu16_t b);
 unsigned short __builtin_nyuzi_mask_cmpi_ule(vecu16_t a, vecu16_t b);
+unsigned short __builtin_nyuzi_mask_cmpi_eq(veci16_t a, veci16_t b);
+unsigned short __builtin_nyuzi_mask_cmpi_ne(veci16_t a, veci16_t b);
+```
+
+Vector signed integer comparisons.
+
+```
 unsigned short __builtin_nyuzi_mask_cmpi_sgt(veci16_t a, veci16_t b);
 unsigned short __builtin_nyuzi_mask_cmpi_sge(veci16_t a, veci16_t b);
 unsigned short __builtin_nyuzi_mask_cmpi_slt(veci16_t a, veci16_t b);
 unsigned short __builtin_nyuzi_mask_cmpi_sle(veci16_t a, veci16_t b);
-unsigned short __builtin_nyuzi_mask_cmpi_eq(veci16_t a, veci16_t b);
-unsigned short __builtin_nyuzi_mask_cmpi_ne(veci16_t a, veci16_t b);
+```
+
+Vector floating point comparisons
+
+```
 unsigned short __builtin_nyuzi_mask_cmpf_gt(vecf16_t a, vecf16_t b);
 unsigned short __builtin_nyuzi_mask_cmpf_ge(vecf16_t a, vecf16_t b);
 unsigned short __builtin_nyuzi_mask_cmpf_lt(vecf16_t a, vecf16_t b);
