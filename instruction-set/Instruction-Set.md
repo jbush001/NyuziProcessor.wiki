@@ -1,5 +1,5 @@
 # Introduction
-This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. The 'call' instruction stores the return address in register 31 (ra).
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. 
 
 Instructions are 32-bit fixed length and 32-bit aligned.
 
@@ -343,11 +343,13 @@ eret
    | 001 | A | bz | If value in __src__ is zero, branch to address indicated by __offset__. |
    | 010 | A | bnz | If value in __src__ is not zero, branch to address indicated by __offset__. |
    | 011 | B | b | Branch unconditionally to branch to address indicated by __offset__. |
-   | 100 | B | call | Branch to branch to address indicated by __offset__ and save pc + 4 into ra (return address) register |
+   | 100 | B | call | Branch to branch to address indicated by __offset__ and save pc + 4 into ra (return address) register, index 31 |
    | 110 | A | call | Branch to address in __src__ and save pc + 4 into ra register |
    | 111 | A | eret | Return from exception.  Jump to address in control register 2 and copy previous control register state back to current (see <a href="#trapinterrupt-handling">trap/interrupt handling<a/> section for more details). This will raise a privileged operation fault if not executed in supervisor mode. |
 
 Executing a branch instruction with an operation that is not in this list will raise an invalid instruction fault.
+
+'ret' is a pseudo instruction that expands to a indirect branch to the return address register (b ra).
 
 # Cache Control
 
