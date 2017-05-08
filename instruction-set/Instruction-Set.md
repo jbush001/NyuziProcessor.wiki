@@ -5,7 +5,7 @@ Instructions are 32-bit fixed length and 32-bit aligned.
 
 # Register Arithmetic
 
-Arithmetic instructions specify a destination register and one or two source registers.  For example, to add scalar register 2 to scalar register 3 and store the result in register 1:
+Arithmetic instructions specify a destination register and one or two source registers.  For example, to add an integer in scalar register 2 to scalar register 3 and store the result in register 1:
 
 ```asm
 add_i s1, s2, s3
