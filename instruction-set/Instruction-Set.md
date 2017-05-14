@@ -1,7 +1,7 @@
 # Introduction
 This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. 
 
-Instructions are 32-bit fixed length and 32-bit aligned.
+Instructions are 32-bit fixed length and must be 32-bit aligned.
 
 # Register Arithmetic
 
