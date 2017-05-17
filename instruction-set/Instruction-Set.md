@@ -255,10 +255,10 @@ There are two variants of memory access instructions: one with a mask, one witho
 
    | Value | Size | Enc | Mnemonic | Description |
    | ---- | ---- | ---- | ---- | ---- |
-   | 0000 | 8 bit | B | load_u8/store_8 | 8-bit value. For loads, zero extends to 32-bit |
-   | 0001 | 8 bit ext | B | load_s8 |  8-bit value. For loads, sign extends to 32-bit |
-   | 0010 | 16 bit | B | load_u16/store_16 | 16-bit value. For loads zero extends to 32-bit |
-   | 0011 | 16 bit ext | B | load_s16 | 16-bit value. For loads sign extends to 32-bit |
+   | 0000 | 8 bit | B | load_u8/store_8 | 8-bit value. Loads zero extends to 32-bit |
+   | 0001 | 8 bit ext | B | load_s8 |  8-bit value. Loads sign extends to 32-bit |
+   | 0010 | 16 bit | B | load_u16/store_16 | 16-bit value. Loads zero extend to 32-bit |
+   | 0011 | 16 bit ext | B | load_s16 | 16-bit value. Loads sign extend to 32-bit |
    | 0100 | 32 bit | B | load_32/store_32 | 32-bit value |
    | 0101 | 32 bit | B | load_sync/store_sync |synchronized load/store |
    | 0110 | 32 bit | B | getcr/setcr | load/store control register |
