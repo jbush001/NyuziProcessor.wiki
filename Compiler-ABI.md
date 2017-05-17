@@ -162,6 +162,7 @@ vecf16_t __builtin_nyuzi_vector_mixf(unsigned short mask, vecf16_t a, vecf16_t b
 
 Return a new vector where each lane in the 'laneIndices' vector selects a lane
 from sourceVector.
+
 ```c++
 veci16_t __builtin_nyuzi_shufflei(veci16_t sourceVector, veci16_t laneIndices);
 vecf16_t __builtin_nyuzi_shufflef(vecf16_t sourceVector, veci16_t laneIndices);
@@ -170,7 +171,7 @@ vecf16_t __builtin_nyuzi_shufflef(vecf16_t sourceVector, veci16_t laneIndices);
 Each lane in 'sourcePtr' is a pointer to a 32-bit value. This loads one value for each
 lane into a destination vector. For _masked versions, each bit in the mask register corresponds to a lane. If there is a 1 bit in the lane, the value will be fetched, if there is a zero, the lane will be ignored (the resulting value in the result is undefined).
 
-```
+```c++
 veci16_t __builtin_nyuzi_gather_loadi(veci16_t sourcePtrs);
 veci16_t __builtin_nyuzi_gather_loadi_masked(veci16_t sourcePtrs, unsigned short mask);
 veci16_t __builtin_nyuzi_gather_loadf(veci16_t pointers);
@@ -179,7 +180,7 @@ veci16_t __builtin_nyuzi_gather_loadf_masked(veci16_t pointers, unsigned short m
 
 Opposite of the load functions
 
-```
+```c++
 void __builtin_nyuzi_scatter_storei(veci16_t destPtrs, veci16_t sourceValue);
 void __builtin_nyuzi_scatter_storei_masked(veci16_t destPtrs, veci16_t sourceValue, unsigned short mask);
 void __builtin_nyuzi_scatter_storef(veci16_t destPtrs, vecf16_t sourceValue);
@@ -207,7 +208,7 @@ unsigned short __builtin_nyuzi_mask_cmpi_ne(veci16_t a, veci16_t b);
 
 Vector signed integer comparisons.
 
-```
+```c++
 unsigned short __builtin_nyuzi_mask_cmpi_sgt(veci16_t a, veci16_t b);
 unsigned short __builtin_nyuzi_mask_cmpi_sge(veci16_t a, veci16_t b);
 unsigned short __builtin_nyuzi_mask_cmpi_slt(veci16_t a, veci16_t b);
@@ -216,7 +217,7 @@ unsigned short __builtin_nyuzi_mask_cmpi_sle(veci16_t a, veci16_t b);
 
 Vector floating point comparisons
 
-```
+```c++
 unsigned short __builtin_nyuzi_mask_cmpf_gt(vecf16_t a, vecf16_t b);
 unsigned short __builtin_nyuzi_mask_cmpf_ge(vecf16_t a, vecf16_t b);
 unsigned short __builtin_nyuzi_mask_cmpf_lt(vecf16_t a, vecf16_t b);
