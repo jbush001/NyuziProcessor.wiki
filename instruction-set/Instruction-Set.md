@@ -467,13 +467,13 @@ There are four control registers (14-17) that configure external interrupt handl
 
 # Virtual Memory
 
-Each thread can independently enable virtual address translation for itself using a bit in the `processor flags` control register. When the processor boots, it disables translation for all threads.
+Each thread can independently enable virtual address translation for itself using a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads.
 
-The processor has separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a trap. An interrupt service routine reads the page table and inserts an entry into the TLB. TLB misses behave like normal traps, except:
+Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a TLB miss trap. An interrupt service routine will read the page table and insert an entry into the TLB. TLB misses behave like normal traps, except:
 
 1. They disable MMU translation for the trapping thread.
 2. Instead of jumping to the normal trap handler (which is a virtual address),
-it jumps to the value contained in the `TLB trap handler` control register, which is a
+they jump to the value contained in the `TLB trap handler` control register, which is a
 *physical* address.
 
 The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occurring in the middle of it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory.
