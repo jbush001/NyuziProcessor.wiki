@@ -255,17 +255,17 @@ There are two variants of memory access instructions: one with a mask, one witho
 
    | Value | Size | Enc | Mnemonic | Description |
    | ---- | ---- | ---- | ---- | ---- |
-   | 0000 | 8 bit | B | load_u8/store_8 | 8-bit value. Loads zero extends to 32-bit |
-   | 0001 | 8 bit ext | B | load_s8 |  8-bit value. Loads sign extends to 32-bit |
-   | 0010 | 16 bit | B | load_u16/store_16 | 16-bit value. Loads zero extend to 32-bit |
-   | 0011 | 16 bit ext | B | load_s16 | 16-bit value. Loads sign extend to 32-bit |
-   | 0100 | 32 bit | B | load_32/store_32 | 32-bit value |
-   | 0101 | 32 bit | B | load_sync/store_sync |synchronized load/store |
-   | 0110 | 32 bit | B | getcr/setcr | load/store control register |
-   | 0111 | 32 bit | B | load_v/store_v | Block vector access |
-   | 1000 | 32 bit | A | load_v_mask/store_v_mask | Masked Block vector access |
-   | 1101 | 32 bit | B | load_gath/store_scat | Scatter/Gather Access |
-   | 1110 | 32 bit | A | load_gath_mask/store_scat_mask | Masked Scatter/Gather Access
+   | 0000 | 8 bit | B | load_u8/store_8 | Loads zero extend to 32-bit |
+   | 0001 | 8 bit ext | B | load_s8 | Loads sign extend to 32-bit |
+   | 0010 | 16 bit | B | load_u16/store_16 | Loads zero extend to 32-bit |
+   | 0011 | 16 bit ext | B | load_s16 | Loads sign extend to 32-bit |
+   | 0100 | 32 bit | B | load_32/store_32 |  |
+   | 0101 | 32 bit | B | load_sync/store_sync | synchronized, described above |
+   | 0110 | 32 bit | B | getcr/setcr | transfer to/from control register |
+   | 0111 | 32 bit | B | load_v/store_v | Block vector transfer |
+   | 1000 | 32 bit | A | load_v_mask/store_v_mask | Masked block vector transfer |
+   | 1101 | 32 bit | B | load_gath/store_scat | Scatter/gather transfer |
+   | 1110 | 32 bit | A | load_gath_mask/store_scat_mask | Masked scatter/gather transfer
 
 ### Control Registers
 
