@@ -460,8 +460,8 @@ Nyuzi supports two levels of nested traps, which allows handling a TLB miss whil
 | 13 | Subcycle of instruction that a trap interrupted |
 
 There are four control registers (14-17) that configure external interrupt handling. In each register, there is one bit per external interrupt, with bit 0 corresponding to interrupt source 0.
-- **Interrupt Mask**: This configured which external interrupt sources will cause an interrupt for the each thread (any writes to this register take effect for the current thread).
-- **Interrupt Ack**: This is only valid for edge triggered interrupts. For any interrupts where there is a 1 bit, this will reset the latched interrupt until the next rising edge. This must be done at the end of an ISR for an edge triggered interrupt.
+- **Interrupt Mask**: Configure which external interrupt sources will cause an interrupt for the each thread. A 1 bit enables.
+- **Interrupt Ack**: This is only valid for edge triggered interrupts. Each set bit, this will reset the latched interrupt for the corresponding source. This must be done at the end of an ISR for an edge triggered interrupt.
 - **Interrupt Pending**: Indicates which interrupts are currently pending. The software routine can iterate through the bits and handle the interrupts in turn.
 - **Interrupt Trigger Mode**: A 1 bit indicates the interrupt is level triggered and will be raised if the interrupt input is in the high state. A 0 bit indicates the interrupt is edge triggered and will be latched when the signal transitions from low to high.
 
