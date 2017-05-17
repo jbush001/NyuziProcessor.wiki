@@ -483,7 +483,7 @@ Each TLB entry includes a physical page number and flag bits.
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
 - **S: Supervisor** Thread can only access page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it will raise a privileged operation fault.
-- **X: Executable** If a thread attempts to fetch an instruction from a page that does not have this bit set, it will raise an execute fault.
+- **X: Executable** If a thread attempts to execute an instruction from a page that does not have this bit set, it will raise an execute fault.
 - **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it will raise a write protect fault.
 - **P: Present** If this is not set in the TLB entry, accessing the page will raise a page fault.
 
