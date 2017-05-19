@@ -278,6 +278,8 @@ registers marked 'thread' have a separate instance per thread. Those marked
 Accessing any control register (read or write) when the processor is not in
 supervisor mode will raise a privileged operation fault.
 
+Accessing an index not in this list will have undefined behavior.
+
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
 | 0  | r | thread | Global Thread ID<sup>1</sup> |
