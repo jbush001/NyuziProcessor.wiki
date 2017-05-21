@@ -233,7 +233,7 @@ store_sync s3, (s1)
 
 In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
 
-This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency). When needed, this write-to-read order can be forced by software using the `barrier` instruction, which is described in the section on cache control below. 
+This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency). When needed, this write-to-read order can be forced by software using the `membar` instruction, which is described in the section on cache control below. 
 
 Control registers have special functions which the next section describes in more detail. These instructions only transfer values between control registers and scalar registers: control registers cannot be operands for other instruction types.
 
@@ -382,7 +382,7 @@ membar
    | 001 | dinvalidate | S | Remove a line from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, discard it without writing it back, losing updates.<sup>1</sup> |
    | 010 | dflush | U/S | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache.<sup>1</sup> |
    | 011 | iinvalidate | U/S | Remove cache lines with the given address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache.<sup>1</sup> |
-   | 100 | membar | U/S | Memory barrier. This processor uses a relaxed memory consistency model. It preserves read-to-read, and write-to-write ordering, but does not guarantee write-to-read ordering. This instruction allows forcing write-to-read ordering by waiting for the current thread to commit outstanding stores (or cache control commands) to the L2 cache. When this completes, all L1 caches of all cores will have the updated data. |
+   | 100 | membar | U/S | Memory barrier. As described in the section on load/store instruction, this processor uses a relaxed memory consistency model. The membar instruction allows forcing write-to-read ordering by waiting for the current thread to commit outstanding stores (or cache control commands) to the L2 cache. When this instruction completes, all L1 caches of all cores will see the results of any stores executed previously by the current thread. |
    | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address.<sup>2</sup> |
    | 110 | tlbinvalall | S | Invalidate all entries in instruction and data TLBs for all ASIDs.<sup>2</sup> |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
