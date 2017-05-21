@@ -233,6 +233,8 @@ store_sync s3, (s1)
 
 In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
 
+This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency). When needed, this write-to-read order can be forced by software using the `barrier` instruction, which is described in the section on cache control below. 
+
 Control registers have special functions which the next section describes in more detail. These instructions only transfer values between control registers and scalar registers: control registers cannot be operands for other instruction types.
 
 ```asm
