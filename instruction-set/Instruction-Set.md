@@ -278,9 +278,12 @@ registers marked 'thread' have a separate instance per thread. Those marked
 (but not by threads on other cores).
 
 Accessing any control register (read or write) when the processor is not in
-supervisor mode will raise a privileged operation fault.
+supervisor mode will raise a privileged operation fault. Although it might 
+seem useful to allow some of these registers to be accessible from user mode, 
+doing so would violate [Popek & Goldberg virtualization requirements](https://en.wikipedia.org/wiki/Popek_and_Goldberg_virtualization_requirements)
+because these are "behavior sensitive instructions."
 
-Accessing an index not in this list will have undefined behavior.
+Accessing an index not in this list has undefined behavior.
 
 | Index | Read/Write | Shared/Per-Thread | Description |
 | ---- | ---- | ---- | ---- |
