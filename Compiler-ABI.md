@@ -243,6 +243,7 @@ vsnprintf:
     95cc:	1d 60 00 88 	store_32 s0, 24(sp)
 </pre>
 
+The -S flag can also be used with objdump to annotate the disassembly with the original source code. This uses line number debug information, so the original program must be compiled with debugging enabled (-g flag). However, because of the way instruction scheduling works, the assembly instructions may be reordered quite a bit and may not be easy to correlate with the original source code.
 
 ## ABI/Code Generation
 
