@@ -3,7 +3,7 @@ An [LLVM](http://llvm.org/) backend targets this architecture and supports scala
 This backend does not support:
 * Exceptions
 * Thread local storage (__thread variable attribute)
-* PIC (Position independent code ) Programs can only be statically linked and do not use GOT/PLT for dynamic relocation. 
+* PIC (Position independent code ) Programs can only be statically linked and do not support GOT/PLT for dynamic relocation. 
 
 There is not a C++ standard library port yet.
 
