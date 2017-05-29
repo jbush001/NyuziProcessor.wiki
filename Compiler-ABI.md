@@ -153,7 +153,7 @@ void __builtin_nyuzi_write_control_reg(int index, int value);
 ```
 
 Each of the 16 bits of 'mask' correspond to a vector lane. A 1 bit in the lane selects
-from vector 'a', a zero from vector 'b':
+from vector 'a', a zero from vector 'b' (see section above for notes about code generation):
 
 ```c++
 veci16_t __builtin_nyuzi_vector_mixi(unsigned short mask, veci16_t a, veci16_t b);
