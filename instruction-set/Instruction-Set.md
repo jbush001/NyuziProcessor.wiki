@@ -25,13 +25,13 @@ Vector operations compute each of the 16 lanes independently. Vector registers h
 add_i v1, v2, v3
 ```
 
-A vector operation may mix scalar and vector registers. It duplicates the scalar value for all 16 lanes.
+An instruction may mix scalar and vector registers. The scalar value is duplicated to all 16 lanes.
 
 ```asm
 add_i v4, v5, s2
 ```
 
-A vector instruction may specify a mask register, which controls which lanes it updates. When present, it is the second parameter in assembly form. It is one of the scalar registers.
+A vector instruction may specify a mask register, which controls which lanes in the destination register it updates. When present, it is the second parameter in assembly form. It is one of the scalar registers.
 
 ```asm
 add_i_mask v1, s2, v2, v3
@@ -143,7 +143,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 
 ## Immediate Encoding
 
-The immediate instructions format encodes a small constant integer in the instruction as the second parameter.
+This format encodes a small constant integer in the instruction as the second parameter.
 
 ```asm
 add_i s1, s2, 27
@@ -171,12 +171,19 @@ destination register and sets the least significant 13 bits of the destination
 register to zero. It can be used with a subsequent 'or' instruction to copy a 
 32-bit constant into a register.
 
-The assembler exposes the 'li' pseudo instruction to automatically emit the
-movehi/or instructions to load a 32-bit constant into a register:
+The assembler exposes the 'li' pseudo instruction to automatically emit
+movehi/or instructions to copy a 32-bit constant into a register. For 
+example the assembler will expand this:
 
     li s0, 0x12345678
 
-The `lea` pseudo instruction moves the address of a label:
+To this:
+
+    movehi s0, 0x91A2
+    or s0, s0, 0x1678
+
+The `lea` pseudo instruction moves the absolute address of a label
+into a register:
 
 ```
 lea s0, my_label
@@ -185,13 +192,13 @@ lea s0, my_label
 The assembler converts this to a movehi/or combination like 'li', but also emits
 ELF relocations for the proper address.
 
-The 'nop' instruction is encoded as 00000000. This is equivalent to 'or s0, s0, 0', but 
-hardware detects this specific encoding and treats it specially.
+The 'nop' instruction is encoded as 00000000. This encodes 'or s0, s0, 0', 
+but hardware detects this specific encoding and treats it specially.
 
 # Memory access
 
 Memory instructions move values between a register and a memory location. Addresses
-are specified using a base register and a small constant offset. Memory accesses 
+are specified using a base register and a constant offset. Memory accesses 
 use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. 
 These must be aligned on their size or they will raise an alignment fault. Load 
 instructions that are smaller than 32 bits and have the 's' suffix will sign extend the 
@@ -228,9 +235,10 @@ A scatter/gather memory access uses each lane of a source vector as a pointer fo
 
 ```asm
 load_gath v1, 12(v2)
+load_gath v1, s1, 12(v2)
 ```
 
-Which is equivalent to:
+It is equivalent to:
 
 ```c
 for lane = 0 to 15
@@ -248,13 +256,6 @@ store_sync s3, (s1)
 In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
 
 This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency). When needed, this write-to-read order can be forced by software using the `membar` instruction, which is described in the section on cache control below. 
-
-Control registers have special functions which the next section describes in more detail. These instructions only transfer values between control registers and scalar registers: control registers cannot be operands for other instruction types.
-
-```asm
-setcr s10, 12
-getcr s8, 30
-```
 
 ## Encoding
 
@@ -286,10 +287,16 @@ There are two variants of memory access instructions: one with a mask, one witho
 ### Control Registers
 
 The getcr instructions transfers a value from a control registers to a general
-purpose register. The setcr instruction does the opposite. In the table below,
-registers marked 'thread' have a separate instance per thread. Those marked
-'shared' have a single instance per core that is visible to all thread
-(but not by threads on other cores).
+purpose register. The setcr instruction does the opposite. 
+
+```asm
+setcr s10, 12
+getcr s8, 30
+```
+
+In the table below, registers marked 'thread' have a separate instance 
+per thread. Those marked 'shared' have a single instance per core that 
+is visible to all thread (but not by threads on other cores).
 
 Accessing any control register (read or write) when the processor is not in
 supervisor mode will raise a privileged operation fault. Although it might 
@@ -488,7 +495,7 @@ There are four control registers (14-17) that configure external interrupt handl
 
 # Virtual Memory
 
-Each thread can independently enable virtual address translation for itself using a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads.
+Each thread can independently enable virtual address translation for itself setting a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads.
 
 Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a TLB miss trap. An interrupt service routine will read the page table and insert an entry into the TLB. TLB misses behave like normal traps, except:
 
