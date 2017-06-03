@@ -191,7 +191,7 @@ hardware detects this specific encoding and treats it specially.
 # Memory access
 
 Memory instructions move values between a register and a memory location. Addresses
-are specified using a base register and a small constant offset from that. Memory accesses 
+are specified using a base register and a small constant offset. Memory accesses 
 use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. 
 These must be aligned on their size or they will raise an alignment fault. Load 
 instructions that are smaller than 32 bits and have the 's' suffix will sign extend the 
