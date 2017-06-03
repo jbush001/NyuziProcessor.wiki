@@ -17,7 +17,7 @@ Arithmetic instructions specify a destination register and one or two source reg
 add_i s1, s2, s3
 ```
 
-Depending on the instruction, operations may treat register values as floating point or 32-bit integers. It does not directly support 16 or 8-bit arithmetic operations, but signed arithmetic extends these values to the full 32-bits and operates on them in two's complement, and the compiler can insert code to handle overflow cases.
+Depending on the operation, instructions may treat register values as floating point or 32-bit integers. It does not directly support 16 or 8-bit arithmetic operations, but signed arithmetic extends these values to the full 32-bits and operates on them in two's complement, and the compiler can insert code to handle overflow cases.
 
 Vector operations compute each of the 16 lanes independently. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
 
