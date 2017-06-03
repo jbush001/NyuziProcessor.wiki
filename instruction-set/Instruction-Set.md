@@ -1,5 +1,11 @@
 # Introduction
-This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. 
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set optimized for parallel programming. Rather than having separate sets of instructions for vector and scalar operations, it uses a unified instruction set that can operate on either operand type and even mix them. It supports the following features:
+
+- Predicated vector instructions, where a scalar mask register controls which lanes in the destination vector are updated. This can be used to support branch divergence in parallel kernels.
+- Flexible scatter/gather vector memory instructions
+- Hardware multithreading, with synchronized load/store instructions for atomic operations
+
+This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. 
 
 Instructions are 32-bit fixed length and must be four byte aligned in memory.
 
@@ -11,7 +17,7 @@ Arithmetic instructions specify a destination register and one or two source reg
 add_i s1, s2, s3
 ```
 
-Depending on the instruction, operations may treat register values as floating point or 32-bit integers. There is no support for 16 or 8-bit arithmetic operations, but signed arithmetic extends these values to the full 32-bits and operates on them in two's complement, and the compiler can insert code to handle overflow cases.
+Depending on the instruction, operations may treat register values as floating point or 32-bit integers. It does not directly support 16 or 8-bit arithmetic operations, but signed arithmetic extends these values to the full 32-bits and operates on them in two's complement, and the compiler can insert code to handle overflow cases.
 
 Vector operations compute each of the 16 lanes independently. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
 
@@ -23,13 +29,6 @@ A vector operation may mix scalar and vector registers. It duplicates the scalar
 
 ```asm
 add_i v4, v5, s2
-```
-
-An integer instruction may encode a small constant as the second operand:
-
-```asm
-add_i s1, s2, 27
-add_i v1, v2, 13
 ```
 
 A vector instruction may specify a mask register, which controls which lanes it updates. When present, it is the second parameter in assembly form. It is one of the scalar registers.
@@ -44,7 +43,7 @@ For example:
 
 ![Predication](instruction-set/predication.png)
 
-Comparison instructions store their result in scalar registers. This is also true for vector comparisons, where each bit in the low 16 bits of the destination corresponds to one lane, with the same format as masked instructions.  For example:
+Comparison instructions store their result in scalar registers. For vector comparisons each bit in the low 16 bits of the destination corresponds to one lane, with the same format as masked instructions.  For example:
 
 ```asm
 cmpgt_i s1, v1, v2
@@ -54,18 +53,18 @@ Programs can use the results of comparisons as masks for SPMD (single program, m
 
 ```c
 if (a > b)
-   b = a * 2
+   b = a * c
 else
-   a = b * 2
+   a = b * c
 ```
 
 The following runs 16 instances of this in parallel (with each vector lane representing a single instance of the program):
 
 ```asm
 cmpgt_i    s1, v1, v2     # s1 stores the result of the comparision v1 > v2
-mul_i_mask v3, s1, v2, 2  # The first part of if clause: only cases where compare is true
+mul_i_mask v3, s1, v2, v4  # The first part of if clause: only cases where compare is true
 xor        s1, s1, -1     # Invert comparison
-mul_i_mask v2, s1, v3, 2  # Else clause
+mul_i_mask v2, s1, v3, v5  # Else clause
 ```
 
 This runs both clauses of the if construct, using masks to control which lanes it writes results to. Programs can nest conditionals by using multiple mask registers.
@@ -144,6 +143,13 @@ This runs both clauses of the if construct, using masks to control which lanes i
 
 ## Immediate Encoding
 
+The immediate instructions format encodes a small constant integer in the instruction as the second parameter.
+
+```asm
+add_i s1, s2, 27
+add_i v1, v2, 13
+```
+
 ![Instruction Ref](instruction-set/fmti.png)
 
 * __fmt__ - describes operand types.
@@ -159,23 +165,39 @@ This runs both clauses of the if construct, using masks to control which lanes i
 * __imm__ -  Immediate operand.  Processor sign extends this value and uses it as the second operand. If this instruction does not have a mask, it uses the alternative format with a larger immediate field.
 * __opcode__ - Immediate instructions share the same opcodes as register arithmetic instructions, but only encode the low 5 bits.
 
-The 'movehi' instruction uses format 2 with the 'move' opcode. It copies the 19
-bit immediate value to the most significant 19 bits of the destination register
-and sets the least significant 13 bits of the destination register to zero. It can
-be used with a subsequent 'or' instruction to copy a 32-bit value into a register.
+'movehi' is a special instruction that uses format 2 with the 'move' opcode. 
+It copies the 19 bit immediate value to the most significant 19 bits of the 
+destination register and sets the least significant 13 bits of the destination 
+register to zero. It can be used with a subsequent 'or' instruction to copy a 
+32-bit constant into a register.
 
-The 'li' pseudo instruction will load any 32-bit value into a register, emitting
-the movehi/or/move instructions as necessary.
+The assembler exposes the 'li' pseudo instruction to automatically emit the
+movehi/or instructions to load a 32-bit constant into a register:
 
     li s0, 0x12345678
 
-The 'nop' instruction is encoded as 00000000. This is equivalent to 'or s0, s0, 0', but hardware detects this specific encoding and treats it specially.
+The `lea` pseudo instruction moves the address of a label:
+
+```
+lea s0, my_label
+```
+
+The assembler converts this to a movehi/or combination like 'li', but also emits
+ELF relocations for the proper address.
+
+The 'nop' instruction is encoded as 00000000. This is equivalent to 'or s0, s0, 0', but 
+hardware detects this specific encoding and treats it specially.
 
 # Memory access
 
-Memory accesses use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. These must be aligned on their size or they will raise an alignment fault. Load instructions that are smaller than 32 bits and have the 's' suffix will sign extend the result. Instructions with the 'u' suffix will not.
+Memory instructions move values between a register and a memory location. Addresses
+are specified using a base register and a small constant offset from that. Memory accesses 
+use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. 
+These must be aligned on their size or they will raise an alignment fault. Load 
+instructions that are smaller than 32 bits and have the 's' suffix will sign extend the 
+result. Instructions with the 'u' suffix will not.
 
-Memory instructions specify a base register and an optional offset.  This is the syntax:
+This is the syntax:
 
 ```
 load_32 s1, (s2)   # load the value from address s2 into s1
@@ -185,14 +207,6 @@ load_u16 s1, (s2)  # Load and zero extend short from addr s2 into s1
 store_32 s1, (s2)  # Store the 32-bit value from s1 into addr s2
 store_8 s1, (s2)   # Store the byte from s1 into addr s2
 ```
-
-The `lea` pseudo instruction finds the address of a label:
-
-```
-lea s0, my_label
-```
-
-The assembler will convert this to multiple instructions (a movehi/or combination).
 
 Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads. If they are not, behavior is undefined.
 
@@ -224,7 +238,7 @@ for lane = 0 to 15
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
-Synchronized load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
+Special load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
 
 ```asm
 load_sync s0, 12(s1)
@@ -322,7 +336,7 @@ Accessing an index not in this list has undefined behavior.
 
 # Branch
 
-Branch instructions cause the program counter to switch to another address.
+Branch instructions cause the program counter to jump to another address.
 Conditional branches use the value in source scalar register to determine
 whether or not to take the branch.
 
