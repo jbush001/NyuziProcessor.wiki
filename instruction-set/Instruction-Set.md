@@ -165,6 +165,10 @@ add_i v1, v2, 13
 * __imm__ -  Immediate operand.  Processor sign extends this value and uses it as the second operand. If this instruction does not have a mask, it uses the alternative format with a larger immediate field.
 * __opcode__ - Immediate instructions share the same opcodes as register arithmetic instructions, but only encode the low 5 bits.
 
+The 'move' instruction loads a small constant directly into a register:
+
+    move s0, 17
+
 'movehi' is a special instruction that uses format 2 with the 'move' opcode. 
 It copies the 19 bit immediate value to the most significant 19 bits of the 
 destination register and sets the least significant 13 bits of the destination 
@@ -190,7 +194,8 @@ lea s0, my_label
 ```
 
 The assembler converts this to a movehi/or combination like 'li', but also emits
-ELF relocations for the proper address.
+ELF relocations so the linker/loader will adjust the values depending on where
+the label ends up in memory.
 
 The 'nop' instruction is encoded as 00000000. This encodes 'or s0, s0, 0', 
 but hardware detects this specific encoding and treats it specially.
