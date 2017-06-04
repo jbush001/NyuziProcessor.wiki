@@ -1,5 +1,5 @@
 # Introduction
-This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set optimized for parallel programming. Rather than having separate sets of instructions for vector and scalar operations, it uses a unified set of instructions that can operate on either operand type and even mix them in the same instruction. It also supports the following features:
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set optimized for parallel programming. Rather than having separate vector and scalar instructions, it uses a unified set of instructions that can operate on vectors, scalars, or combination of them. It also supports the following features:
 
 - Predicated vector instructions, where a scalar mask register controls which lanes in the destination vector are updated. This can be used to support branch divergence in parallel kernels.
 - Flexible scatter/gather vector memory instructions
