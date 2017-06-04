@@ -49,7 +49,7 @@ Comparison instructions store their result in scalar registers. For vector compa
 cmpgt_i s1, v1, v2
 ```
 
-Programs can use the results of comparisons as masks for SPMD (single program, multiple data) style parallel execution. For example, say we have the following high level construct:
+Programs can use the results of comparisons as masks for SPMD (single program, multiple data) style parallel execution. For example, say we have this high level construct:
 
 ```c
 if (a > b)
@@ -200,7 +200,7 @@ but hardware detects this specific encoding and treats it specially.
 Memory instructions move values between a register and a memory location. Addresses
 are specified using a base register and a constant offset. Memory accesses 
 use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. 
-These will raise an alignment fault if they are not aligned on their size. Load 
+These will raise an alignment fault if these are not aligned on their size. Load 
 instructions that are smaller than 32 bits and have the 's' suffix sign extend the 
 result. Instructions with the 'u' suffix do not.
 
@@ -215,7 +215,7 @@ store_32 s1, (s2)  # Store the 32-bit value from s1 into addr s2
 store_8 s1, (s2)   # Store the byte from s1 into addr s2
 ```
 
-Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads. If they are not, behavior is undefined.
+Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads. If these are not, behavior is undefined.
 
 There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. It adds an optional offset to the base pointer. The computed address must be aligned on a multiple of the vector size (64 bytes) or it raises an alignment fault. For example:
 
@@ -246,7 +246,7 @@ for lane = 0 to 15
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
-Special load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If they have, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
+Special load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If one has, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
 
 ```asm
 load_sync s0, 12(s1)
@@ -412,7 +412,7 @@ membar
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after these instructions does.
-2. TLB instructions only update entries on the core they are issued on. They only invalidate entries for the current ASID, unless the page at the address is global, in which case it invalidates it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar does not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
+2. A TLB instruction only updates entries on the core it is issued on. An invalidate instruction only affects the entry for the current ASID, unless the page at the address is global, in which case it invalidates it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar does not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
 
 Other notes
 - If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation), it must execute the iinvalidate instruction to
@@ -425,14 +425,14 @@ it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to
 
 # Trap/Interrupt Handling
 
-The following types of traps may occur:
-- A *fault* occurs when a thread performs an invalid action, like an unaligned access. Faults are triggered by specific instructions.
+A trap may occur for several reasons:
+- A instruction faults by performing an invalid action, like an unaligned memory access. 
 - An *interrupt* occurs when an external device requests access. These occur at an instruction boundary. The processor only dispatches an interrupt if the thread has enabled it in the `processor flags` control register.
-- The `syscall` and `breakpoint` instructions raise a trap. They switch from user to supervisor mode and jump into kernel code.
+- The processor executes a `syscall` or `breakpoint` instructions. These switch from user to supervisor mode and jump into kernel code.
 
 Traps are *precise* in this architecture: the processor guarantees that all instructions before the instruction at which the trap occurred have completed, and all instruction after that instruction have not. This allows the thread to resume properly after the trap handler software routine returns.
 
-When a trap or interrupt occurs, the processor performs the following actions:
+When a trap occurs, the processor performs the following actions:
 
 1. Copy the contents of the `processor flags` control register into the `saved flags` control register
 2. Copy the contents of the current program counter into the `trap program counter` control register
@@ -497,11 +497,11 @@ There are four control registers (14-17) that configure external interrupt handl
 
 Each thread can independently enable virtual address translation for itself setting a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads.
 
-Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB. TLB misses behave like normal traps, except:
+Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB. A TLB miss behaves like normal traps, except:
 
-1. They disable MMU translation for the trapping thread.
+1. It disables MMU translation for the trapping thread.
 2. Instead of jumping to the normal trap handler (which is a virtual address),
-they jump to the value contained in the `TLB trap handler` control register, which is a
+it jumps to the value contained in the `TLB trap handler` control register, which is a
 *physical* address.
 
 The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occurring in the middle of it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory.
