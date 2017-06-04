@@ -37,7 +37,7 @@ A vector instruction may specify a mask register, which controls which lanes in 
 add_i_mask v1, s2, v2, v3
 ```
 
-Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. The least significant bit corresponds to lane 0. A one bit in the mask will write the value to the lane.  A zero bit will not: the lane retains the old value.
+Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. The least significant bit corresponds to lane 0. A one bit in the mask writes the value to the lane.  A zero bit does not: the lane retains the old value.
 
 For example:
 
@@ -72,7 +72,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 ## Register/Register Encoding
 
 ![Instruction Ref](instruction-set/fmtr.png)
-* __fmt__ - Describes operand types and mask usage.  Using a format not in this list will raise an invalid instruction fault.
+* __fmt__ - Describes operand types and mask usage.  Using a format not in this list raises an invalid instruction fault.
 
    |Value|dest|src1|src2|Masked|
    |-----|-----|-----|-----|-----|
@@ -138,8 +138,8 @@ This runs both clauses of the if construct, using masks to control which lanes i
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
 <sup>3</sup>Floating point operations use round toward nearest, tie to even<br>
 <sup>4</sup>Floating point comparisons return false if either operand is NaN.<br>
-<sup>5</sup>This instruction will raise a breakpoint trap. It does not take any operands.<br>
-<sup>6</sup>This instruction will raise a system call trap. It does not take any operands.
+<sup>5</sup>This instruction raises a breakpoint trap. It does not take any operands.<br>
+<sup>6</sup>This instruction raises a system call trap. It does not take any operands.
 
 ## Immediate Encoding
 
@@ -173,7 +173,7 @@ register to zero. It can be used with a subsequent 'or' instruction to copy a
 
 The assembler exposes the 'li' pseudo instruction to automatically emit
 movehi/or instructions to copy a 32-bit constant into a register. For 
-example the assembler will expand this:
+example the assembler expands this:
 
     li s0, 0x12345678
 
@@ -200,9 +200,9 @@ but hardware detects this specific encoding and treats it specially.
 Memory instructions move values between a register and a memory location. Addresses
 are specified using a base register and a constant offset. Memory accesses 
 use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. 
-These must be aligned on their size or they will raise an alignment fault. Load 
-instructions that are smaller than 32 bits and have the 's' suffix will sign extend the 
-result. Instructions with the 'u' suffix will not.
+These will raise an alignment fault if they are not aligned on their size. Load 
+instructions that are smaller than 32 bits and have the 's' suffix sign extend the 
+result. Instructions with the 'u' suffix do not.
 
 This is the syntax:
 
@@ -217,7 +217,7 @@ store_8 s1, (s2)   # Store the byte from s1 into addr s2
 
 Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads. If they are not, behavior is undefined.
 
-There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. It adds an optional offset to the base pointer. The computed address must be aligned on a multiple of the vector size (64 bytes) or it will raise an alignment fault. For example:
+There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. It adds an optional offset to the base pointer. The computed address must be aligned on a multiple of the vector size (64 bytes) or it raises an alignment fault. For example:
 
 ```asm
 load_v v1, 4(s6)
@@ -231,7 +231,7 @@ for lane = 0 to 15
         dest[lane] = memory[pointerReg + lane * 4 + immediate offset]
 ```
 
-A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. It may add an immediate offset to each one. It only loads 32-bit values. Each computed lane address must be aligned on a 32-bit boundary, or the instruction will raise an alignment fault. These instructions may also specify a mask:
+A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. It may add an immediate offset to each one. It only loads 32-bit values. Each computed lane address must be aligned on a 32-bit boundary, or the instruction raises an alignment fault. These instructions may also specify a mask:
 
 ```asm
 load_gath v1, 12(v2)
@@ -268,7 +268,7 @@ There are two variants of memory access instructions: one with a mask, one witho
 * __ptr__ – For control register accesses, this is the index of the control register. Other memory transfers use this register value to compute addresses based on the access type (described below).
 * __mask__ - Controls which lanes to transfer. Lanes disabled via the mask do not generate memory access cycles.
 * __offset__ – Offset in bytes to add to pointer (in a manner dependent on addressing mode). The processor sign extends this before addition, allowing negative and positive offsets.
-* __op__ – Encodes the access type. Using an op not in this list will raise an invalid instruction fault.
+* __op__ – Encodes the access type. Using an op not in this list raises an invalid instruction fault.
 
    | Value | Size | Enc | Mnemonic | Description |
    | ---- | ---- | ---- | ---- | ---- |
@@ -299,7 +299,7 @@ per thread. Those marked 'shared' have a single instance per core that
 is visible to all thread (but not by threads on other cores).
 
 Accessing any control register (read or write) when the processor is not in
-supervisor mode will raise a privileged operation fault. Although it might 
+supervisor mode raises a privileged operation fault. Although it might 
 seem useful to allow some of these registers to be accessible from user mode, 
 doing so would violate [Popek & Goldberg virtualization requirements](https://en.wikipedia.org/wiki/Popek_and_Goldberg_virtualization_requirements)
 because these are "behavior sensitive instructions."
@@ -334,7 +334,7 @@ Accessing an index not in this list has undefined behavior.
 
     | Bit | Usage  |
     |-----|----------|
-    | 0 | Interrupt enable. If this is 0, the processor will not dispatch interrupts on the thread. |
+    | 0 | Interrupt enable. The processor does not dispatch interrupts on the thread while this is 0. |
     | 1 | MMU enable. When this is one, the TLB performs address translations for the current thread. If not, physical addresses are the same as virtual addresses. |
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
 
@@ -362,7 +362,7 @@ eret
 ![Instruction Ref](instruction-set/fmtb.png)
 
  * __src__ – Source register, described below
- * __offset__ - Signed offset to destination address, divided by four bytes, from the next instruction (dest_pc - source_pc) / 4. For example, if an instruction at address 0x1000 wants to branch to address 0x1234, the offset field would contain 0x8d. For a 20-bit offset, this gives a range of &plusmn;4MB. For a 25-bit offset, it gives a range of &plusmn;128MB.
+ * __offset__ - Signed offset to destination address, divided by four bytes, from the next instruction (dest_pc - source_pc) / 4. For example, if an instruction at address 0x1000 branchs to address 0x1234, the offset field contains 0x8d. For a 20-bit offset, this gives a range of &plusmn;4MB. For a 25-bit offset, it gives a range of &plusmn;128MB.
  * __op__ – Operation:
 
    | Value | Enc | Mnemonic | Description |
@@ -373,9 +373,9 @@ eret
    | 011 | B | b | Branch unconditionally to branch to address indicated by __offset__. |
    | 100 | B | call | Branch to branch to address indicated by __offset__ and save pc + 4 into ra (return address) register, index 31 |
    | 110 | A | call | Branch to address in __src__ and save pc + 4 into ra register |
-   | 111 | A | eret | Return from exception.  Jump to address in control register 2 and copy previous control register state back to current (see <a href="#trapinterrupt-handling">trap/interrupt handling<a/> section for more details). This will raise a privileged operation fault if not executed in supervisor mode. |
+   | 111 | A | eret | Return from exception.  Jump to address in control register 2 and copy previous control register state back to current (see <a href="#trapinterrupt-handling">trap/interrupt handling<a/> section for more details). This raises a privileged operation fault if not executed in supervisor mode. |
 
-Executing a branch instruction with an operation that is not in this list will raise an invalid instruction fault.
+Executing a branch instruction with an operation that is not in this list raises an invalid instruction fault.
 
 'ret' is a pseudo instruction that expands to a indirect branch to the return address register (b ra).
 
@@ -398,7 +398,7 @@ membar
 
 * **ptr** – Base pointer, scalar register. For TLB insertion, this is the virtual address
 * **tlb entry** - Index of register that contains 32 bit TLB contents (described in ) for dtlb/itlbinsert
-* __op__ - cache operation. `mode` in the table below indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it will raise a privileged operation fault.
+* __op__ - cache operation. `mode` in the table below indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it raises a privileged operation fault.
 
    | Opcode | Instruction | Mode | Description  |
    | ---- | ---- | ---- | ---- |
@@ -406,13 +406,13 @@ membar
    | 001 | dinvalidate | S | Remove a line from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, discard it without writing it back, losing updates.<sup>1</sup> |
    | 010 | dflush | U/S | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache.<sup>1</sup> |
    | 011 | iinvalidate | U/S | Remove cache lines with the given address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache.<sup>1</sup> |
-   | 100 | membar | U/S | Memory barrier. As described in the section on load/store instruction, this processor uses a relaxed memory consistency model. The membar instruction allows forcing write-to-read ordering by waiting for the current thread to commit outstanding stores (or cache control commands) to the L2 cache. When this instruction completes, all L1 caches of all cores will see the results of any stores executed previously by the current thread. |
+   | 100 | membar | U/S | Memory barrier. As described in the section on load/store instruction, this processor uses a relaxed memory consistency model. The membar instruction allows forcing write-to-read ordering by waiting for the current thread to commit outstanding stores (or cache control commands) to the L2 cache. When this instruction completes, all L1 caches of all cores see the results of any stores executed previously by the current thread. |
    | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address.<sup>2</sup> |
    | 110 | tlbinvalall | S | Invalidate all entries in instruction and data TLBs for all ASIDs.<sup>2</sup> |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
-1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after these instructions will.
-2. TLB instructions only update entries on the core they are issued on. They will only invalidate entries for the current ASID, unless the page at the address is global, in which case it will invalidate it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar will not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
+1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after these instructions does.
+2. TLB instructions only update entries on the core they are issued on. They only invalidate entries for the current ASID, unless the page at the address is global, in which case it invalidates it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar does not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
 
 Other notes
 - If a program dynamically generates code (for example, [JIT](https://en.wikipedia.org/wiki/Just-in-time_compilation) compilation), it must execute the iinvalidate instruction to
@@ -427,10 +427,10 @@ it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to
 
 The following types of traps may occur:
 - A *fault* occurs when a thread performs an invalid action, like an unaligned access. Faults are triggered by specific instructions.
-- An *interrupt* occurs when an external device requests access. These will occur at an instruction boundary. The processor will only dispatch an interrupt if the thread has enabled it in the `processor flags` control register.
+- An *interrupt* occurs when an external device requests access. These occur at an instruction boundary. The processor only dispatches an interrupt if the thread has enabled it in the `processor flags` control register.
 - The `syscall` and `breakpoint` instructions raise a trap. They switch from user to supervisor mode and jump into kernel code.
 
-Traps are *precise* in this architecture: the processor guarantees that all instructions before the instruction at which the trap occurred will have completed, and all instruction after that instruction will not. This allows the thread to resume properly after the trap handler software routine returns.
+Traps are *precise* in this architecture: the processor guarantees that all instructions before the instruction at which the trap occurred have completed, and all instruction after that instruction have not. This allows the thread to resume properly after the trap handler software routine returns.
 
 When a trap or interrupt occurs, the processor performs the following actions:
 
@@ -488,16 +488,16 @@ Nyuzi supports two levels of nested traps, which allows handling a TLB miss whil
 | 13 | Subcycle of instruction that a trap interrupted |
 
 There are four control registers (14-17) that configure external interrupt handling. In each register, there is one bit per external interrupt, with bit 0 corresponding to interrupt source 0.
-- **Interrupt Mask**: Configure which external interrupt sources will cause an interrupt for the each thread. A 1 bit enables.
-- **Interrupt Ack**: This is only valid for edge triggered interrupts. Each set bit, this will reset the latched interrupt for the corresponding source. This must be done at the end of an ISR for an edge triggered interrupt.
+- **Interrupt Mask**: Configure which external interrupt sources cause an interrupt for the each thread. A 1 bit enables.
+- **Interrupt Ack**: This is only valid for edge triggered interrupts. For each set bit, this resets the latched interrupt for the corresponding source. This must be done at the end of an ISR for an edge triggered interrupt.
 - **Interrupt Pending**: Indicates which interrupts are currently pending. The software routine can iterate through the bits and handle the interrupts in turn.
-- **Interrupt Trigger Mode**: A 1 bit indicates the interrupt is level triggered and will be raised if the interrupt input is in the high state. A 0 bit indicates the interrupt is edge triggered and will be latched when the signal transitions from low to high.
+- **Interrupt Trigger Mode**: A 1 bit indicates the interrupt is level triggered and is be raised if the interrupt input is in the high state. A 0 bit indicates the interrupt is edge triggered and is latched when the signal transitions from low to high.
 
 # Virtual Memory
 
 Each thread can independently enable virtual address translation for itself setting a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads.
 
-Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it will raise a TLB miss trap. An interrupt service routine will read the page table and insert an entry into the TLB. TLB misses behave like normal traps, except:
+Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB. TLB misses behave like normal traps, except:
 
 1. They disable MMU translation for the trapping thread.
 2. Instead of jumping to the normal trap handler (which is a virtual address),
@@ -510,10 +510,10 @@ Each TLB entry includes a physical page number and flag bits.
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
-- **S: Supervisor** Thread can only access page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it will raise a privileged operation fault.
-- **X: Executable** If a thread attempts to execute an instruction from a page that does not have this bit set, it will raise an execute fault.
-- **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it will raise a write protect fault.
-- **P: Present** If this is not set in the TLB entry, accessing the page will raise a page fault.
+- **S: Supervisor** Thread can only access page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it raises a privileged operation fault.
+- **X: Executable** If a thread attempts to execute an instruction from a page that does not have this bit set, it raises an execute fault.
+- **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it raises a write protect fault.
+- **P: Present** If this is not set in the TLB entry, accessing the page raises a page fault.
 
 Each thread has an address space identifier (ASID) control register. The processor uses this as an
 additional key for TLB lookups and when inserting a new TLB entry. This has two purposes:
