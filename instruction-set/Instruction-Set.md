@@ -11,13 +11,13 @@ Instructions are 32-bit fixed length and must be four byte aligned in memory.
 
 # Register Arithmetic
 
-Arithmetic instructions specify a destination register and one or two source registers.  For example, to add an integer in scalar register 2 to scalar register 3 and store the result in register 1:
+An arithmetic instruction specifies a destination register and one or two source registers.  For example, to add an integer in scalar register 2 to scalar register 3 and store the result in register 1:
 
 ```asm
 add_i s1, s2, s3
 ```
 
-Depending on the operation, instructions may treat register values as floating point or 32-bit integers. It does not directly support 16 or 8-bit arithmetic operations, but signed arithmetic extends these values to the full 32-bits and operates on them in two's complement, and the compiler can insert code to handle overflow cases.
+Depending on the operation, an instruction may treat register values as floating point or 32-bit integers. It does not directly support 16 or 8-bit arithmetic operations, but signed arithmetic extends these values to the full 32-bits and operates on them in two's complement, and the compiler can insert code to handle overflow cases.
 
 Vector operations compute each of the 16 lanes independently. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
 
@@ -43,7 +43,7 @@ For example:
 
 ![Predication](instruction-set/predication.png)
 
-Comparison instructions store their result in scalar registers. For vector comparisons each bit in the low 16 bits of the destination corresponds to one lane, with the same format as masked instructions.  For example:
+A comparison instruction store its result in a scalar register. For a vector comparison each bit in the low 16 bits of the destination corresponds to one lane, with the same format as a masked instruction.  For example:
 
 ```asm
 cmpgt_i s1, v1, v2
@@ -82,8 +82,8 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 100 | Vector | Vector | Vector | N |
    | 101 | Vector | Vector | Vector | Y |
 
-* __mask__ - When the `fmt` field indicates a mask is present, the processor fetches the value from this register. The low 16 bits of the register specify which lanes to update. Comparison instructions do not use a mask register.
-* __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for comparison instructions. Comparisons  always have a scalar destination.
+* __mask__ - When the `fmt` field indicates a mask is present, the processor fetches the value from this register. The low 16 bits of the register specify which lanes to update. A comparison instruction does not use a mask register.
+* __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for a comparison instruction. A comparison always has a scalar destination.
 * __src1__ -  The instruction fetches a value from this register and uses it as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
 * __src2__ - The instruction fetches a value from this register and uses it as the second source operand. Unary operations use __src2__ as their operand.
 * __opcode__ - Arithmetic operation. *The implementation currently does not raise a fault if an invalid opcode is used*
@@ -197,12 +197,12 @@ but hardware detects this specific encoding and treats it specially.
 
 # Memory access
 
-Memory instructions move values between a register and a memory location. Addresses
-are specified using a base register and a constant offset. Memory accesses 
+A memory instruction moves a value between a register and a memory location. It 
+computes the memory address using a base register and a constant offset. Memory accesses 
 use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. 
-These will raise an alignment fault if these are not aligned on their size. Load 
-instructions that are smaller than 32 bits and have the 's' suffix sign extend the 
-result. Instructions with the 'u' suffix do not.
+These will raise an alignment fault if these are not aligned on their size. A load 
+instruction that is smaller than 32 bits and has the 's' suffix sign extends the 
+result. An instructions with the 'u' suffix zero extends it.
 
 This is the syntax:
 
@@ -231,7 +231,7 @@ for lane = 0 to 15
         dest[lane] = memory[pointerReg + lane * 4 + immediate offset]
 ```
 
-A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. It may add an immediate offset to each one. It only loads 32-bit values. Each computed lane address must be aligned on a 32-bit boundary, or the instruction raises an alignment fault. These instructions may also specify a mask:
+A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. It may add an immediate offset to each one. It only loads 32-bit values. Each computed lane address must be aligned on a 32-bit boundary, or the instruction raises an alignment fault. It may also specify a mask:
 
 ```asm
 load_gath v1, 12(v2)
@@ -259,7 +259,7 @@ This system uses a relaxed memory consistency model. Although it guarantees read
 
 ## Encoding
 
-There are two variants of memory access instructions: one with a mask, one without. The presence of the mask field is determined by the op field. Instructions that have a mask field have the _masked suffix on their mnemonic.
+There are two variants of memory access instructions: one with a mask, one without. The presence of the mask field is determined by the op field. An instructions that has a mask field has the _masked suffix on its mnemonic.
 
 ![Instruction Ref](instruction-set/fmtm.png)
 
@@ -286,7 +286,7 @@ There are two variants of memory access instructions: one with a mask, one witho
 
 ### Control Registers
 
-The getcr instructions transfers a value from a control registers to a general
+The getcr instruction transfers a value from a control registers to a general
 purpose register. The setcr instruction does the opposite. 
 
 ```asm
@@ -343,8 +343,8 @@ Accessing an index not in this list has undefined behavior.
 
 # Branch
 
-Branch instructions cause the program counter to jump to another address.
-Conditional branches use the value in source scalar register to determine
+A branch instruction causes the program counter to jump to another address.
+A conditional branch uses the value in source scalar register to determine
 whether or not to take the branch.
 
 ```asm
@@ -411,7 +411,7 @@ membar
    | 110 | tlbinvalall | S | Invalidate all entries in instruction and data TLBs for all ASIDs.<sup>2</sup> |
    | 111 | itlbinsert | S | Insert a new entry into the instruction TLB, same behavior as dtlbinsert.<sup>2</sup> |
 
-1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after these instructions does.
+1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after one of these instructions does.
 2. A TLB instruction only updates entries on the core it is issued on. An invalidate instruction only affects the entry for the current ASID, unless the page at the address is global, in which case it invalidates it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar does not wait for the update to complete. This is described in more detail in the <a href="#virtual-memory">virtual memory<a/> section.
 
 Other notes
@@ -428,7 +428,7 @@ it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to
 A trap may occur for several reasons:
 - A instruction faults by performing an invalid action, like an unaligned memory access. 
 - An *interrupt* occurs when an external device requests access. These occur at an instruction boundary. The processor only dispatches an interrupt if the thread has enabled it in the `processor flags` control register.
-- The processor executes a `syscall` or `breakpoint` instructions. These switch from user to supervisor mode and jump into kernel code.
+- The processor executes a `syscall` or `breakpoint` instruction. These switch from user to supervisor mode and jump into kernel code.
 
 Traps are *precise* in this architecture: the processor guarantees that all instructions before the instruction at which the trap occurred have completed, and all instruction after that instruction have not. This allows the thread to resume properly after the trap handler software routine returns.
 
@@ -436,7 +436,7 @@ When a trap occurs, the processor performs the following actions:
 
 1. Copy the contents of the `processor flags` control register into the `saved flags` control register
 2. Copy the contents of the current program counter into the `trap program counter` control register
-3. For multi-cycle instructions like scatter/gather memory accesses, copy the current subcycle into the `subcycle` control register.
+3. For a multi-cycle instruction like scatter/gather memory accesses, copy the current subcycle into the `subcycle` control register.
 4. Disable interrupts
 5. Set the value of the `trap cause` control register
 6. Set the mode to supervisor in the `processor flags` control register.
