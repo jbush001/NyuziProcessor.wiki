@@ -1,11 +1,7 @@
 # Introduction
-This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set optimized for parallel programming. Rather than having separate vector and scalar instructions, it uses a unified set of instructions that can operate on vectors, scalars, or combination of them. It also supports the following features:
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has features to support parallel compute kernels like a GPU, but is more flexible to support general purpose and hybrid workloads. Unlike most modern processors, which have separate sets of vector and scalar instructions, this uses a unified set of arithmetic operations that can take vectors, scalars, or mix of them as operands. 
 
-- Predicated vector instructions, where a scalar mask register controls which lanes in the destination vector are updated. This can be used to support branch divergence in parallel kernels.
-- Flexible scatter/gather vector memory instructions
-- Hardware multithreading, with synchronized load/store instructions for atomic operations
-
-This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. 
+This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. All instructions that take vectors support **predication**, which controls which lanes of the vector the instruction updates. This can be used to support **branch divergence**. This occurs when 16 instances of a kernel are executed, each in a vector lane, and they take different paths of a conditional statement.
 
 Instructions are 32-bit fixed length and must be four byte aligned in memory.
 
@@ -49,7 +45,7 @@ A comparison instruction store its result in a scalar register. For a vector com
 cmpgt_i s1, v1, v2
 ```
 
-Programs can use the results of comparisons as masks for SPMD (single program, multiple data) style parallel execution. For example, say we have this high level construct:
+Programs can use the results of comparisons as masks for parallel execution. For example, say we have this high level construct:
 
 ```c
 if (a > b)
