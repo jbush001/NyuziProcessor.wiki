@@ -1,7 +1,7 @@
 # Introduction
 This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has features to support parallel compute kernels like a GPU, but is more flexible, allowing general purpose and hybrid workloads. Unlike most modern processors, which have separate sets of vector and scalar instructions, this uses a unified set of arithmetic operations that can take vectors, scalars, or mix of them as operands. 
 
-This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. All instructions that take vectors support **predication**, which controls which lanes of the vector the instruction updates. This can be used to support **branch divergence**. This occurs when 16 instances of a kernel are executed, each in a vector lane, and they take different paths of a conditional statement.
+This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane can contain a single precision floating point value or a 32-bit integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. This can be used to support **branch divergence**, when instances of a compute kernel executed using SIMD parallelism take different branches.
 
 Instructions are 32-bit fixed length and must be four byte aligned in memory.
 
