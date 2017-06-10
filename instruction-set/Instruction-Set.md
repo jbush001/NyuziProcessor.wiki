@@ -126,16 +126,14 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 101111 | cmple_f |  Floating point less than or equal<sup>4</sup>
    | 110000 | cmpeq_f |  Floating point equal<sup>4</sup>
    | 110001 | cmpne_f |  Floating point not equal<sup>4</sup>
-   | 111110 | breakpoint | Breakpoint<sup>5</sup>
-   | 111111 | syscall | System Call<sup>6</sup>
+   | 111110 | break | Raise breakpoint trap. Does not take any operands
+   | 111111 | syscall | Raise system call trap. Does not take any operands.
 
 &dagger; Unary Operation<br>
 <sup>1</sup>Only uses the low 5 bits of the shift amount, ignoring high bits<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
 <sup>3</sup>Floating point operations use round toward nearest, tie to even<br>
 <sup>4</sup>Floating point comparisons return false if either operand is NaN.<br>
-<sup>5</sup>This instruction raises a breakpoint trap. It does not take any operands.<br>
-<sup>6</sup>This instruction raises a system call trap. It does not take any operands.
 
 ## Immediate Encoding
 
