@@ -191,8 +191,9 @@ The assembler converts this to a movehi/or combination like 'li', but also emits
 ELF relocations so the linker/loader will adjust the values depending on where
 the label ends up in memory.
 
-The 'nop' instruction is encoded as 00000000. This encodes 'or s0, s0, 0', 
-but hardware detects this specific encoding and treats it specially.
+The `nop` (no operation) instruction is encoded as 00000000. This would 
+normally be 'or s0, s0, 0'--which has no effect--but hardware detects 
+this specific encoding and ignores any register dependencies.
 
 # Memory access
 
