@@ -132,7 +132,7 @@ This runs both clauses of the if construct, using masks to control which lanes i
 &dagger; Unary Operation<br>
 <sup>1</sup>Only uses the low 5 bits of the shift amount, ignoring high bits<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
-<sup>3</sup>Floating point operations use round toward nearest, tie to even<br>
+<sup>3</sup>Floating point operations are hard coded to use round toward nearest, tie to even. If either operand is NaN, the result is always encoded as 0x7fffffff. IEEE 754 recommends (but does not require) propagating the NaN operand (the significand can be any non-zero value), but it is simpler to use a consistent value.<br>
 <sup>4</sup>Floating point comparisons return false if either operand is NaN.<br>
 
 ## Immediate Encoding
