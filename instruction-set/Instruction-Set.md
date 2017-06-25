@@ -1,9 +1,9 @@
 # Introduction
-This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has features to support parallel compute kernels like a GPU, but combines them with general purpose instructions to enable more flexible applications. Unlike most modern processors, which have separate sets of vector and scalar instructions, this uses a unified set of arithmetic operations that can take vectors, scalars, or mix of them as operands. This processor also uses hardware multithreading to improve performance.
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has features to support parallel compute kernels like a GPU, including a wide vector unit and hardware multithreading, but also has general purpose instructions to enable more flexible use cases. Unlike most modern processors, which have separate sets of vector and scalar arithmetic instructions, this uses a unified set of operations that can take vectors, scalars, or mix of them as operands.
 
-This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. This can be used to support **branch divergence**, when instances of a compute kernel executed using SIMD parallelism take different branches. Each hardware thread also has a 32-bit program counter register, but it is not directly accessible by programs.
+This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. This can be used to support **branch divergence**, when instances of a compute kernel executed using SIMD parallelism take different branches. Each hardware thread also has a 32-bit program counter register, but it is not directly accessible by software.
 
-Instructions are 32-bit fixed length and must be four byte aligned in memory. There are four main instruction types: arithmetic, branch, memory, and cache control. These are described in the next sections.
+Instructions are 32-bit fixed length and must be four byte aligned in memory. There are four main instruction types: arithmetic, memory access, branch, and cache control. These are described in the next sections.
 
 # Arithmetic
 
@@ -57,9 +57,9 @@ else
 The following runs 16 instances of this in parallel (with each vector lane representing a single instance of the program):
 
 ```asm
-cmpgt_i    s1, v1, v2     # s1 stores the result of the comparision v1 > v2
+cmpgt_i    s1, v1, v2      # s1 stores the result of the comparision v1 > v2
 mul_i_mask v3, s1, v2, v4  # The first part of if clause: only cases where compare is true
-xor        s1, s1, -1     # Invert comparison
+xor        s1, s1, -1      # Invert comparison
 mul_i_mask v2, s1, v3, v5  # Else clause
 ```
 
@@ -163,14 +163,14 @@ The 'move' instruction loads a small constant directly into a register:
 
     move s0, 17
 
-'movehi' is a special instruction that uses format 2 with the 'move' opcode. 
-It copies the 19 bit immediate value to the most significant 19 bits of the 
-destination register and sets the least significant 13 bits of the destination 
-register to zero. It can be used with a subsequent 'or' instruction to copy a 
+'movehi' is a special instruction that uses format 2 with the 'move' opcode.
+It copies the 19 bit immediate value to the most significant 19 bits of the
+destination register and sets the least significant 13 bits of the destination
+register to zero. It can be used with a subsequent 'or' instruction to copy a
 32-bit constant into a register.
 
 The assembler exposes the 'li' pseudo instruction to automatically emit
-movehi/or instructions to copy a 32-bit constant into a register. For 
+movehi/or instructions to copy a 32-bit constant into a register. For
 example the assembler expands this:
 
     li s0, 0x12345678
@@ -191,17 +191,17 @@ The assembler converts this to a movehi/or combination like 'li', but also emits
 ELF relocations so the linker/loader will adjust the values depending on where
 the label ends up in memory.
 
-The `nop` (no operation) instruction is encoded as 00000000. This would 
-normally be 'or s0, s0, 0'--which has no effect--but hardware detects 
+The `nop` (no operation) instruction is encoded as 00000000. This would
+normally be 'or s0, s0, 0'--which has no effect--but hardware detects
 this specific encoding and can optimize handling of it.
 
 # Memory access
 
-A memory instruction moves a value between a register and a memory location. It 
-computes the memory address using a base register and a constant offset. Memory accesses 
-use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values. 
-These will raise an alignment fault if these are not aligned on their size. A load 
-instruction that is smaller than 32 bits and has the 's' suffix sign extends the 
+A memory instruction moves a value between a register and a memory location. It
+computes the memory address using a base register and a constant offset. Memory accesses
+use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values.
+These will raise an alignment fault if these are not aligned on their size. A load
+instruction that is smaller than 32 bits and has the 's' suffix sign extends the
 result. An instructions with the 'u' suffix zero extends it.
 
 This is the syntax:
@@ -255,7 +255,7 @@ store_sync s3, (s1)
 
 In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
 
-This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency). When needed, this write-to-read order can be forced by software using the `membar` instruction, which is described in the section on cache control below. 
+This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency). When needed, this write-to-read order can be forced by software using the `membar` instruction, which is described in the section on cache control below.
 
 ## Encoding
 
@@ -287,20 +287,20 @@ There are two formats of memory access instructions: one with a mask, one withou
 ### Control Registers
 
 The getcr instruction transfers a value from a control registers to a general
-purpose register. The setcr instruction does the opposite. 
+purpose register. The setcr instruction does the opposite.
 
 ```asm
 setcr s10, 12
 getcr s8, 30
 ```
 
-In the table below, registers marked 'thread' have a separate instance 
-per thread. Those marked 'shared' have a single instance per core that 
+In the table below, registers marked 'thread' have a separate instance
+per thread. Those marked 'shared' have a single instance per core that
 is visible to all thread (but not by threads on other cores).
 
 Accessing any control register (read or write) when the processor is not in
-supervisor mode raises a privileged operation fault. Although it might 
-seem useful to allow some of these registers to be accessible from user mode, 
+supervisor mode raises a privileged operation fault. Although it might
+seem useful to allow some of these registers to be accessible from user mode,
 doing so would violate [Popek & Goldberg virtualization requirements](https://en.wikipedia.org/wiki/Popek_and_Goldberg_virtualization_requirements)
 because these are "behavior sensitive instructions."
 
@@ -426,7 +426,7 @@ it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to
 # Trap/Interrupt Handling
 
 A trap may occur for several reasons:
-- A instruction faults by performing an invalid action, like an unaligned memory access. 
+- A instruction faults by performing an invalid action, like an unaligned memory access.
 - An *interrupt* occurs when an external device requests access. These occur at an instruction boundary. The processor only dispatches an interrupt if the thread has enabled it in the `processor flags` control register.
 - The processor executes a `syscall` or `breakpoint` instruction. These switch from user to supervisor mode and jump into kernel code.
 
