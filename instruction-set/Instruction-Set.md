@@ -3,11 +3,11 @@ This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/sto
 
 This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. This can be used to support **branch divergence**, when instances of a compute kernel executed using SIMD parallelism take different branches. Each hardware thread also has a 32-bit program counter register, but it is not directly accessible by programs.
 
-Instructions are 32-bit fixed length and must be four byte aligned in memory.
+Instructions are 32-bit fixed length and must be four byte aligned in memory. There are four main instruction types: arithmetic, branch, memory, and cache control. These are described in the next sections.
 
 # Arithmetic
 
-An arithmetic instruction specifies a destination register and one or two source registers.  For example, to add an integer in scalar register 2 to scalar register 3 and store the result in register 1:
+Arithmetic instructions operate only on register values and can not have memory operands. An arithmetic instruction specifies a destination register and one or two source registers.  For example, to add an integer in scalar register 2 to scalar register 3 and store the result in register 1:
 
 ```asm
 add_i s1, s2, s3
