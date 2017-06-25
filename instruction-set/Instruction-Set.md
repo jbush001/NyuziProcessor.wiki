@@ -13,7 +13,7 @@ An arithmetic instruction specifies a destination register and one or two source
 add_i s1, s2, s3
 ```
 
-This architecture does not have separate integer and floating point register files. Depending on the operation, an instruction may treat register values as one or the other. It does not directly support 16 or 8-bit arithmetic operations, but signed arithmetic extends these values to the full 32-bits and operates on them in two's complement, and the compiler can insert code to handle overflow cases.
+This architecture does not have separate integer and floating point register files. Depending on the operation, an instruction may treat register values as floating point values, two's complement signed integers, or unsigned values. Floating point values use the IEEE 754 "binary32" format. The processor does not support 16 or 8-bit integer arithmetic operations (this is true of most modern processors), but the compiler can insert code to handle overflow cases.
 
 Vector operations compute each of the 16 lanes independently. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
 
