@@ -5,7 +5,7 @@ This architecture has 32 scalar registers and 32 vector registers. Vector regist
 
 Instructions are 32-bit fixed length and must be four byte aligned in memory.
 
-# Register Arithmetic
+# Arithmetic
 
 An arithmetic instruction specifies a destination register and one or two source registers.  For example, to add an integer in scalar register 2 to scalar register 3 and store the result in register 1:
 
