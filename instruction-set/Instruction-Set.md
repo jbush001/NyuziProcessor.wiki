@@ -1,7 +1,7 @@
 # Introduction
-This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has features to support parallel compute kernels like a GPU, but combines them with general purpose instructions to enable more flexible applications. Unlike most modern processors, which have separate sets of vector and scalar instructions, this uses a unified set of arithmetic operations that can take vectors, scalars, or mix of them as operands. 
+This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has features to support parallel compute kernels like a GPU, but combines them with general purpose instructions to enable more flexible applications. Unlike most modern processors, which have separate sets of vector and scalar instructions, this uses a unified set of arithmetic operations that can take vectors, scalars, or mix of them as operands. This processor also uses hardware multithreading to improve performance.
 
-This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32 bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. This can be used to support **branch divergence**, when instances of a compute kernel executed using SIMD parallelism take different branches.
+This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. This can be used to support **branch divergence**, when instances of a compute kernel executed using SIMD parallelism take different branches. Each hardware thread also has a 32-bit program counter register, but it is not directly accessible by programs.
 
 Instructions are 32-bit fixed length and must be four byte aligned in memory.
 
@@ -13,7 +13,7 @@ An arithmetic instruction specifies a destination register and one or two source
 add_i s1, s2, s3
 ```
 
-This architecture does not have separate integer and floating point register files. Depending on the operation, an instruction may treat register values as floating point values, two's complement signed integers, or unsigned integers. Floating point values use the IEEE 754 "binary32" format. The processor does not support 16 or 8-bit integer arithmetic operations (this is true of most modern processors), but the compiler can insert code to handle overflow cases.
+This architecture does not have separate integer and floating point register files. Depending on the operation, an instruction may treat register values as floating point values, two's complement signed integers, or unsigned integers. Floating point values use the [IEEE 754 "binary32"](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) format. The instruction set does not directly support 16 or 8-bit integer arithmetic operations (this is true of most modern processors), but the compiler can add code to handle overflow cases.
 
 Vector operations compute each of the 16 lanes independently. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
 
