@@ -259,7 +259,7 @@ This system uses a relaxed memory consistency model. Although it guarantees read
 
 ## Encoding
 
-There are two variants of memory access instructions: one with a mask, one without. The presence of the mask field is determined by the op field. An instructions that has a mask field has the _masked suffix on its mnemonic.
+There are two formats of memory access instructions: one with a mask, one without. The presence of the mask field (which is only used for vector operations) is determined by the op field. An instructions that has a mask field has the _masked suffix on its mnemonic.
 
 ![Instruction Ref](instruction-set/fmtm.png)
 
