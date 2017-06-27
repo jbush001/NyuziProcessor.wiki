@@ -448,8 +448,12 @@ The trap cause control register has the following format:
 
 ![Trap Cause](instruction-set/trap-cause.png)
 
-- **C** Cache type. 0 - Instruction Cache 1 - Data Cache. Only valid for memory access traps.
-- **S** Store. 0 - load operation caused trap 1 - store operation caused trap. Only valid for memory access traps.
+- **C** Cache type. Only valid for memory access traps.
+  * 0 - Instruction Cache 
+  * 1 - Data Cache
+- **S** Store. Only valid for memory access traps.
+  * 0 - load operation caused trap 
+  * 1 - store operation caused trap
 - Type of trap:
 
     | ID | Description |
