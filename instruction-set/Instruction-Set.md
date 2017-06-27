@@ -39,7 +39,7 @@ For example:
 
 ![Predication](instruction-set/predication.png)
 
-A comparison instruction store its result in a scalar register. For a vector comparison each bit in the low 16 bits of the destination corresponds to one lane, with the same format as a masked instruction.  For example:
+A vector comparison sets each bit in the low 16 bits of the destination corresponding to result of the comparison of the associated lanes, with the same format as a masked instruction.  For example:
 
 ```asm
 cmpgt_i s1, v1, v2
@@ -64,6 +64,8 @@ mul_i_mask v2, s1, v3, v5  # Else clause
 ```
 
 This runs both clauses of the if construct, using masks to control which lanes it writes results to. Programs can nest conditionals by using multiple mask registers.
+
+A scalar comparison sets the destination register to 0xffff if the comparison matches, 0 otherwise.
 
 ## Register/Register Encoding
 
@@ -100,8 +102,8 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 001101 | shuffle | Shuffle vector elements.  The second argument is a vector where each lane is an index into the first vector. |
    | 001110 | ctz | Count trailing zeros &dagger; <sup>2</sup>  |
    | 001111 | move | Copy.  Uses op2 as the result.  Supports immediate and register transfers. |
-   | 010000 | cmpeq_i | Is equal |
-   | 010001 | cmpne_i | Not equal |
+   | 010000 | cmpeq_i | Compare and set if integers equal |
+   | 010001 | cmpne_i | Integer not equal |
    | 010010 | cmpgt_i | Integer greater (signed) |
    | 010011 | cmpge_i | Integer greater or equal (signed) |
    | 010100 | cmplt_i | Integer less than (signed) |
@@ -120,12 +122,12 @@ This runs both clauses of the if construct, using masks to control which lanes i
    | 100001 | sub_f | Floating point subtract<sup>3</sup> |
    | 100010 | mul_f | Floating point multiply<sup>3</sup> |
    | 101010 | itof | Convert signed integer to floating point&dagger;   |
-   | 101100 | cmpgt_f  |  Floating point greater than<sup>4</sup>
-   | 101101 | cmpge_f |  Floating point greater or equal<sup>4</sup>
-   | 101110 | cmplt_f |  Floating point less than<sup>4</sup>
-   | 101111 | cmple_f |  Floating point less than or equal<sup>4</sup>
-   | 110000 | cmpeq_f |  Floating point equal<sup>4</sup>
-   | 110001 | cmpne_f |  Floating point not equal<sup>4</sup>
+   | 101100 | cmpgt_f  | Compare floating point numbers and and set if greater than<sup>4</sup>
+   | 101101 | cmpge_f | Floating point greater or equal<sup>4</sup>
+   | 101110 | cmplt_f | Floating point less than<sup>4</sup>
+   | 101111 | cmple_f | Floating point less than or equal<sup>4</sup>
+   | 110000 | cmpeq_f | Floating point equal<sup>4</sup>
+   | 110001 | cmpne_f | Floating point not equal<sup>4</sup>
    | 111110 | break | Raise breakpoint trap. Does not take any operands
    | 111111 | syscall | Raise system call trap. Does not take any operands.
 
