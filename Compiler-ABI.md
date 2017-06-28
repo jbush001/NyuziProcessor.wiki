@@ -1,9 +1,9 @@
 An [LLVM](http://llvm.org/) backend targets this architecture and supports scalar and vector operations. The LLVM infrastructure can be a backend for any language, but focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
 
 This backend does not support:
-* Exceptions
-* Thread local storage (__thread variable attribute)
-* PIC (Position independent code ) Programs can only be statically linked and do not support GOT/PLT for dynamic relocation. 
+* Exceptions (https://github.com/jbush001/NyuziToolchain/issues/78)
+* Thread local storage (__thread variable attribute) (https://github.com/jbush001/NyuziToolchain/issues/70)
+* PIC (Position independent code ) Programs can only be statically linked and do not support GOT/PLT for dynamic relocation.  (https://github.com/jbush001/NyuziToolchain/issues/69)
 
 There is not a C++ standard library port yet.
 
