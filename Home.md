@@ -1,6 +1,12 @@
-# Background 
+# Overview 
 
-GPUs have proven useful for applications with a lot of inherent parallelism like image processing and machine learning. However, GPUs have a highly constrained programming model that lacks flexibility. This project is a hybrid architecture that combines GPU architectural concepts like wide SIMD and hardware multithreading with a general purpose instruction set. The hardware implementation is focused more on computation than graphics, lacking fixed function graphics hardware.  It is capable of operating as a coprocessor or a standalone processor. 
+This processor is a hybrid architecture that combines GPU architectural concepts with a general purpose instruction set. The hardware implementation is focused more on computation than graphics, currently lacking fixed function graphics hardware. It is capable of operating as a coprocessor or a standalone processor. 
+
+The hardware design supports the following features:
+- Multiple cores with cache coherence
+- Hardware multithreading 
+- Wide vector floating point SIMD and predicated execution
+- Virtual memory
 
 # Documentation 
 * [[Instruction Set|Instruction Set]]
