@@ -17,12 +17,10 @@ Cycle-accurate compute core simulator based on NVidia architecture. Executes NVi
 
 ### Simty
 
-A Synthesizable General-Purpose SIMT Processor
+Synthesizable General-Purpose SIMT Processor. Supports hardware multithreading. Uses RISC-V instruction set.
 
-Executes RISC-V instruction set.
-
-[https://hal.inria.fr/hal-01351689/document](https://hal.inria.fr/hal-01351689/document)<br>
-[https://gforge.inria.fr/scm/?group_id=8062](https://gforge.inria.fr/scm/?group_id=8062)
+[Paper](https://hal.inria.fr/hal-01351689/document)<br>
+[Source Code](https://gforge.inria.fr/scm/?group_id=8062)
 
 ### OpenShader
 Simulator and Verilog compute core with a custom instruction set.
