@@ -15,6 +15,15 @@ Cycle-accurate compute core simulator based on NVidia architecture. Executes NVi
 [http://www.gpgpu-sim.org/](http://www.gpgpu-sim.org/)<br>
 [https://github.com/gpgpu-sim/](https://github.com/gpgpu-sim/)
 
+### Simty
+
+A Synthesizable General-Purpose SIMT Processor
+
+Executes RISC-V instruction set.
+
+[https://hal.inria.fr/hal-01351689/document](https://hal.inria.fr/hal-01351689/document)<br>
+[https://gforge.inria.fr/scm/?group_id=8062](https://gforge.inria.fr/scm/?group_id=8062)
+
 ### OpenShader
 Simulator and Verilog compute core with a custom instruction set.
 
