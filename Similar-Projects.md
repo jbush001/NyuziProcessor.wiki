@@ -1,3 +1,5 @@
+Open source architectures or simulators that are focused on parallel processing.
+
 ### Miaow GPGPU 
 
 GPGPU processor from team at University of Madison-Wisconsin.
