@@ -8,9 +8,7 @@ GPGPU processor from team at University of Madison-Wisconsin.
 - Status: last change was a year ago
 - Instruction Set: AMD Southern Islands
 - License: BSD
-- [x] synthesizable 
-- [x] floating point
-- [x] multithreading
+- Synthesizable: Yes
 
 ### Open Piton
 Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but this replaces the crossbar switch and shared L2 cache of the former with a scalable 2D mesh network-on-chip.
@@ -20,9 +18,7 @@ Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but th
 - Status: active
 - Instruction Set: SPARC
 - License: GPLv2
-- [x] synthesizable 
-- [x] floating point
-- [x] multithreaded
+- Synthesizable: Yes
 
 ### GPGPU Sim
 Cycle-accurate compute core simulator based on NVidia architecture by team at University of British Columbia. Executes NVidia PTX intermediate code.
@@ -33,9 +29,7 @@ Cycle-accurate compute core simulator based on NVidia architecture by team at Un
 - Status: Last change was 2 years ago
 - Instruction Set: NVidia PTX
 - License: BSD
-- [ ] synthesizable 
-- [x] floating point
-- [x] multithreaded
+- Synthesizable: No
 
 ### Simty
 
@@ -45,11 +39,9 @@ Synthesizable General-Purpose SIMT Processor. Supports hardware multithreading. 
 [Source Repository](https://gforge.inria.fr/scm/?group_id=8062)
 
 - Status: Inactive (?)
-- Instruction Set: RISC-V 32-I
+- Instruction Set: RISC-V 32i (integer only)
 - License: None
-- [x] synthesizable 
-- [ ] floating point
-- [x] multithreaded
+- Synthesizable: Yes
 
 ### OpenShader
 Simulator and Verilog compute core with a custom instruction set.
@@ -59,6 +51,4 @@ Simulator and Verilog compute core with a custom instruction set.
 - Status: Inactive
 - Instruction Set: Custom
 - License: ?
-- [x] synthesizable 
-- [x] floating point
-- [ ] multithreaded
+- Synthesizable: Yes
