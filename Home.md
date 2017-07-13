@@ -1,11 +1,9 @@
 # Overview 
 
-This processor is a hybrid architecture that combines GPU architectural concepts with a general purpose instruction set. The hardware implementation is focused more on computation than graphics, as it currently lacks fixed function graphics hardware. It is capable of operating as a coprocessor or a standalone processor. 
-
-The hardware design supports the following features:
+This processor is a hybrid architecture that combines GPU architectural concepts with a general purpose instruction set. The hardware implementation is focused more on computation than graphics, as it currently lacks fixed function graphics hardware. It is capable of operating as a coprocessor or a standalone processor. It includes support for:
 - Multiple cores with cache coherence
 - Hardware multithreading 
-- Wide vector floating point SIMD and predicated execution
+- Wide vector floating point SIMD with predicated execution
 - Virtual memory
 
 # Documentation 
