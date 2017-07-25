@@ -515,17 +515,22 @@ The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occur
 Each TLB entry includes a physical page number and flag bits.
 
 ![TLB Format](instruction-set/tlb-format.png)
-- **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces.
+- **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces (see below).
 - **S: Supervisor** Thread can only access page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it raises a privileged operation fault.
 - **X: Executable** If a thread attempts to execute an instruction from a page that does not have this bit set, it raises an execute fault.
 - **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it raises a write protect fault.
 - **P: Present** If this is not set in the TLB entry, accessing the page raises a page fault.
 
-Each thread has an address space identifier (ASID) control register. The processor uses this as an
-additional key for TLB lookups and when inserting a new TLB entry. This has two purposes:
+### Address Space Identifiers
 
-1. Allow threads on the same core to run in different address spaces (since
-all threads share the TLB, the same virtual address may have multiple physical mappings).
+Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. This is used in two places:
+- When performing a TLB lookup, the processor will only match a TLB entry if its ASID matches that in the ASID control register, unless the global flag is set on the TLB entry.
+- When inserting a new entry in the TLB, the ASID from the control register will be copied into the entry.
+
+The ASID has two purposes:
+
+1. Allow threads on the same core to run in different address spaces. Since
+all threads share the TLB, the same virtual address may have different physical mappings for each thread.
 2. To allow context switches without having to flush the entire TLB.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
