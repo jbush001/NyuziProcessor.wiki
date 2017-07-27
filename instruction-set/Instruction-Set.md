@@ -257,8 +257,6 @@ store_sync s3, (s1)
 
 In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
 
-This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency). When needed, this write-to-read order can be forced by software using the `membar` instruction, which is described in the section on cache control below.
-
 ## Encoding
 
 There are two formats of memory access instructions: one with a mask, one without. The presence of the mask field (which is only used for vector operations) is determined by the op field. An instructions that has a mask field has the _masked suffix on its mnemonic.
@@ -286,7 +284,65 @@ There are two formats of memory access instructions: one with a mask, one withou
    | 1101 | 32 bit | B | load_gath/store_scat | Scatter/gather transfer |
    | 1110 | 32 bit | A | load_gath_mask/store_scat_mask | Masked scatter/gather transfer
 
-### Control Registers
+## Consistency Model
+
+This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency). 
+
+For example, in the following code:
+
+```c
+volatile int a = 0;
+volatile int b = 0;
+
+void core1()
+{
+    a = 1;
+    printf("b = %d", b);
+}
+
+int core2()
+{
+    b = 1;
+    printf("a = %d", a);
+}
+```
+
+At first glance, it might not seem possible for this to output “a = 0 b = 0,” because at least one assignment must occur before either of the prints. But this can happen because this design can reorder stores after loads. 
+
+Reordering only occurs *between* hardware threads. We guarantee that threads will always see *their own* stores in order. For example, the following program would never print “a = 0.”
+
+```c
+int a = 0;
+
+void core1()
+{
+    a = 1;
+    printf("a = %d", a);
+}
+```
+
+When needed, software can force write-to-read ordering using the `membar` instruction, which the section on cache control below describes. The __sync_synchronize intrinsic will emit this from C. For example, the following code will always print at least one of the variables as 1:
+
+```c
+volatile int a = 0;
+volatile int b = 0;
+
+void core1()
+{
+    a = 1;
+    __sync_synchronize();
+    printf("b = %d", b);
+}
+
+int core2()
+{
+    b = 1;
+    __sync_synchronize();
+    printf("a = %d", a);
+}
+```
+
+## Control Registers
 
 The getcr instruction transfers a value from a control registers to a general
 purpose register. The setcr instruction does the opposite.
