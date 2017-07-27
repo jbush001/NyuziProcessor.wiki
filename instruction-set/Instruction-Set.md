@@ -286,7 +286,7 @@ store_sync s3, (s1)
 
 In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
 
-Here is an example of code that performs __sync_fetch_and_add. The address of the memory location is in s0. When this returns, the register s3 will contain the return value (previous value before the increment):
+Here is an example of code that performs __sync_fetch_and_add. The address of the memory location is in s0. When this returns, the register s3 contains the return value (previous value before the increment):
 
 ```asm
 loop:  load_sync s1, (s0)     # Load current value
