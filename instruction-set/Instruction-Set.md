@@ -275,7 +275,7 @@ There are two formats of memory access instructions: one with a mask, one withou
    | 1101 | 32 bit | B | load_gath/store_scat | Scatter/gather transfer |
    | 1110 | 32 bit | A | load_gath_mask/store_scat_mask | Masked scatter/gather transfer
 
-## Synchronized memory operations
+## Atomic Memory Operations
 
 Special load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If one has, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
 
@@ -591,8 +591,8 @@ Each TLB entry includes a physical page number and flag bits.
 ### Address Space Identifiers
 
 Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. This is used in two places:
-- When performing a TLB lookup, the processor will only match a TLB entry if its ASID matches that in the ASID control register, unless the global flag is set on the TLB entry.
-- When inserting a new entry in the TLB, the ASID from the control register will be copied into the entry.
+- When looking up an address in the TLB, the processor only matches a TLB entry if its ASID matches the ASID control register, unless the global flag is set on the TLB entry.
+- The itlbinsert and dtlbinsert instructions copy the ASID from the control register into the TLB entry.
 
 The ASID has two purposes:
 
@@ -601,6 +601,6 @@ all threads share the TLB, the same virtual address may have different physical 
 2. To allow context switches without having to flush the entire TLB.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
-are more than that, the kernel may dynamically reassign them, but must
+are more than that, software may dynamically reassign them, but must
 execute a full TLB flush instruction (`tlbinvalall`) when switching address spaces
 to invalidate other mappings for that ASID.
