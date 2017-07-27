@@ -248,15 +248,6 @@ for lane = 0 to 15
          dest[lane] = memory[pointerReg[lane] + immediate offset]
 ```
 
-Special load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If one has, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
-
-```asm
-load_sync s0, 12(s1)
-store_sync s3, (s1)
-```
-
-In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
-
 ## Encoding
 
 There are two formats of memory access instructions: one with a mask, one without. The presence of the mask field (which is only used for vector operations) is determined by the op field. An instructions that has a mask field has the _masked suffix on its mnemonic.
@@ -277,12 +268,33 @@ There are two formats of memory access instructions: one with a mask, one withou
    | 0010 | 16 bit | B | load_u16/store_16 | Loads zero extend to 32-bit |
    | 0011 | 16 bit ext | B | load_s16 | Loads sign extend to 32-bit |
    | 0100 | 32 bit | B | load_32/store_32 |  |
-   | 0101 | 32 bit | B | load_sync/store_sync | synchronized, described above |
+   | 0101 | 32 bit | B | load_sync/store_sync | synchronized, described below |
    | 0110 | 32 bit | B | getcr/setcr | transfer to/from control register |
    | 0111 | 32 bit | B | load_v/store_v | Block vector transfer |
    | 1000 | 32 bit | A | load_v_mask/store_v_mask | Masked block vector transfer |
    | 1101 | 32 bit | B | load_gath/store_scat | Scatter/gather transfer |
    | 1110 | 32 bit | A | load_gath_mask/store_scat_mask | Masked scatter/gather transfer
+
+## Synchronized memory operations
+
+Special load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If one has, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
+
+```asm
+load_sync s0, 12(s1)
+store_sync s3, (s1)
+```
+
+In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
+
+Here is an example of code that performs __sync_fetch_and_add. The address of the memory location is in s0. When this returns, the register s3 will contain the return value (previous value before the increment):
+
+```asm
+loop:  load_sync s1, (s0)     # Load current value
+       add_i s2, s1, 1        # Compute incremented value
+       move s3, s1            # Save previous value
+       store_sync s2, (s0)    # Try to write back increment value
+       bz s2, loop            # If store_sync failed, retry
+```
 
 ## Consistency Model
 
@@ -344,8 +356,7 @@ int core2()
 
 ## Control Registers
 
-The getcr instruction transfers a value from a control registers to a general
-purpose register. The setcr instruction does the opposite.
+These instructions do not access memory, but are encoded using the memory format. The getcr instruction transfers a value from a control registers to a general purpose register. The setcr instruction does the opposite.
 
 ```asm
 setcr s10, 12
