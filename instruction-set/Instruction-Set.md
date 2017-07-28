@@ -200,11 +200,13 @@ this specific encoding and can optimize handling of it.
 # Memory access
 
 A memory instruction moves a value between a register and a memory location. It
-computes the memory address using a base register and a constant offset. Memory accesses
-use little-endian byte order. Scalar memory operations access 8, 16, or 32 bit values.
-These will raise an alignment fault if these are not aligned on their size. A load
-instruction that is smaller than 32 bits and has the 's' suffix sign extends the
-result. An instructions with the 'u' suffix zero extends it.
+computes the memory address using a base register and a constant offset. 
+Scalar memory operations can access 8, 16, or 32 bit values. The base address and offset 
+are always in multiples of bytes regardless of the access size, but these instructions
+will raise an alignment fault if an access address is not aligned on its size. 
+Memory accesses use little-endian byte order. A load instruction that is smaller 
+than 32 bits and has the 's' suffix sign extends the result. An instructions with 
+the 'u' suffix zero extends it.
 
 This is the syntax:
 
