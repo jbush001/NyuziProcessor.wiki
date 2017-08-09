@@ -468,7 +468,7 @@ membar
 ![Instruction Ref](instruction-set/fmtc.png)
 
 * **ptr** – Base pointer, scalar register. For TLB insertion, this is the virtual address
-* **tlb entry** - Index of register that contains 32 bit TLB contents (described in ) for dtlb/itlbinsert
+* **tlb entry** - Index of register that contains 32 bit TLB contents (described in the the [virtual memory](https://github.com/jbush001/NyuziProcessor/wiki/Instruction-Set#virtual-memory) section) for dtlb/itlbinsert
 * __op__ - cache operation. `mode` in the table below indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it raises a privileged operation fault.
 
    | Opcode | Instruction | Mode | Description  |
@@ -582,7 +582,7 @@ Cores have separate translation lookaside buffers (TLBs) for the L1 instruction 
   * **P: Present** If this is not set in the TLB entry, accessing the page raises a page fault.
 - An address space ID
 
-TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB using the itlbinsert and dtlbinsert instructions, which use the following format:
+TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB using the itlbinsert and dtlbinsert instructions, which use the following format for TLB contents:
 
 ![TLB Format](instruction-set/tlb-format.png)
 
@@ -598,7 +598,7 @@ The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occur
 ### Address Space Identifiers
 
 Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. These is used in two ways:
-- When looking up an address in the TLB, the processor only matches a TLB entry if its ASID matches the ASID control register, unless the global flag is set on the TLB entry.
+- When looking up an address in the TLB, if the global flag is not set on the TLB entry, the processor only matches it if its ASID matches the ASID control register.
 - The itlbinsert and dtlbinsert instructions copy the ASID from the control register into the TLB entry.
 
 The ASID has two purposes:
@@ -609,6 +609,6 @@ mappings for each thread.
 2. To allow context switches without having to flush the entire TLB.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
-are more than that, software may dynamically reassign them, but must
+are more than that, an operating system may dynamically reassign them, but must
 execute a full TLB flush instruction (`tlbinvalall`) when switching address spaces
 to invalidate other mappings for that ASID.
