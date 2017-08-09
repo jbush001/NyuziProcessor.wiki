@@ -572,23 +572,28 @@ There are four control registers (14-17) that configure external interrupt handl
 
 Each thread can independently enable virtual address translation for itself setting a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads.
 
-Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. Each TLB entry includes a physical page number and flag bits:
+Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. Each TLB entry includes:
+- Physical page number
+- A set of flag bits
+  * **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces (see below).
+  * **S: Supervisor** Thread can only access page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it raises a privileged operation fault.
+  * **X: Executable** If a thread attempts to execute an instruction from a page that does not have this bit set, it raises an execute fault.
+  * **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it raises a write protect fault.
+  * **P: Present** If this is not set in the TLB entry, accessing the page raises a page fault.
+- An address space ID
+
+TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB using the itlbinsert and dtlbinsert instructions, which use the following format:
 
 ![TLB Format](instruction-set/tlb-format.png)
-- **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces (see below).
-- **S: Supervisor** Thread can only access page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it raises a privileged operation fault.
-- **X: Executable** If a thread attempts to execute an instruction from a page that does not have this bit set, it raises an execute fault.
-- **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it raises a write protect fault.
-- **P: Present** If this is not set in the TLB entry, accessing the page raises a page fault.
 
-TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB. A TLB miss behaves like a normal trap, except:
+A TLB miss behaves like a normal trap, except:
 
 1. It disables MMU translation for the trapping thread.
 2. Instead of jumping to the normal trap handler (which is a virtual address),
 it jumps to the value contained in the `TLB trap handler` control register, which is a
 *physical* address.
 
-The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occurring in the middle of it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory.
+The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occurring in the middle of it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory. 
 
 ### Address Space Identifiers
 
