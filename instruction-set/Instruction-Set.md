@@ -572,16 +572,7 @@ There are four control registers (14-17) that configure external interrupt handl
 
 Each thread can independently enable virtual address translation for itself setting a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads.
 
-Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB. A TLB miss behaves like normal traps, except:
-
-1. It disables MMU translation for the trapping thread.
-2. Instead of jumping to the normal trap handler (which is a virtual address),
-it jumps to the value contained in the `TLB trap handler` control register, which is a
-*physical* address.
-
-The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occurring in the middle of it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory.
-
-Each TLB entry includes a physical page number and flag bits.
+Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. Each TLB entry includes a physical page number and flag bits:
 
 ![TLB Format](instruction-set/tlb-format.png)
 - **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces (see below).
@@ -590,16 +581,26 @@ Each TLB entry includes a physical page number and flag bits.
 - **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it raises a write protect fault.
 - **P: Present** If this is not set in the TLB entry, accessing the page raises a page fault.
 
+TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB. A TLB miss behaves like a normal trap, except:
+
+1. It disables MMU translation for the trapping thread.
+2. Instead of jumping to the normal trap handler (which is a virtual address),
+it jumps to the value contained in the `TLB trap handler` control register, which is a
+*physical* address.
+
+The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occurring in the middle of it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory.
+
 ### Address Space Identifiers
 
-Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. This is used in two places:
+Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. These is used in two ways:
 - When looking up an address in the TLB, the processor only matches a TLB entry if its ASID matches the ASID control register, unless the global flag is set on the TLB entry.
 - The itlbinsert and dtlbinsert instructions copy the ASID from the control register into the TLB entry.
 
 The ASID has two purposes:
 
-1. Allow threads on the same core to run in different address spaces. Since
-all threads share the TLB, the same virtual address may have different physical mappings for each thread.
+1. Allow threads on the same core to run in different address spaces. Since all 
+threads share the TLB, the same virtual address may have different physical 
+mappings for each thread.
 2. To allow context switches without having to flush the entire TLB.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
