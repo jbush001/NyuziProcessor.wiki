@@ -7,9 +7,9 @@
 <li><a href="#memory-access">Memory access</a></li>
 <ul>
   <li><a href="#encoding">Encoding</a></li>
-  <ul>
-    <li><a href="#control-registers">Control Registers</a></li>
-  </ul>
+  <li><a href="#atomic-memory-operations">Atomic Memory Operations</a></li>
+  <li><a href="#consistency-model">Consistency Model</a></li>
+  <li><a href="#control-registers">Control Registers</a></li>
 </ul>
 <li><a href="#branch">Branch</a></li>
 <ul>
@@ -21,4 +21,7 @@
 </ul>
 <li><a href="#trapinterrupt-handling">Trap/Interrupt Handling</a></li>
 <li><a href="#virtual-memory">Virtual Memory</a></li>
+<ul>
+  <ul>
+    <li><a href="#address-space-identifiers">Address Space Identifiers</a></li>
 </ul>
