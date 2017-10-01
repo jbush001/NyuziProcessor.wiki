@@ -139,7 +139,7 @@ Generates a single instruction:
 ```asm
    add_f_mask v0, s0, v0, v1
 ```
-__builtin_nyuzi_shuffle instruction rearranges vector lanes and maps to the shuffle instruction. It takes two vector parameters. The first is a source vector and the second is a set of indices (0-15) into the first.
+__builtin_nyuzi_shuffle instruction rearranges vector lanes and maps to the shuffle instruction. It takes two vector parameters. The first is a source vector and the second is a set of indices (0-15) into the first. For shuffles where the indices are hardcoded, the standard [__builtin_shufflevector](https://clang.llvm.org/docs/LanguageExtensions.html#langext-builtin-shufflevector) can be used. This provides more flexibility to mix and shuffle two vectors. The backend will emit optimized code depending on the indices.
 
 While the LLVM toolchain supports auto-vectorization, the backend for this processor doesn't. The focus is on explicit vectorization in code.
 
