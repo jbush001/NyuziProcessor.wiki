@@ -1,9 +1,9 @@
 # Introduction
 This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has features to support parallel compute kernels like a GPU, including a wide vector unit and hardware multithreading, but also has general purpose instructions to enable more flexible use cases. Unlike most modern processors, which have separate sets of vector and scalar arithmetic instructions, this uses a unified set of operations that can take vectors, scalars, or mix of them as operands.
 
-This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. This can be used to support **branch divergence**, when instances of a compute kernel executed using SIMD parallelism take different branches. Each hardware thread also has a 32-bit program counter register, but it is not directly accessible by software.
+This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. Compute kernels that use SIMD parallelism can be use this to support **branch divergence**, where vector lanes take different branches. Each hardware thread also has a 32-bit program counter register, but it is not directly accessible by software.
 
-Instructions are 32-bit fixed length and must be four byte aligned in memory. There are four main instruction types: arithmetic, memory access, branch, and cache control. These are described in the next sections.
+Instructions are 32-bit fixed length and must be four byte aligned in memory. There are four main instruction types: arithmetic, memory access, branch, and cache control, which the next sections describe in more detail.
 
 # Arithmetic
 
@@ -57,7 +57,7 @@ else
 The following runs 16 instances of this in parallel (with each vector lane representing a single instance of the program):
 
 ```asm
-cmpgt_i    s1, v1, v2      # s1 stores the result of the comparision v1 > v2
+cmpgt_i    s1, v1, v2      # s1 stores the result of the comparison v1 > v2
 mul_i_mask v3, s1, v2, v4  # The first part of if clause: only cases where compare is true
 xor        s1, s1, -1      # Invert comparison
 mul_i_mask v2, s1, v3, v5  # Else clause
@@ -84,7 +84,7 @@ A scalar comparison sets the destination register to 0xffff if the comparison ma
 * __dest__ - The instruction stores its result in this register. The 'fmt' field determines the type (vector or scalar), which is the same as `op1` type, except for a comparison instruction. A comparison always has a scalar destination.
 * __src1__ -  The instruction fetches a value from this register and uses it as the first source operand.  The `fmt` field indicates whether this is a vector or scalar register.
 * __src2__ - The instruction fetches a value from this register and uses it as the second source operand. Unary operations use __src2__ as their operand.
-* __opcode__ - Arithmetic operation. *The implementation currently does not raise a fault if an invalid opcode is used*
+* __opcode__ - Arithmetic operation. *The implementation does not raise a fault if an instruction has an invalid opcode*
 
    | Opcode | Mnemonic | Description |
    | ----- | -----| ------------------------------|
@@ -134,7 +134,7 @@ A scalar comparison sets the destination register to 0xffff if the comparison ma
 &dagger; Unary Operation<br>
 <sup>1</sup>Only uses the low 5 bits of the shift amount, ignoring high bits<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
-<sup>3</sup>Floating point operations are hard coded to use round toward nearest, tie to even. If either operand is NaN, the result is always encoded as 0x7fffffff. IEEE 754 recommends (but does not require) propagating the NaN operand (the significand can be any non-zero value), but it is simpler to use a consistent value.<br>
+<sup>3</sup>Floating point operations always use round toward nearest, tie to even. If either operand is NaN, the result is always encoded as 0x7fffffff. IEEE 754 recommends (but does not require) propagating the NaN operand (the significand can be any non-zero value), but it is simpler to use a consistent value.<br>
 <sup>4</sup>Floating point comparisons return false if either operand is NaN.<br>
 
 ## Immediate Encoding
@@ -161,18 +161,18 @@ add_i v1, v2, 13
 * __imm__ -  Immediate operand.  Processor sign extends this value and uses it as the second operand. If this instruction does not have a mask, it uses the alternative format with a larger immediate field.
 * __opcode__ - Immediate instructions share the same opcodes as register arithmetic instructions, but only encode the low 5 bits.
 
-The 'move' instruction loads a small constant directly into a register:
+The 'move' instruction can load a small constant into a register:
 
     move s0, 17
 
 'movehi' is a special instruction that uses format 2 with the 'move' opcode.
 It copies the 19 bit immediate value to the most significant 19 bits of the
 destination register and sets the least significant 13 bits of the destination
-register to zero. It can be used with a subsequent 'or' instruction to copy a
+register to zero. It can be followed by an 'or' instruction to copy a
 32-bit constant into a register.
 
-The assembler exposes the 'li' pseudo instruction to automatically emit
-movehi/or instructions to copy a 32-bit constant into a register. For
+The assembler expands the 'li' pseudo instruction to a movehi/or pair that
+to copies a 32-bit constant into a register. For
 example the assembler expands this:
 
     li s0, 0x12345678
@@ -190,7 +190,7 @@ lea s0, my_label
 ```
 
 The assembler converts this to a movehi/or combination like 'li', but also emits
-ELF relocations so the linker/loader will adjust the values depending on where
+ELF relocations so the linker/loader adjusts the values depending on where
 the label ends up in memory.
 
 The `nop` (no operation) instruction is encoded as 00000000. This would
@@ -202,8 +202,8 @@ this specific encoding and can optimize handling of it.
 A memory instruction moves a value between a register and a memory location. It
 computes the memory address using a base register and a constant offset. 
 Scalar memory operations can access 8, 16, or 32 bit values. The base address and offset 
-are always in multiples of bytes regardless of the access size, but these instructions
-will raise an alignment fault if an access address is not aligned on its size. 
+are always multiples of bytes regardless of the access size, but these instructions 
+raise an alignment fault if an access address is not aligned on its size. 
 Memory accesses use little-endian byte order. A load instruction that is smaller 
 than 32 bits and has the 's' suffix sign extends the result. An instructions with 
 the 'u' suffix zero extends it.
@@ -221,7 +221,7 @@ store_8 s1, (s2)   # Store the byte from s1 into addr s2
 
 Memory accesses in the physical address range 0xffff0000 to 0xffffffff perform memory mapped device IO. These must be 32-bit scalar load/stores, aligned on a 32-bit boundary as normal loads. If these are not, behavior is undefined.
 
-There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. It adds an optional offset to the base pointer. The computed address must be aligned on a multiple of the vector size (64 bytes) or it raises an alignment fault. For example:
+There are two vector addressing modes. A block load uses a scalar base pointer and loads 16 contiguous 32-bit values. It adds an optional offset to the base pointer. If the computed address is not aligned on a multiple of the vector size (64 bytes), the instruction raises an alignment fault. For example:
 
 ```asm
 load_v v1, 4(s6)
@@ -235,7 +235,7 @@ for lane = 0 to 15
         dest[lane] = memory[pointerReg + lane * 4 + immediate offset]
 ```
 
-A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. It may add an immediate offset to each one. It only loads 32-bit values. Each computed lane address must be aligned on a 32-bit boundary, or the instruction raises an alignment fault. It may also specify a mask:
+A scatter/gather memory access uses each lane of a source vector as a pointer for the same lane in the src/dest register. It may add an immediate offset to each one. It only loads 32-bit values. If a computed lane address is not aligned on a 32-bit boundary, the instruction raises an alignment fault. It may also specify a mask:
 
 ```asm
 load_gath v1, 12(v2)
@@ -279,7 +279,7 @@ There are two formats of memory access instructions: one with a mask, one withou
 
 ## Atomic Memory Operations
 
-Special load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The subsequent synchronized store checks if any other threads have written to that cache line since the load. If one has, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
+Special load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as [load linked/store conditional](https://en.wikipedia.org/wiki/Load-link/store-conditional)). These can be used to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The following synchronized store checks if any other threads have written to that cache line since the load. If one has, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
 
 ```asm
 load_sync s0, 12(s1)
@@ -323,7 +323,7 @@ int core2()
 
 At first glance, it might not seem possible for this to output “a = 0 b = 0,” because at least one assignment must occur before either of the prints. But this can happen because this design can reorder stores after loads. 
 
-Reordering only occurs *between* hardware threads. We guarantee that threads will always see *their own* stores in order. For example, the following program would never print “a = 0.”
+Reordering only occurs *between* hardware threads. We guarantee that threads always see *their own* stores in order. For example, the following program would never print “a = 0.”
 
 ```c
 int a = 0;
@@ -335,7 +335,7 @@ void core1()
 }
 ```
 
-When needed, software can force write-to-read ordering using the `membar` instruction, which the section on cache control below describes. The __sync_synchronize intrinsic will emit this from C. For example, the following code will always print at least one of the variables as 1:
+When needed, software can force write-to-read ordering using the `membar` instruction, which the section on cache control below describes. The __sync_synchronize intrinsic emits this from C. For example, the following code always prints at least one of the variables as 1:
 
 ```c
 volatile int a = 0;
@@ -410,13 +410,13 @@ Accessing an index not in this list has undefined behavior.
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
 
 5. Available to stash general purpose register values temporarily during the interrupt service routine.
-6. Since TLB misses are handled in software, this currently is just a convenient way to pass the page directory pointer to the TLB miss handler routine. However, if a hardware page walker walker were implemented, it would read from here.
+6. Since TLB misses are handled by software, this is just a convenient way to pass the page directory pointer to the TLB miss handler routine. However, if a hardware page walker walker were implemented, it would read from here.
 
 # Branch
 
 A branch instruction causes the program counter to jump to another address.
 A conditional branch uses the value in source scalar register to determine
-whether or not to take the branch.
+whether to take the branch.
 
 ```asm
 b label
@@ -546,7 +546,7 @@ When the trap handler completes, it can use the `eret` instruction to return.
 This performs the following actions:
 
 1. Copy the contents of the `saved flags` control register back to the `processor flags` control
-register (which may switch out of supervisor mode and reenable interrupts).
+register (which may switch out of supervisor mode and re-enable interrupts).
 2. If this is a multi-cycle instruction, restore the subcycle from the `subcycle` control register.
 3. Jump to the address in the trap PC control register.
 
@@ -564,7 +564,7 @@ Nyuzi supports two levels of nested traps, which allows handling a TLB miss whil
 
 There are four control registers (14-17) that configure external interrupt handling. In each register, there is one bit per external interrupt, with bit 0 corresponding to interrupt source 0.
 - **Interrupt Mask**: Configure which external interrupt sources cause an interrupt for the each thread. A 1 bit enables.
-- **Interrupt Ack**: This is only valid for edge triggered interrupts. For each set bit, this resets the latched interrupt for the corresponding source. This must be done at the end of an ISR for an edge triggered interrupt.
+- **Interrupt Ack**: This is only valid for edge triggered interrupts. For each set bit, this resets the latched interrupt for the corresponding source. An ISR must do this before returning for an edge triggered interrupt.
 - **Interrupt Pending**: Indicates which interrupts are currently pending. The software routine can iterate through the bits and handle the interrupts in turn.
 - **Interrupt Trigger Mode**: A 1 bit indicates the interrupt is level triggered and is be raised if the interrupt input is in the high state. A 0 bit indicates the interrupt is edge triggered and is latched when the signal transitions from low to high.
 
@@ -597,7 +597,7 @@ The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occur
 
 ### Address Space Identifiers
 
-Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. These is used in two ways:
+Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. These are used in two ways:
 - When looking up an address in the TLB, if the global flag is not set on the TLB entry, the processor only matches it if its ASID matches the ASID control register.
 - The itlbinsert and dtlbinsert instructions copy the ASID from the control register into the TLB entry.
 
