@@ -172,8 +172,7 @@ register to zero. It can be followed by an 'or' instruction to copy a
 32-bit constant into a register.
 
 The assembler expands the 'li' pseudo instruction to a movehi/or pair that
-to copies a 32-bit constant into a register. For
-example the assembler expands this:
+copies a 32-bit constant into a register. For example the assembler expands this:
 
     li s0, 0x12345678
 
