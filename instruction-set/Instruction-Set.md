@@ -407,7 +407,7 @@ Accessing an index not in this list has undefined behavior.
     | 2 | Supervisor mode. This enables access to memory pages with the supervisor bit set and system instructions described elsewhere in this document (eret, setcr, etc.)|
 
 5. Available to stash general purpose register values temporarily during the interrupt service routine.
-6. Since TLB misses are handled by software, this is just a convenient way to pass the page directory pointer to the TLB miss handler routine. However, if a hardware page walker walker were implemented, it would read from here.
+6. Since TLB misses are handled by software, this is just a convenient way to pass the page directory pointer to the TLB miss handler routine. However, if a hardware page walker were implemented, it would read from this register.
 
 # Branch
 
