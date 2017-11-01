@@ -1,7 +1,7 @@
 # Introduction
 This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has features to support parallel compute kernels like a GPU, including a wide vector unit and hardware multithreading, but also has general purpose instructions to enable more flexible use cases. Unlike most modern processors, which have separate sets of vector and scalar arithmetic instructions, this uses a unified set of operations that can take vectors, scalars, or mix of them as operands.
 
-This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. Compute kernels that use SIMD parallelism can be use this to support **branch divergence**, where vector lanes take different branches. Each hardware thread also has a 32-bit program counter register, but it is not directly accessible by software.
+This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. Compute kernels that use SIMD parallelism can be use this to support **branch divergence**, where vector lanes take different branches. Each hardware thread also has a 32-bit program counter register, but it is not accessible by software.
 
 Instructions are 32-bit fixed length and must be four byte aligned in memory. There are four main instruction types: arithmetic, memory access, branch, and cache control, which the next sections describe in more detail.
 
@@ -13,9 +13,7 @@ Arithmetic instructions operate only on register values and can not have memory 
 add_i s1, s2, s3
 ```
 
-This architecture does not have separate integer and floating point register files. Depending on the operation, an instruction may treat register values as floating point values, two's complement signed integers, or unsigned integers. Floating point values use the [IEEE 754 "binary32"](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) format. The instruction set does not directly support 16 or 8-bit integer arithmetic operations (this is true of most modern processors), but the compiler can add code to handle overflow cases.
-
-Vector operations compute each of the 16 lanes independently. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
+This architecture does not have separate integer and floating point register files. Depending on the operation, an instruction may treat register values as floating point values, two's complement signed integers, or unsigned integers. Floating point values use the [IEEE 754 "binary32"](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) format. Vector operations compute each of the 16 lanes independently. Vector registers have a 'v' prefix. This adds vector register 2 to 3 and puts the result in register 1:
 
 ```asm
 add_i v1, v2, v3
@@ -192,9 +190,9 @@ The assembler converts this to a movehi/or combination like 'li', but also emits
 ELF relocations so the linker/loader adjusts the values depending on where
 the label ends up in memory.
 
-The `nop` (no operation) instruction is encoded as 00000000. This would
-normally be 'or s0, s0, 0'--which has no effect--but hardware detects
-this specific encoding and can optimize handling of it.
+The `nop` (no operation) instruction is encoded as 00000000. This disassembles to
+'or s0, s0, 0'--which has no effect--but hardware detects this specific 
+encoding and can optimize handling of it.
 
 # Memory access
 
@@ -564,7 +562,7 @@ Nyuzi supports two levels of nested traps, which allows handling a TLB miss whil
 There are four control registers (14-17) that configure external interrupt handling. In each register, there is one bit per external interrupt, with bit 0 corresponding to interrupt source 0.
 - **Interrupt Mask**: Configure which external interrupt sources cause an interrupt for the each thread. A 1 bit enables.
 - **Interrupt Ack**: This is only valid for edge triggered interrupts. For each set bit, this resets the latched interrupt for the corresponding source. An ISR must do this before returning for an edge triggered interrupt.
-- **Interrupt Pending**: Indicates which interrupts are currently pending. The software routine can iterate through the bits and handle the interrupts in turn.
+- **Interrupt Pending**: Indicates which interrupts are pending. The software routine can iterate through the bits and handle the interrupts in turn.
 - **Interrupt Trigger Mode**: A 1 bit indicates the interrupt is level triggered and is be raised if the interrupt input is in the high state. A 0 bit indicates the interrupt is edge triggered and is latched when the signal transitions from low to high.
 
 # Virtual Memory
