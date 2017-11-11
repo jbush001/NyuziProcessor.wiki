@@ -7,7 +7,7 @@ GPGPU processor from team at University of Madison-Wisconsin.
 [Home Page](http://miaowgpu.org/)<br>
 [Source Repository](https://github.com/VerticalResearchGroup/miaow)
 
-- Status: last change was a year ago
+- Status: low activity
 - Instruction Set: AMD Southern Islands
 - License: BSD
 - Synthesizable: Yes
