@@ -14,7 +14,7 @@ This processor is a hybrid architecture that combines GPU architectural concepts
 * [[How To Add An Instruction|How To Add An Instruction]]
 * [[Memory Mapped Peripherals|Memory Mapped Peripherals]]
 * [[V2 Microarchitecture Changes|V2 Microarchitecture Changes]]
-* [Parallel Kernels in Rust on Nyuzi](https://github.com/rkruppe/spmd-vectorize)
+* [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
 
 # Misc
 
