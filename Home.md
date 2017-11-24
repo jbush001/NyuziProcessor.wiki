@@ -23,4 +23,3 @@ This processor is a hybrid architecture that combines GPU architectural concepts
 * [ISPASS 2015 Paper](http://www.cs.binghamton.edu/~millerti/nyami-ispass2015.pdf) (Microarchitectural details are for older v1 architecture)
 * [ISPASS 2016 Paper](http://www.cs.binghamton.edu/~millerti/nyuziraster.pdf)
 * [[Similar Projects]]
-* [[Historical Background]]
