@@ -191,7 +191,7 @@ does not flag this as an error, but many other tools do.
    | _gen | Generated block |
    | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
 
-- Use AUTOLOGIC to avoid inferring nets with the wrong type.<sup>13</sup><sup>8</sup>
+- Use AUTOLOGIC to avoid inferring nets with the wrong type.<sup>8,13</sup>
 - Name all generate blocks so their logic will appear in VCD traces<sup>13</sup>
 
 
