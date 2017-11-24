@@ -15,7 +15,7 @@ This processor is a hybrid architecture that combines GPU architectural concepts
 * [[Memory Mapped Peripherals|Memory Mapped Peripherals]]
 * [[V2 Microarchitecture Changes|V2 Microarchitecture Changes]]
 * [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
-* [HDL Conventions]
+* [[HDL Conventions]]
 
 # Misc
 
