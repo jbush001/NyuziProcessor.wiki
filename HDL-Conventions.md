@@ -154,8 +154,9 @@ to assign a non-enumerated type to them.
     ld_frm_dtn, is_unaligned, load_signal
     ```
 
+    Good:
     ```SystemVerilog
-    Good: unaligned, instruction_valid, page_fault
+    unaligned, instruction_valid, page_fault
     ```
 
 - Add signals to make logic clearer.
