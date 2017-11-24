@@ -7,20 +7,20 @@ This processor is a hybrid architecture that combines GPU architectural concepts
 - Virtual memory
 
 # Documentation 
-* [[Instruction Set|Instruction Set]]
-* [[Microarchitecture|Microarchitecture]]
+* [[Instruction Set]]
+* [[Microarchitecture]]
 * [[Compiler/ABI]]
-* [[SOC Test Environment|SOC Test Environment]]
-* [[How To Add An Instruction|How To Add An Instruction]]
-* [[Memory Mapped Peripherals|Memory Mapped Peripherals]]
-* [[V2 Microarchitecture Changes|V2 Microarchitecture Changes]]
+* [[SOC Test Environment]]
+* [[How To Add An Instruction]]
+* [[Memory Mapped Peripherals]]
+* [[V2 Microarchitecture Changes]]
 * [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
 * [[HDL Conventions]]
 
 # Misc
 
-* [[Gallery|Gallery]]
+* [[Gallery]]
 * [ISPASS 2015 Paper](http://www.cs.binghamton.edu/~millerti/nyami-ispass2015.pdf) (Microarchitectural details are for older v1 architecture)
 * [ISPASS 2016 Paper](http://www.cs.binghamton.edu/~millerti/nyuziraster.pdf)
 * [[Similar Projects]]
-
+* [[Historical Background]]
