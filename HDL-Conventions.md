@@ -70,7 +70,7 @@ to assign a non-enumerated type to them.
     ```
 - Generally most modules in this design have inputs that connect unregistered to combinational logic and
   flip flops on outputs.
-- Clocks are always named 'clk', and are always positive edge triggered. Mixing positive and negative edge triggered blocks is unnecessary, more complex, and can reduce maximum clock speed.
+- Clocks are always named 'clk', and are always positive edge triggered. Mixing positive and negative edge triggered blocks is unnecessary, more complex, and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited number of clock resources of FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead of new clock domains.
 - Do not use clocks or reset as enables. Do not use data as clocks or resets.<sup>5</sup>
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs. These also
@@ -262,3 +262,4 @@ This makes it simpler to find the source module when viewing waveform traces
 15. [NetFPGA Coding Guidelines](https://github.com/NetFPGA/netfpga/wiki/VerilogCodingGuidelines)
 16. [Mills, Don, and Clifford E. Cummings. "RTL Coding Styles That Yield Simulation and Synthesis Mismatches." SNUG (Synopsys Users Group) 1999 Proceedings. 1999.](https://pdfs.semanticscholar.org/f290/3c7f1df24e89a264882e9424378156135dac.pdf)
 17. [Quartus, I. I. "Handbook Volume 1: Design and Synthesis." Altera Corporation (2014).]"(https://www.altera.com/content/dam/altera-www/global/en_US/pdfs/literature/hb/qts/qts_qii5v1.pdf)
+18. [Arora, Mohit. The art of hardware architecture: Design methods and techniques for digital circuits. Springer Science & Business Media, 2011.](file:///Users/jeffbush/Downloads/9781461403968-c1.pdf)
