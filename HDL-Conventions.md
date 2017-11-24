@@ -3,8 +3,8 @@ I've tried to use a number of conventions and rules consistently through the HDL
 - Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
 - Clocks are always named 'clk', and are always positive edge triggered. 
 - Keep the number of clock domains to a minimum. Prefer to use flip flop enables where possible instead of new clock domains.
-- Do not use clocks as enables<sup>5</sup>. 
-- Use nonblocking assignment in synchronous blocks, blocking in asynchronous/combinational<sup>1</sup>
+- Do not use clocks as enables<sup>5</sup>.
+- Use nonblocking assignment in synchronous blocks, blocking in asynchronous/combinational.<sup>1</sup>
     ```SystemVerilog
    always_ff @(posedge clk)
         my_ff <= another_ff;
@@ -46,9 +46,11 @@ I've tried to use a number of conventions and rules consistently through the HDL
 - Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception is for generic modules like SRAMs) 
 
     No:
+    ```SystemVerilog
         my_module my_module(
            .foo(bar),
            .bar(baz));
+    ```
 - All signal and module names use snake_case, lowercase only. Parameters and preprocessor defines use uppercase.
 - Make identifier names succinct, but don't abbreviate unnecessarily. Remove things that don't add information.<sup>3</sup>
 
@@ -71,7 +73,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
     if (is_infinity || add_overflow)
     ```
 
-- Use named constants rather than hardcoded, magic values<sup>3</sup>.
+- Use named constants rather than hardcoded, magic values.<sup>3</sup>
 
     Okay:
     ```SystemVerilog
