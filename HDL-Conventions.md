@@ -45,6 +45,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
 - Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly<sup>7</sup>
 
 # Clocks and Reset
+- Generally most modules have inputs that connect unregistered to combinational logic, then have flip flops for outputs.
 - Clocks are always named 'clk', and are always positive edge triggered.
 - Keep the number of clock domains to a minimum. Prefer to use flip flop enables where possible instead of new clock domains.
 - Do not use clocks as enables<sup>5</sup>.
@@ -60,6 +61,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
 - Do not use nonblocking and blocking assignments in the same block<sup>1</sup>
 - Do not make assignments to the same variable from multiple always blocks<sup>1</sup>. Verilator
 does not flag this as an error, but many other tools do.
+- Do not use latches. These are difficult to make glitch-free.
 - Reset is always named 'reset', and is always asynchronous, active high. This style reduces area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
 - Always reset only to constant values to avoid subtle reset bugs:
 
@@ -102,7 +104,7 @@ does not flag this as an error, but many other tools do.
 
 # Naming
 
-- Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception is for generic modules like SRAMs). This makes it easier to find signals across different modules. It also allows implicit port connections with .*, which are less error prone and reduces redundant code.
+- Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception is for generic modules like SRAMs). This makes it easier to find signals across different modules. It also allows implicit port connections with .*, which are less error prone and reduces redundant code.<sup>14</sup>
 
     No:
     ```SystemVerilog
@@ -166,7 +168,7 @@ does not flag this as an error, but many other tools do.
 - Use verilog-2001 style port definitions, specifying direction and type in one
   definition. This makes the sources more concise and captures all information
   about a signal in one place. Group module ports by source/destination and add
-  a comment for each group. Prefix signals that go between non-generic components
+  a comment for each group.<sup>15</sup> Prefix signals that go between non-generic components
   with an abbreviation of the source module:
 
    ```SystemVerilog
@@ -216,3 +218,5 @@ does not flag this as an error, but many other tools do.
 11. [Sutherland, Stuart, and Don Mills. "Synthesizing SystemVerilog Busting the Myth that SystemVerilog is only for Verification." SNUG Silicon Valley (2013). p.44](http://sutherland-hdl.com/papers/2013-SNUG-SV_Synthesizable-SystemVerilog_paper.pdf)
 12. [Sutherland, Stuart. "I’m Still in Love with My X!." Design and Verification Conference (DVCon). 2013.](http://www.sutherland-hdl.com/papers/2013-DVCon_In-love-with-my-X_paper.pdf)
 13. [Sutherland, Stuart, and Don Mills. "Standard gotchas subtleties in the verilog and systemverilog standards that every engineer should know." Synopsys User Group Conference Proc.(SNUG 2006/7). 2006.](http://www.sutherland-hdl.com/papers/2006-SNUG-Boston_standard_gotchas_paper.pdf)
+14. [Cummings, Clifford E. "SystemVerilog implicit port enhancements accelerate system design & verification." Proceedings of the 45th annual Design Automation Conference. ACM, 2008.](http://www.sunburst-design.com/papers/CummingsDAC2008_DotStarPorts.pdf)
+15. [NetFPGA Coding Guidelines](https://github.com/NetFPGA/netfpga/wiki/VerilogCodingGuidelines)
