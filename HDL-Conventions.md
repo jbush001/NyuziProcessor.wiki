@@ -51,8 +51,11 @@ I've tried to use a number of conventions and rules consistently through the HDL
            .bar(baz));
 - All signal and module names use snake_case, lowercase only. Parameters and preprocessor defines use uppercase.
 - Make identifier names succinct, but don't abbreviate unnecessarily. Remove things that don't add information.<sup>3</sup>
+
     Bad: ld_frm_dtn, is_unaligned, load_signal
+
     Good: unaligned, instruction_valid, page_fault
+
 - Add signals to make logic clearer.
     
     Okay:
