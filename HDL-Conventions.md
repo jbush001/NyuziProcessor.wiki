@@ -197,7 +197,7 @@ does not flag this as an error, but many other tools do.
 
 # References
 1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
-2. [Turpin, Mike, and Principal Verification Engineer. "The Dangers of Living with an X (bugs hidden in your Verilog)." Synopsys Users Group Meeting. 2003.](http://citeseerx.ist.psu.edu/viewdoc/download;jsessionid=F8D43F74093776807517A0741FCBE5B1?doi=10.1.1.86.5387&rep=rep1&type=pdf)
+2. [Turpin, Mike. "The Dangers of Living with an X (bugs hidden in your Verilog)." Synopsys Users Group Meeting. 2003.](http://citeseerx.ist.psu.edu/viewdoc/download;jsessionid=F8D43F74093776807517A0741FCBE5B1?doi=10.1.1.86.5387&rep=rep1&type=pdf)
 3. [McConnell, Steve. Code complete. Pearson Education, 2004](https://www.amazon.com/Code-Complete-Practical-Handbook-Construction/dp/0735619670)
 4. [Cummings, Clifford E., Don Mills, and Steve Golson. "Asynchronous & synchronous reset design techniques-part deux." SNUG Boston 9 (2003).](http://www.sunburst-design.com/papers/CummingsSNUG2003Boston_Resets.pdf)
 5. [Amitay, Yair, Jamil Khatib, and Damjan Lampret. "OpenCores Coding Guidelines." (2001).](https://cdn.opencores.org/downloads/opencores_coding_guidelines.pdf)
