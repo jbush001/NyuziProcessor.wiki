@@ -34,14 +34,17 @@ I've tried to use a number of conventions and rules consistently through the HDL
         .baz(baz));
     ```
 - Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
-- Instantiate srams using sram_1r1w and sram_2r1w. This allows targeting different
-  technologies while getting consistent behavior.
+- Instantiate srams using sram_1r1w and sram_2r1w.
+  * This ensures memories are inferred properly on different FPGAs.<pre>7</pre>
+  * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle)
+  * In simulation, these memories are cleared to avoid X bugs in 4-state simulators.
+  * For ASIC synthesis, this allows using memory generator tools.
 - Don't use translate_off/translate on. Use ``ifndef SIMULATION` where necessary.
-  (but only if really necessary; this should be rare). These can result in
-  simulation/synthesis mismatches.<sup>9</sup>
+  (but only if really necessary; this should be rare). The former can result in simulation/synthesis 
+  mismatches.<sup>9</sup>
 - Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis differ and can cause subtle bugs that won't be caught by tests.<sup>10</sup>
 - Use default statements for all case statements. Makes design more robust so they can recover from glitches, and avoids inferring latches.<sup>7</sup>
-- assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise it may trip incorrectly.
+- assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
 - Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly<sup>7</sup>
 
 # Clocks and Reset
