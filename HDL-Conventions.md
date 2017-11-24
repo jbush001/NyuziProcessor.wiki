@@ -1,8 +1,8 @@
 I've tried to use a number of conventions and rules consistently through the HDL design. I've documented them here with motivations for why I did it that way.
 
 # General
-- Use `logic` to define nets and flops rather than `reg` and `wire`<sup>11</sup>
-- Avoid using 'x' values and casex. These are problematic to begin with<sup>2</sup>, but Verilator ignores them (as it is a two-state simulator), so many tests would not catch issues with them.<sup>12</sup>
+- Use `logic` to define nets and flops rather than `reg` and `wire`.<sup>11</sup>
+- Avoid using 'X' values and casex. These are problematic to begin with,<sup>2</sup> but Verilator ignores them (as it is a two-state simulator), so many tests would not catch issues with them.<sup>12</sup>
 - Use one definition per line, and do not separate multiple definitions with commas. This is mostly for readability:
 
     No:
@@ -36,23 +36,34 @@ I've tried to use a number of conventions and rules consistently through the HDL
 - Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
 - Instantiate srams using sram_1r1w and sram_2r1w.
   * This ensures memories are inferred properly on different FPGAs.<sup>7</sup>
+  * These enforce proper synchronous access semantics
   * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle)
   * In simulation, these memories are cleared to avoid X bugs in 4-state simulators.
   * For ASIC synthesis, this allows using memory generator tools.
 - Don't use translate_off/translate on. Use ``ifndef SIMULATION` where necessary.
-  (but only if really necessary; this should be rare). The former can result in simulation/synthesis 
-  mismatches.<sup>9</sup>
+  (but only if really necessary; this should be rare). The former can result in simulation/synthesis
+  mismatches.<sup>9, 16</sup>
 - Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis differ and can cause subtle bugs that won't be caught by tests.<sup>10</sup>
-- Use default statements for all case statements. Makes design more robust so they can recover from glitches, and avoids inferring latches.<sup>7</sup>
+- Use default statements for all case statements. Makes design more robust so they can recover from glitches, and avoids inferring latches.<sup>7</sup> This also avoids X-latching.<sup>2</sup>
 - assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
-- Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly<sup>7</sup>
+- Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly.<sup>7</sup>
+- Avoid using active low signals internally. It's harder to follow. The exception is external
+  interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n suffix
+  when they are active low.
+- Avoid functions, which an infer latches<sup>16</sup>
 
 # Clocks and Reset
+- Do not use behavioral delays. These are not supported in Verilator, nor by
+  synthesis tools<sup>16</sup>:
+    ```SystemVerilog
+    #4 a = b + c;
+    q <= #2 d;
+    ```
 - Generally most modules have inputs that connect unregistered to combinational logic, then have flip flops for outputs.
 - Clocks are always named 'clk', and are always positive edge triggered.
-- Keep the number of clock domains to a minimum. Prefer to use flip flop enables where possible instead of new clock domains.
-- Do not use clocks as enables<sup>5</sup>.
-- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup>
+- Keep the number of clock domains to a minimum.<sup>5</sup> Prefer to use flip flop enables where possible instead of new clock domains.
+- Do not use clocks or reset as enables. Do not use data as clocks or resets.<sup>5</sup>
+- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs. These also properly trigger at time 0 to initialize state.<sup>6</sup>
 - Use nonblocking assignment in for sequential logic (always_ff), blocking for combinational (always_comb).<sup>1</sup>
     ```SystemVerilog
    always_ff @(posedge clk)
@@ -61,10 +72,11 @@ I've tried to use a number of conventions and rules consistently through the HDL
     always_comb
         my_signal = another_signal;
     ```
-- Do not use nonblocking and blocking assignments in the same block<sup>1</sup>
-- Do not make assignments to the same variable from multiple always blocks<sup>1</sup>. Verilator
+- Do not use nonblocking and blocking assignments in the same block.<sup>1</sup>
+- Do not use tri-state signals internally.<sup>5</sup>
+- Do not make assignments to the same variable from multiple always blocks.<sup>1</sup> Verilator
 does not flag this as an error, but many other tools do.
-- Do not use latches. These are difficult to make glitch-free.
+- Do not use latches. These are difficult to make glitch-free.<sup>5</sup>
 - Reset is always named 'reset', and is always asynchronous, active high. This style reduces area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
 - Always reset only to constant values to avoid subtle reset bugs:
 
@@ -197,7 +209,7 @@ does not flag this as an error, but many other tools do.
    | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
 
 - Use AUTOLOGIC to avoid inferring nets with the wrong type.<sup>8,13</sup>
-- Name all generate blocks so their logic will appear in VCD traces<sup>13</sup>
+- Name all generate blocks so their logic will appear in VCD traces.<sup>13</sup>
     ```SystemVerilog
     generate
         for (byte_lane = 0; byte_lane < CACHE_LINE_BYTES; byte_lane++)
@@ -218,8 +230,9 @@ does not flag this as an error, but many other tools do.
 8. [Snyder, Wilson. "Verilog-mode: Reducing the veri-tedium." Synopsys Users Group Conference, San Jose. 2001](https://www.veripool.org/projects/verilog-mode/wiki/Verilog-mode_veritedium)
 9. [Snyder, Wilson. "The Ten Edits I Make Against Most IP (And Wish I Didn’t Have To)" SNUG Boston 9 (2007).](https://www.veripool.org/papers/TenIPEdits_SNUGBos07_paper.pdf)
 10. [Cummings, Clifford E. "" full_case parallel_case", the Evil Twins of Verilog Synthesis." Proc Synopsys Users Group (SNUG) (1999).](http://www.sunburst-design.com/papers/CummingsSNUG1999Boston_FullParallelCase_rev1_1.pdf)
-11. [Sutherland, Stuart, and Don Mills. "Synthesizing SystemVerilog Busting the Myth that SystemVerilog is only for Verification." SNUG Silicon Valley (2013). p.44](http://sutherland-hdl.com/papers/2013-SNUG-SV_Synthesizable-SystemVerilog_paper.pdf)
+11. [Sutherland, Stuart, and Don Mills. "Synthesizing SystemVerilog Busting the Myth that SystemVerilog is only for Verification." SNUG Silicon Valley (2013).](http://sutherland-hdl.com/papers/2013-SNUG-SV_Synthesizable-SystemVerilog_paper.pdf)
 12. [Sutherland, Stuart. "I’m Still in Love with My X!." Design and Verification Conference (DVCon). 2013.](http://www.sutherland-hdl.com/papers/2013-DVCon_In-love-with-my-X_paper.pdf)
 13. [Sutherland, Stuart, and Don Mills. "Standard gotchas subtleties in the verilog and systemverilog standards that every engineer should know." Synopsys User Group Conference Proc.(SNUG 2006/7). 2006.](http://www.sutherland-hdl.com/papers/2006-SNUG-Boston_standard_gotchas_paper.pdf)
 14. [Cummings, Clifford E. "SystemVerilog implicit port enhancements accelerate system design & verification." Proceedings of the 45th annual Design Automation Conference. ACM, 2008.](http://www.sunburst-design.com/papers/CummingsDAC2008_DotStarPorts.pdf)
 15. [NetFPGA Coding Guidelines](https://github.com/NetFPGA/netfpga/wiki/VerilogCodingGuidelines)
+16. [Mills, Don, and Clifford E. Cummings. "RTL Coding Styles That Yield Simulation and Synthesis Mismatches." SNUG (Synopsys Users Group) 1999 Proceedings. 1999.](https://pdfs.semanticscholar.org/f290/3c7f1df24e89a264882e9424378156135dac.pdf)
