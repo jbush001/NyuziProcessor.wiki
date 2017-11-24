@@ -1,9 +1,15 @@
-I've tried to use a number of conventions and rules consistently through the HDL design. I've documented them here with motivations for why I did it that way.
+I've tried to use a number of conventions and rules consistently through the HDL design.
+These both make the design easier to read and understand, but also try to avoid bugs
+and synthesis mismatches. I've documented them here with motivations.
 
 # General
 - Use `logic` to define nets and flops rather than `reg` and `wire`.<sup>11</sup>
-- Avoid using 'X' values and casex. These are problematic to begin with,<sup>2</sup> but Verilator ignores them (as it is a two-state simulator), so many tests would not catch issues with them.<sup>12</sup>
-- Use one definition per line, and do not separate multiple definitions with commas. This is mostly for readability:
+- Avoid using 'X' values and casex. These have a number of well-documented behaviors
+that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
+(as it is a two-state simulator), so tests may not catch issues that would break
+4-state simulators.<sup>12</sup>
+- Use one definition per line, and do not separate multiple definitions with commas.
+This is mostly for readability:
 
     No:
     ```SystemVerilog
@@ -51,6 +57,8 @@ I've tried to use a number of conventions and rules consistently through the HDL
   interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n suffix
   when they are active low.
 - Avoid functions, which an infer latches<sup>16</sup>
+- Use enumerations wherever applicable. The tools will raise an error if an attempt is made
+to assign a non-enumerated type to them.
 
 # Clocks and Reset
 - Do not use behavioral delays. These are not supported in Verilator, nor by
@@ -59,12 +67,16 @@ I've tried to use a number of conventions and rules consistently through the HDL
     #4 a = b + c;
     q <= #2 d;
     ```
-- Generally most modules have inputs that connect unregistered to combinational logic, then have flip flops for outputs.
+- Generally most modules have inputs that connect unregistered to combinational logic, then have
+  flip flops for outputs.
 - Clocks are always named 'clk', and are always positive edge triggered.
-- Keep the number of clock domains to a minimum.<sup>5</sup> Prefer to use flip flop enables where possible instead of new clock domains.
+- Keep the number of clock domains to a minimum.<sup>5</sup> Prefer to use flip flop enables where
+  possible instead of new clock domains.
 - Do not use clocks or reset as enables. Do not use data as clocks or resets.<sup>5</sup>
-- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs. These also properly trigger at time 0 to initialize state.<sup>6</sup>
-- Use nonblocking assignment in for sequential logic (always_ff), blocking for combinational (always_comb).<sup>1</sup>
+- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs. These also
+  properly trigger at time 0 to initialize state.<sup>6</sup>
+- Use nonblocking assignment in for sequential logic (always_ff), blocking for combinational
+  (always_comb).<sup>1</sup>
     ```SystemVerilog
    always_ff @(posedge clk)
         my_ff <= another_ff;
@@ -74,10 +86,11 @@ I've tried to use a number of conventions and rules consistently through the HDL
     ```
 - Do not use nonblocking and blocking assignments in the same block.<sup>1</sup>
 - Do not use tri-state signals internally.<sup>5</sup>
-- Do not make assignments to the same variable from multiple always blocks.<sup>1</sup> Verilator
-does not flag this as an error, but many other tools do.
+- Do not make assignments to the same variable from multiple always blocks.<sup>1</sup>
+  Verilator does not flag this as an error, but many other tools do.
 - Do not use latches. These are difficult to make glitch-free.<sup>5</sup>
-- Reset is always named 'reset', and is always asynchronous, active high. This style reduces area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
+- Reset is always named 'reset', and is always asynchronous, active high. This style reduces
+  area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
 - Always reset only to constant values to avoid subtle reset bugs:
 
     Bad:
@@ -95,7 +108,9 @@ does not flag this as an error, but many other tools do.
                 my_ff <= '0;
     ```
 - If an always_ff block has a reset, make sure *all* flops that are assigned anywhere in
-  the block are reset to a value. Otherwise, synthesis tools may use reset as a data enable.<sup>4</sup> Use AUTORESET to generate these automatically and reduce bugs.<sup>8</sup>
+  the block are reset to a value. Otherwise, synthesis tools may use reset as a
+  data enable.<sup>4</sup> Use AUTORESET to generate these automatically and reduce
+  bugs.<sup>8</sup>
 - Only use reset if necessary. If a signal doesn't need to be reset for proper operation
   (for example, it is qualified by another signal that is reset), put it in a block without
   reset in the sensitivity list:
@@ -118,8 +133,10 @@ does not flag this as an error, but many other tools do.
   ```
 
 # Naming
-
-- Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception is for generic modules like SRAMs). This makes it easier to find signals across different modules. It also allows implicit port connections with .*, which are less error prone and reduces redundant code.<sup>14</sup>
+- Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception
+  is for generic modules like SRAMs). This makes it easier to find signals across different
+  modules. It also allows implicit port connections with .*, which are less error prone and
+  reduces redundant code.<sup>14</sup>
 
     No:
     ```SystemVerilog
@@ -127,8 +144,10 @@ does not flag this as an error, but many other tools do.
            .foo(bar),
            .bar(baz));
     ```
-- All signal and module names use snake_case, lowercase only. Parameters and preprocessor defines use uppercase.
-- Make identifier names succinct, but don't abbreviate unnecessarily. Remove things that don't add information.<sup>3</sup>
+- All signal and module names use snake_case, lowercase only. Parameters and preprocessor
+  defines use uppercase.
+- Make identifier names succinct, but don't abbreviate unnecessarily. Remove things that
+  don't add information.<sup>3</sup>
 
     Bad:
     ```SystemVerilog
@@ -154,7 +173,8 @@ does not flag this as an error, but many other tools do.
     if (is_infinity || add_overflow)
     ```
 
-- Use named constants rather than hardcoded, magic values.<sup>3</sup>
+- Use named constants rather than hardcoded, magic values to make code clearer and
+easier to understand.<sup>3</sup>
 
     Okay:
     ```SystemVerilog
@@ -166,8 +186,16 @@ does not flag this as an error, but many other tools do.
     if (load_address == 'x123456)
     ```
 
-- For global constants, define a parameter in defines.sv. For constants inside a module, use localparam.
-- For non-generic components, make the instance name be the same as the component name. This makes it simpler to find the source module when viewing waveform traces<br>
+- For global constants, define a parameter in defines.sv. For constants inside a module,
+use localparam.
+- For non-generic components, make the instance name be the same as the component name.
+This makes it simpler to find the source module when viewing waveform traces
+
+   Yes:
+
+   ```SystemVerilog
+   writeback_stage writeback_stage(
+   ```
 
    No:
 
@@ -175,16 +203,12 @@ does not flag this as an error, but many other tools do.
    writeback_stage wback(
    ```
 
-   Yes:
-
-   ```SystemVerilog
-   writeback_stage writeback_stage(
-   ```
 - Use verilog-2001 style port definitions, specifying direction and type in one
   definition. This makes the sources more concise and captures all information
   about a signal in one place. Group module ports by source/destination and add
-  a comment for each group.<sup>15</sup> Prefix signals that go between non-generic components
-  with an abbreviation of the source module:
+  a comment for each group.<sup>15</sup> Prefix signals that go between non-generic
+  components with an abbreviation of the source module. This makes it easier to
+  search sources using automated tools and is more readable.
 
    ```SystemVerilog
 	// From io_request_queue
