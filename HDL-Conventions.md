@@ -262,4 +262,4 @@ This makes it simpler to find the source module when viewing waveform traces
 15. [NetFPGA Coding Guidelines](https://github.com/NetFPGA/netfpga/wiki/VerilogCodingGuidelines)
 16. [Mills, Don, and Clifford E. Cummings. "RTL Coding Styles That Yield Simulation and Synthesis Mismatches." SNUG (Synopsys Users Group) 1999 Proceedings. 1999.](https://pdfs.semanticscholar.org/f290/3c7f1df24e89a264882e9424378156135dac.pdf)
 17. [Quartus, I. I. "Handbook Volume 1: Design and Synthesis." Altera Corporation (2014).]"(https://www.altera.com/content/dam/altera-www/global/en_US/pdfs/literature/hb/qts/qts_qii5v1.pdf)
-18. [Arora, Mohit. The art of hardware architecture: Design methods and techniques for digital circuits. Springer Science & Business Media, 2011.](file:///Users/jeffbush/Downloads/9781461403968-c1.pdf)
+18. [Arora, Mohit. The art of hardware architecture: Design methods and techniques for digital circuits. Springer Science & Business Media, 2011.](http://www.springer.com/cda/content/document/cda_downloaddocument/9781461403968-c1.pdf?SGWID=0-0-45-1223841-p174125174)
