@@ -35,7 +35,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
     ```
 - Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
 - Instantiate srams using sram_1r1w and sram_2r1w.
-  * This ensures memories are inferred properly on different FPGAs.<pre>7</pre>
+  * This ensures memories are inferred properly on different FPGAs.<sup>7</sup>
   * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle)
   * In simulation, these memories are cleared to avoid X bugs in 4-state simulators.
   * For ASIC synthesis, this allows using memory generator tools.
