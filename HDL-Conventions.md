@@ -1,8 +1,9 @@
 I've tried to use a number of conventions and rules consistently through the HDL design. I've documented them here with motivations for why I did it that way. 
 
 - Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
-- Clocks are always named 'clk', and are always positive edge triggered. Do not use clocks as enables<sup>5</sup>.
-- Reset is always named 'reset', and is always asynchronous, active high.
+- Clocks are always named 'clk', and are always positive edge triggered. 
+- Keep the number of clock domains to a minimum. Prefer to use flip flop enables where possible instead of new clock domains.
+- Do not use clocks as enables<sup>5</sup>. 
 - Use nonblocking assignment in synchronous blocks, blocking in asynchronous/combinational<sup>1</sup>
     ```SystemVerilog
    always_ff @(posedge clk)
@@ -11,7 +12,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
     always_comb 
         my_signal = another_signal;
     ```
-- Avoid using 'x' values. Avoid casex. These are problematic to begin with<sup>2</sup>, but Verilator ignores them (as it is a two-state simulator), so many tests would not catch issues with them.
+- Avoid using 'x' values and casex. These are problematic to begin with<sup>2</sup>, but Verilator ignores them (as it is a two-state simulator), so many tests would not catch issues with them.
 - Use one definition per line, and do not separate multiple definitions with commas. This is mostly for readability:
 
     No:
@@ -28,7 +29,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
     logic foo;
     logic bar;
     ```
-- Always instantiate ports by name and not position. Same with parameter names. Obvious source of bugs.
+- Always instantiate ports by name and not position. Same with parameter names. Otherwise it is fragile and can break in subtle ways if a module is updated.
 
     No:
     ```SystemVerilog
@@ -79,7 +80,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
     if (load_address == 'x123456)
     ```
 
-- For global constants, define a parameter in defines.sv. For local constants, use localparam:
+- For global constants, define a parameter in defines.sv. For constants inside a module, use localparam.
 - Use `logic` to define nets and flops rather than `reg` and `wire`
 - For non-generic components, make the instance name be the same as the component name. This makes it simpler to find the source module when viewing waveform traces<br>
 
@@ -113,7 +114,8 @@ I've tried to use a number of conventions and rules consistently through the HDL
 - Instantiate srams using sram_1r1w and sram_2r1w. This allows targeting different
   technologies while getting consistent behavior.
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup>
-- Always reset only to constant values to avoid gnarly reset bugs:
+- Reset is always named 'reset', and is always asynchronous, active high. This style reduces area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
+- Always reset only to constant values to avoid subtle reset bugs:
 
     Bad:
     ```SystemVerilog
@@ -164,10 +166,10 @@ I've tried to use a number of conventions and rules consistently through the HDL
 - Don't use translate_off/translate on. Use ``ifndef SIMULATION` where necessary
   (but only if really necessary; this should be rare). These can result in 
   simulation/synthesis mismatches.
-- Don't use full_case/parallel_case pragmas. 
-- Use default statements for all case statements. Makes design more robust.
-- assert should only be inside an always_ff and shouldn't be reachable when reset
-  is high. Otherwise it may trip incorrectly.
+- Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis differ and can cause subtle bugs that won't be caught by tests.<sup>7</sup>
+- Use default statements for all case statements. Makes design more robust so they can recover from glitches, and avoids inferring latches.<sup>7</sup>
+- assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise it may trip incorrectly.
+- Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly<sup>7</sup>
 
 ----
 1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
@@ -176,3 +178,5 @@ I've tried to use a number of conventions and rules consistently through the HDL
 4. [Cummings, Clifford E., Don Mills, and Steve Golson. "Asynchronous & synchronous reset design techniques-part deux." SNUG Boston 9 (2003).](http://www.sunburst-design.com/papers/CummingsSNUG2003Boston_Resets.pdf)
 5. [Amitay, Yair, Jamil Khatib, and Damjan Lampret. "OpenCores Coding Guidelines." (2001).](https://cdn.opencores.org/downloads/opencores_coding_guidelines.pdf)	
 6. [Cummings, Clifford E. "SystemVerilog Logic Specific Processes for Synthesis-Benefits and Proper Usage."](http://sunburst-design.com/papers/CummingsSNUG2016SV_SVLogicProcs.pdf)
+7. [Altera, Quartus II. "Handbook Version 11.1, chapter 11. Recommended HDL Coding styles."](http://www.gstitt.ece.ufl.edu/courses/spring10/eel4712/lectures/vhdl/qts_qii51007.pdf)	
+
