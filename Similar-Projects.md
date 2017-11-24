@@ -22,6 +22,18 @@ Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but th
 - License: GPLv2
 - Synthesizable: Yes
 
+### OpTiMSoC
+
+Tiled multicore SoC component library from Munich Technical University ([Technische Universität München (TUM)](https://www.tum.de/)). The modular design allows combining other IP libraries and processor cores.
+
+[Home Page](https://www.optimsoc.org/index.html)
+[Source Repository](https://github.com/optimsoc/optimsoc)
+
+- Status: Active
+- Instruction Set: multiple, currently OpenRISC.
+- License: MIT
+- Synthesizable: Yes
+
 ### GPGPU Sim
 Cycle-accurate compute core simulator based on NVidia architecture by team at University of British Columbia. Executes NVidia PTX intermediate code.
 
