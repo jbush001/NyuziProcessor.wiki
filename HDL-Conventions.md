@@ -43,7 +43,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
         .bar(bar), 
         .baz(baz));
     ```
-- Keep the same signal name through all levels of the hierarchy<sup>5<sup> (the exception is for generic modules like SRAMs) 
+- Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception is for generic modules like SRAMs) 
 
     No:
         my_module my_module(
