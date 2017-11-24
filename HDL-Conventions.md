@@ -193,7 +193,14 @@ does not flag this as an error, but many other tools do.
 
 - Use AUTOLOGIC to avoid inferring nets with the wrong type.<sup>8,13</sup>
 - Name all generate blocks so their logic will appear in VCD traces<sup>13</sup>
-
+    ```SystemVerilog
+    generate
+        for (byte_lane = 0; byte_lane < CACHE_LINE_BYTES; byte_lane++)
+        begin : lane_bypass_gen
+           ...
+        end
+    endgenerate
+    ```
 
 # References
 1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
