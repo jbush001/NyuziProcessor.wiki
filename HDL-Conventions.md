@@ -1,17 +1,7 @@
 I've tried to use a number of conventions and rules consistently through the HDL design. I've documented them here with motivations for why I did it that way. 
 
-- Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
-- Clocks are always named 'clk', and are always positive edge triggered. 
-- Keep the number of clock domains to a minimum. Prefer to use flip flop enables where possible instead of new clock domains.
-- Do not use clocks as enables<sup>5</sup>.
-- Use nonblocking assignment in synchronous blocks, blocking in asynchronous/combinational.<sup>1</sup>
-    ```SystemVerilog
-   always_ff @(posedge clk)
-        my_ff <= another_ff;
-
-    always_comb 
-        my_signal = another_signal;
-    ```
+# General
+- Use `logic` to define nets and flops rather than `reg` and `wire`<sup>11</sup>
 - Avoid using 'x' values and casex. These are problematic to begin with<sup>2</sup>, but Verilator ignores them (as it is a two-state simulator), so many tests would not catch issues with them.
 - Use one definition per line, and do not separate multiple definitions with commas. This is mostly for readability:
 
@@ -43,7 +33,72 @@ I've tried to use a number of conventions and rules consistently through the HDL
         .bar(bar), 
         .baz(baz));
     ```
-- Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception is for generic modules like SRAMs) 
+- Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
+- Instantiate srams using sram_1r1w and sram_2r1w. This allows targeting different
+  technologies while getting consistent behavior.
+- Don't use translate_off/translate on. Use ``ifndef SIMULATION` where necessary.<sup>9</sup>
+  (but only if really necessary; this should be rare). These can result in 
+  simulation/synthesis mismatches.
+- Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis differ and can cause subtle bugs that won't be caught by tests.<sup>10</sup>
+- Use default statements for all case statements. Makes design more robust so they can recover from glitches, and avoids inferring latches.<sup>7</sup>
+- assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise it may trip incorrectly.
+- Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly<sup>7</sup>
+
+# Clocks and Reset
+- Clocks are always named 'clk', and are always positive edge triggered. 
+- Keep the number of clock domains to a minimum. Prefer to use flip flop enables where possible instead of new clock domains.
+- Do not use clocks as enables<sup>5</sup>.
+- Use nonblocking assignment in synchronous blocks, blocking in asynchronous/combinational.<sup>1</sup>
+    ```SystemVerilog
+   always_ff @(posedge clk)
+        my_ff <= another_ff;
+
+    always_comb 
+        my_signal = another_signal;
+    ```
+- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup>
+- Reset is always named 'reset', and is always asynchronous, active high. This style reduces area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
+- Always reset only to constant values to avoid subtle reset bugs:
+
+    Bad:
+    ```SystemVerilog
+        always_ff @(posedge clk, posedge reset)
+        begin
+            if (reset)
+                my_ff <= data_value_in;
+    ```
+    Okay:
+    ```
+        always_ff @(posedge clk, posedge reset)
+        begin
+            if (reset)
+                my_ff <= '0;
+    ```
+- If an always_ff block has a reset, make sure *all* flops that are assigned anywhere in 
+  the block are reset to a value. Otherwise, synthesis tools may use reset as a data enable.<sup>4</sup> Use AUTORESET to generate these automatically.<sup>8</sup>
+- Only use reset if necessary. If a signal doesn't need to be reset for proper operation 
+  (for example, it is qualified by another signal that is reset), put it in a block without 
+  reset in the sensitivity list:
+
+  Needs Reset:
+  ```SystemVerilog
+      always_ff @(posedge clk, posedge reset)
+      begin
+          if (reset)
+              my_ff <= '0;
+          else
+              my_ff <= !my_ff;
+  ```
+
+  Does not need reset:
+  ```SystemVerilog
+      always_ff @(posedge clk)
+      begin
+          my_ff <= !my_ff;
+  ```
+
+# Naming
+- Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception is for generic modules like SRAMs). This makes it easier to find signals across different modules. It also allows implicit port connections with .*, which is less error prone and reduces redundant code.
 
     No:
     ```SystemVerilog
@@ -86,7 +141,6 @@ I've tried to use a number of conventions and rules consistently through the HDL
     ```
 
 - For global constants, define a parameter in defines.sv. For constants inside a module, use localparam.
-- Use `logic` to define nets and flops rather than `reg` and `wire`
 - For non-generic components, make the instance name be the same as the component name. This makes it simpler to find the source module when viewing waveform traces<br>
 
    No:
@@ -116,48 +170,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
 	input thread_bitmap_t         cr_interrupt_en,
 	input scalar_t                cr_fault_handler,
    ```
-- Instantiate srams using sram_1r1w and sram_2r1w. This allows targeting different
-  technologies while getting consistent behavior.
-- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup>
-- Reset is always named 'reset', and is always asynchronous, active high. This style reduces area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
-- Always reset only to constant values to avoid subtle reset bugs:
 
-    Bad:
-    ```SystemVerilog
-        always_ff @(posedge clk, posedge reset)
-        begin
-            if (reset)
-                my_ff <= data_value_in;
-    ```
-    Okay:
-    ```
-        always_ff @(posedge clk, posedge reset)
-        begin
-            if (reset)
-                my_ff <= '0;
-    ```
-- If an always_ff block has a reset, make sure *all* flops that are assigned anywhere in 
-  the block are reset to a value. Otherwise, synthesis tools may use reset as a data enable.<sup>4</sup>
-- Only use reset if necessary. If a signal doesn't need to be reset for proper operation 
-  (for example, it is qualified by another signal that is reset), put it in a block without 
-  reset in the sensitivity list:
-
-  Needs Reset:
-  ```SystemVerilog
-      always_ff @(posedge clk, posedge reset)
-      begin
-          if (reset)
-              my_ff <= '0;
-          else
-              my_ff <= !my_ff;
-  ```
-
-  Does not need reset:
-  ```SystemVerilog
-      always_ff @(posedge clk)
-      begin
-          my_ff <= !my_ff;
-  ```
 - Signals often use the following suffixes:
 
    |Suffix|Meaning |
@@ -168,13 +181,6 @@ I've tried to use a number of conventions and rules consistently through the HDL
    | _t   | Typedef |
    | _gen | Generated block |
    | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
-- Don't use translate_off/translate on. Use ``ifndef SIMULATION` where necessary
-  (but only if really necessary; this should be rare). These can result in 
-  simulation/synthesis mismatches.
-- Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis differ and can cause subtle bugs that won't be caught by tests.<sup>7</sup>
-- Use default statements for all case statements. Makes design more robust so they can recover from glitches, and avoids inferring latches.<sup>7</sup>
-- assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise it may trip incorrectly.
-- Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly<sup>7</sup>
 
 ----
 1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
@@ -184,4 +190,7 @@ I've tried to use a number of conventions and rules consistently through the HDL
 5. [Amitay, Yair, Jamil Khatib, and Damjan Lampret. "OpenCores Coding Guidelines." (2001).](https://cdn.opencores.org/downloads/opencores_coding_guidelines.pdf)	
 6. [Cummings, Clifford E. "SystemVerilog Logic Specific Processes for Synthesis-Benefits and Proper Usage."](http://sunburst-design.com/papers/CummingsSNUG2016SV_SVLogicProcs.pdf)
 7. [Altera, Quartus II. "Handbook Version 11.1, chapter 11. Recommended HDL Coding styles."](http://www.gstitt.ece.ufl.edu/courses/spring10/eel4712/lectures/vhdl/qts_qii51007.pdf)	
-
+8. [Snyder, Wilson. "Verilog-mode: Reducing the veri-tedium." Synopsys Users Group Conference, San Jose. 2001](https://www.veripool.org/projects/verilog-mode/wiki/Verilog-mode_veritedium)
+9. [Snyder, Wilson. "The Ten Edits I Make Against Most IP (And Wish I Didn’t Have To)" SNUG Boston 9 (2007).](https://www.veripool.org/papers/TenIPEdits_SNUGBos07_paper.pdf)
+10. [Cummings, Clifford E. "" full_case parallel_case", the Evil Twins of Verilog Synthesis." Proc Synopsys Users Group (SNUG) (1999).](http://www.sunburst-design.com/papers/CummingsSNUG1999Boston_FullParallelCase_rev1_1.pdf)
+11. [Sutherland, Stuart, and Don Mills. "Synthesizing SystemVerilog Busting the Myth that SystemVerilog is only for Verification." SNUG Silicon Valley (2013). p.44](http://sutherland-hdl.com/papers/2013-SNUG-SV_Synthesizable-SystemVerilog_paper.pdf)
