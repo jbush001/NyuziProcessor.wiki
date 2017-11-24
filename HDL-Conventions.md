@@ -1,5 +1,5 @@
 I've tried to use a number of conventions and rules consistently through the HDL design.
-These both make the design easier to read and understand, but also try to avoid bugs
+These both make the design easier to read and understand and try to avoid bugs
 and synthesis mismatches. I've documented them here with motivations.
 
 # General
