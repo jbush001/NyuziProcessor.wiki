@@ -46,19 +46,20 @@ This is mostly for readability:
   * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle)
   * In simulation, these memories are cleared to avoid X bugs in 4-state simulators.
   * For ASIC synthesis, this allows using memory generator tools.
-- Don't use translate_off/translate on. Use ``ifndef SIMULATION` where necessary.
+- Don't use translate_off/translate on. Use ``ifdef SIMULATION` where necessary.
   (but only if really necessary; this should be rare). The former can result in simulation/synthesis
   mismatches.<sup>9, 16</sup>
-- Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis differ and can cause subtle bugs that won't be caught by tests.<sup>10</sup>
+- Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis to differ and can cause subtle bugs that won't be caught by tests.<sup>10</sup>
 - Use default statements for all case statements. Makes design more robust so they can recover from glitches, and avoids inferring latches.<sup>7</sup> This also avoids X-latching.<sup>2</sup>
 - assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
 - Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly.<sup>7</sup>
 - Avoid using active low signals internally. It's harder to follow. The exception is external
   interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n suffix
   when they are active low.
-- Avoid functions, which an infer latches<sup>16</sup>
-- Use enumerations wherever applicable. The tools will raise an error if an attempt is made
+- Avoid functions, which can infer latches<sup>16</sup>
+- Use enumerations wherever possible. The tools will raise an error if an attempt is made
 to assign a non-enumerated type to them.
+- Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> Bidirectional signals can be used for signals that are attached to external pins.
 
 # Clocks and Reset
 - Do not use behavioral delays. These are not supported in Verilator, nor by
@@ -67,11 +68,10 @@ to assign a non-enumerated type to them.
     #4 a = b + c;
     q <= #2 d;
     ```
-- Generally most modules have inputs that connect unregistered to combinational logic, then have
-  flip flops for outputs.
-- Clocks are always named 'clk', and are always positive edge triggered.
-- Keep the number of clock domains to a minimum.<sup>5</sup> Prefer to use flip flop enables where
-  possible instead of new clock domains.
+- Generally most modules in this design have inputs that connect unregistered to combinational logic and
+  flip flops on outputs.
+- Clocks are always named 'clk', and are always positive edge triggered. Mixing positive and negative edge triggered blocks is unnecessary, more complex, and can reduce maximum clock speed.
+- Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited number of clock resources of FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead of new clock domains.
 - Do not use clocks or reset as enables. Do not use data as clocks or resets.<sup>5</sup>
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs. These also
   properly trigger at time 0 to initialize state.<sup>6</sup>
@@ -85,10 +85,10 @@ to assign a non-enumerated type to them.
         my_signal = another_signal;
     ```
 - Do not use nonblocking and blocking assignments in the same block.<sup>1</sup>
-- Do not use tri-state signals internally.<sup>5</sup>
 - Do not make assignments to the same variable from multiple always blocks.<sup>1</sup>
   Verilator does not flag this as an error, but many other tools do.
-- Do not use latches. These are difficult to make glitch-free.<sup>5</sup>
+- Do not use latches. These are difficult to make glitch-free, have slower timing performance on FPGAs,
+ and timing analysis tools cannot model them as accurately.<sup>17</sup>
 - Reset is always named 'reset', and is always asynchronous, active high. This style reduces
   area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
 - Always reset only to constant values to avoid subtle reset bugs:
@@ -261,3 +261,4 @@ This makes it simpler to find the source module when viewing waveform traces
 14. [Cummings, Clifford E. "SystemVerilog implicit port enhancements accelerate system design & verification." Proceedings of the 45th annual Design Automation Conference. ACM, 2008.](http://www.sunburst-design.com/papers/CummingsDAC2008_DotStarPorts.pdf)
 15. [NetFPGA Coding Guidelines](https://github.com/NetFPGA/netfpga/wiki/VerilogCodingGuidelines)
 16. [Mills, Don, and Clifford E. Cummings. "RTL Coding Styles That Yield Simulation and Synthesis Mismatches." SNUG (Synopsys Users Group) 1999 Proceedings. 1999.](https://pdfs.semanticscholar.org/f290/3c7f1df24e89a264882e9424378156135dac.pdf)
+17. [Quartus, I. I. "Handbook Volume 1: Design and Synthesis." Altera Corporation (2014).]"(https://www.altera.com/content/dam/altera-www/global/en_US/pdfs/literature/hb/qts/qts_qii5v1.pdf)
