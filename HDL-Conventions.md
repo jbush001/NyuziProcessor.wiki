@@ -1,8 +1,8 @@
-I've tried to use a number of conventions and rules consistently through the HDL design. I've documented them here with motivations for why I did it that way. 
+I've tried to use a number of conventions and rules consistently through the HDL design. I've documented them here with motivations for why I did it that way.
 
 # General
 - Use `logic` to define nets and flops rather than `reg` and `wire`<sup>11</sup>
-- Avoid using 'x' values and casex. These are problematic to begin with<sup>2</sup>, but Verilator ignores them (as it is a two-state simulator), so many tests would not catch issues with them.
+- Avoid using 'x' values and casex. These are problematic to begin with<sup>2</sup>, but Verilator ignores them (as it is a two-state simulator), so many tests would not catch issues with them.<sup>12</sup>
 - Use one definition per line, and do not separate multiple definitions with commas. This is mostly for readability:
 
     No:
@@ -29,34 +29,37 @@ I've tried to use a number of conventions and rules consistently through the HDL
     Yes:
     ```SystemVerilog
     my_module my_module(
-        .foo(foo), 
-        .bar(bar), 
+        .foo(foo),
+        .bar(bar),
         .baz(baz));
     ```
 - Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
 - Instantiate srams using sram_1r1w and sram_2r1w. This allows targeting different
   technologies while getting consistent behavior.
-- Don't use translate_off/translate on. Use ``ifndef SIMULATION` where necessary.<sup>9</sup>
-  (but only if really necessary; this should be rare). These can result in 
-  simulation/synthesis mismatches.
+- Don't use translate_off/translate on. Use ``ifndef SIMULATION` where necessary.
+  (but only if really necessary; this should be rare). These can result in
+  simulation/synthesis mismatches.<sup>9</sup>
 - Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis differ and can cause subtle bugs that won't be caught by tests.<sup>10</sup>
 - Use default statements for all case statements. Makes design more robust so they can recover from glitches, and avoids inferring latches.<sup>7</sup>
 - assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise it may trip incorrectly.
 - Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly<sup>7</sup>
 
 # Clocks and Reset
-- Clocks are always named 'clk', and are always positive edge triggered. 
+- Clocks are always named 'clk', and are always positive edge triggered.
 - Keep the number of clock domains to a minimum. Prefer to use flip flop enables where possible instead of new clock domains.
 - Do not use clocks as enables<sup>5</sup>.
-- Use nonblocking assignment in synchronous blocks, blocking in asynchronous/combinational.<sup>1</sup>
+- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup>
+- Use nonblocking assignment in for sequential logic (always_ff), blocking for combinational (always_comb).<sup>1</sup>
     ```SystemVerilog
    always_ff @(posedge clk)
         my_ff <= another_ff;
 
-    always_comb 
+    always_comb
         my_signal = another_signal;
     ```
-- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup>
+- Do not use nonblocking and blocking assignments in the same block<sup>1</sup>
+- Do not make assignments to the same variable from multiple always blocks<sup>1</sup>. Verilator
+does not flag this as an error, but many other tools do.
 - Reset is always named 'reset', and is always asynchronous, active high. This style reduces area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
 - Always reset only to constant values to avoid subtle reset bugs:
 
@@ -74,10 +77,10 @@ I've tried to use a number of conventions and rules consistently through the HDL
             if (reset)
                 my_ff <= '0;
     ```
-- If an always_ff block has a reset, make sure *all* flops that are assigned anywhere in 
-  the block are reset to a value. Otherwise, synthesis tools may use reset as a data enable.<sup>4</sup> Use AUTORESET to generate these automatically.<sup>8</sup>
-- Only use reset if necessary. If a signal doesn't need to be reset for proper operation 
-  (for example, it is qualified by another signal that is reset), put it in a block without 
+- If an always_ff block has a reset, make sure *all* flops that are assigned anywhere in
+  the block are reset to a value. Otherwise, synthesis tools may use reset as a data enable.<sup>4</sup> Use AUTORESET to generate these automatically and reduce bugs.<sup>8</sup>
+- Only use reset if necessary. If a signal doesn't need to be reset for proper operation
+  (for example, it is qualified by another signal that is reset), put it in a block without
   reset in the sensitivity list:
 
   Needs Reset:
@@ -98,7 +101,8 @@ I've tried to use a number of conventions and rules consistently through the HDL
   ```
 
 # Naming
-- Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception is for generic modules like SRAMs). This makes it easier to find signals across different modules. It also allows implicit port connections with .*, which is less error prone and reduces redundant code.
+
+- Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception is for generic modules like SRAMs). This makes it easier to find signals across different modules. It also allows implicit port connections with .*, which are less error prone and reduces redundant code.
 
     No:
     ```SystemVerilog
@@ -109,17 +113,22 @@ I've tried to use a number of conventions and rules consistently through the HDL
 - All signal and module names use snake_case, lowercase only. Parameters and preprocessor defines use uppercase.
 - Make identifier names succinct, but don't abbreviate unnecessarily. Remove things that don't add information.<sup>3</sup>
 
-    Bad: ld_frm_dtn, is_unaligned, load_signal
+    Bad:
+    ```SystemVerilog
+    ld_frm_dtn, is_unaligned, load_signal
+    ```
 
+    ```SystemVerilog
     Good: unaligned, instruction_valid, page_fault
+    ```
 
 - Add signals to make logic clearer.
-    
+
     Okay:
     ```SystemVerilog
     if (is_infinity || (add_result_exponent == 8’hFF && !is_nan))
     ```
- 
+
     Better:
     ```SystemVerilog
     logic add_overflow;
@@ -156,8 +165,8 @@ I've tried to use a number of conventions and rules consistently through the HDL
    ```
 - Use verilog-2001 style port definitions, specifying direction and type in one
   definition. This makes the sources more concise and captures all information
-  about a signal in one place. Group module ports by source/destination and add 
-  a comment for each group. Prefix signals that go between non-generic components 
+  about a signal in one place. Group module ports by source/destination and add
+  a comment for each group. Prefix signals that go between non-generic components
   with an abbreviation of the source module:
 
    ```SystemVerilog
@@ -182,15 +191,21 @@ I've tried to use a number of conventions and rules consistently through the HDL
    | _gen | Generated block |
    | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
 
-----
+- Use AUTOLOGIC to avoid inferring nets with the wrong type.<sup>13</sup><sup>8</sup>
+- Name all generate blocks so their logic will appear in VCD traces<sup>13</sup>
+
+
+# References
 1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
 2. [Turpin, Mike, and Principal Verification Engineer. "The Dangers of Living with an X (bugs hidden in your Verilog)." Synopsys Users Group Meeting. 2003.](http://citeseerx.ist.psu.edu/viewdoc/download;jsessionid=F8D43F74093776807517A0741FCBE5B1?doi=10.1.1.86.5387&rep=rep1&type=pdf)
 3. [McConnell, Steve. Code complete. Pearson Education, 2004](https://www.amazon.com/Code-Complete-Practical-Handbook-Construction/dp/0735619670)
 4. [Cummings, Clifford E., Don Mills, and Steve Golson. "Asynchronous & synchronous reset design techniques-part deux." SNUG Boston 9 (2003).](http://www.sunburst-design.com/papers/CummingsSNUG2003Boston_Resets.pdf)
-5. [Amitay, Yair, Jamil Khatib, and Damjan Lampret. "OpenCores Coding Guidelines." (2001).](https://cdn.opencores.org/downloads/opencores_coding_guidelines.pdf)	
+5. [Amitay, Yair, Jamil Khatib, and Damjan Lampret. "OpenCores Coding Guidelines." (2001).](https://cdn.opencores.org/downloads/opencores_coding_guidelines.pdf)
 6. [Cummings, Clifford E. "SystemVerilog Logic Specific Processes for Synthesis-Benefits and Proper Usage."](http://sunburst-design.com/papers/CummingsSNUG2016SV_SVLogicProcs.pdf)
-7. [Altera, Quartus II. "Handbook Version 11.1, chapter 11. Recommended HDL Coding styles."](http://www.gstitt.ece.ufl.edu/courses/spring10/eel4712/lectures/vhdl/qts_qii51007.pdf)	
+7. [Altera, Quartus II. "Handbook Version 11.1, chapter 11. Recommended HDL Coding styles."](http://www.gstitt.ece.ufl.edu/courses/spring10/eel4712/lectures/vhdl/qts_qii51007.pdf)
 8. [Snyder, Wilson. "Verilog-mode: Reducing the veri-tedium." Synopsys Users Group Conference, San Jose. 2001](https://www.veripool.org/projects/verilog-mode/wiki/Verilog-mode_veritedium)
 9. [Snyder, Wilson. "The Ten Edits I Make Against Most IP (And Wish I Didn’t Have To)" SNUG Boston 9 (2007).](https://www.veripool.org/papers/TenIPEdits_SNUGBos07_paper.pdf)
 10. [Cummings, Clifford E. "" full_case parallel_case", the Evil Twins of Verilog Synthesis." Proc Synopsys Users Group (SNUG) (1999).](http://www.sunburst-design.com/papers/CummingsSNUG1999Boston_FullParallelCase_rev1_1.pdf)
 11. [Sutherland, Stuart, and Don Mills. "Synthesizing SystemVerilog Busting the Myth that SystemVerilog is only for Verification." SNUG Silicon Valley (2013). p.44](http://sutherland-hdl.com/papers/2013-SNUG-SV_Synthesizable-SystemVerilog_paper.pdf)
+12. [Sutherland, Stuart. "I’m Still in Love with My X!." Design and Verification Conference (DVCon). 2013.](http://www.sutherland-hdl.com/papers/2013-DVCon_In-love-with-my-X_paper.pdf)
+13. [Sutherland, Stuart, and Don Mills. "Standard gotchas subtleties in the verilog and systemverilog standards that every engineer should know." Synopsys User Group Conference Proc.(SNUG 2006/7). 2006.](http://www.sutherland-hdl.com/papers/2006-SNUG-Boston_standard_gotchas_paper.pdf)
