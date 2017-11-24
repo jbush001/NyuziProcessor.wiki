@@ -1,0 +1,178 @@
+I've tried to use a number of conventions and rules consistently through the HDL design. I've documented them here with motivations for why I did it that way. 
+
+- Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
+- Clocks are always named 'clk', and are always positive edge triggered. Do not use clocks as enables<sup>5</sup>.
+- Reset is always named 'reset', and is always asynchronous, active high.
+- Use nonblocking assignment in synchronous blocks, blocking in asynchronous/combinational<sup>1</sup>
+    ```SystemVerilog
+   always_ff @(posedge clk)
+        my_ff <= another_ff;
+
+    always_comb 
+        my_signal = another_signal;
+    ```
+- Avoid using 'x' values. Avoid casex. These are problematic to begin with<sup>2</sup>, but Verilator ignores them (as it is a two-state simulator), so many tests would not catch issues with them.
+- Use one definition per line, and do not separate multiple definitions with commas. This is mostly for readability:
+
+    No:
+    ```SystemVerilog
+    logic[31:0] a, b;
+    logic foo,
+          bar;
+    ```
+
+    Okay:
+    ```SystemVerilog
+    logic[31:0] a;
+    logic[31:0] b;
+    logic foo;
+    logic bar;
+    ```
+- Always instantiate ports by name and not position. Same with parameter names. Obvious source of bugs.
+
+    No:
+    ```SystemVerilog
+    my_module my_module(foo, bar, baz);
+    ```
+
+    Yes:
+    ```SystemVerilog
+    my_module my_module(
+        .foo(foo), 
+        .bar(bar), 
+        .baz(baz));
+    ```
+- Keep the same signal name through all levels of the hierarchy<sup>5<sup> (the exception is for generic modules like SRAMs) 
+
+    No:
+        my_module my_module(
+           .foo(bar),
+           .bar(baz));
+- All signal and module names use snake_case, lowercase only. Parameters and preprocessor defines use uppercase.
+- Make identifier names succinct, but don't abbreviate unnecessarily. Remove things that don't add information.<sup>3</sup>
+    Bad: ld_frm_dtn, is_unaligned, load_signal
+    Good: unaligned, instruction_valid, page_fault
+- Add signals to make logic clearer.
+    
+    Okay:
+    ```SystemVerilog
+    if (is_infinity || (add_result_exponent == 8’hFF && !is_nan))
+    ```
+ 
+    Better:
+    ```SystemVerilog
+    logic add_overflow;
+
+    assign add_overflow = add_result_exponent == 8’hFF && !is_nan;
+    if (is_infinity || add_overflow)
+    ```
+
+- Use named constants rather than hardcoded, magic values<sup>3</sup>.
+
+    Okay:
+    ```SystemVerilog
+    if (load_address == MEMORY_BASE_ADDRESS)
+    ```
+
+    No:
+    ```SystemVerilog
+    if (load_address == 'x123456)
+    ```
+
+- For global constants, define a parameter in defines.sv. For local constants, use localparam:
+- Use `logic` to define nets and flops rather than `reg` and `wire`
+- For non-generic components, make the instance name be the same as the component name. This makes it simpler to find the source module when viewing waveform traces<br>
+
+   No:
+
+   ```SystemVerilog
+   writeback_stage wback(
+   ```
+
+   Yes:
+
+   ```SystemVerilog
+   writeback_stage writeback_stage(
+   ```
+- Use verilog-2001 style port definitions, specifying direction and type in one
+  definition. This makes the sources more concise and captures all information
+  about a signal in one place. Group module ports by source/destination and add 
+  a comment for each group. Prefix signals that go between non-generic components 
+  with an abbreviation of the source module:
+
+   ```SystemVerilog
+	// From io_request_queue
+	input scalar_t                ior_read_value,
+	input logic                   ior_rollback_en,
+
+	// From control registers
+	input scalar_t                cr_creg_read_val,
+	input thread_bitmap_t         cr_interrupt_en,
+	input scalar_t                cr_fault_handler,
+   ```
+- Instantiate srams using sram_1r1w and sram_2r1w. This allows targeting different
+  technologies while getting consistent behavior.
+- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup>
+- Always reset only to constant values to avoid gnarly reset bugs:
+
+    Bad:
+    ```SystemVerilog
+        always_ff @(posedge clk, posedge reset)
+        begin
+            if (reset)
+                my_ff <= data_value_in;
+    ```
+    Okay:
+    ```
+        always_ff @(posedge clk, posedge reset)
+        begin
+            if (reset)
+                my_ff <= '0;
+    ```
+- If an always_ff block has a reset, make sure *all* flops that are assigned anywhere in 
+  the block are reset to a value. Otherwise, synthesis tools may use reset as a data enable.<sup>4</sup>
+- Only use reset if necessary. If a signal doesn't need to be reset for proper operation 
+  (for example, it is qualified by another signal that is reset), put it in a block without 
+  reset in the sensitivity list:
+
+  Needs Reset:
+  ```SystemVerilog
+      always_ff @(posedge clk, posedge reset)
+      begin
+          if (reset)
+              my_ff <= '0;
+          else
+              my_ff <= !my_ff;
+  ```
+
+  Does not need reset:
+  ```SystemVerilog
+      always_ff @(posedge clk)
+      begin
+          my_ff <= !my_ff;
+  ```
+- Signals often use the following suffixes:
+
+   |Suffix|Meaning |
+   |------|--------|
+   | _en  | Use for a signal that enables some operation. Internal enables are always active high. |
+   | _oh  | One-hot. No more than one signal will be set, corresponding to the index |
+   | _idx | Signal is an index. Usually used when one-hot signals of the same name are also present |
+   | _t   | Typedef |
+   | _gen | Generated block |
+   | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
+- Don't use translate_off/translate on. Use ``ifndef SIMULATION` where necessary
+  (but only if really necessary; this should be rare). These can result in 
+  simulation/synthesis mismatches.
+- Don't use full_case/parallel_case pragmas. 
+- Use default statements for all case statements. Makes design more robust.
+- assert should only be inside an always_ff and shouldn't be reachable when reset
+  is high. Otherwise it may trip incorrectly.
+
+----
+1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
+2. [Turpin, Mike, and Principal Verification Engineer. "The Dangers of Living with an X (bugs hidden in your Verilog)." Synopsys Users Group Meeting. 2003.](http://citeseerx.ist.psu.edu/viewdoc/download;jsessionid=F8D43F74093776807517A0741FCBE5B1?doi=10.1.1.86.5387&rep=rep1&type=pdf)
+3. [McConnell, Steve. Code complete. Pearson Education, 2004](https://www.amazon.com/Code-Complete-Practical-Handbook-Construction/dp/0735619670)
+4. [Cummings, Clifford E., Don Mills, and Steve Golson. "Asynchronous & synchronous reset design techniques-part deux." SNUG Boston 9 (2003).](http://www.sunburst-design.com/papers/CummingsSNUG2003Boston_Resets.pdf)
+5. [Amitay, Yair, Jamil Khatib, and Damjan Lampret. "OpenCores Coding Guidelines." (2001).](https://cdn.opencores.org/downloads/opencores_coding_guidelines.pdf)	
+6. [Cummings, Clifford E. "SystemVerilog Logic Specific Processes for Synthesis-Benefits and Proper Usage."](http://sunburst-design.com/papers/CummingsSNUG2016SV_SVLogicProcs.pdf)
