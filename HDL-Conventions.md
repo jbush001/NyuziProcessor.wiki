@@ -3,13 +3,21 @@ These both make the design easier to read and understand and try to avoid bugs
 and synthesis mismatches. I've documented them here with motivations.
 
 # General
-- Use `logic` to define nets and flops rather than `reg` and `wire`.<sup>11</sup>
+- Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
+- Use interfaces and structs to group related signals. 
+  * This makes the logic more concise and intent more explicit.
+  * Avoids missed flops, since all signals can be registered in a single statement.
+  * Caveat: Try to avoid combining control and data path signals into one struct. This would require reset to update data path signals (recommended to avoid below). 
+- Prefer typedefs rather than hardcoded sizes
+  * Makes code more understandable by giving context about signals
+  * Avoids size mismatch bugs (for example if a signal size is changed and one spot is missed during the update). 
+- Use enumerations wherever possible. The tools will raise an error if an attempt is made
+to assign a non-enumerated type to them, which can catch bugs.
 - Avoid using 'X' values and casex. These have a number of well-documented behaviors
 that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
 (as it is a two-state simulator), so tests may not catch issues that would break
 4-state simulators.<sup>12</sup>
-- Use one definition per line, and do not separate multiple definitions with commas.
-This is mostly for readability:
+- Use one definition per line, and do not separate multiple definitions with commas. This makes the code more readable, and also makes it easier to grep the code for definitions.
 
     No:
     ```SystemVerilog
@@ -42,7 +50,7 @@ This is mostly for readability:
 - Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
 - Instantiate srams using sram_1r1w and sram_2r1w.
   * This ensures memories are inferred properly on different FPGAs.<sup>7</sup>
-  * These enforce proper synchronous access semantics
+  * These enforce proper synchronous access semantics.
   * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle)
   * In simulation, these memories are cleared to avoid X bugs in 4-state simulators.
   * For ASIC synthesis, this allows using memory generator tools.
@@ -50,26 +58,27 @@ This is mostly for readability:
   (but only if really necessary; this should be rare). The former can result in simulation/synthesis
   mismatches.<sup>9, 16</sup>
 - Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis to differ and can cause subtle bugs that won't be caught by tests.<sup>10</sup>
-- Use default statements for all case statements. Makes design more robust so they can recover from glitches, and avoids inferring latches.<sup>7</sup> This also avoids X-latching.<sup>2</sup>
-- assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
-- Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly.<sup>7</sup>
-- Avoid using active low signals internally. It's harder to follow. The exception is external
-  interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n suffix
-  when they are active low.
+- Use default statements for all case statements. 
+  * Makes design more robust so they can recover from glitches
+  * Avoids inferring latches.<sup>7</sup> 
+  * Avoids X-latching.<sup>2</sup>
+- Use asserts liberally. assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
+- Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly. This allows the tools to generate more efficient logic and is easier to understand (thus less error prone). <sup>7</sup>
+- Make all internal enable signals active high. It's easier to understand and less error prone. 
+  The exception is external interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n 
+  suffix when they are active low.
 - Avoid functions, which can infer latches<sup>16</sup>
-- Use enumerations wherever possible. The tools will raise an error if an attempt is made
-to assign a non-enumerated type to them.
 - Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> Bidirectional signals can be used for signals that are attached to external pins.
 
 # Clocks and Reset
+- Generally most modules in this design have inputs that connect unregistered to combinational logic and
+  flip flops on outputs.
 - Do not use behavioral delays. These are not supported in Verilator, nor by
-  synthesis tools<sup>16</sup>:
+  synthesis tools, this can cause mismatches.<sup>16</sup>:
     ```SystemVerilog
     #4 a = b + c;
     q <= #2 d;
     ```
-- Generally most modules in this design have inputs that connect unregistered to combinational logic and
-  flip flops on outputs.
 - Clocks are always named 'clk', and are always positive edge triggered. Mixing positive and negative edge triggered blocks is unnecessary, more complex, and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited number of clock resources of FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead of new clock domains.
 - Do not use clocks or reset as enables. Do not use data as clocks or resets.<sup>5</sup>
@@ -88,10 +97,10 @@ to assign a non-enumerated type to them.
 - Do not make assignments to the same variable from multiple always blocks.<sup>1</sup>
   Verilator does not flag this as an error, but many other tools do.
 - Do not use latches. These are difficult to make glitch-free, have slower timing performance on FPGAs,
- and timing analysis tools cannot model them as accurately.<sup>17</sup>
+  and timing analysis tools cannot model them as accurately.<sup>17</sup>
 - Reset is always named 'reset', and is always asynchronous, active high. This style reduces
-  area on FPGA, which are fairly constrained for this large design.<sup>7</sup>
-- Always reset only to constant values to avoid subtle reset bugs:
+  area on FPGAs, which are fairly constrained for this large design.<sup>7</sup>
+- Always reset only to constant values (not to other signals) to avoid subtle reset bugs:
 
     Bad:
     ```SystemVerilog
@@ -112,31 +121,31 @@ to assign a non-enumerated type to them.
   data enable.<sup>4</sup> Use AUTORESET to generate these automatically and reduce
   bugs.<sup>8</sup>
 - Only use reset if necessary. If a signal doesn't need to be reset for proper operation
-  (for example, it is qualified by another signal that is reset), put it in a block without
-  reset in the sensitivity list:
+  (data path signal), put it in a block without reset in the sensitivity list. This 
+  improves area and timing:
 
-  Needs Reset:
+  If a signal needs Reset:
   ```SystemVerilog
       always_ff @(posedge clk, posedge reset)
       begin
           if (reset)
-              my_ff <= '0;
+              control_signal <= '0;
           else
-              my_ff <= !my_ff;
+              control_signal <= a && (!b || c);
   ```
 
-  Does not need reset:
+  If a signal does not need reset:
   ```SystemVerilog
       always_ff @(posedge clk)
       begin
-          my_ff <= !my_ff;
+          data_signal <= some_other_data_signal;
   ```
 
 # Naming
 - Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception
   is for generic modules like SRAMs). This makes it easier to find signals across different
   modules. It also allows implicit port connections with .*, which are less error prone and
-  reduces redundant code.<sup>14</sup>
+  reduce redundant code.<sup>14</sup>
 
     No:
     ```SystemVerilog
@@ -209,7 +218,7 @@ This makes it simpler to find the source module when viewing waveform traces
   about a signal in one place. Group module ports by source/destination and add
   a comment for each group.<sup>15</sup> Prefix signals that go between non-generic
   components with an abbreviation of the source module. This makes it easier to
-  search sources using automated tools and is more readable.
+  search sources using automated tools and is easier to understand.
 
    ```SystemVerilog
 	// From io_request_queue
@@ -233,7 +242,7 @@ This makes it simpler to find the source module when viewing waveform traces
    | _gen | Generated block |
    | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
 
-- Use AUTOLOGIC to avoid inferring nets with the wrong type.<sup>8,13</sup>
+- Use AUTOLOGIC to avoid inferring single bit nets where not appropriate.<sup>8,13</sup>
 - Name all generate blocks so their logic will appear in VCD traces.<sup>13</sup>
     ```SystemVerilog
     generate
