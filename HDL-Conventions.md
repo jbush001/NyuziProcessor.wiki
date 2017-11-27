@@ -32,38 +32,7 @@ to assign a non-enumerated type to them, which can catch bugs.
 that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
 (as it is a two-state simulator), so tests may not catch issues that would break
 4-state simulators.<sup>12</sup>
-- Use one definition per line, and do not separate multiple definitions with commas. This makes the code more readable, and also makes it easier to grep the code for definitions.
-
-    No:
-    ```SystemVerilog
-    logic[31:0] a, b;
-    logic foo,
-          bar;
-    ```
-
-    Okay:
-    ```SystemVerilog
-    logic[31:0] a;
-    logic[31:0] b;
-    logic foo;
-    logic bar;
-    ```
-- Always instantiate ports by name and not position. Same with parameter names. Otherwise it is fragile and can break in subtle ways if a module is updated.
-
-    No:
-    ```SystemVerilog
-    my_module my_module(foo, bar, baz);
-    ```
-
-    Yes:
-    ```SystemVerilog
-    my_module my_module(
-        .foo(foo),
-        .bar(bar),
-        .baz(baz));
-    ```
-- Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
-- Instantiate srams using sram_1r1w and sram_2r1w.
+- Instantiate memories using sram_1r1w and sram_2r1w.
   * This ensures memories are inferred properly on different FPGAs.<sup>7</sup>
   * These enforce proper synchronous access semantics.
   * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle)
@@ -86,8 +55,6 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
 - Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> These can be used for signals that are attached to external pins.
 
 # Clocks and Reset
-- Generally most modules in this design have inputs that connect unregistered to combinational logic and
-  flip flops on outputs.
 - Do not use behavioral delays. These are not supported in Verilator, nor by
   synthesis tools, this can cause mismatches.<sup>16</sup>:
     ```SystemVerilog
@@ -156,7 +123,7 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
           data_signal <= some_other_data_signal;
   ```
 
-# Naming
+# Naming/Formatting
 - Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception
   is for generic modules like SRAMs). This makes it easier to find signals across different
   modules. It also allows implicit port connections with .*, which are less error prone and
@@ -197,7 +164,6 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
     assign add_overflow = add_result_exponent == 8’hFF && !is_nan;
     if (is_infinity || add_overflow)
     ```
-
 - Use named constants rather than hardcoded, magic values to make code clearer and
 easier to understand.<sup>3</sup>
 
@@ -211,7 +177,43 @@ easier to understand.<sup>3</sup>
     if (load_address == 'x123456)
     ```
 
-- For global constants, define a parameter in defines.sv. For constants inside a module,
+- Use one definition per line, and do not separate multiple definitions with commas. This makes the code more readable, and also makes it easier to grep the code for definitions.
+
+    No:
+    ```SystemVerilog
+    logic[31:0] a, b;
+    logic foo,
+          bar;
+    ```
+
+    Okay:
+    ```SystemVerilog
+    logic[31:0] a;
+    logic[31:0] b;
+    logic foo;
+    logic bar;
+    ```
+- Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
+- Always connect ports by name and not position. Same with parameter names. Otherwise it is fragile and can break in subtle ways if a module is updated.
+
+    No:
+    ```SystemVerilog
+    my_module my_module(foo, bar, baz);
+    ```
+
+    Yes:
+    ```SystemVerilog
+    my_module my_module(
+        .foo(foo),
+        .bar(bar),
+        .baz(baz));
+    ```
+- Modules tend to have the following order:
+  * Type definitions and local parameters
+  * Signals (define all signals at the beginning of the module. Although Verilator doesn't complain about missing forward references, many other tools do).
+  * Combinational logic
+  * Sequential logic (usually registering the output and not the input)
+- Define global constants as parameters in defines.sv. For constants inside a module,
 use localparam.
 - For non-generic components, make the instance name be the same as the component name.
 This makes it simpler to find the source module when viewing waveform traces
