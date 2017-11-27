@@ -61,7 +61,7 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
     #4 a = b + c;
     q <= #2 d;
     ```
-- Clocks are always named 'clk', and are always positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
+- The main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
 - Do not use clocks or reset as enables. Do not use data as clocks or resets. These complicate synthesis and timing analysis.<sup>5</sup>
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs. These also
@@ -80,9 +80,8 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
   Verilator does not flag this as an error, but many other tools do.
 - Do not use latches. These are difficult to make glitch-free, have slower timing performance on FPGAs,
   and timing analysis tools cannot model them as accurately.<sup>17</sup>
-- Reset is always named 'reset', and is always asynchronous, active high. This style reduces
-  area on FPGAs, which are fairly constrained for this large design.<sup>7</sup>
-- Always reset only to constant values (not to other signals) to avoid subtle reset bugs:
+- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area on FPGAs, which are fairly constrained for this large design.<sup>7</sup>
+- Reset only to constant values (not to other signals) to avoid subtle reset bugs:
 
     Bad:
     ```SystemVerilog
@@ -135,7 +134,7 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
            .foo(bar),
            .bar(baz));
     ```
-- All signal and module names use snake_case, lowercase only. Parameters and preprocessor
+- Signal and module names use snake_case, lowercase only. Parameters and preprocessor
   defines use uppercase.
 - Make identifier names succinct, but don't abbreviate unnecessarily. Remove things that
   don't add information.<sup>3</sup>
@@ -194,7 +193,7 @@ easier to understand.<sup>3</sup>
     logic bar;
     ```
 - Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
-- Always connect ports by name and not position. Same with parameter names. Otherwise it is fragile and can break in subtle ways if a module is updated.
+- Connect ports by name and not position. Same with parameter names. Otherwise it is fragile and can break in subtle ways if a module is updated.
 
     No:
     ```SystemVerilog
@@ -210,7 +209,7 @@ easier to understand.<sup>3</sup>
     ```
 - Modules tend to have the following order:
   * Type definitions and local parameters
-  * Signals (define all signals at the beginning of the module. Although Verilator doesn't complain about missing forward references, many other tools do).
+  * Signals (define all signals at the beginning of the module. Although Verilator doesn't complain about missing forward references, many other tools will raise errors).
   * Combinational logic
   * Sequential logic (usually registering the output and not the input)
 - Define global constants as parameters in defines.sv. For constants inside a module,
@@ -252,7 +251,7 @@ This makes it simpler to find the source module when viewing waveform traces
 
    |Suffix|Meaning |
    |------|--------|
-   | _en  | Use for a signal that enables some operation. Internal enables are always active high. |
+   | _en  | Use for a signal that enables some operation. Internal enables are active high. |
    | _oh  | One-hot. No more than one signal will be set, corresponding to the index |
    | _idx | Signal is an index. Usually used when one-hot signals of the same name are also present |
    | _t   | Typedef |
