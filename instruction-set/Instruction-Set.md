@@ -394,6 +394,7 @@ Accessing an index not in this list has undefined behavior.
 | 15 |  w | thread | Interrupt Ack<sup>2</sup>  |
 | 16 | r  | thread | Interrupt Pending<sup>2</sup> |
 | 17 |  w | shared | Interrupt Trigger mode<sup>2</sup> |
+| 18 | rw | shared | Bi-directional JTAG data transfer |
 
 1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
 2. See <a href="#trapinterrupt-handling">trap handling</a> section.
