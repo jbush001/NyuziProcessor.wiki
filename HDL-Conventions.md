@@ -8,7 +8,22 @@ and synthesis mismatches. I've documented them here with motivations.
   * This makes the logic more concise and intent more explicit.
   * Avoids missed flops, since all signals can be registered in a single statement.
   * Caveat: Try to avoid combining control and data path signals into one struct. This would require reset to update data path signals (recommended to avoid below). 
-- Prefer typedefs rather than hardcoded sizes
+- Prefer typedefs rather than hardcoded sizes.
+    e.g. rather than:
+
+    ```SystemVerilog
+    logic[3:0] subcycle1;
+    logic[3:0] subcycle2;
+    ```
+
+    Do this:
+
+    ```SystemVerilog
+    typedef logic[3:0] subcycle_t; // in defines.sv
+
+    subcycle_t subcycle1;
+    subcycle_t subcycle2;
+    ```
   * Makes code more understandable by giving context about signals
   * Avoids size mismatch bugs (for example if a signal size is changed and one spot is missed during the update). 
 - Use enumerations wherever possible. The tools will raise an error if an attempt is made
@@ -68,7 +83,7 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
   The exception is external interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n 
   suffix when they are active low.
 - Avoid functions, which can infer latches<sup>16</sup>
-- Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> Bidirectional signals can be used for signals that are attached to external pins.
+- Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> These can be used for signals that are attached to external pins.
 
 # Clocks and Reset
 - Generally most modules in this design have inputs that connect unregistered to combinational logic and
@@ -79,9 +94,9 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
     #4 a = b + c;
     q <= #2 d;
     ```
-- Clocks are always named 'clk', and are always positive edge triggered. Mixing positive and negative edge triggered blocks is unnecessary, more complex, and can reduce maximum clock speed.<sup>18</sup>
-- Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited number of clock resources of FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead of new clock domains.
-- Do not use clocks or reset as enables. Do not use data as clocks or resets.<sup>5</sup>
+- Clocks are always named 'clk', and are always positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
+- Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
+- Do not use clocks or reset as enables. Do not use data as clocks or resets. These complicate synthesis and timing analysis.<sup>5</sup>
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs. These also
   properly trigger at time 0 to initialize state.<sup>6</sup>
 - Use nonblocking assignment in for sequential logic (always_ff), blocking for combinational
