@@ -13,7 +13,6 @@ This processor is a hybrid architecture that combines GPU architectural concepts
 * [[SOC Test Environment]]
 * [[How To Add An Instruction]]
 * [[Memory Mapped Peripherals]]
-* [[JTAG Interface]]
 * [[V2 Microarchitecture Changes]]
 * [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
 * [[HDL Conventions]]
