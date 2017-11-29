@@ -26,8 +26,8 @@ and synthesis mismatches. I've documented them here with motivations.
     ```
   * Makes code more understandable by giving context about signals
   * Avoids size mismatch bugs (for example if a signal size is changed and one spot is missed during the update). 
-- Use enumerations wherever possible. The tools will raise an error if an attempt is made
-to assign a non-enumerated type to them, which can catch bugs.
+- Use enumerations wherever possible. Some tools will raise an error if an attempt is made
+to assign a non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not).
 - Avoid using 'X' values and casex. These have a number of well-documented behaviors
 that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
 (as it is a two-state simulator), so tests may not catch issues that would break
