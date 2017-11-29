@@ -213,7 +213,7 @@ easier to understand.<sup>3</sup>
   * Combinational logic
   * Sequential logic (usually registering the output and not the input)
 - Define global constants as parameters in defines.sv. For constants inside a module,
-use localparam.
+use localparam. When a module sets a preprocessor variable, some tools make this visible in all subsequently compiled modules, which can cause namespace collisions. Using localparam restricts the scope to a single module. Using a constant parameter in defines avoids the problem when this chip is used in a design with unrelated IP, because it is wrapped in a namespace.
 - For non-generic components, make the instance name be the same as the component name.
 This makes it simpler to find the source module when viewing waveform traces
 
