@@ -54,8 +54,7 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
   * In simulation, these memories are cleared to avoid X bugs in 4-state simulators.
   * For ASIC synthesis, this allows using memory generator tools.
 - Don't use translate_off/translate on. Use ``ifdef SIMULATION` where necessary.
-  (but only if really necessary; this should be rare). The former can result in simulation/synthesis
-  mismatches.<sup>9, 16</sup>
+  (but only if really necessary; this should be rare).<sup>9, 16</sup>
 - Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis to differ and can cause subtle bugs that won't be caught by tests.<sup>10</sup>
 - Use default statements for all case statements. 
   * Makes design more robust so they can recover from glitches
