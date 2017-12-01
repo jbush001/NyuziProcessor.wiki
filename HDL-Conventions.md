@@ -273,7 +273,7 @@ This makes it simpler to find the source module when viewing waveform traces
    | _gen | Generated block |
    | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
 
-- Use AUTOLOGIC to avoid inferring single bit nets where not appropriate.<sup>8,13</sup>
+- Use AUTOLOGIC to avoid inferring single bit nets where not appropriate.<sup>13</sup>
 - Name all generate blocks so their logic will appear in VCD traces.<sup>13</sup>
     ```SystemVerilog
     generate
