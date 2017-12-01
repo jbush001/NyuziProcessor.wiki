@@ -1,4 +1,4 @@
-I've tried to use a number of conventions and rules consistently through the HDL design.
+I've tried to use some conventions and rules through this HDL implementation.
 These both make the design easier to read and understand and try to avoid bugs
 and synthesis mismatches. I've documented them here with motivations.
 
@@ -6,8 +6,8 @@ and synthesis mismatches. I've documented them here with motivations.
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
 - Use interfaces and structs to group related signals. 
   * This makes the code more concise and intent more explicit.
-  * Avoids missed flops, since all signals can be registered in a single statement.
-  * Caveat: Try to avoid combining control and data path signals into one struct. This would require reset to update data path signals (recommended to avoid below). 
+  * Avoids missed flops, since a single statement can register all signals in a struct.
+  * Caveat: Try to avoid combining control and data path signals into one struct. This would need reset to clear data path signals (recommended to avoid below). 
 - Prefer typedefs rather than hardcoded sizes.
     e.g. rather than:
 
@@ -25,10 +25,10 @@ and synthesis mismatches. I've documented them here with motivations.
     subcycle_t subcycle2;
     ```
   * Makes code more understandable by giving context about signals
-  * Avoids size mismatch bugs (for example if a signal size is changed and one spot is missed during the update). 
-- Use enumerations wherever possible. Some tools will raise an error if an attempt is made
-to assign a non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not).
-- Avoid using 'X' values and casex. These have a number of well-documented behaviors
+  * Avoids size mismatch bugs (for example, if I changed a signal size and missed one spot). 
+- Use enumerations wherever possible. Some tools will raise an error if code assigns a 
+non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not yet).
+- Avoid using 'X' values and casex. These have some behaviors
 that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
 (as it is a two-state simulator), so tests may not catch issues that would break
 4-state simulators.<sup>12</sup>
@@ -48,16 +48,16 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
     ) my_memory(.*);
     ```
 
-  * This ensures memories are inferred properly on different FPGAs.<sup>7</sup>
+  * This ensures FPGA tools infer memories rather than a huge number of flops.<sup>7</sup>
   * These enforce proper synchronous access semantics.
   * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle)
-  * In simulation, these memories are cleared to avoid X bugs in 4-state simulators.
+  * In simulation, these modules clear themselves  to avoid X bugs in 4-state simulators.
   * For ASIC synthesis, this allows using memory generator tools.
 - Don't use translate_off/translate on. Use ``ifdef SIMULATION` where necessary.
-  (but only if really necessary; this should be rare).<sup>9, 16</sup>
-- Don't use full_case/parallel_case pragmas. These necessarily make simulation and synthesis to differ and can cause subtle bugs that won't be caught by tests.<sup>10</sup>
+  (but only if necessary; this should be rare).<sup>9, 16</sup>
+- Don't use full_case/parallel_case pragmas. These make simulation and synthesis to differ and can cause subtle bugs that tests won't catch.<sup>10</sup>
 - Use default statements for all case statements. 
-  * Makes design more robust so they can recover from glitches
+  * Makes design more robust so it can recover from glitches
   * Avoids inferring latches.<sup>7</sup> 
   * Avoids X-latching.<sup>2</sup>
 - Use asserts liberally. assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
@@ -66,7 +66,7 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
   The exception is external interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n 
   suffix when they are active low.
 - Avoid functions, which can infer latches<sup>16</sup>
-- Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> These can be used for signals that are attached to external pins.
+- Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins.
 
 # Clocks and Reset
 - Do not use behavioral delays. These are not supported in Verilator, nor by
@@ -75,11 +75,10 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
     #4 a = b + c;
     q <= #2 d;
     ```
-- The main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
+- NameThe main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
 - Do not use clocks or reset as enables. Do not use data as clocks or resets. These complicate synthesis and timing analysis.<sup>5</sup>
-- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also
-  properly triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
+- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
 - Use nonblocking assignment in for sequential logic (always_ff), blocking for combinational
   (always_comb).<sup>1</sup>
     ```SystemVerilog
@@ -94,7 +93,7 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
   Verilator does not flag this as an error, but many other tools do.
 - Do not use latches. These are difficult to make glitch-free, have slower timing performance on FPGAs,
   and timing analysis tools cannot model them as accurately.<sup>17</sup>
-- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area on FPGAs, which are fairly constrained for this large design.<sup>7</sup>
+- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area on FPGAs, which  constrained for this large design.<sup>7</sup>
 - Reset only to constant values (not to other signals) to avoid subtle reset bugs:
 
     Bad:
@@ -111,9 +110,9 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
             if (reset)
                 my_ff <= '0;
     ```
-- If an always_ff block has a reset, make sure *all* flops that are assigned anywhere in
-  the block are reset to a value. Otherwise, synthesis tools may use reset as a
-  data enable.<sup>4</sup> Use AUTORESET to generate these automatically and reduce
+- If an always_ff block has a reset, make sure to reset *all* flops that are assigned anywhere in
+  the block. Otherwise, synthesis tools may use reset as a
+  data enable.<sup>4</sup> Use AUTORESET to automatically generate these and reduce
   bugs.<sup>8</sup>
 - Only use reset if necessary. If a signal doesn't need to be reset for proper operation
   (data path signal), put it in a block without reset in the sensitivity list. This 
@@ -227,7 +226,7 @@ easier to understand.<sup>3</sup>
   * Combinational logic
   * Sequential logic (usually registering the output and not the input)
 - Define global constants as parameters in defines.sv. For constants inside a module,
-use localparam. When a module sets a preprocessor variable, some tools make this visible in all subsequently compiled modules, which can cause namespace collisions. Using localparam restricts the scope to a single module. Using a constant parameter in defines avoids the problem when this chip is used in a design with unrelated IP, because it is wrapped in a namespace.
+use localparam. When a module sets a preprocessor variable, some tools make this visible in all subsequently compiled modules, which can cause namespace collisions. Using localparam restricts the scope to a single module. Using a constant parameter in defines avoids the problem when this chip is integrated into a design with unrelated IP, because it is wrapped in a namespace.
 - For non-generic components, make the instance name be the same as the component name.
 This makes it simpler to find the source module when viewing waveform traces
 
