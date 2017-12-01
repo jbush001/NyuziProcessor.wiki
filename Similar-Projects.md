@@ -26,7 +26,7 @@ Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but th
 
 Tiled multicore SoC component library from Munich Technical University ([Technische Universität München (TUM)](https://www.tum.de/)). The modular design allows combining other IP libraries and processor cores.
 
-[Home Page](https://www.optimsoc.org/index.html)
+[Home Page](https://www.optimsoc.org/index.html)<br>
 [Source Repository](https://github.com/optimsoc/optimsoc)
 
 - Status: Active
