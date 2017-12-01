@@ -79,8 +79,8 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
 - The main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
 - Do not use clocks or reset as enables. Do not use data as clocks or resets. These complicate synthesis and timing analysis.<sup>5</sup>
-- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs. These also
-  properly trigger at time 0 to initialize state.<sup>6</sup>
+- Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> These also
+  properly trigger at time 0 to avoid subtle initialization bugs.<sup>13</sup>
 - Use nonblocking assignment in for sequential logic (always_ff), blocking for combinational
   (always_comb).<sup>1</sup>
     ```SystemVerilog
