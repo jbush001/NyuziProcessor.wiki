@@ -7,7 +7,6 @@ and synthesis mismatches. I've documented them here with motivations.
 - Use interfaces and structs to group related signals. 
   * This makes the code more concise and intent more explicit.
   * Avoids missed flops, since a single statement can register all signals in a struct.
-  * Caveat: Try to avoid combining control and data path signals into one struct. This would need reset to clear data path signals (recommended to avoid below). 
 - Prefer typedefs rather than hardcoded sizes.
     e.g. rather than:
 
