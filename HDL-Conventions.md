@@ -5,7 +5,7 @@ and synthesis mismatches. I've documented them here with motivations.
 # General
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
 - Use interfaces and structs to group related signals. 
-  * This makes the logic more concise and intent more explicit.
+  * This makes the code more concise and intent more explicit.
   * Avoids missed flops, since all signals can be registered in a single statement.
   * Caveat: Try to avoid combining control and data path signals into one struct. This would require reset to update data path signals (recommended to avoid below). 
 - Prefer typedefs rather than hardcoded sizes.
@@ -32,7 +32,22 @@ to assign a non-enumerated type to them, which can catch bugs (unfortunately, Ve
 that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
 (as it is a two-state simulator), so tests may not catch issues that would break
 4-state simulators.<sup>12</sup>
-- Instantiate memories using sram_1r1w and sram_2r1w.
+- Instantiate memories using sram_1r1w and sram_2r1w rather than arrays.
+
+    No:
+    ```SystemVerilog
+        logic[31:0] my_memory[4096];
+    ```
+
+    Yes:
+    ```SystemVerilog
+    sram_1r1w #(
+        .DATA_WIDTH(32),
+        .SIZE(4096),
+        .READ_DURING_WRITE("NEW_DATA")
+    ) my_memory(.*);
+    ```
+
   * This ensures memories are inferred properly on different FPGAs.<sup>7</sup>
   * These enforce proper synchronous access semantics.
   * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle)
