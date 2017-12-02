@@ -1,5 +1,17 @@
 Open source architectures or simulators that are focused on parallel processing.
 
+### Harmonica 2 SIMT processor
+
+Multithreaded SIMT processor written in CHDL, a C++ library that outputs Verilog. Designed for use with 3D stacked DRAM.
+
+- Status: low activity
+- Instruction Set: Custom
+- License: BSD
+- Synthesizable: Yes
+
+[Paper](https://dl.acm.org/citation.cfm?id=3132426)<br>
+[Source Repository](https://github.com/cdkersey/harmonica2)
+
 ### Miaow GPGPU 
 
 GPGPU processor from team at University of Madison-Wisconsin.
