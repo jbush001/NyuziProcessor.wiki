@@ -6,6 +6,9 @@ This processor is a hybrid architecture that combines GPU architectural concepts
 - Wide vector floating point SIMD with predicated execution
 - Virtual memory
 
+When synthesized for a Cyclone IV FPGA, this takes ~74k logic elements and has a maximum frequency of ~54 MHz.
+When synthesized for ASIC using the [NanGate 45 nm cell library](http://www.nangate.com/?page_id=22) and [Syopsys Design Compiler](https://www.synopsys.com/support/training/rtl-synthesis/design-compiler-rtl-synthesis.html), estimates show a maximum frequency of 671 MHz. Each core takes 1.84 mm2 of area and uses 329 mW.
+
 # Documentation 
 * [[Instruction Set]]
 * [[Microarchitecture]]
