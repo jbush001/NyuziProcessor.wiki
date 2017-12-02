@@ -10,7 +10,7 @@ This processor is a hybrid architecture that combines GPU architectural concepts
 * [[Instruction Set]]
 * [[Microarchitecture]]
 * [[Compiler/ABI]]
-* [[SOC Test Environment]]
+* [[Test SOC Register Map]]
 * [[How To Add An Instruction]]
 * [[Memory Mapped Peripherals]]
 * [[V2 Microarchitecture Changes]]
