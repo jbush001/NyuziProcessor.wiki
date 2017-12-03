@@ -62,7 +62,8 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
 - Use assertions liberally. As well as catching bugs, assertions can help clarify intent, assumptions, and requirements.<sup>19</sup>
   * Add a comment above each assertion to describe what it is checking and why.
   * assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
-  * Do not add assertions that duplicate RTL. Assertions should validate behavior, invariants, and inter-module dependencies. For example:
+  * Do not add assertions that duplicate RTL. Assertions should validate behavior, invariants, and inter-module dependencies.
+
    No:
     ```SystemVerilog
     assign foo = bar && (baz || !boo);
