@@ -27,7 +27,7 @@ and synthesis mismatches. I've documented them here with motivations.
   * Avoids size mismatch bugs (for example, if I changed a signal size and missed one spot). 
 - Use enumerations wherever possible. Some tools will raise an error if code assigns a 
 non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not yet).
-- Avoid using 'X' values and casex. These have some behaviors
+- Avoid using 'X' values and casex. These have well known behaviors
 that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
 (as it is a two-state simulator), so tests may not catch issues that would break
 4-state simulators.<sup>12</sup>
@@ -54,12 +54,33 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
   * For ASIC synthesis, this allows using memory generator tools.
 - Don't use translate_off/translate on. Use ``ifdef SIMULATION` where necessary.
   (but only if necessary; this should be rare).<sup>9, 16</sup>
-- Don't use full_case/parallel_case pragmas. These make simulation and synthesis to differ and can cause subtle bugs that tests won't catch.<sup>10</sup>
+- Don't use full_case/parallel_case pragmas. These cause simulation and synthesis to differ and can cause subtle bugs that tests won't catch.<sup>10</sup>
 - Use default statements for all case statements. 
   * Makes design more robust so it can recover from glitches
   * Avoids inferring latches.<sup>7</sup> 
   * Avoids X-latching.<sup>2</sup>
-- Use asserts liberally. assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
+- Use assertions liberally. As well as catching bugs, assertions can help clarify intent, assumptions, and requirements.<sup>19</sup>
+  * Add a comment above each assertion to describe what it is checking and why.
+  * assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
+  * Do not add assertions that duplicate RTL. Assertions should validate behavior, invariants, and inter-module dependencies. For example:
+   No:
+    ```SystemVerilog
+    assign foo = bar && (baz || !boo);
+    ...
+    assert(foo == bar && (baz || !boo));
+    ```
+
+    Yes:
+    ```SystemVerilog
+    for (way_idx = 0; way_idx < `L1D_WAYS; way_idx++)
+    begin : hit_check_gen
+        assign way_hit_oh[way_idx] = dt_request_paddr.tag == dt_tag[way_idx]
+            && dt_valid[way_idx];
+    end
+
+    // Make sure data is not present in more than one way.
+    assert(!dcache_load_en || $onehot0(way_hit_oh));
+    ```
 - Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly. This allows the tools to generate more efficient logic and is easier to understand (thus less error prone). <sup>7</sup>
 - Make all internal enable signals active high. It's easier to understand and less error prone. 
   The exception is external interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n 
@@ -300,3 +321,4 @@ This makes it simpler to find the source module when viewing waveform traces
 16. [Mills, Don, and Clifford E. Cummings. "RTL Coding Styles That Yield Simulation and Synthesis Mismatches." SNUG (Synopsys Users Group) 1999 Proceedings. 1999.](https://pdfs.semanticscholar.org/f290/3c7f1df24e89a264882e9424378156135dac.pdf)
 17. [Quartus II "Handbook Volume 1: Design and Synthesis." Altera Corporation (2014).](https://www.altera.com/content/dam/altera-www/global/en_US/pdfs/literature/hb/qts/qts_qii5v1.pdf)
 18. [Arora, Mohit. The art of hardware architecture: Design methods and techniques for digital circuits. Springer Science & Business Media, 2011.](http://www.springer.com/cda/content/document/cda_downloaddocument/9781461403968-c1.pdf?SGWID=0-0-45-1223841-p174125174)
+19. [Sutherland HDL. "Getting Started with SystemVerilog Assertions." DesignCon 2006](http://www.sutherland-hdl.com/papers/2006-DesignCon_Getting_Started_with_SVA_presentation.pdf)
