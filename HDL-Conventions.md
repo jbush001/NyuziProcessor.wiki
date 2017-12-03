@@ -1,6 +1,7 @@
 I've tried to use some conventions and rules through this HDL implementation.
 These both make the design easier to read and understand and try to avoid bugs
-and synthesis mismatches. I've documented them here with motivations.
+and synthesis mismatches. I've documented them here with motivations. Some of these
+are relaxed for test bench code, as they are primarily to ensure proper synthesis. 
 
 # General
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
@@ -96,7 +97,7 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
     #4 a = b + c;
     q <= #2 d;
     ```
-- NameThe main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
+- The main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
 - Do not use clocks or reset as enables. Do not use data as clocks or resets. These complicate synthesis and timing analysis.<sup>5</sup>
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
