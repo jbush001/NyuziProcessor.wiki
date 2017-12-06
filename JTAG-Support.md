@@ -2,21 +2,28 @@ JTAG support is currently experimental and a work in progress.
 
 This supports a few instructions:
 
-```
-INST_CONTROL     - Consists of a few fields:
-     ------f       If this bit is set to 1, all threads will halt.
-     ----nn-       Thread number. The inject instruction targets this thread.
-      cccc---      Core number, same as above
-INST_READ_DATA   - Any value that software writes to the "JTAG data"
-                   control register will be scanned out here.
-INST_WRITE_DATA  - Any value scanned into this data register can
-                   be read by software in the JTAG data control register.
-INST_INJECT_INST - the 32-bit data register value will be sent into
-                   the pipeline as an instruction, running on the thread
-                   and core indicated in the control register.
-```
+| Code | Name | Description |
+| ---- | ---- | ---- |
+| 0000 | IDCODE | Returns 32-bit ID for this device (standard JTAG command) |
+| 0011 | CONTROL | Control word for JTAG operation (see below) |
+| 0100 | INJECT_INST | the 32-bit data register value will be sent into the pipeline as an instruction, running on the thread and core indicated in the control register. |
+| 0101 | READ_DATA | Any value that software writes to the "JTAG data" control register will be scanned out here. |
+| 0110 | WRITE_DATA | Any value scanned into this data register can be read by software in the JTAG data control register. |
+| 1111 | BYPASS | Standard JTAG instruction. One bit data register |
+
+The control register consists of the following fields:
+
+<table>
+<tr><td>6<td>5<td>5<td>3<td>2<td>1<td>0</tr>
+<tr><td colspan="4"><center>core</center></td><td colspan="2"><center>thread</center></td><td><center>halt</center></td>
+</table>
+
+The **core** and **thread** fields control which thread the INJECT_INST will execute
+in the context of.
+When the **halt** field is 1, the processor will stop fetching instructions. This must
+be true to execute the INJECT_INST instruction.
   
-These instructions are sufficient to inspect processor state. 
+These instructions are sufficient to inspect processor state. Here are a few examples of how they can be used:
 
 ### Read Register
 
