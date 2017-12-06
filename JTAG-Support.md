@@ -16,8 +16,11 @@ INST_INJECT_INST - the 32-bit data register value will be sent into
                    and core indicated in the control register.
 ```
   
-These instructions are sufficient to inspect processor state. For example,
-to read a register (assuming processor is already halted), first transfer
+These instructions are sufficient to inspect processor state. 
+
+### Read Register
+
+To read a register (assuming processor is already halted), first transfer
 it to the control register, then read out:
 
 ```
@@ -25,18 +28,19 @@ INST_INJECT_INST  0xac0000d2  (getcr s6, 18)
 INST_READ_DATA <data value>
 ```
 
-Write register:
+### Write Register:
 
 ```
 INST_WRITE_DATA <data value>
 INST_INJECT_INST 0x8c0000f2  (setcr s7, 18)
 ```
 
+
 The next instructions require scratchpad registers, which can be stored on the host
 using the read register operation, then restored before resuming the program with
 the write register operation.
 
-Read memory
+### Read Memory
 
 ```
 INST_WRITE_DATA <address>
@@ -46,7 +50,7 @@ INST_INJECT_INST   setcr s0, 18
 INST_READ_DATA
 ```
 
-Write memory
+### Write Memory
 
 ```
 INST_WRITE_DATA <address>
@@ -60,7 +64,7 @@ The program counter is not directly accessible as a register, but can be read
 by using a call instruction and transferring the link register, and written
 by injecting a branch instruction.
 
- Limitations:
+# Limitations
  - If an instruction has to be rolled back (for example, cache miss), this
    has no way of automatically restarting it.
  - If the instruction queue is full when this attempts to send it, the 
@@ -73,7 +77,7 @@ by injecting a branch instruction.
  - This can't execute in "monitor mode," as the processor must be halted for it
    to work.
 
- Alternative approaches:
+# Alternative approaches
  - Instrumenting register file and caches with bypasses that allow direct
    manipulation.
  - Creating a small RAM that can be selectively enabled and loaded by JTAG,
