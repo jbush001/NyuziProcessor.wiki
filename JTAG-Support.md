@@ -42,7 +42,6 @@ INST_WRITE_DATA <data value>
 INST_INJECT_INST 0x8c0000f2  (setcr s7, 18)
 ```
 
-
 The next instructions require scratchpad registers, which can be stored on the host
 using the read register operation, then restored before resuming the program with
 the write register operation.
@@ -67,9 +66,24 @@ INST_INJECT_INST  getcr s1, 18
 INST_INJECT_INST  store_32 s1, (s0)
 ```
 
+### Read program counter
 The program counter is not directly accessible as a register, but can be read
-by using a call instruction and transferring the link register, and written
-by injecting a branch instruction.
+by using a call instruction. This will clobber the ra register, so that must 
+have already been saved on the host:
+
+```
+INST_INJECT_INST call 0        (will stay on same instruction)
+INST_INJECT_INST getcr ra, 18
+INST_READ_DATA
+```
+
+### Write program counter
+
+```
+INST_WRITE_DATA <dest addr>
+INST_INJECT_INST getcr s0, 18
+INST_INJECT_INST b s0
+```
 
 # Limitations
  - If an instruction has to be rolled back (for example, cache miss), this
