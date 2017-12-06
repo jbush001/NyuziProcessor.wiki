@@ -19,6 +19,7 @@ When synthesized for ASIC using the [NanGate 45 nm cell library](http://www.nang
 * [[V2 Microarchitecture Changes]]
 * [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
 * [[HDL Conventions]]
+* [[JTAG Support]]
 
 # Misc
 
