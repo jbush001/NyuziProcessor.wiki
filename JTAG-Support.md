@@ -7,8 +7,7 @@ This supports a few instructions:
 | 0000 | IDCODE | Returns 32-bit ID for this device (standard JTAG command) |
 | 0011 | CONTROL | Control word for JTAG operation (see below) |
 | 0100 | INJECT_INST | the 32-bit data register value will be sent into the pipeline as an instruction, running on the thread and core indicated in the control register. |
-| 0101 | READ_DATA | Any value that software writes to the "JTAG data" control register will be scanned out here. |
-| 0110 | WRITE_DATA | Any value scanned into this data register can be read by software in the JTAG data control register. |
+| 0101 | TRANSFER_DATA | Allows bi-directional data transfer between host and target. There is a control register visible to all threads called "JTAG data." This instruction will shift the current value out of that register and shift a new value into it. |
 | 1111 | BYPASS | Standard JTAG instruction. One bit data register |
 
 The control register consists of the following fields:
@@ -32,13 +31,13 @@ it to the control register, then read out:
 
 ```
 INST_INJECT_INST  0xac0000d2  (getcr s6, 18)
-INST_READ_DATA <data value>
+TRANSFER_DATA out: <data value>
 ```
 
 ### Write Register:
 
 ```
-INST_WRITE_DATA <data value>
+TRANSFER_DATA in: <data value>
 INST_INJECT_INST 0x8c0000f2  (setcr s7, 18)
 ```
 
@@ -49,19 +48,19 @@ the write register operation.
 ### Read Memory
 
 ```
-INST_WRITE_DATA <address>
+TRANSFER_DATA in: <address>
 INST_INJECT_INST   getcr s0, 18
 INST_INJECT_INST   load_32 s0, (s0)
 INST_INJECT_INST   setcr s0, 18
-INST_READ_DATA
+TRANSFER_DATA out: data
 ```
 
 ### Write Memory
 
 ```
-INST_WRITE_DATA <address>
+TRANSFER_DATA in: <address>
 INST_INJECT_INST  getcr s0, 18
-INST_WRITE_DATA  <data>
+TRANSFER_DATA in: <data>
 INST_INJECT_INST  getcr s1, 18
 INST_INJECT_INST  store_32 s1, (s0)
 ```
@@ -74,13 +73,13 @@ have already been saved on the host:
 ```
 INST_INJECT_INST call 0        (will stay on same instruction)
 INST_INJECT_INST getcr ra, 18
-INST_READ_DATA
+TRANSFER_DATA  out: program counter
 ```
 
 ### Write program counter
 
 ```
-INST_WRITE_DATA <dest addr>
+TRANSFER_DATA  in: <dest addr>
 INST_INJECT_INST getcr s0, 18
 INST_INJECT_INST b s0
 ```
