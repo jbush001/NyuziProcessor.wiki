@@ -85,17 +85,8 @@ INST_INJECT_INST b s0
 ```
 
 # Limitations
- - If an instruction has to be rolled back (for example, cache miss), this
-   has no way of automatically restarting it.
- - If the instruction queue is full when this attempts to send it, the 
-   instruction will be lost.
- - When the halt signal is asserted, the processor will stop fetching new
-   instructions, but any instructions already in the pipeline or in instruction
-   queues will complete over subsequent cycles.
- - There's no way to immediately halt and trap when an exception occurs.
- - There's no provision for single stepping.
- - This can't execute in "monitor mode," as the processor must be halted for it
-   to work.
+
+Information about limitations is documented in the file [hardware/core/on_chip_debugger.sv](https://github.com/jbush001/NyuziProcessor/blob/c09c7fb5dced28b014eebb8b6c31bb3d39236fde/hardware/core/on_chip_debugger.sv#L23)
 
 # Alternative approaches
  - Instrumenting register file and caches with bypasses that allow direct
