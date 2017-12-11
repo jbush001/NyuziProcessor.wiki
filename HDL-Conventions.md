@@ -214,7 +214,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     unaligned, instruction_valid, page_fault
     ```
 
-- Add signals to make logic clearer.
+- Break up complex logic by adding signals to make it easier to understand:
 
     Okay:
     ```SystemVerilog
