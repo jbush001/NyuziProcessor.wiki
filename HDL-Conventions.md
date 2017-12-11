@@ -28,8 +28,10 @@ are relaxed for test bench code, as they are primarily to ensure proper synthesi
   * Makes code more understandable by giving context about signals.
   * Avoids size mismatch bugs (for example, if I changed a signal size and missed one spot). 
   * Since this is an experimental design that is in flux, this makes it easier to change things.
-- Use enumerations wherever possible. Some tools will raise an error if code assigns a 
-non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not yet).
+- Use enumerations wherever possible. 
+  * Tools will raise an error if code assigns a non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not yet).
+  * Will catch if two constants have the same values
+  * Checks that signals are wide enough to hold all values. Since the enum type is used everywhere and size is defined once, less likely to have one-off size mismatches and easier to add new constant values.
 - Avoid using 'X' values and casex. These have well known problems
 that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
 (as it is a two-state simulator), so tests may not catch issues that would break
@@ -114,8 +116,8 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 - Allow tools to infer state machines from a case statement/next_state logic rather than trying to code something like a one-hot state machine explicitly. This allows the tools to generate more efficient logic and is easier to understand (thus less error prone). <sup>7</sup>
 - Make all internal enable signals active high. It's easier to understand and less error prone. 
   The exception is external interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n 
-  suffix when they are active low.
-- Avoid functions, which can infer latches<sup>16</sup>
+  suffix if they are active low.
+- Avoid generating logic with functions. These are harder to reason about and can infer latches<sup>16</sup>
 - Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins.
 
 # Clocks and Reset
@@ -127,7 +129,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     ```
 - The main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
-- Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expressoin). Similar with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI block) are treated as solely as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops.
+- Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Similar with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI block) are treated as solely as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops.
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
 - Use nonblocking assignment in for sequential logic (always_ff), blocking for combinational
   (always_comb).<sup>1</sup>
@@ -143,7 +145,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   Verilator does not flag this as an error, but many other tools do.
 - Do not use latches. These are difficult to make glitch-free, have slower timing performance on FPGAs,
   and timing analysis tools cannot model them as accurately.<sup>17</sup>
-- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area on FPGAs, which  constrained for this large design.<sup>7</sup>
+- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area and decreases speed on Altera FPGAs (a synchronous reset adds an extra gate in front of each flop). Since this is a large design that barely fits on some FPGAs, area matters.<sup>7</sup> Reset is globally synchronized to clk. If using another clock domain, be careful to ensure reset is handled properly.<sup>4</sup>
 - Reset only to constant values (not to other signals) to avoid subtle reset bugs:
 
     Bad:
@@ -270,7 +272,7 @@ easier to understand.<sup>3</sup>
         .bar(bar),
         .baz(baz));
     ```
-- Modules tend to have the following order:
+- Modules tend to have the following order to make them easier to navigate:
   * Type definitions and local parameters
   * Signals (define all signals at the beginning of the module. Although Verilator doesn't complain about missing forward references, many other tools will raise errors).
   * Combinational logic
