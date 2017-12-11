@@ -24,12 +24,14 @@ are relaxed for test bench code, as they are primarily to ensure proper synthesi
     subcycle_t subcycle1;
     subcycle_t subcycle2;
     ```
-  * Makes code more understandable by giving context about signals
+  * More readable, less visual noise with array indices.
+  * Makes code more understandable by giving context about signals.
   * Avoids size mismatch bugs (for example, if I changed a signal size and missed one spot). 
+  * Since this is an experimental design that is in flux, this makes it easier to change things.
 - Use enumerations wherever possible. Some tools will raise an error if code assigns a 
 non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not yet).
-- Avoid using 'X' values and casex. These have well known behaviors
-that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
+- Avoid using 'X' values and casex. These have well known problems
+that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
 (as it is a two-state simulator), so tests may not catch issues that would break
 4-state simulators.<sup>12</sup>
 - Instantiate memories using sram_1r1w and sram_2r1w rather than arrays.
@@ -50,18 +52,44 @@ that cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignor
 
   * This ensures FPGA tools infer memories rather than a huge number of flops.<sup>7</sup>
   * These enforce proper synchronous access semantics.
-  * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle)
-  * In simulation, these modules clear themselves  to avoid X bugs in 4-state simulators.
+  * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle) and makes these requirements explicit. This behavior tends to vary in structural FPGA primitives between vendors and even between FPGAs in the same family. Using behavioral arrays may generate more logic than necessary to support unneeded semantics.
+  * In simulation, these modules clear themselves to avoid X propagation bugs in 4-state simulators.
+  * Simulation randomizes output when read enables aren't active to catch bugs.
   * For ASIC synthesis, this allows using memory generator tools.
-- Don't use translate_off/translate on. Use ``ifdef SIMULATION` where necessary.
-  (but only if necessary; this should be rare).<sup>9, 16</sup>
-- Don't use full_case/parallel_case pragmas. These cause simulation and synthesis to differ and can cause subtle bugs that tests won't catch.<sup>10</sup>
+- Don't use translate_off/translate on. Use `ifdef SIMULATION` where necessary (but only if necessary; this should be rare).<sup>9, 16</sup>
+  * Using the preprocessor will catch missing `endifs, where there is no checking for missing translate_offs.
+  * But these constructs cause synthesis/simulation mismatches by design, so ensure it is something that only simulation cares about (for example, extra runtime error checking). Synthesis tools ignore most non-synthesizable constructs, so these are usually not necessary.
+- Don't use full_case/parallel_case pragmas. These cause simulation and synthesis to differ and can cause subtle bugs that tests won't catch.<sup>10</sup> Behavior can also vary between synthesis tools.
 - Use default statements for all case statements. 
   * Makes design more robust so it can recover from glitches
   * Avoids inferring latches.<sup>7</sup> 
   * Avoids X-latching.<sup>2</sup>
-- Use assertions liberally. As well as catching bugs, assertions can help clarify intent, assumptions, and requirements.<sup>19</sup>
-  * Add a comment above each assertion to describe what it is checking and why.
+- Generally, case statements should be simple and always parallel (only one case is true). Use constant values for the case clauses, and prefer a single signal in the case statement. Enums This makes it easier for synthesis tools to optimize logic, and gives more consistent behavior between vendors and between synthesis and simulation:
+
+    Yuck:
+    ```SystemVerilog
+    logic a;
+    logic b;
+    logic c:
+    case (1'b1)
+        a: // do something
+        b: // do something else
+        c: // another thing
+    endcase
+    ```
+
+    Better:
+    ```SystemVerilog
+        case (dd_request_vaddr.offset[1:0])
+            2'd0: byte_aligned = mem_load_lane[31:24];
+            2'd1: byte_aligned = mem_load_lane[23:16];
+            2'd2: byte_aligned = mem_load_lane[15:8];
+            2'd3: byte_aligned = mem_load_lane[7:0];
+            default: byte_aligned = '0;
+        endcase
+    ```
+- Use assertions liberally. As well as catching bugs, assertions can act as documentation, helping clarify intent, assumptions, and requirements.<sup>19</sup>
+  * Add a comment above each assertion to describe why it should be true.
   * assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
   * Do not add assertions that duplicate RTL. Assertions should validate behavior, invariants, and inter-module dependencies.
 
