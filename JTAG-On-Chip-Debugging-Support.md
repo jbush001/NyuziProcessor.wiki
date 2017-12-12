@@ -1,11 +1,9 @@
-JTAG support is currently experimental and a work in progress.
-
-This supports a few instructions:
+This is currently experimental and a work in progress. The external JTAG interface allows limited software debugging support. It supports a few JTAG instruction types:
 
 | Code | Name | Description |
 | ---- | ---- | ---- |
 | 0000 | IDCODE | Returns 32-bit ID for this device (standard JTAG command) |
-| 0011 | CONTROL | Control word for JTAG operation (see below) |
+| 0011 | CONTROL | Debug Control register (see below) |
 | 0100 | INJECT_INST | the 32-bit data register value will be sent into the pipeline as an instruction, running on the thread and core indicated in the control register. |
 | 0101 | TRANSFER_DATA | Allows bi-directional data transfer between host and target. There is a control register visible to all threads called "JTAG data." This instruction will shift the current value out of that register and shift a new value into it. |
 | 1111 | BYPASS | Standard JTAG instruction. One bit data register |
