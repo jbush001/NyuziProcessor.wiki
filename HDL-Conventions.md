@@ -66,7 +66,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   * Makes design more robust so it can recover from glitches
   * Avoids inferring latches.<sup>7</sup> 
   * Avoids X-latching.<sup>2</sup>
-- Generally, case statements should be simple and always parallel (only one case is true). Use constant values for the case clauses, and prefer a single signal in the case statement. Enums This makes it easier for synthesis tools to optimize logic, and gives more consistent behavior between vendors and between synthesis and simulation:
+- Generally, case statements should be simple and parallel (only one case is true). Use the 'unique' keyword on all case statements to verify this with the simulator. Use constant values for the case clauses, and prefer a single signal in the case statement. Enums This makes it easier for synthesis tools to optimize logic, and gives more consistent behavior between vendors and between synthesis and simulation:
 
     Yuck:
     ```SystemVerilog
