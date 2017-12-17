@@ -7,7 +7,7 @@ are relaxed for test bench code, as they are primarily to ensure proper synthesi
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
 - Use interfaces and structs to group related signals. 
   * This makes the code more concise and intent more explicit.
-  * Avoids missed flops, since a single statement can register all signals in a struct.
+  * Avoids missed flops, since a single statement can register all signals in a struct.<sup>20</sup>
 - Prefer typedefs rather than hardcoded sizes.
     e.g. rather than:
 
@@ -29,7 +29,7 @@ are relaxed for test bench code, as they are primarily to ensure proper synthesi
   * Avoids size mismatch bugs (for example, if I changed a signal size and missed one spot). 
   * Since this is an experimental design that is in flux, this makes it easier to change things.
 - Use enumerations wherever possible. 
-  * Tools will raise an error if code assigns a non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not yet).
+  * Tools will raise an error if code assigns a non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not yet).<sup>20</sup>
   * Will catch if two constants have the same values
   * Checks that signals are wide enough to hold all values. Since the enum type is used everywhere and size is defined once, less likely to have one-off size mismatches and easier to add new constant values.
 - Avoid using 'X' values and casex. These have well known problems
@@ -66,7 +66,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   * Makes design more robust so it can recover from glitches
   * Avoids inferring latches.<sup>7</sup> 
   * Avoids X-latching.<sup>2</sup>
-- Generally, case statements should be simple and parallel (only one case is true). Use the 'unique' keyword on all case statements to verify this with the simulator. Use constant values for the case clauses, and prefer a single signal in the case statement. Enums This makes it easier for synthesis tools to optimize logic, and gives more consistent behavior between vendors and between synthesis and simulation:
+- Generally, case statements should be simple and parallel (only one case is true). Use the 'unique' keyword on all case statements to verify this with the simulator.<sup>20</sup> Use constant values for the case clauses, and prefer a single signal in the case statement. Enums This makes it easier for synthesis tools to optimize logic, and gives more consistent behavior between vendors and between synthesis and simulation:
 
     Yuck:
     ```SystemVerilog
@@ -119,6 +119,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   suffix if they are active low.
 - Avoid generating logic with functions. These are harder to reason about and can infer latches<sup>16</sup>
 - Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins.
+- When computing address widths, use $clog2 rather than hardcoding.<sup>20</sup> Use $bits where needed to determine the size of a signal.
 
 # Clocks and Reset
 - Do not use behavioral delays. These are not supported in Verilator, nor by
@@ -354,3 +355,5 @@ This makes it simpler to find the source module when viewing waveform traces
 17. [Quartus II "Handbook Volume 1: Design and Synthesis." Altera Corporation (2014).](https://www.altera.com/content/dam/altera-www/global/en_US/pdfs/literature/hb/qts/qts_qii5v1.pdf)
 18. [Arora, Mohit. The art of hardware architecture: Design methods and techniques for digital circuits. Springer Science & Business Media, 2011.](http://www.springer.com/cda/content/document/cda_downloaddocument/9781461403968-c1.pdf?SGWID=0-0-45-1223841-p174125174)
 19. [Sutherland HDL. "Getting Started with SystemVerilog Assertions." DesignCon 2006](http://www.sutherland-hdl.com/papers/2006-DesignCon_Getting_Started_with_SVA_presentation.pdf)
+20. [Sutherland, S., & Mills, D. (2014). Can my synthesis compiler do that? What ASIC and FPGA synthesis compilers support in the systemverilog-2012 standard. DVCon-2014, San Jose.
+Chicago	](http://www.lcdm-eng.com/papers/2014-DVCon_ASIC-FPGA_SV_Synthesis_paper.pdf)
