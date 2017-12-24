@@ -1,5 +1,16 @@
 Open source architectures or simulators that are focused on parallel processing.
 
+### OpenCelerity
+
+RISC-V based manycore SoC, collaboration between several universities.
+
+[Source Repository](http://opencelerity.org/)
+
+- Status: Active
+- Instruction Set: RISC-V
+- License: [Solderpad Hardware License](http://solderpad.org/licenses/) (Apache based)
+- Synthesizable: Yes
+
 ### Harmonica 2 SIMT processor
 
 Multithreaded SIMT processor written in CHDL, a C++ library that outputs Verilog. Designed for use with 3D stacked DRAM.
