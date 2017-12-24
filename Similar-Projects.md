@@ -1,6 +1,6 @@
-Open source architectures or simulators that are focused on parallel processing.
+Open source processors or simulators that are focused on parallel processing.
 
-### Patmos/T-Crest
+### Patmos
 
 "Time Predictible" VLIW, part of the T-Crest project, focused on safety critical, reliable systems.
 
