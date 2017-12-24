@@ -36,7 +36,7 @@ Multithreaded SIMT processor written in CHDL, a C++ library that outputs Verilog
 - Language: CHDL
 - Instruction Set: Custom
 - License: BSD
-- Synthesizable: ?
+- Synthesizable: probably (language compiles to Verilog, but no mention of running this on FPGA)
 
 ### Miaow GPGPU 
 
