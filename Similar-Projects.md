@@ -21,7 +21,7 @@ Multithreaded SIMT processor written in CHDL, a C++ library that outputs Verilog
 - Status: low activity
 - Instruction Set: Custom
 - License: BSD
-- Synthesizable: Yes
+- Synthesizable: ?
 
 ### Miaow GPGPU 
 
@@ -33,7 +33,7 @@ GPGPU processor from team at University of Madison-Wisconsin.
 - Status: low activity
 - Instruction Set: AMD Southern Islands
 - License: BSD
-- Synthesizable: Yes (FPGA)
+- Synthesizable: Yes (FPGA proven)
 
 ### Open Piton
 Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but this replaces the crossbar switch and shared L2 cache of the former with a scalable 2D mesh network-on-chip.
@@ -78,14 +78,14 @@ Synthesizable General-Purpose SIMT Processor. Supports hardware multithreading. 
 - Status: Inactive (?)
 - Instruction Set: RISC-V 32i (integer only)
 - License: None
-- Synthesizable: Yes
+- Synthesizable: Yes (FPGA proven)
 
 ### OpenShader
 Simulator and Verilog compute core with a custom instruction set.
 
 [Source Repository](https://sourceforge.net/projects/openshader/)
 
-- Status: Inactive
+- Status: Inactive, incomplete
 - Instruction Set: Custom
 - License: ?
 - Synthesizable: Yes
