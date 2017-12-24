@@ -1,5 +1,18 @@
 Open source architectures or simulators that are focused on parallel processing.
 
+### Patmos/T-Crest
+
+"Time Predictible" VLIW, part of the T-Crest project, focused on safety critical, reliable systems.
+
+[Website](http://patmos.compute.dtu.dk/)<br>
+[Source Repository](https://github.com/t-crest/patmos)
+
+- Status: Active
+- Language: Chisel
+- Instruction Set: Custom (has an LLVM compiler port)
+- License: BSD 2-Clause
+- Synthesizable: Yes (FPGA proven)
+
 ### OpenCelerity
 
 RISC-V based manycore SoC, collaboration between several universities.
@@ -7,6 +20,7 @@ RISC-V based manycore SoC, collaboration between several universities.
 [Source Repository](http://opencelerity.org/)
 
 - Status: Active
+- Language: Verilog
 - Instruction Set: RISC-V
 - License: [Solderpad Hardware License](http://solderpad.org/licenses/) (Apache based)
 - Synthesizable: Yes (ASIC proven)
@@ -19,6 +33,7 @@ Multithreaded SIMT processor written in CHDL, a C++ library that outputs Verilog
 [Source Repository](https://github.com/cdkersey/harmonica2)
 
 - Status: low activity
+- Language: CHDL
 - Instruction Set: Custom
 - License: BSD
 - Synthesizable: ?
@@ -31,6 +46,7 @@ GPGPU processor from team at University of Madison-Wisconsin.
 [Source Repository](https://github.com/VerticalResearchGroup/miaow)
 
 - Status: low activity
+- Language: Verilog
 - Instruction Set: AMD Southern Islands
 - License: BSD
 - Synthesizable: Yes (FPGA proven)
@@ -41,6 +57,7 @@ Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but th
 [Home Page](http://parallel.princeton.edu/openpiton/)
 
 - Status: active
+- Language: Verilog
 - Instruction Set: SPARC
 - License: GPLv2
 - Synthesizable: Yes (ASIC proven)
@@ -53,6 +70,7 @@ Tiled multicore SoC component library from Munich Technical University ([Technis
 [Source Repository](https://github.com/optimsoc/optimsoc)
 
 - Status: Active
+- Language: Verilog
 - Instruction Set: multiple, currently OpenRISC.
 - License: MIT
 - Synthesizable: Yes
@@ -64,6 +82,7 @@ Cycle-accurate compute core simulator based on NVidia architecture by team at Un
 [Source Repository](https://github.com/gpgpu-sim/)
 
 - Status: Last change was 2 years ago
+- Language: C++
 - Instruction Set: NVidia PTX
 - License: BSD
 - Synthesizable: No
@@ -76,6 +95,7 @@ Synthesizable General-Purpose SIMT Processor. Supports hardware multithreading. 
 [Source Repository](https://gforge.inria.fr/scm/?group_id=8062)
 
 - Status: Inactive (?)
+- Language: VHDL
 - Instruction Set: RISC-V 32i (integer only)
 - License: None
 - Synthesizable: Yes (FPGA proven)
@@ -86,6 +106,7 @@ Simulator and Verilog compute core with a custom instruction set.
 [Source Repository](https://sourceforge.net/projects/openshader/)
 
 - Status: Inactive, incomplete
+- Language: Verilog
 - Instruction Set: Custom
 - License: ?
 - Synthesizable: Yes
