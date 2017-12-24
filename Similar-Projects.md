@@ -9,7 +9,7 @@ RISC-V based manycore SoC, collaboration between several universities.
 - Status: Active
 - Instruction Set: RISC-V
 - License: [Solderpad Hardware License](http://solderpad.org/licenses/) (Apache based)
-- Synthesizable: Yes
+- Synthesizable: Yes (ASIC proven)
 
 ### Harmonica 2 SIMT processor
 
@@ -33,7 +33,7 @@ GPGPU processor from team at University of Madison-Wisconsin.
 - Status: low activity
 - Instruction Set: AMD Southern Islands
 - License: BSD
-- Synthesizable: Yes
+- Synthesizable: Yes (FPGA)
 
 ### Open Piton
 Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but this replaces the crossbar switch and shared L2 cache of the former with a scalable 2D mesh network-on-chip.
@@ -43,7 +43,7 @@ Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but th
 - Status: active
 - Instruction Set: SPARC
 - License: GPLv2
-- Synthesizable: Yes
+- Synthesizable: Yes (ASIC proven)
 
 ### OpTiMSoC
 
