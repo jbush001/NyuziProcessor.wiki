@@ -16,3 +16,5 @@ Here is a list of differences between the V1 and V2 architectures:
 - The central cache directory has been removed from the L2. Instead, each core snoops broadcasts from the L2 cache via a second read port on its tag memory.  This potentially reduces area depending on the technology (having one triple ported SRAM instead of two dual ported). It also allows allocate-on-fill instead of allocate-on-miss. This should improve cache hit rate by using more recent LRU information.
 - There is no longer branch prediction in this design, because of the way the fetch pipeline is implemented.
 - The store buffer supports write combining in the new design
+
+As a result, on Virtex IV, the design is 22% smaller (~90k elements -> ~72k) in terms of FPGA logic cells and the Fmax is 60% faster (~30 MHz -> 52 Mhz).
