@@ -17,4 +17,4 @@ Here is a list of differences between the V1 and V2 architectures:
 - There is no longer branch prediction in this design, because of the way the fetch pipeline is implemented.
 - The store buffer supports write combining in the new design
 
-As a result, on Virtex IV, the design is 22% smaller (~90k elements -> ~72k) in terms of FPGA logic cells and the Fmax is 60% faster (~30 MHz -> 52 Mhz).
+As a result, on Virtex IV, the design is 22% smaller in terms of FPGA logic cells (~90k elements -> ~72k) and the Fmax is 60% faster (~30 MHz -> 52 Mhz).
