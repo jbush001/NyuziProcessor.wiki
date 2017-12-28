@@ -27,13 +27,13 @@ RISC-V based manycore SoC, collaboration between several universities.
 
 ### Harmonica 2 SIMT processor
 
-Multithreaded SIMT processor written in CHDL, a C++ library that outputs Verilog. Designed for use with 3D stacked DRAM.
+Multithreaded SIMT processor written in CHDL, a C++ library by the same author that outputs Verilog. Designed for use with 3D stacked DRAM.
 
 [Paper](https://dl.acm.org/citation.cfm?id=3132426)<br>
 [Source Repository](https://github.com/cdkersey/harmonica2)
 
 - Status: low activity
-- Language: CHDL
+- Language: [CHDL](https://github.com/cdkersey/chdl)
 - Instruction Set: Custom
 - License: BSD
 - Synthesizable: probably (language compiles to Verilog, but no mention of running this on FPGA)
