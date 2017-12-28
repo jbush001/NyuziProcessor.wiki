@@ -6,7 +6,7 @@ This is currently experimental and a work in progress. The external JTAG interfa
 | 0011 | CONTROL | Debug Control register (see below) |
 | 0100 | INJECT_INST | the 32-bit data register value will be sent into the pipeline as an instruction, running on the thread and core indicated in the control register. |
 | 0101 | TRANSFER_DATA | Allows bi-directional data transfer between host and target. There is a control register visible to all threads called "JTAG data." This instruction will shift the current value out of that register and shift a new value into it. |
-| 0110 | STATUS | Returns status of injected instruction, see below |
+| 0110 | STATUS | Returns status of injected instruction, 2 bits. see below |
 | 1111 | BYPASS | Standard JTAG instruction. One bit data register |
 
 The control register consists of the following fields:
@@ -20,9 +20,9 @@ The status register can have the following values:
 
 | Value | Meaning |
 |----|----|
-| 0 | READY - This will be the state if a instruction has completed successfully |
-| 1 | ISSUED - An instruction has been issued, but has not completed yet |
-| 2 | ROLLED_BACK - The instruction did not complete, but was rolled back. This is, of course, normal for a branch instruction (which can be used to change the program counter), but for a memory instruction, indicates a cache miss occurred, and that the debugger should reissue the instruction |
+| 00 | READY - This will be the state if a instruction has completed successfully |
+| 01 | ISSUED - An instruction has been issued, but has not completed yet |
+| 10 | ROLLED_BACK - The instruction did not complete, but was rolled back. This is, of course, normal for a branch instruction (which can be used to change the program counter), but for a memory instruction, indicates a cache miss occurred, and that the debugger should reissue the instruction |
 
 The **core** and **thread** fields control which thread the INJECT_INST will execute
 in the context of.
