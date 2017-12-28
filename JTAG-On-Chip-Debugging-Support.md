@@ -37,7 +37,7 @@ To read a register (assuming processor is already halted), first transfer
 it to the control register, then read out:
 
 ```
-INST_INJECT_INST  0xac0000d2  (getcr s6, 18)
+INJECT_INST  0xac0000d2  (getcr s6, 18)
 TRANSFER_DATA out: <data value>
 ```
 
@@ -45,7 +45,7 @@ TRANSFER_DATA out: <data value>
 
 ```
 TRANSFER_DATA in: <data value>
-INST_INJECT_INST 0x8c0000f2  (setcr s7, 18)
+INJECT_INST 0x8c0000f2  (setcr s7, 18)
 ```
 
 The next instructions require scratchpad registers, which can be stored on the host
@@ -56,9 +56,9 @@ the write register operation.
 
 ```
 TRANSFER_DATA in: <address>
-INST_INJECT_INST   getcr s0, 18
-INST_INJECT_INST   load_32 s0, (s0)
-INST_INJECT_INST   setcr s0, 18
+INJECT_INST   getcr s0, 18
+INJECT_INST   load_32 s0, (s0)
+INJECT_INST   setcr s0, 18
 TRANSFER_DATA out: data
 ```
 
@@ -68,10 +68,10 @@ _May need to retry, as described in the section above about the status register.
 
 ```
 TRANSFER_DATA in: <address>
-INST_INJECT_INST  getcr s0, 18
+INJECT_INST  getcr s0, 18
 TRANSFER_DATA in: <data>
-INST_INJECT_INST  getcr s1, 18
-INST_INJECT_INST  store_32 s1, (s0)
+INJECT_INST  getcr s1, 18
+INJECT_INST  store_32 s1, (s0)
 ```
 
 ### Read program counter
@@ -80,8 +80,8 @@ by using a call instruction. This will clobber the ra register, so that must
 have already been saved on the host:
 
 ```
-INST_INJECT_INST call 0        (will stay on same instruction)
-INST_INJECT_INST getcr ra, 18
+INJECT_INST call 0        (will stay on same instruction)
+INJECT_INST getcr ra, 18
 TRANSFER_DATA  out: program counter
 ```
 
@@ -89,8 +89,8 @@ TRANSFER_DATA  out: program counter
 
 ```
 TRANSFER_DATA  in: <dest addr>
-INST_INJECT_INST getcr s0, 18
-INST_INJECT_INST b s0
+INJECT_INST getcr s0, 18
+INJECT_INST b s0
 ```
 
 # Limitations
