@@ -17,11 +17,12 @@ The control register consists of the following fields:
 </table>
 
 The status register can have the following values:
+
 | Value | Meaning |
 |----|----|
-| 0 | READY This will be the state if a instruction has completed successfully |
-| 1 | ISSUED An instruction has been issued, but has not completed yet |
-| 2 | ROLLED BACK The instruction did not complete, but was rolled back. This is, of course, normal for a branch instruction (which can be used to change the program counter), but for a memory instruction, indicates a cache miss occurred, and that the debugger should reissue the instruction |
+| 0 | READY - This will be the state if a instruction has completed successfully |
+| 1 | ISSUED - An instruction has been issued, but has not completed yet |
+| 2 | ROLLED_BACK - The instruction did not complete, but was rolled back. This is, of course, normal for a branch instruction (which can be used to change the program counter), but for a memory instruction, indicates a cache miss occurred, and that the debugger should reissue the instruction |
 
 The **core** and **thread** fields control which thread the INJECT_INST will execute
 in the context of.
