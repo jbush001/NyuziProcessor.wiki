@@ -1,13 +1,15 @@
 # Introduction
 This processor uses a custom [load/store](https://en.wikipedia.org/wiki/Load/store_architecture) instruction set. It has features to support parallel compute kernels like a GPU, including a wide vector unit and hardware multithreading, but also has general purpose instructions to enable more flexible use cases. Unlike most modern processors, which have separate sets of vector and scalar arithmetic instructions, this uses a unified set of operations that can take vectors, scalars, or mix of them as operands.
 
-This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. Compute kernels that use SIMD parallelism can be use this to support **branch divergence**, where vector lanes take different branches. Each hardware thread also has a 32-bit program counter register, but it is not accessible by software.
+This architecture has 32 scalar registers and 32 vector registers. Vector registers have 16 lanes. Each scalar register or vector lane is 32-bits wide and can contain a single precision floating point value or an integer. How they are interpreted is based on the instruction. Each hardware thread also has a 32-bit program counter register, but it is not accessible by software.
+
+All instructions that take vectors support predication, which allows them to control which lanes of the vector the instruction updates. Compute kernels that use SIMD parallelism can be use this to support **branch divergence**, where vector lanes take different branches. 
 
 Instructions are 32-bit fixed length and must be four byte aligned in memory. There are four main instruction types: arithmetic, memory access, branch, and cache control, which the next sections describe in more detail.
 
 # Arithmetic
 
-Arithmetic instructions operate only on register values and can not have memory operands. An arithmetic instruction specifies a destination register and one or two source registers.  For example, to add an integer in scalar register 2 to scalar register 3 and store the result in register 1:
+Arithmetic instructions operate only on register values and do not support memory operands. An arithmetic instruction specifies a destination register and one or two source registers.  For example, to add an integer in scalar register 2 to scalar register 3 and store the result in register 1:
 
 ```asm
 add_i s1, s2, s3
