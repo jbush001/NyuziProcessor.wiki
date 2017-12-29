@@ -191,18 +191,18 @@ ELF relocations so the linker/loader adjusts the values depending on where
 the label ends up in memory.
 
 The `nop` (no operation) instruction is encoded as 00000000. This disassembles to
-'or s0, s0, 0'--which has no effect--but hardware detects this specific 
+'or s0, s0, 0'--which has no effect--but hardware detects this specific
 encoding and can optimize handling of it.
 
 # Memory access
 
 A memory instruction moves a value between a register and a memory location. It
-computes the memory address using a base register and a constant offset. 
-Scalar memory operations can access 8, 16, or 32 bit values. The base address and offset 
-are always multiples of bytes regardless of the access size, but these instructions 
-raise an alignment fault if an access address is not aligned on its size. 
-Memory accesses use little-endian byte order. A load instruction that is smaller 
-than 32 bits and has the 's' suffix sign extends the result. An instructions with 
+computes the memory address using a base register and a constant offset.
+Scalar memory operations can access 8, 16, or 32 bit values. The base address and offset
+are always multiples of bytes regardless of the access size, but these instructions
+raise an alignment fault if an access address is not aligned on its size.
+Memory accesses use little-endian byte order. A load instruction that is smaller
+than 32 bits and has the 's' suffix sign extends the result. An instructions with
 the 'u' suffix zero extends it.
 
 This is the syntax:
@@ -297,7 +297,7 @@ loop:  load_sync s1, (s0)     # Load current value
 
 ## Consistency Model
 
-This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency). 
+This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as [Processor Consistency](https://en.wikipedia.org/wiki/Processor_consistency).
 
 For example, in the following code:
 
@@ -318,7 +318,7 @@ int core2()
 }
 ```
 
-At first glance, it might not seem possible for this to output “a = 0 b = 0,” because at least one assignment must occur before either of the prints. But this can happen because this design can reorder stores after loads. 
+At first glance, it might not seem possible for this to output “a = 0 b = 0,” because at least one assignment must occur before either of the prints. But this can happen because this design can reorder stores after loads.
 
 Reordering only occurs *between* hardware threads. We guarantee that threads always see *their own* stores in order. For example, the following program would never print “a = 0.”
 
@@ -517,11 +517,11 @@ The trap cause control register has the following format:
 
 ![Trap Cause](instruction-set/trap-cause.png)
 
-- **C** Cache type. Only valid for memory access traps.
-  * 0 - Instruction Cache 
+- **C** Cache type. Only valid for memory access traps (IDs 5-10 below)
+  * 0 - Instruction Cache
   * 1 - Data Cache
 - **S** Store. Only valid for memory access traps.
-  * 0 - load operation caused trap 
+  * 0 - load operation caused trap
   * 1 - store operation caused trap
 - Type of trap:
 
@@ -568,13 +568,13 @@ There are four control registers (14-17) that configure external interrupt handl
 
 # Virtual Memory
 
-Each thread can independently enable virtual address translation for itself setting a bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads.
+Each thread can independently enable virtual address translation for itself setting the MMU enable bit in the `processor flags` control register. When the processor boots, translation is disabled for all threads.
 
 Cores have separate translation lookaside buffers (TLBs) for the L1 instruction and data caches. Each core's TLBs are shared by all threads on it, but independent of other cores. Each TLB entry includes:
 - Physical page number
 - A set of flag bits
   * **G: Global** If this is set, ignore the address space ID when performing TLB lookup. The page appears in all address spaces (see below).
-  * **S: Supervisor** Thread can only access page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it raises a privileged operation fault.
+  * **S: Supervisor** Thread can only access page if it is in supervisor mode. If it accesses this page when not in supervisor mode, it raises a supervisor memory access fault.
   * **X: Executable** If a thread attempts to execute an instruction from a page that does not have this bit set, it raises an execute fault.
   * **W: Writeable** If this is not set on a data TLB entry and the thread attempts to write, it raises a write protect fault.
   * **P: Present** If this is not set in the TLB entry, accessing the page raises a page fault.
@@ -591,7 +591,7 @@ A TLB miss behaves like a normal trap, except:
 it jumps to the value contained in the `TLB trap handler` control register, which is a
 *physical* address.
 
-The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occurring in the middle of it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory. 
+The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occurring in the middle of it, which would cause an infinite loop. This also allows it to access page tables without needing to map them into virtual memory.
 
 ### Address Space Identifiers
 
@@ -601,10 +601,11 @@ Each entry in the TLB has an address space identifier (ASID). Each thread also s
 
 The ASID has two purposes:
 
-1. Allow threads on the same core to run in different address spaces. Since all 
-threads share the TLB, the same virtual address may have different physical 
+1. Allow threads on the same core to run in different address spaces. Since all
+threads share the TLB, the same virtual address may have different physical
 mappings for each thread.
-2. To allow context switches without having to flush the entire TLB.
+2. As an optimization to allow context switches without having to flush the
+entire TLB.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
 are more than that, an operating system may dynamically reassign them, but must
