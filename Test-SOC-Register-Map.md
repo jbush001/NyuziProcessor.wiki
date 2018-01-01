@@ -159,7 +159,7 @@ SD GPIO pins map to the following direction/value register bits:
 
 ## Thread Control
 
-These registers can be used to start and stop hardware threads.
+These registers can be used to start and stop hardware threads (these registers are built into the core).
 
 | Address  |r/w |Environment|Description|
 |----------|----|-----|-----------------|
@@ -222,7 +222,7 @@ In the emulator environment, the timing generator program is ignored. The frame 
 ## Performance Counters
 
 Performance counters measure the number of discrete events of a certain
-type that occur.
+type that occur (these registers are built into the core).
 
 | Address  |r/w |Environment|Description|
 |----------|----|-----|-----------------|
