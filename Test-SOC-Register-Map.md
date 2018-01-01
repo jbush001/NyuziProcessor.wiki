@@ -242,21 +242,22 @@ The following performance events are available
 | 0     | L2 writeback |
 | 1     | L2 cache miss |
 | 2     | L2 cache hit |
-| 3     | Store rollback (core 0) |
-| 4     | Store |
-| 5     | Instruction retired |
-| 6     | Instruction issued |
-| 7     | L1 instruction cache miss |
-| 8     | L1 instruction cache hit |
-| 9     | Instruction TLB miss |
-| 10    | L1 data cache miss |
-| 11    | L1 data cache hit |
-| 12    | Data TLB miss |
-| 13    | Unconditional branch |
-| 14    | Conditional branch, taken |
-| 15    | Conditional branch, not taken |
+| 3     | Interrupt |
+| 4     | Store rollback (core 0) |
+| 5     | Store |
+| 6     | Instruction retired |
+| 7     | Instruction issued |
+| 8     | L1 instruction cache miss |
+| 9     | L1 instruction cache hit |
+| 10     | Instruction TLB miss |
+| 11    | L1 data cache miss |
+| 12    | L1 data cache hit |
+| 13    | Data TLB miss |
+| 14    | Unconditional branch |
+| 15    | Conditional branch, taken |
+| 16    | Conditional branch, not taken |
 
-Events 3-15 are duplicated for each core, starting at index 16
+Events 3-16 are duplicated for each core, starting at index 17
 
 ## Programmable Interrupt Timer
 
