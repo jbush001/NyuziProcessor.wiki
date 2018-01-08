@@ -262,11 +262,11 @@ The -S flag can also be used with objdump to annotate the disassembly with the o
 * 64-bit values are passed in two adjacent scalar registers, with the lower numbered register being the least significant word.
 * If a function is has variable number of arguments, then it pushes all arguments on the stack.
 * When a function returns a struct by value, the caller reserves space for the result in its own stack frame and passes the address of that region in s0. The parameters of the function then start at s1.
-* Scalar regs 24-28 and vector regs 26-31 are callee save. The others are caller save.
-* s29 is as a frame pointer for function calls when needed. Most of the time it isn't; it only is if the function uses the frame or return address with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
-* s28 is the global pointer, which points to the global offset table in position independent code.
-* s30 is the stack pointer, which is 64 byte (vector width) aligned.
-* The hardware uses s31 as the return address register. It sets this when a call instruction is executed.
+* Scalar regs 24-27 and vector regs 26-31 are callee save. The others are caller save.
+* s28 is the global pointer (gp), which points to the global offset table in position independent code.
+* s29 is as a frame pointer (fp) for function calls when needed. Most of the time it isn't; it only is if the function uses the frame or return address with __builtin_frame_address and __builtin_return_address intrinsics or if the function uses variable sized stack allocations.
+* s30 is the stack pointer (sp), which is 64 byte (vector width) aligned.
+* The hardware uses s31 as the return address register (ra). It sets this when a call instruction is executed.
 * the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, I believe this is technically spec compliant.
 * Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. These are in compiler_rt.a [software/libs/compiler-rt](https://github.com/jbush001/NyuziProcessor/tree/master/software/libs/compiler-rt).
 * Floating point division operations emit a reciprocal estimate instruction followed by two Newton-Raphson iterations, (9 instructions for reciprocal, 10 for division)
@@ -280,7 +280,7 @@ The Nyuzi ELF format supports the following relocation types:
 | 3 | R_NYUZI_BRANCH25 | 25 bit PC-relative offset in bits 24-0 (long branch instruction) |
 | 4 | R_NYUZI_HI19 | Upper 19 bits of absolute address in bits 18-5,4-0 (immediate arithmetic, movehi instruction) |
 | 5 | R_NYUZI_IMM_LO13 | Lower 13 bits of absolute address in bits 23-10 (immediate arithmetic instruction). |
-| 6 | R_NYUZI_GOT | Update load instruction offset to GOT entry for a symbol |
+| 6 | R_NYUZI_GOT | Load instruction, offset into global offset table |
 
 The ELF machine ID for Nyuzi is currently set to 9999, as it doesn't have an official ID.
 
