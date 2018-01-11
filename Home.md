@@ -1,6 +1,6 @@
 # Overview 
 
-Driven by increasingly complex use cases, modern GPUs are evolving from a very constrained programming model to something more sophisticated and general purpose. This projects approaches the problem from the opposite direction, starting with a very general purpose architecture and adding parallel processing capabilities. While this can run graphical programs, it is not optimized for that, as it doesn't have the fixed function hardware that a traditional GPU has. It is focused on computation heavy use cases. It is capable of operating as a coprocessor or a standalone processor. It includes support for:
+Driven by increasingly complex use cases, modern GPUs are evolving from a constrained programming model to something more sophisticated and general purpose. This project approaches the problem from the opposite direction, starting with a very general purpose architecture and adding parallel processing capabilities. While this can run graphical programs, it is not optimized for that, as it doesn't have the fixed function hardware that a traditional GPU has. It is focused on computation heavy use cases. It is capable of operating as a coprocessor or a standalone processor. It includes support for:
 - Multiple cores with cache coherence
 - Hardware multithreading 
 - Wide vector floating point SIMD with predicated execution
