@@ -4,6 +4,6 @@ Instructions for loading software onto the board are here: [README.md](https://g
 
 This image shows how the board is connected:
 
-![Board Setup](instruction-set/de2-115-setup.png)
+![Board Setup](de2-115-setup/de2-115-setup.png)
 
 
