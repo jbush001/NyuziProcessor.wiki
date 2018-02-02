@@ -392,10 +392,10 @@ Accessing an index not in this list has undefined behavior.
 | 11 | rw | thread | Scratchpad register 0<sup>5</sup> |
 | 12 | rw | thread | Scratchpad register 1 |
 | 13 | rw | thread | Subcycle of instruction that a trap interrupted (for scatter/gather memory access) |
-| 14 |  w | thread | Interrupt Mask<sup>2</sup> |
+| 14 | rw | thread | Interrupt Enable<sup>2</sup> |
 | 15 |  w | thread | Interrupt Ack<sup>2</sup>  |
 | 16 | r  | thread | Interrupt Pending<sup>2</sup> |
-| 17 |  w | shared | Interrupt Trigger mode<sup>2</sup> |
+| 17 | rw | shared | Interrupt Trigger mode<sup>2</sup> |
 | 18 | rw | shared | Bi-directional JTAG data transfer |
 
 1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
