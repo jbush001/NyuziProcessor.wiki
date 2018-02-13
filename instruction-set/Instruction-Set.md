@@ -90,6 +90,7 @@ A scalar comparison sets the destination register to 0xffff if the comparison ma
    | ----- | -----| ------------------------------|
    | 000000 | or | Bitwise Logical Or |
    | 000001 | and | Bitwise logical And |
+   | 000010 | syscall | Raise system call trap.<sup>5</sup>
    | 000011 | xor | Bitwise logical exclusive or |
    | 000101 | add_i | Integer addition |
    | 000110 | sub_i | Integer subtraction |
@@ -129,13 +130,13 @@ A scalar comparison sets the destination register to 0xffff if the comparison ma
    | 110000 | cmpeq_f | Floating point equal<sup>4</sup>
    | 110001 | cmpne_f | Floating point not equal<sup>4</sup>
    | 111110 | break | Raise breakpoint trap. Does not take any operands
-   | 111111 | syscall | Raise system call trap. Does not take any operands.
 
 &dagger; Unary Operation<br>
 <sup>1</sup>Only uses the low 5 bits of the shift amount, ignoring high bits<br>
 <sup>2</sup>If the the parameter is zero, this returns 32.<br>
 <sup>3</sup>Floating point operations always use round toward nearest, tie to even. If either operand is NaN, the result is always encoded as 0x7fffffff. IEEE 754 recommends (but does not require) propagating the NaN operand (the significand can be any non-zero value), but it is simpler to use a consistent value.<br>
 <sup>4</sup>Floating point comparisons return false if either operand is NaN.<br>
+<sup>5</sup>System calls must use the immediate encoding, format 0. The immediate operand represents a syscall number and can be read out of the 'syscall index' control register.
 
 ## Immediate Encoding
 
@@ -397,6 +398,7 @@ Accessing an index not in this list has undefined behavior.
 | 16 | r  | thread | Interrupt Pending<sup>2</sup> |
 | 17 | rw | shared | Interrupt Trigger mode<sup>2</sup> |
 | 18 | rw | shared | Bi-directional JTAG data transfer |
+| 19 | r  | thread | Index of last syscall instruction.
 
 1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
 2. See <a href="#trapinterrupt-handling">trap handling</a> section.
