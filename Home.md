@@ -18,6 +18,7 @@ When synthesized for ASIC using the [NanGate 45 nm cell library](http://www.nang
 * [[Memory Mapped Peripherals]]
 * [[V2 Microarchitecture Changes]]
 * [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
+* [XV6 Operating System Port](https://github.com/jbush001/xv6-nyuzi)
 * [[HDL Conventions]]
 * [[JTAG On Chip Debugging Support]]
 * [[DE2 115 Setup]]
