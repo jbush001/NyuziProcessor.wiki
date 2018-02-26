@@ -336,13 +336,13 @@ This makes it simpler to find the source module when viewing waveform traces
     ```
 
 # Comments and Documentation
-Pay as much attention to comments as code. While redundant comments should be eliminated, the concept of "self documenting" code is a myth. The comments augment the source by clarifying intent and giving context. Steven King describes writing as a form of telepathy. The coder exists in a complex, abstract world, which the code captures only a small part of.
+Pay as much attention to comments as code. While excessive or complex comments can be signal that code can be simplified, the concept of "self documenting" code is a myth. The comments augment the source by clarifying intent and giving context. Steven King describes writing as a form of telepathy. The coder exists in a complex, abstract world, which the code captures only a small part of. Comments allow uploading that mental model into the readers brain.
 
 - Avoid tautologies and comments that add no information. Use comments to provide background on *why* a piece of code exists.
 
     No:
     ```SystemVerilog
-    state = 0; // clear x
+    state = 0; // reset state
     ```
 
     Yes:
@@ -352,7 +352,19 @@ Pay as much attention to comments as code. While redundant comments should be el
     state = 0;
     ```
 
-- Avoid boilerplate comments. While the intention of consistency is noble, there is usually not enough in common between things to warrant it, so most of it ends up being blank. It also encourages laziness. Think about what a reader would want or need to know.
+- Eliminate comments if the code can be clarified with a more descriptive identifier.
+
+    No:
+    ```
+    bytes++; // update number of bytes read
+    ```
+
+    Yes:
+    ```
+    bytes_read++;
+    ```
+
+- Avoid boilerplate comments. While consistency is good, there is usually not enough in common between things to warrant it, so most of it ends up being blank. It also encourages laziness. Think about what a reader would want or need to know.
 
 - For short inline comments, use imperative mood, as if you are telling the program what to do. This is more direct and concise. An exception is expository comments at the top of a module, which can have a more conversational tone.
 
