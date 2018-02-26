@@ -335,6 +335,80 @@ This makes it simpler to find the source module when viewing waveform traces
     endgenerate
     ```
 
+# Comments and Documentation
+Pay as much attention to comments as code. While redundant comments should be eliminated, the concept of "self documenting" code is a myth. The comments augment the source by clarifying intent and giving context. Steven King describes writing as a form of telepathy. The coder exists in a complex, abstract world, which the code captures only a small part of.
+
+- Avoid tautologies and comments that add no information. Use comments to provide background on *why* a piece of code exists.
+
+    No:
+    ```SystemVerilog
+    state = 0; // clear x
+    ```
+
+    Yes:
+    ```SystemVerilog
+    // This code path restarts the operation as a side effect, so
+    // reset the state machine
+    state = 0;
+    ```
+
+- Avoid boilerplate comments. While the intention of consistency is noble, there is usually not enough in common between things to warrant it, so most of it ends up being blank. It also encourages laziness. Think about what a reader would want or need to know.
+
+- For short inline comments, use imperative mood, as if you are telling the program what to do. This is more direct and concise. An exception is expository comments at the top of a module, which can have a more conversational tone.
+
+    No:
+    ```SystemVerilog
+    // Adds values together and writes back the result
+    ```
+
+    Yes:
+    ```SystemVerilog
+    // Add the values together and write back result
+    ```
+
+- Prefer present tense. Consistent tense is easier to understand, and present tense is more concise. It also avoids implying something hasn't been implemented yet (this more applicable to longer comments, as the rule for using imperative voice implies using present tense).
+
+    No:
+    ```SystemVerilog
+    // This will load the file
+    ```
+
+    Yes:
+    ```SystemVerilog
+    // This loads the file 
+    ```
+
+- Prefer singular. When there are direct objects, this avoids ambiguity about the number. If the subject is plural, the object must be plural, which makes it is unclear whether there is a one-to-one or one-to-many relationship.
+
+    No:
+    ```SystemVerilog
+    // Arithmetic instructions update destination registers
+    ```
+
+    Yes:
+    ```SystemVerilog
+    // An arithmetic instruction updates its destination register
+    ```
+
+- Use third person to describe events. The subject is the program/hardware. Indicate which subsystem/function is performing the action wherever possible. Always use active voice.
+
+    No:
+    ```SystemVerilog
+    // We load a value from memory
+    // A value is loaded from memory
+    ```
+
+    Yes:
+    ```SystemVerilog
+    // The cache loads a value from memory
+    ```
+
+- Eliminate meaningless words and simplify phrases. e.g.
+
+    - Note that/It should be noted -> eliminate
+    - It is possible for X -> may X
+    - Actually/Technically -> eliminate (this is true for most adverbs)
+
 # References
 1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
 2. [Turpin, Mike. "The Dangers of Living with an X (bugs hidden in your Verilog)." Synopsys Users Group Meeting. 2003.](http://citeseerx.ist.psu.edu/viewdoc/download;jsessionid=F8D43F74093776807517A0741FCBE5B1?doi=10.1.1.86.5387&rep=rep1&type=pdf)
