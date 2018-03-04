@@ -476,9 +476,9 @@ membar
    | Opcode | Instruction | Mode | Description  |
    | ---- | ---- | ---- | ---- |
    | 000 | dltbinsert | S | Insert a new TLB entry from register **tlb entry** for virtual address **ptr**. If an entry for the virtual address is already in the TLB, update it. If necessary, evict other entries from the TLB to make room for this one.<sup>2</sup> |
-   | 001 | dinvalidate | S | Remove a line from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, discard it without writing it back, losing updates.<sup>1</sup> |
-   | 010 | dflush | U/S | Write a line in the L2 data cache back to memory if resident and dirty, but do not evict from the cache.<sup>1</sup> |
-   | 011 | iinvalidate | U/S | Remove cache lines with the given address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache.<sup>1</sup> |
+   | 001 | dinvalidate | S | Remove lines matching a physical address from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, discard it without writing it back, losing updates.<sup>1</sup> |
+   | 010 | dflush | U/S | Write a line matching a physical address in the L2 data cache back to memory if resident and dirty, but do not evict from the cache.<sup>1</sup> |
+   | 011 | iinvalidate | U/S | Remove cache lines that match a physical address from the instruction caches of all cores. Does not invalidate the line in the data cache or the L2 cache.<sup>1</sup> |
    | 100 | membar | U/S | Memory barrier. As described in the section on load/store instruction, this processor uses a relaxed memory consistency model. The membar instruction allows forcing write-to-read ordering by waiting for the current thread to commit outstanding stores (or cache control commands) to the L2 cache. When this instruction completes, all L1 caches of all cores see the results of any stores executed previously by the current thread. |
    | 101 | tlbinval | S | Invalidate instruction and data TLB entries for address.<sup>2</sup> |
    | 110 | tlbinvalall | S | Invalidate all entries in instruction and data TLBs for all ASIDs.<sup>2</sup> |
