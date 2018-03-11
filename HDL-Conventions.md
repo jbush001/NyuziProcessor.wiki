@@ -336,9 +336,19 @@ This makes it simpler to find the source module when viewing waveform traces
     ```
 
 # Comments and Documentation
-Pay as much attention to comments as code. While excessive or complex comments can be signal that code can be simplified, the concept of "self documenting" code is a myth. The comments augment the source by clarifying intent and giving context. Steven King describes writing as a form of telepathy. The coder exists in a complex, abstract world, which the code captures only a small part of. Comments allow uploading that mental model into the readers brain.
+Comments are as important as code. While excessive or complex comments can be signal that code can be simplified, the concept of "self documenting" code is a myth. The comments augment the source by clarifying intent and giving context. The code captures only a small part of a larger abstract mental model. Comments allow uploading that into the readers brain.
 
-- Avoid tautologies and comments that add no information. Use comments to provide background on *why* a piece of code exists.
+- Useful things to comment:
+  - Side effects (for example, if this modifies some global state)
+  - Preconditions and constraints (what values are legal and which are not)
+  - Describe algorithms and heuristic used (link to external documents if these are common, describe in detail if not)
+  - Define what a module/block is responsible for and what it is not. This helps keep coupling and cohesion clean in a design, and is something that is not always directly clear from the code.
+  - What state are things left in when an error occurs. What responsibilities does the client of this code/logic/module have in this case?
+  - For logic, is a signal registered/expected to be registered
+  - When doing something unusual, describe why (e.g. this was a timing long path, working around a tool bug)
+  - Describe the gist of what a block of statements is doing. This can help think about grouping logic clearly. For example, if the intent of a few statements is to push something on a stack.
+
+- Eliminate tautologies and comments that add no information. Use comments to provide background on *why* a piece of code exists.
 
     No:
     ```SystemVerilog
@@ -352,11 +362,11 @@ Pay as much attention to comments as code. While excessive or complex comments c
     state = 0;
     ```
 
-- Eliminate comments if the code can be clarified with a more descriptive identifier.
+- Eliminate comments if the code can be clarified with a more descriptive identifier (but keep identifiers concise and avoid trying to cram too much information into them).
 
     No:
     ```
-    bytes++; // update number of bytes read
+    bytes++; // increment number of bytes read
     ```
 
     Yes:
@@ -364,7 +374,20 @@ Pay as much attention to comments as code. While excessive or complex comments c
     bytes_read++;
     ```
 
-- Avoid boilerplate comments. While consistency is good, there is usually not enough in common between things to warrant it, so most of it ends up being blank. It also encourages laziness. Think about what a reader would want or need to know.
+- A constraint or invariant can often be better expressed and testing with an assertion, but usually still requires a comment to indicate why it exists.
+
+    No:
+    ```
+    // only one bit of way_hit_oh should be set
+    ```
+
+    Yes:
+    ```
+    // Make sure data is not present in more than one way.
+    assert(!cached_load_req || $onehot0(way_hit_oh));
+    ```
+
+- Avoid boilerplate comments. While consistency is a good thing to strive for, there is usually not enough in common between things to warrant it, so most of it ends up being blank. It also encourages laziness. Think about what a reader would want or need to know.
 
 - For short inline comments, use imperative mood, as if you are telling the program what to do. This is more direct and concise. An exception is expository comments at the top of a module, which can have a more conversational tone.
 
@@ -382,12 +405,12 @@ Pay as much attention to comments as code. While excessive or complex comments c
 
     No:
     ```SystemVerilog
-    // This will load the file
+    // This will handle interrupts
     ```
 
     Yes:
     ```SystemVerilog
-    // This loads the file 
+    // This handles interrupts 
     ```
 
 - Prefer singular. When there are direct objects, this avoids ambiguity about the number. If the subject is plural, the object must be plural, which makes it is unclear whether there is a one-to-one or one-to-many relationship.
@@ -402,7 +425,7 @@ Pay as much attention to comments as code. While excessive or complex comments c
     // An arithmetic instruction updates its destination register
     ```
 
-- Use third person to describe events. The subject is the program/hardware. Indicate which subsystem/function is performing the action wherever possible. Always use active voice.
+- Use third person to describe actions and events. The subject should be the program/hardware. Indicate which subsystem/function is performing the action wherever possible. Always use active voice.
 
     No:
     ```SystemVerilog
@@ -418,7 +441,7 @@ Pay as much attention to comments as code. While excessive or complex comments c
 - Eliminate meaningless words and simplify phrases. e.g.
 
     - Note that/It should be noted -> eliminate
-    - It is possible for X -> may X
+    - It is possible for X to -> X may
     - Actually/Technically -> eliminate (this is true for most adverbs)
 
 # References
