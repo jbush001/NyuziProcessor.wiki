@@ -665,8 +665,7 @@ Each entry in the TLB has an address space identifier (ASID). Each thread also s
 The ASID has two purposes:
 
 1. Allow threads on the same core to run in different address spaces. Since all threads share the TLB, the same virtual address may have different physical mappings for each thread.
-2. As an optimization to allow context switches without having to flush the
-entire TLB.
+2. As an optimization to allow context switches without having to flush the entire TLB.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
 are more than that, an operating system may dynamically reassign them, but must
