@@ -544,11 +544,12 @@ Trap/Interrupt Handling
 -----------------------
 
 A trap may occur for several reasons:
+
 - A instruction faults by performing an invalid action, like an unaligned memory access.
-- An *interrupt- occurs when an external device requests access. These occur at an instruction boundary. The processor only dispatches an interrupt if the thread has enabled it in the **processor flags** control register.
+- An **interrupt** occurs when an external device requests access. These occur at an instruction boundary. The processor only dispatches an interrupt if the thread has enabled it in the **processor flags** control register.
 - The processor executes a **syscall** or **breakpoint** instruction. These switch from user to supervisor mode and jump into kernel code.
 
-Traps are *precise- in this architecture: the processor guarantees that all instructions before the instruction at which the trap occurred have completed, and all instruction after that instruction have not. This allows the thread to resume properly after the trap handler software routine returns.
+Traps are *precise* in this architecture: the processor guarantees that all instructions before the instruction at which the trap occurred have completed, and all instruction after that instruction have not. This allows the thread to resume properly after the trap handler software routine returns.
 
 When a trap occurs, the processor performs the following actions:
 
@@ -598,26 +599,26 @@ The trap cause control register has the following format:
 When the trap handler completes, it can use the **eret** instruction to return.
 This performs the following actions:
 
-1. Copy the contents of the **saved flags** control register back to the **processor flags** control
-register (which may switch out of supervisor mode and re-enable interrupts).
+1. Copy the contents of the **saved flags** control register back to the **processor flags** control register (which may switch out of supervisor mode and re-enable interrupts).
 2. If this is a multi-cycle instruction, restore the subcycle from the **subcycle** control register.
 3. Jump to the address in the trap PC control register.
 
 Nyuzi supports two levels of nested traps, which allows handling a TLB miss while in the middle of another trap service routine. When a trap occurs, it saves the following trap specific control registers. The eret instruction restores them:
 
-  ======  ===========
-   Index  Description
-  ======  ===========
-  2       Trap PC
-  3       Reason last trap occurred
-  5       Access address of last memory trap
-  8       Saved flags value
-  11      Scratchpad register 0
-  12      Scratchpad register 1
-  13      Subcycle of instruction that a trap interrupted
-  ======  ===========
+======  ===========
+Index   Description
+======  ===========
+2       Trap PC
+3       Reason last trap occurred
+5       Access address of last memory trap
+8       Saved flags value
+11      Scratchpad register 0
+12      Scratchpad register 1
+13      Subcycle of instruction that a trap interrupted
+======  ===========
 
 There are four control registers (14-17) that configure external interrupt handling. In each register, there is one bit per external interrupt, with bit 0 corresponding to interrupt source 0.
+
 - **Interrupt Mask**: Configure which external interrupt sources cause an interrupt for the each thread. A 1 bit enables.
 - **Interrupt Ack**: This is only valid for edge triggered interrupts. For each set bit, this resets the latched interrupt for the corresponding source. An ISR must do this before returning for an edge triggered interrupt.
 - **Interrupt Pending**: Indicates which interrupts are pending. The software routine can iterate through the bits and handle the interrupts in turn.
@@ -657,6 +658,7 @@ Address Space Identifiers
 `````````````````````````
 
 Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. These are used in two ways:
+
 - When looking up an address in the TLB, if the global flag is not set on the TLB entry, the processor only matches it if its ASID matches the ASID control register.
 - The itlbinsert and dtlbinsert instructions copy the ASID from the control register into the TLB entry.
 
