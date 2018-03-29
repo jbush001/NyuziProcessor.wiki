@@ -155,7 +155,7 @@ To simplify software, this processor supports a coherent address space, shared a
 
 1. If a processor writes to a memory location and later reads back from it, with no other processor writes to the location between, it must get the same value back.
 2. When a processor writes to a location other processors must eventually see it.
-3. All processors must see stores in the same order (although not necessarily the order the stores occurred).
+3. All other processors must see stores in the same order (although not necessarily the order the stores occurred).
 
 The L1 data cache uses a snooping write-update protocol. Because the cache is write-through, there are no 'dirty' or 'exclusive' L1 cache lines as there would be in a write-back cache. So it doesn't need a complex protocol to get exclusive access to a line. But it does need to update L1 data cache lines in other L1 caches whenever a write occurs.
 
