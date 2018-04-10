@@ -268,7 +268,7 @@ The -S flag can also be used with objdump to annotate the disassembly with the o
 * s30 is the stack pointer (sp), which is 64 byte (vector width) aligned.
 * The hardware uses s31 as the return address register (ra). It sets this when a call instruction is executed.
 * the 'double' type is 32-bits wide and is actually a IEEE single precision float. This is because there is no hardware support for double precision floating point and the compiler defaults to double for many operations. While unusual, I believe this is technically spec compliant.
-* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. These are in compiler_rt.a [software/libs/compiler-rt](https://github.com/jbush001/NyuziProcessor/tree/master/software/libs/compiler-rt).
+* Integer modulus and division are not supported in hardware and generate calls to library functions __udivsi3, __divsi3, __umodsi3, and __modsi3. These are in libclang_rt.builtins-nyuzi.a, which are built as part of the [compiler-rt](https://github.com/jbush001/NyuziToolchain/tree/master/runtimes/compiler-rt) project in the toolchain repository.
 * Floating point division operations emit a reciprocal estimate instruction followed by two Newton-Raphson iterations, (9 instructions for reciprocal, 10 for division)
 
 The Nyuzi ELF format supports the following relocation types:
