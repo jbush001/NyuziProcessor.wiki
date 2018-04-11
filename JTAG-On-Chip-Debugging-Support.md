@@ -97,6 +97,8 @@ INJECT_INST b s0
 
 Information about limitations is documented in the file [hardware/core/on_chip_debugger.sv](https://github.com/jbush001/NyuziProcessor/blob/master/hardware/core/on_chip_debugger.sv#L23)
 
+See https://github.com/jbush001/NyuziProcessor/issues/149
+
 # Alternative approaches
  - Instrumenting register file and caches with bypasses that allow direct
    manipulation.
