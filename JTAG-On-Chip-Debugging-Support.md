@@ -1,15 +1,15 @@
 This is currently experimental and a work in progress. The external JTAG interface allows limited software debugging support. It supports a few JTAG instruction types:
 
-| Code | Name | Description |
-| ---- | ---- | ---- |
-| 0000 | IDCODE | Returns 32-bit ID for this device (standard JTAG command) |
-| 0011 | CONTROL | Debug Control register (see below) |
-| 0100 | INJECT_INST | the 32-bit data register value will be sent into the pipeline as an instruction, running on the thread and core indicated in the control register. |
-| 0101 | TRANSFER_DATA | Allows bi-directional data transfer between host and target. There is a control register visible to all threads called "JTAG data." This instruction will shift the current value out of that register and shift a new value into it. |
-| 0110 | STATUS | Returns status of injected instruction, 2 bits. see below |
-| 1111 | BYPASS | Standard JTAG instruction. One bit data register |
+| Code | Name | Width | Description |
+| ---- | ---- | ---- | ---- |
+| 0000 | IDCODE | 32 | Device type identification (standard JTAG instruction) |
+| 0011 | CONTROL | 7 | Debug Control register |
+| 0100 | INJECT_INST | 32 | the 32-bit data register value will be sent into the pipeline as an instruction, running on the thread and core indicated in the control register. |
+| 0101 | TRANSFER_DATA | 32 | Allows bi-directional data transfer between host and target. There is a control register visible to all threads called "JTAG data." This instruction will shift the current value out of that register and shift a new value into it. |
+| 0110 | STATUS | 2 | Status of injected instruction |
+| 1111 | BYPASS | 1 | Pass data through with no side effects (standard JTAG instruction) |
 
-The control register consists of the following fields:
+The debug control register consists of the following fields:
 
 <table>
 <tr><td>6<td>5<td>5<td>3<td>2<td>1<td>0</tr>
@@ -99,7 +99,8 @@ Information about limitations is documented in the file [hardware/core/on_chip_d
 
 See https://github.com/jbush001/NyuziProcessor/issues/149
 
-# Alternative approaches
+# Alternative Approaches
+
  - Instrumenting register file and caches with bypasses that allow direct
    manipulation.
  - Creating a small RAM that can be selectively enabled and loaded by JTAG,
