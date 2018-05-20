@@ -4,7 +4,7 @@ This is currently experimental and a work in progress. The external JTAG interfa
 | ---- | ---- | ---- | ---- |
 | 0000 | IDCODE | 32 | Device type identification (standard JTAG instruction) |
 | 0011 | CONTROL | 7 | Debug Control register |
-| 0100 | INJECT_INST | 32 | the 32-bit data register value will be sent into the pipeline as an instruction, running on the thread and core indicated in the control register. |
+| 0100 | INJECT_INST | 32 | When this is selected, the shifted in value will be sent into the pipeline as an instruction, running on the thread and core indicated in the control register. |
 | 0101 | TRANSFER_DATA | 32 | Allows bi-directional data transfer between host and target. There is a control register visible to all threads called "JTAG data." This instruction will shift the current value out of that register and shift a new value into it. |
 | 0110 | STATUS | 2 | Status of injected instruction |
 | 1111 | BYPASS | 1 | Pass data through with no side effects (standard JTAG instruction) |
