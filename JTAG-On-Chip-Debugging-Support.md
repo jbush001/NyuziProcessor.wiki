@@ -16,6 +16,11 @@ The debug control register consists of the following fields:
 <tr><td colspan="4"><center>core</center></td><td colspan="2"><center>thread</center></td><td><center>halt</center></td>
 </table>
 
+The **core** and **thread** fields control which thread the INJECT_INST will execute
+in the context of.
+When the **halt** field is 1, the processor will stop fetching instructions. This must
+be true to execute the INJECT_INST instruction.
+
 The status register can have the following values:
 
 | Value | Meaning |
@@ -23,11 +28,6 @@ The status register can have the following values:
 | 00 | READY - This will be the state if a instruction has completed successfully |
 | 01 | ISSUED - An instruction has been issued, but has not completed yet |
 | 10 | ROLLED_BACK - The instruction did not complete, but was rolled back. This is, of course, normal for a branch instruction (which can be used to change the program counter), but for a memory instruction, indicates a cache miss occurred, and that the debugger should reissue the instruction |
-
-The **core** and **thread** fields control which thread the INJECT_INST will execute
-in the context of.
-When the **halt** field is 1, the processor will stop fetching instructions. This must
-be true to execute the INJECT_INST instruction.
   
 These instructions are sufficient to inspect processor state. Here are a few examples of how they can be used:
 
