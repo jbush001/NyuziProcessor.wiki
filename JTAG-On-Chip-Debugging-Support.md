@@ -1,5 +1,7 @@
 This is currently experimental and a work in progress. The external JTAG interface allows limited software debugging support. It supports a few JTAG instruction types:
 
+## Instructions
+
 | Code | Name | Width | Description |
 | ---- | ---- | ---- | ---- |
 | 0000 | IDCODE | 32 | Device type identification (standard JTAG instruction) |
@@ -28,7 +30,8 @@ The status register can have the following values:
 | 00 | READY - This will be the state if a instruction has completed successfully |
 | 01 | ISSUED - An instruction has been issued, but has not completed yet |
 | 10 | ROLLED_BACK - The instruction did not complete, but was rolled back. This is, of course, normal for a branch instruction (which can be used to change the program counter), but for a memory instruction, indicates a cache miss occurred, and that the debugger should reissue the instruction |
-  
+ 
+## Examples
 These instructions are sufficient to inspect processor state. Here are a few examples of how they can be used:
 
 ### Read Register
@@ -93,13 +96,13 @@ INJECT_INST getcr s0, 18
 INJECT_INST b s0
 ```
 
-# Limitations
+## Limitations
 
 Information about limitations is documented in the file [hardware/core/on_chip_debugger.sv](https://github.com/jbush001/NyuziProcessor/blob/master/hardware/core/on_chip_debugger.sv#L23)
 
 See https://github.com/jbush001/NyuziProcessor/issues/149
 
-# Alternative Approaches
+## Alternative Approaches
 
  - Instrumenting register file and caches with bypasses that allow direct
    manipulation.
