@@ -123,7 +123,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 
 # Clocks and Reset
 - Do not use behavioral delays. These are not supported in Verilator, nor by
-  synthesis tools, this can cause mismatches.<sup>16</sup>:
+  synthesis tools, this can cause mismatches.<sup>16</sup>
     ```SystemVerilog
     #4 a = b + c;
     q <= #2 d;
