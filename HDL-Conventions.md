@@ -7,7 +7,7 @@ are relaxed for test bench code, as they are primarily to ensure proper synthesi
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
 - Use interfaces and structs to group related signals. 
   * This makes the code more concise and intent more explicit.
-  * Avoids missed flops, since a single statement can register all signals in a struct.<sup>20</sup>
+  * Less likely to miss flops, since a single statement can register all signals in a struct.<sup>20</sup>
 - Prefer typedefs rather than hardcoded sizes.
     e.g. rather than:
 
