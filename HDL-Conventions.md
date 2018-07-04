@@ -146,7 +146,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   Verilator does not flag this as an error, but many other tools do.
 - Do not use latches. These are difficult to make glitch-free, have slower timing performance on FPGAs,
   and timing analysis tools cannot model them as accurately.<sup>17</sup>
-- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area and decreases speed on Altera FPGAs (a synchronous reset adds an extra gate in front of each flop). Since this is a large design that barely fits on some FPGAs, area matters.<sup>7</sup> Reset is globally synchronized to clk. If using another clock domain, be careful to ensure reset is handled properly.<sup>4</sup>
+- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area and increases maximum clock frequency on Altera FPGAs, as a synchronous reset adds an extra gate in front of each flop. Since this is a large design that barely fits on some FPGAs, area matters.<sup>7</sup> Reset is globally synchronized to clk. If using another clock domain, be careful to ensure reset is handled properly.<sup>4</sup>
 - Reset only to constant values (not to other signals) to avoid subtle reset bugs:
 
     Bad:
@@ -215,7 +215,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     unaligned, instruction_valid, page_fault
     ```
 
-- Break up complex logic by adding signals to make it easier to understand:
+- Break up complex logic by adding named signals to make it clearer:
 
     Okay:
     ```SystemVerilog
@@ -259,7 +259,7 @@ easier to understand.<sup>3</sup>
     logic bar;
     ```
 - Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
-- Connect ports by name and not position. Same with parameter names. Otherwise it is fragile and can break in subtle ways if a module is updated.
+- Connect ports and parameters by name and not position. Otherwise it is fragile and can break in subtle ways if a module is updated.
 
     No:
     ```SystemVerilog
@@ -279,7 +279,7 @@ easier to understand.<sup>3</sup>
   * Combinational logic
   * Sequential logic (usually registering the output and not the input)
 - Define global constants as parameters in defines.sv. For constants inside a module,
-use localparam. When a module sets a preprocessor variable, some tools make this visible in all subsequently compiled modules, which can cause namespace collisions. Using localparam restricts the scope to a single module. Using a constant parameter in defines avoids the problem when this chip is integrated into a design with unrelated IP, because it is wrapped in a namespace.
+use localparam. When a module sets a preprocessor variable, some tools make this visible in all subsequently compiled modules, which can cause namespace collisions. Using localparam restricts the scope to a single module. Using a constant parameter in defines.sv avoids conflicts when this chip is integrated into a design with unrelated IP, because it is wrapped in a namespace.
 - For non-generic components, make the instance name be the same as the component name.
 This makes it simpler to find the source module when viewing waveform traces
 
@@ -324,8 +324,10 @@ This makes it simpler to find the source module when viewing waveform traces
    | _gen | Generated block |
    | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
 
-- Use AUTOLOGIC to avoid inferring single bit nets where not appropriate.<sup>13</sup>
-- Name all generate blocks so their logic will appear in VCD traces.<sup>13</sup>
+    Do not use _i or _o to designate inputs and output ports (since we maintain a name through the hierarchy as described above, this would break in the module it is connected to)
+
+- Use AUTOLOGIC to avoid incorrectly inferring single bit nets.<sup>13</sup>
+- Name all generate blocks (with begin : &lt;label&gt;) so their logic will appear in VCD traces.<sup>13</sup>
     ```SystemVerilog
     generate
         for (byte_lane = 0; byte_lane < CACHE_LINE_BYTES; byte_lane++)
@@ -336,12 +338,12 @@ This makes it simpler to find the source module when viewing waveform traces
     ```
 
 # Comments and Documentation
-Comments are as important as code. While excessive or complex comments can be signal that code can be simplified, the concept of "self documenting" code is a myth. The comments augment the source by clarifying intent and giving context. The code captures only a small part of a larger abstract mental model. Comments allow uploading that into the readers brain.
+Comments are as important as code. While excessive or complex comments can be signal that code can be simplified, the concept of "self documenting" code is a myth. The comments augment the source by clarifying intent and giving context. The code captures only a small part of a larger abstract mental model. 
 
 - Useful things to comment:
   - Side effects (for example, if this modifies some global state)
   - Preconditions and constraints (what values are legal and which are not)
-  - Describe algorithms and heuristic used (link to external documents if these are common, describe in detail if not)
+  - Describe algorithms and heuristics used (link to external documents if these are common, describe in detail if not)
   - Define what a module/block is responsible for and what it is not. This helps keep coupling and cohesion clean in a design, and is something that is not always directly clear from the code.
   - What state are things left in when an error occurs. What responsibilities does the client of this code/logic/module have in this case?
   - For logic, is a signal registered/expected to be registered
@@ -442,7 +444,7 @@ Comments are as important as code. While excessive or complex comments can be si
 
     - Note that/It should be noted -> eliminate
     - It is possible for X to -> X may
-    - Actually/Technically -> eliminate (this is true for most adverbs)
+    - Actually/Technically -> eliminate (this is true for most adverbs). "If you see an adverb, kill it"<sup>21</sup>
 
 # References
 1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
@@ -466,3 +468,4 @@ Comments are as important as code. While excessive or complex comments can be si
 19. [Sutherland HDL. "Getting Started with SystemVerilog Assertions." DesignCon 2006](http://www.sutherland-hdl.com/papers/2006-DesignCon_Getting_Started_with_SVA_presentation.pdf)
 20. [Sutherland, S., & Mills, D. (2014). Can my synthesis compiler do that? What ASIC and FPGA synthesis compilers support in the systemverilog-2012 standard. DVCon-2014, San Jose.
 Chicago	](http://www.lcdm-eng.com/papers/2014-DVCon_ASIC-FPGA_SV_Synthesis_paper.pdf)
+21. Mark Twain
