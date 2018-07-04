@@ -29,7 +29,7 @@ The status register can have the following values:
 |----|----|
 | 00 | READY - This will be the state if an instruction has completed successfully |
 | 01 | ISSUED - An instruction has been issued, but has not completed yet |
-| 10 | ROLLED_BACK - The instruction did not complete, but was rolled back. This is, of course, normal for a branch instruction (which can be used to change the program counter), but for a memory instruction, indicates a cache miss occurred, and that the debugger should reissue the instruction |
+| 10 | ROLLED_BACK - The instruction did not complete, but was rolled back. This is normal for a branch instruction (which can be used to change the program counter), but for a memory instruction, indicates a cache miss occurred, and that the debugger should reissue the instruction |
  
 ## Examples
 These instructions are sufficient to inspect processor state. Here are a few examples of how they can be used:
