@@ -132,7 +132,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
 - Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Similar with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI block) are treated as solely as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops.
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
-- Use nonblocking assignment in for sequential logic (always_ff), blocking for combinational
+- Use nonblocking assignment for sequential logic (always_ff), blocking for combinational
   (always_comb).<sup>1</sup>
     ```SystemVerilog
    always_ff @(posedge clk)
