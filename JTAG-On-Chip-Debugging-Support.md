@@ -1,4 +1,4 @@
-This is currently experimental and a work in progress. The external JTAG interface allows limited software debugging support. It supports a few JTAG instruction types:
+This is currently experimental and a work in progress. The external [JTAG (IEEE 1149)](https://en.wikipedia.org/wiki/JTAG) interface allows limited software debugging support. It supports a few JTAG instruction types:
 
 ## Instructions
 
