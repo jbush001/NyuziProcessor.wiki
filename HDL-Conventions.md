@@ -82,7 +82,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 
     Better:
     ```SystemVerilog
-        case (dd_request_vaddr.offset[1:0])
+        unique case (dd_request_vaddr.offset[1:0])
             2'd0: byte_aligned = mem_load_lane[31:24];
             2'd1: byte_aligned = mem_load_lane[23:16];
             2'd2: byte_aligned = mem_load_lane[15:8];
@@ -90,7 +90,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
             default: byte_aligned = '0;
         endcase
     ```
-- Use assertions liberally. As well as catching bugs, assertions can act as documentation, helping clarify intent, assumptions, and requirements.<sup>19</sup>
+- Use assertions liberally. As well as catching bugs, assertions can act as documentation, helping clarify assumptions, and requirements.<sup>19</sup>
   * Add a comment above each assertion to describe why it should be true.
   * assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
   * Do not add assertions that duplicate RTL. Assertions should validate behavior, invariants, and inter-module dependencies.
@@ -118,19 +118,19 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   The exception is external interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n 
   suffix if they are active low.
 - Avoid generating logic with functions. These are harder to reason about and can infer latches<sup>16</sup>
-- Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins.
+- Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins (which have I/O cells that can actually float).
 - When computing address widths, use $clog2 rather than hardcoding.<sup>20</sup> Use $bits where needed to determine the size of a signal.
 
 # Clocks and Reset
 - Do not use behavioral delays. These are not supported in Verilator, nor by
-  synthesis tools, this can cause mismatches.<sup>16</sup>
+  synthesis tools, and can cause mismatches.<sup>16</sup>
     ```SystemVerilog
     #4 a = b + c;
     q <= #2 d;
     ```
 - The main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
-- Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Similar with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI block) are treated as solely as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops.
+- Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Same with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI clock) are treated as solely as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops.
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
 - Use nonblocking assignment for sequential logic (always_ff), blocking for combinational
   (always_comb).<sup>1</sup>
@@ -143,10 +143,10 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     ```
 - Do not use nonblocking and blocking assignments in the same block.<sup>1</sup>
 - Do not make assignments to the same variable from multiple always blocks.<sup>1</sup>
-  Verilator does not flag this as an error, but many other tools do.
+  Verilator does not flag this as an error, but many other tools do, and it creates ambiguous logic definitions.
 - Do not use latches. These are difficult to make glitch-free, have slower timing performance on FPGAs,
   and timing analysis tools cannot model them as accurately.<sup>17</sup>
-- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area and increases maximum clock frequency on Altera FPGAs, as a synchronous reset adds an extra gate in front of each flop. Since this is a large design that barely fits on some FPGAs, area matters.<sup>7</sup> Reset is globally synchronized to clk. If using another clock domain, be careful to ensure reset is handled properly.<sup>4</sup>
+- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area and increases maximum clock frequency on Altera FPGAs, as a synchronous reset adds an extra gate in front of each flop. Since this is a large design that barely fits on some FPGAs, this is important.<sup>7</sup> Reset is globally synchronized to clk. If using another clock domain, be careful to ensure reset is handled properly.<sup>4</sup>
 - Reset only to constant values (not to other signals) to avoid subtle reset bugs:
 
     Bad:
@@ -207,12 +207,12 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 
     Bad:
     ```SystemVerilog
-    ld_frm_dtn, is_unaligned, load_signal
+    ins_vld, is_unaligned, load_signal
     ```
 
-    Good:
+    Better:
     ```SystemVerilog
-    unaligned, instruction_valid, page_fault
+    instruction_valid, unaligned, load
     ```
 
 - Break up complex logic by adding named signals to make it clearer:
@@ -242,7 +242,7 @@ easier to understand.<sup>3</sup>
     if (load_address == 'x123456)
     ```
 
-- Use one definition per line, and do not separate multiple definitions with commas. This makes the code more readable, and also makes it easier to grep the code for definitions.
+- Use one definition per line, and do not separate multiple definitions with commas. This makes the code more readable, and also makes it easier to search the code for definitions.
 
     No:
     ```SystemVerilog
@@ -324,7 +324,7 @@ This makes it simpler to find the source module when viewing waveform traces
    | _gen | Generated block |
    | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
 
-    Do not use _i or _o to designate inputs and output ports (since we maintain a name through the hierarchy as described above, this would break in the module it is connected to)
+    Do not use _i or _o to designate inputs and output ports (since the rule above specifies using names consistently through the hierarchy, and a net connects to both an input and an output)
 
 - Use AUTOLOGIC to avoid incorrectly inferring single bit nets.<sup>13</sup>
 - Name all generate blocks (with begin : &lt;label&gt;) so their logic will appear in VCD traces.<sup>13</sup>
@@ -427,7 +427,7 @@ Comments are as important as code. While excessive or complex comments can be si
     // An arithmetic instruction updates its destination register
     ```
 
-- Use third person to describe actions and events. The subject should be the program/hardware. Indicate which subsystem/function is performing the action wherever possible. Always use active voice.
+- Use third person to describe actions and events. The subject should be the program/hardware. Indicate which subsystem/function is performing the action wherever possible. Use active voice.
 
     No:
     ```SystemVerilog
