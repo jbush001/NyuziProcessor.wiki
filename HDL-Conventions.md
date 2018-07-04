@@ -338,7 +338,7 @@ This makes it simpler to find the source module when viewing waveform traces
     ```
 
 # Comments and Documentation
-Comments are as important as code. While excessive or complex comments can be signal that code can be simplified, the concept of "self documenting" code is a myth. The comments augment the source by clarifying intent and giving context. The code captures only a small part of a larger abstract mental model. 
+Comments are as important as code. While excessive or complex comments can be signal that code can be simplified, I believe the concept of "self documenting" code is a myth, especially for something as low level as HDL. The comments augment the source by clarifying intent and giving context. The code captures only a small part of a larger abstract mental model. 
 
 - Useful things to comment:
   - Side effects (for example, if this modifies some global state)
