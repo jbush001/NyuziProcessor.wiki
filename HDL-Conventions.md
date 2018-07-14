@@ -6,7 +6,7 @@ Endnotes indicate sources that give more background and justification.
 
 # General
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
-- Initialize nets in an initial block rather than as part of the declaration. Some simulators don't work correctly with the first form. 
+- Initialize nets in an initial block rather than as part of the declaration. Some simulators don't work correctly with the first form. This is also more consistent: mixing both forms could result in expected behavior.
     No:
     ```SystemVerilog
     logic burst_w = '0;
@@ -188,7 +188,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   (data path signal), put it in a block without reset in the sensitivity list. This 
   improves area and timing:
 
-  If a signal needs Reset:
+  If a signal needs reset:
   ```SystemVerilog
       always_ff @(posedge clk, posedge reset)
       begin
