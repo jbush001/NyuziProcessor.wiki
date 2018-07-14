@@ -111,6 +111,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 - Use assertions liberally. As well as catching bugs, assertions clarify assumptions and requirements.<sup>19</sup>
   * Add a comment above each assertion to describe why it should be true.
   * assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
+  * Use $onehot or $onehot0 to ensure one-hot signals only have one signal set.
   * Do not add assertions that duplicate RTL. Assertions should validate behavior, invariants, and inter-module dependencies.
 
    No:
