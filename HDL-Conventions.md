@@ -404,7 +404,7 @@ Comments are as important as code. While excessive or complex comments can be si
     Yes:
     ```
     // Make sure data is not present in more than one way.
-    assert(!cached_load_req || $onehot0(way_hit_oh));
+    assert($onehot0(way_hit_oh));
     ```
 
 - Avoid boilerplate comments. While consistency is a good thing to strive for, there is usually not enough in common between things to warrant it, so most of it ends up being blank. It also encourages laziness. Think about what a reader would want or need to know.
