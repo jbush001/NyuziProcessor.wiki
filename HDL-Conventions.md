@@ -44,7 +44,7 @@ Endnotes indicate sources that give more background and justification.
   * Makes code more understandable by giving context about signals.
   * Avoids size mismatch bugs (for example, if I changed a signal size and missed one spot). 
   * Since this is an experimental design that is in flux, this makes it easier to change things.
-- Use enumerations wherever possible. 
+- Use enumerations wherever possible (as opposed to constant parameters or `defines).
   * Tools will raise an error if code assigns a non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not yet).<sup>20</sup>
   * Will catch if two constants have the same values
   * Checks that signals are wide enough to hold all values. Since the enum type is used everywhere and size is defined once, less likely to have one-off size mismatches and easier to add new constant values.
