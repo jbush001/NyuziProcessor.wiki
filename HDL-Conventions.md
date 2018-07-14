@@ -69,6 +69,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     ```
 
   * This ensures FPGA tools infer memories rather than a huge number of flops.<sup>7</sup>
+  * Avoids implicitly creating extra ports. 
   * These enforce proper synchronous access semantics.
   * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle) and makes these requirements explicit. This behavior tends to vary in structural FPGA primitives between vendors and even between FPGAs in the same family. Using behavioral arrays may generate more logic than necessary to support unneeded semantics.
   * In simulation, these modules clear themselves to avoid X propagation bugs in 4-state simulators.
