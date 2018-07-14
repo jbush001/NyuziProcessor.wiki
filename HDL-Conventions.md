@@ -2,6 +2,7 @@ I've tried to use some conventions and rules through this HDL implementation.
 These both make the design easier to read and understand and try to avoid bugs
 and synthesis mismatches. I've documented them here with motivations. Some of these
 are relaxed for test bench code, as they are primarily to ensure proper synthesis. 
+Endnotes indicate sources that give more background and justification.
 
 # General
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
