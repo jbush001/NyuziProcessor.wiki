@@ -83,7 +83,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   * Makes design more robust so it can recover from glitches
   * Avoids inferring latches.<sup>7</sup> 
   * Avoids X-latching.<sup>2</sup>
-- Generally, case statements should be simple and parallel (only one case is true). Use the 'unique' keyword on all case statements to verify this with the simulator.<sup>20</sup> Use constant values for the case clauses, and prefer a single signal in the case statement. This makes it easier for synthesis tools to optimize logic, and gives more consistent behavior between vendors and between synthesis and simulation:
+- Generally, case statements should be simple and parallel (only one case is true). Use the 'unique' keyword on all case statements to verify this with the simulator.<sup>20</sup> Use constant values for the case clauses, and prefer a single net in the case statement. This makes it easier for synthesis tools to optimize logic, and gives more consistent among vendors and between synthesis and simulation:
 
     Yuck:
     ```SystemVerilog
@@ -107,7 +107,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
             default: byte_aligned = '0;
         endcase
     ```
-- Use assertions liberally. As well as catching bugs, assertions can act as documentation, helping clarify assumptions, and requirements.<sup>19</sup>
+- Use assertions liberally. As well as catching bugs, assertions clarify assumptions and requirements.<sup>19</sup>
   * Add a comment above each assertion to describe why it should be true.
   * assert should only be inside an always_ff and shouldn't be reachable when reset is high. Otherwise they may trigger incorrectly.
   * Do not add assertions that duplicate RTL. Assertions should validate behavior, invariants, and inter-module dependencies.
