@@ -19,7 +19,7 @@ Endnotes indicate sources that give more background and justification.
     initial
     begin
         burst_w = '0;
-]    ```
+    ```
 
 - Use interfaces and structs to group related signals. 
   * This makes the code more concise and intent more explicit.
