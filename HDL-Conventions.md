@@ -6,6 +6,21 @@ Endnotes indicate sources that give more background and justification.
 
 # General
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
+- Initialize nets in an initial block rather than as part of the declaration. Some simulators don't work correctly with the first form. 
+    No:
+    ```SystemVerilog
+    logic burst_w = '0;
+    ```
+
+    Yes:
+    ```SystemVerilog
+    logic burst_w;
+    ...
+    initial
+    begin
+        burst_w = '0;
+]    ```
+
 - Use interfaces and structs to group related signals. 
   * This makes the code more concise and intent more explicit.
   * Less likely to miss flops, since a single statement can register all signals in a struct.<sup>20</sup>
