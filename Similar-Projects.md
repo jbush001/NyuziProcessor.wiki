@@ -1,4 +1,4 @@
-Open source processors or simulators that are focused on parallel processing.
+[Open source](https://opensource.org/osd-annotated) processors or simulators that are focused on parallel processing.
 
 ### Patmos
 
@@ -32,7 +32,7 @@ Multithreaded SIMT processor written in CHDL, a C++ library by the same author t
 [Paper](https://dl.acm.org/citation.cfm?id=3132426)<br>
 [Source Repository](https://github.com/cdkersey/harmonica2)
 
-- Status: low activity
+- Status: Low activity
 - Language: [CHDL](https://github.com/cdkersey/chdl)
 - Instruction Set: Custom
 - License: BSD
@@ -45,19 +45,20 @@ GPGPU processor from team at University of Madison-Wisconsin.
 [Home Page](http://miaowgpu.org/)<br>
 [Source Repository](https://github.com/VerticalResearchGroup/miaow)
 
-- Status: low activity
+- Status: Low activity
 - Language: Verilog
 - Instruction Set: AMD Southern Islands
 - License: BSD
 - Synthesizable: Yes (FPGA proven)
 
 ### Open Piton
+
 Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but this replaces the crossbar switch and shared L2 cache of the former with a scalable 2D mesh network-on-chip.
 
 [Home Page](http://parallel.princeton.edu/openpiton/)
 [Source Repository](https://github.com/PrincetonUniversity/openpiton)
 
-- Status: active
+- Status: Active
 - Language: Verilog
 - Instruction Set: SPARC
 - License: GPLv2
@@ -101,7 +102,20 @@ Synthesizable General-Purpose SIMT Processor. Supports hardware multithreading. 
 - License: None
 - Synthesizable: Yes (FPGA proven)
 
+### OpenScale
+
+Manycore processor based on SecretBlaze core.
+
+[Home Page](http://www.lirmm.fr/ADAC/?page_id=102)
+
+- Status: ?
+- Language: VHDL
+- Instruction Set: Microblaze
+- License: GPLv3
+- Synthesizable: yes (FPGA proven)
+
 ### OpenShader
+
 Simulator and Verilog compute core with a custom instruction set.
 
 [Source Repository](https://sourceforge.net/projects/openshader/)
