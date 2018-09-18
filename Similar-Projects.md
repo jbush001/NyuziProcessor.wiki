@@ -55,7 +55,7 @@ GPGPU processor from team at University of Madison-Wisconsin.
 
 Manycore processor from team at Princeton. Core is based on OpenSPARC T1, but this replaces the crossbar switch and shared L2 cache of the former with a scalable 2D mesh network-on-chip.
 
-[Home Page](http://parallel.princeton.edu/openpiton/)
+[Home Page](http://parallel.princeton.edu/openpiton/)<br>
 [Source Repository](https://github.com/PrincetonUniversity/openpiton)
 
 - Status: Active
