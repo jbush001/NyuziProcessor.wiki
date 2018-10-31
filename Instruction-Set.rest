@@ -144,7 +144,7 @@ Register/Register Encoding
 2. If the the parameter is zero, this returns 32.
 3. Floating point operations always use round toward nearest, tie to even. If either operand is NaN, the result is always encoded as 0x7fffffff. IEEE 754 recommends (but does not require) propagating the NaN operand (the significand can be any non-zero value), but it is simpler to use a consistent value.
 4. Floating point comparisons return false if either operand is NaN.
-5. System calls must use the immediate encoding, format 0. The immediate operand represents a syscall number and can be read out of the 'syscall index' control register.
+5. System calls must use the immediate encoding, format 0. The immediate operand represents a syscall number, which is copied into the 'syscall index' control register when the instruction executes.
 6. Unary Operation
 
 Immediate Encoding
@@ -305,7 +305,7 @@ Atomic Memory Operations
 ````````````````````````
 
 Special load/store instructions enable multiprocessor synchronization (Some other architectures refer to these as
-`load linked/store conditional <https://en.wikipedia.org/wiki/Load-link/store-conditional>`_. Programs can use these to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The following synchronized store checks if any other threads have written to that cache line since the load. If one has, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
+`load linked/store conditional <https://en.wikipedia.org/wiki/Load-link/store-conditional>`_). Programs can use these to implement atomic arithmetic and spinlocks. When the processor executes a synchronized load, the L2 cache records the address. The following synchronized store checks if any other threads have written to that cache line since the load. If one has, the instruction doesn't update the cache and writes 0 to the 'source' register.  Otherwise, it updates the cache and writes 1 to the source register. The mnemonics have a _sync suffix:
 
 .. code-block:: asm
 
@@ -314,7 +314,7 @@ Special load/store instructions enable multiprocessor synchronization (Some othe
 
 In this example, the store_sync instruction updates s3 as a side effect, depending on success. Synchronized accesses are 32-bits wide.
 
-Here is an example of code that performs **sync_fetch_and_add. The address of the memory location is in s0. When this returns, the register s3 contains the return value (previous value before the increment):
+Here is an example of code that performs **sync_fetch_and_add**. The address of the memory location is in s0. When this returns, the register s3 contains the return value (previous value before the increment):
 
 .. code-block:: asm
 
@@ -330,7 +330,7 @@ Consistency Model
 This system uses a relaxed memory consistency model. Although it guarantees read-to-read and write-to-write ordering between threads, it does not guarantee write-to-read ordering. This is sometimes referred to as
 `Processor Consistency <https://en.wikipedia.org/wiki/Processor_consistency>`_.
 
-For example, in the following code:
+For example, given the following code:
 
 .. code-block:: c
 
@@ -387,7 +387,7 @@ When needed, software can force write-to-read ordering using the **membar** inst
 Control Registers
 `````````````````
 
-These instructions do not access memory, but are encoded using the memory format. The getcr instruction transfers a value from a control registers to a general purpose register. The setcr instruction does the opposite.
+Although these instructions use the memory instruction encoding, they do not access memory. The getcr instruction transfers a value from a control registers to a general purpose register. The setcr instruction does the opposite.
 
 .. code-block:: asm
 
