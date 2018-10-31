@@ -529,7 +529,7 @@ Encoding
   ======  ===========  ====  ===========
 
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after one of these instructions does.
-2. A TLB instruction only updates entries on the core it is issued on. An invalidate instruction only affects the entry for the current ASID, unless the page at the address is global, in which case it invalidates it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar does not wait for the update to complete. This is described in more detail in the `Virtual Memory`_ section.
+2. A TLB instruction only updates entries on the core it is issued on. An invalidate instruction only affects the entry for the current ASID, unless the page at the address is global, in which case it invalidates it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar does not wait for the update to complete. The `Virtual Memory`_ section describes this in more detail.
 
 Other notes
 - If a program dynamically generates code (for example, `JIT <https://en.wikipedia.org/wiki/Just-in-time_compilation>`_ compilation), it must execute the iinvalidate instruction to
