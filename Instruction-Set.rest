@@ -657,7 +657,7 @@ The TLB miss handler runs with the MMU disabled to avoid a nested TLB miss occur
 Address Space Identifiers
 `````````````````````````
 
-Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. These are used in two ways:
+Each entry in the TLB has an address space identifier (ASID). Each thread also stores an ASID in a control register. The hardware uses these in two ways:
 
 - When looking up an address in the TLB, if the global flag is not set on the TLB entry, the processor only matches it if its ASID matches the ASID control register.
 - The itlbinsert and dtlbinsert instructions copy the ASID from the control register into the TLB entry.
