@@ -5,7 +5,19 @@ are relaxed for test bench code, as they are primarily to ensure proper synthesi
 Endnotes indicate sources that give more background and justification.
 
 # General
-- Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup>
+- Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup> An implication of this is that you must use an explicit 'assign' statement for continuous assignment (unlike wire, which can combine it with the declaration):
+
+    No:
+    ```SystemVerilog
+    wire foo = a & b;
+    ``` 
+
+    Yes:
+    ```SystemVerilog
+    logic foo;
+    assign foo = a & b;
+    ```
+
 - Initialize nets in an initial block rather than as part of the declaration. Some simulators don't work correctly with the first form. This is also more consistent: mixing both forms could result in unexpected behavior.
 
     No:
