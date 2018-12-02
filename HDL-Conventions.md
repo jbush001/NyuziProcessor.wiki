@@ -18,7 +18,7 @@ Endnotes indicate sources that give more background and justification.
     assign foo = a & b;
     ```
 
-- Do not perform initialization in net declarations. Initialize nets in an initial block (for simulation) or with a reset signal (for synthesized modules) instead. Some simulators don't work correctly with the first form. This can also result in synthesis/simulation mismatches around reset. This is also more consistent: mixing both forms could result in unexpected behavior.
+- Do not perform initialization in net declarations. Initialize nets in an initial block (for simulation-only testbenches) or with a reset signal (for synthesizable modules) instead. Some simulators don't work correctly with the first form. This can also result in synthesis/simulation mismatches around reset. This is also more consistent: mixing both forms could result in unexpected behavior.
 
     No:
     ```SystemVerilog
