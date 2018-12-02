@@ -18,7 +18,7 @@ Endnotes indicate sources that give more background and justification.
     assign foo = a & b;
     ```
 
-- Initialize nets in an initial block rather than as part of the declaration. Some simulators don't work correctly with the first form. This is also more consistent: mixing both forms could result in unexpected behavior.
+- Do not perform initialization in net declarations. Initialize nets in an initial block (for simulation) or with a reset signal (for synthesized modules) instead. Some simulators don't work correctly with the first form. This can also result in synthesis/simulation mismatches around reset. This is also more consistent: mixing both forms could result in unexpected behavior.
 
     No:
     ```SystemVerilog
@@ -91,12 +91,12 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 - Don't use translate_off/translate on. Use `ifdef SIMULATION` where necessary (but only if necessary; this should be rare).<sup>9, 16</sup>
   * Using the preprocessor will catch missing `endifs, where there is no checking for missing translate_offs.
   * But these constructs cause synthesis/simulation mismatches by design, so ensure it is something that only simulation cares about (for example, extra runtime error checking). Synthesis tools ignore most non-synthesizable constructs, so these are usually not necessary.
-- Don't use full_case/parallel_case pragmas. These cause simulation and synthesis to differ and can cause subtle bugs that tests won't catch.<sup>10</sup> Behavior can also vary between synthesis tools.
 - Use default statements for all case statements. 
   * Makes design more robust so it can recover from glitches
   * Avoids inferring latches.<sup>7</sup> 
   * Avoids X-latching.<sup>2</sup>
-- Generally, case statements should be simple and parallel (only one case is true). Use the 'unique' keyword on all case statements to verify this with the simulator.<sup>20</sup> Use constant values for the case clauses, and prefer a single net in the case statement. This makes it easier for synthesis tools to optimize logic, and gives more consistent among vendors and between synthesis and simulation:
+- Don't use full_case/parallel_case pragmas. These cause simulation and synthesis to differ and can cause subtle bugs that tests won't catch.<sup>10</sup> Behavior can also vary between synthesis tools.
+- Generally, case statements should be simple and parallel (i.e. only one case is true). Use the 'unique' keyword on all case statements to verify this with the simulator.<sup>20</sup> Use constant values for the case clauses, and prefer a single net in the case statement. This makes it easier for synthesis tools to optimize logic, and gives more consistent among vendors and between synthesis and simulation:
 
     Yuck:
     ```SystemVerilog
@@ -154,13 +154,13 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 
 # Clocks and Reset
 - Do not use behavioral delays. These are not supported in Verilator, nor by
-  synthesis tools, and can cause mismatches.<sup>16</sup>
+  synthesis tools, and can cause synthesis/simulation mismatches.<sup>16</sup>
     ```SystemVerilog
     #4 a = b + c;
     q <= #2 d;
     ```
 - The main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
-- Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
+- Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs, and clock trees consume area in hardware. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
 - Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Same with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI clock) are treated as solely as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops.
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
 - Use nonblocking assignment for sequential logic (always_ff), blocking for combinational
