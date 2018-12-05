@@ -1,8 +1,8 @@
 I've tried to use some conventions and rules through this HDL implementation.
 These both make the design easier to read and understand and try to avoid bugs
 and synthesis mismatches. I've documented them here with motivations. Some of these
-are relaxed for test bench code, as they are primarily to ensure proper synthesis. 
-Endnotes indicate sources that give more background and justification.
+are relaxed for test bench code, as their main goal to ensure proper synthesis. 
+Endnotes reference sources that give more background and justification.
 
 # General
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup> An implication of this is that you must use an explicit 'assign' statement for continuous assignment (unlike wire, which can combine it with the declaration):
@@ -18,7 +18,7 @@ Endnotes indicate sources that give more background and justification.
     assign foo = a & b;
     ```
 
-- Do not perform initialization in net declarations. Initialize nets in an initial block (for simulation-only testbenches) or with a reset signal (for synthesizable modules) instead. Some simulators don't work correctly with the first form. This can also result in synthesis/simulation mismatches around reset. This is also more consistent: mixing both forms could result in unexpected behavior.
+- Do not perform initialization in net declarations. Initialize nets in an initial block (for simulation-only testbenches) or with a reset signal (for synthesizable modules) instead. Some simulators produce incorrect logic with the first form. This can also result in synthesis/simulation mismatches around reset. This is also more consistent: mixing both forms could result in unexpected behavior.
 
     No:
     ```SystemVerilog
@@ -60,7 +60,7 @@ Endnotes indicate sources that give more background and justification.
 - Use enumerations wherever possible (as opposed to constant parameters or `defines).
   * Tools will raise an error if code assigns a non-enumerated type to them, which can catch bugs (unfortunately, Verilator does not yet).<sup>20</sup>
   * Will catch if two constants have the same values
-  * Checks that signals are wide enough to hold all values. Since the enum type is used everywhere and size is defined once, less likely to have one-off size mismatches and easier to add new constant values.
+  * Checks that signals are wide enough to hold all values. Less likely to have one-off size mismatches and easier to add new constants.
 - Avoid using 'X' values and casex. These have well known problems
 that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator ignores them
 (as it is a two-state simulator), so tests may not catch issues that would break
@@ -82,9 +82,9 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     ```
 
   * This ensures FPGA tools infer memories rather than a huge number of flops.<sup>7</sup>
-  * Avoids implicitly creating extra ports. 
+  * Avoids inadvertently synthesizing extra ports. 
   * These enforce proper synchronous access semantics.
-  * This guarantees consistent read-after-write behavior (when the same address is read and written in a cycle) and makes these requirements explicit. This behavior tends to vary in structural FPGA primitives between vendors and even between FPGAs in the same family. Using behavioral arrays may generate more logic than necessary to support unneeded semantics.
+  * This guarantees consistent read-after-write behavior (when the same address is read and written simultaneously) and makes these requirements explicit. This behavior tends to vary in structural FPGA primitives between vendors and even between FPGAs in the same family. Using behavioral arrays may generate more logic than necessary to support unneeded semantics.
   * In simulation, these modules clear themselves to avoid X propagation bugs in 4-state simulators.
   * Simulation randomizes output when read enables aren't active to catch bugs.
   * For ASIC synthesis, this allows using memory generator tools.
@@ -96,7 +96,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   * Avoids inferring latches.<sup>7</sup> 
   * Avoids X-latching.<sup>2</sup>
 - Don't use full_case/parallel_case pragmas. These cause simulation and synthesis to differ and can cause subtle bugs that tests won't catch.<sup>10</sup> Behavior can also vary between synthesis tools.
-- Generally, case statements should be simple and parallel (i.e. only one case is true). Use the 'unique' keyword on all case statements to verify this with the simulator.<sup>20</sup> Use constant values for the case clauses, and prefer a single net in the case statement. This makes it easier for synthesis tools to optimize logic, and gives more consistent among vendors and between synthesis and simulation:
+- Case statements should be simple and parallel (i.e. only one case is true). Use the 'unique' keyword on all case statements to verify this with the simulator.<sup>20</sup> Use constant values for the case clauses, and prefer a single net in the case statement. This makes it easier for synthesis tools to optimize logic, and gives more consistent among vendors and between synthesis and simulation:
 
     Yuck:
     ```SystemVerilog
@@ -149,7 +149,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   The exception is external interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n 
   suffix if they are active low.
 - Avoid generating logic with functions. These are harder to reason about and can infer latches<sup>16</sup>
-- Do not use tri-state/bidirectional (inout) signals internally. FPGA synthesis tools emulate these with multiplexers, but they may affect the ability of tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins (which have I/O cells that can actually float).
+- Avoid internal tri-state/bidirectional (inout) signals. FPGA synthesis tools emulate these with multiplexers, but they may affect the ability of tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins (which have I/O cells that can actually float).
 - When computing address widths, use $clog2 rather than hardcoding.<sup>20</sup> Use $bits where needed to determine the size of a signal.
 
 # Clocks and Reset
@@ -159,9 +159,9 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     #4 a = b + c;
     q <= #2 d;
     ```
-- The main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
+- Name the main clock 'clk', and make all flops positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs, and clock trees consume area on ASICs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
-- Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Same with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI clock) are treated as solely as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops.
+- Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Same with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI clock) are treated as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops and are data signals from the synthesis perspective.
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
 - Use nonblocking assignment for sequential logic (always_ff), blocking for combinational
   (always_comb).<sup>1</sup>
@@ -177,7 +177,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   Verilator does not flag this as an error, but many other tools do, as it creates ambiguous logic definitions.
 - Do not use latches. These are difficult to make glitch-free, have slower timing performance on FPGAs,
   and timing analysis tools cannot model them as accurately.<sup>17</sup>
-- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area and increases maximum clock frequency on Altera FPGAs, as a synchronous reset adds an extra gate in front of each flop. Since this is a large design that barely fits on some FPGAs, this is important.<sup>7</sup> Reset should be globally synchronized to clk. If using another clock domain, be careful to ensure reset is handled properly.<sup>4</sup>
+- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area and increases maximum clock frequency on Altera FPGAs, as a synchronous reset adds an extra gate in front of each flop. Since this is a large design that barely fits on some FPGAs, this is important.<sup>7</sup> Reset should be globally synchronized to clk. If using another clock domain, be careful to synchronize reset properly.<sup>4</sup>
 - Reset only to constant values (not to other signals) to avoid subtle reset bugs:
 
     Bad:
@@ -406,7 +406,7 @@ Comments are as important as code. While excessive or complex comments can be si
     bytes_read++;
     ```
 
-- A constraint or invariant can often be better expressed and testing with an assertion, but usually still requires a comment to indicate why it exists.
+- A constraint or invariant can often be better expressed and testing with an assertion, but usually still requires a comment to explain why it exists.
 
     No:
     ```
@@ -457,7 +457,7 @@ Comments are as important as code. While excessive or complex comments can be si
     // An arithmetic instruction updates its destination register
     ```
 
-- Use third person to describe actions and events. The subject should be the program/hardware. Indicate which subsystem/function is performing the action wherever possible. Use active voice.
+- Use third person to describe actions and events. The subject should be the program/hardware. State which subsystem/function is performing the action wherever possible. Use active voice.
 
     No:
     ```SystemVerilog
@@ -474,7 +474,7 @@ Comments are as important as code. While excessive or complex comments can be si
 
     - Note that/It should be noted -> eliminate
     - It is possible for X to -> X may
-    - Actually/Technically -> eliminate (this is true for most adverbs). "If you see an adverb, kill it"<sup>21</sup>
+    - Actually/Technically -> eliminate (this is true for most adverbs). "If you see an adverb, kill it"<sup>21</sup>. Doing a search for 'ly' is a good way to find these.
 
 # References
 1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
