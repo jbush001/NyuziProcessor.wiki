@@ -149,7 +149,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
   The exception is external interfaces that are already specified (e.g. SPI or SDRAM), which should have an _n 
   suffix if they are active low.
 - Avoid generating logic with functions. These are harder to reason about and can infer latches<sup>16</sup>
-- Do not use tri-state/bidirectional (inout) signals internally. These may affect the ability of FPGA synthesis tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins (which have I/O cells that can actually float).
+- Do not use tri-state/bidirectional (inout) signals internally. FPGA synthesis tools emulate these with multiplexers, but they may affect the ability of tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins (which have I/O cells that can actually float).
 - When computing address widths, use $clog2 rather than hardcoding.<sup>20</sup> Use $bits where needed to determine the size of a signal.
 
 # Clocks and Reset
@@ -160,7 +160,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     q <= #2 d;
     ```
 - The main clock is named 'clk', and all flops are positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
-- Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs, and clock trees consume area in hardware. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
+- Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs, and clock trees consume area on ASICs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
 - Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Same with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI clock) are treated as solely as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops.
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
 - Use nonblocking assignment for sequential logic (always_ff), blocking for combinational
@@ -174,10 +174,10 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     ```
 - Do not use nonblocking and blocking assignments in the same block.<sup>1</sup>
 - Do not make assignments to the same variable from multiple always blocks.<sup>1</sup>
-  Verilator does not flag this as an error, but many other tools do, and it creates ambiguous logic definitions.
+  Verilator does not flag this as an error, but many other tools do, as it creates ambiguous logic definitions.
 - Do not use latches. These are difficult to make glitch-free, have slower timing performance on FPGAs,
   and timing analysis tools cannot model them as accurately.<sup>17</sup>
-- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area and increases maximum clock frequency on Altera FPGAs, as a synchronous reset adds an extra gate in front of each flop. Since this is a large design that barely fits on some FPGAs, this is important.<sup>7</sup> Reset is globally synchronized to clk. If using another clock domain, be careful to ensure reset is handled properly.<sup>4</sup>
+- There is a single reset named 'reset', which is active high. All flops are reset asynchronously. This style reduces area and increases maximum clock frequency on Altera FPGAs, as a synchronous reset adds an extra gate in front of each flop. Since this is a large design that barely fits on some FPGAs, this is important.<sup>7</sup> Reset should be globally synchronized to clk. If using another clock domain, be careful to ensure reset is handled properly.<sup>4</sup>
 - Reset only to constant values (not to other signals) to avoid subtle reset bugs:
 
     Bad:
@@ -196,8 +196,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     ```
 - If an always_ff block has a reset, make sure to reset *all* flops that are assigned anywhere in
   the block. Otherwise, synthesis tools may use reset as a
-  data enable.<sup>4</sup> Use AUTORESET to automatically generate these and reduce
-  bugs.<sup>8</sup>
+  data enable.<sup>4</sup> Use AUTORESET to automatically generate these and reduce bugs.<sup>8</sup>
 - Only use reset if necessary. If a signal doesn't need to be reset for proper operation
   (data path signal), put it in a block without reset in the sensitivity list. This 
   improves area and timing:
@@ -223,7 +222,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 - Keep the same signal name through all levels of the hierarchy<sup>5</sup> (the exception
   is for generic modules like SRAMs). This makes it easier to find signals across different
   modules. It also allows implicit port connections with .*, which are less error prone and
-  reduce redundant code.<sup>14</sup>
+  reduce redundant code and verbosity.<sup>14</sup>
 
     No:
     ```SystemVerilog
@@ -289,7 +288,7 @@ easier to understand.<sup>3</sup>
     logic foo;
     logic bar;
     ```
-- Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source.
+- Use one module per file, and name the file the same as the module. This makes it easier to find modules when navigating source and encourages reducing coupling between modules.
 - Connect ports and parameters by name and not position. Otherwise it is fragile and can break in subtle ways if a module is updated.
 
     No:
@@ -355,9 +354,9 @@ This makes it simpler to find the source module when viewing waveform traces
    | _gen | Generated block |
    | _nxt | Combinational logic that generates the next value (input) for a flop.  Used to distinguish the input from the output of the flop |
 
-    Do not use _i or _o to designate inputs and output ports. This is implied by the rule above that net names must match port names. Nets are neither inputs or outputs, as a single net connects to both.
+    Do not use _i or _o to designate inputs and output ports. This is implied by the rule above that port names must match net names. Nets are neither inputs or outputs, as a single net connects to both.
 
-- Use AUTOLOGIC to avoid incorrectly inferring single bit nets.<sup>13</sup>
+- Use AUTOLOGIC for module interconnections to avoid incorrectly inferring single bit nets.<sup>13</sup>
 - Name all generate blocks (with begin : &lt;label&gt;) so their logic will appear in VCD traces.<sup>13</sup>
     ```SystemVerilog
     generate
@@ -375,11 +374,11 @@ Comments are as important as code. While excessive or complex comments can be si
   - Side effects (for example, if this modifies some global state)
   - Preconditions and constraints (what values are legal and which are not)
   - Describe algorithms and heuristics used (link to external documents if these are common, describe in detail if not)
-  - Define what a module/block is responsible for and what it is not. This helps keep coupling and cohesion clean in a design, and is something that is not always directly clear from the code.
+  - Define what a module/block is responsible for and what it is not. This helps keep coupling and cohesion explicit in a design, and is something that is not always directly clear from the code.
   - What state are things left in when an error occurs. What responsibilities does the client of this code/logic/module have in this case?
-  - For logic, is a signal registered/expected to be registered
-  - When doing something unusual, describe why (e.g. this was a timing long path, working around a tool bug)
-  - Describe the gist of what a block of statements is doing. This can help think about grouping logic clearly. For example, if the intent of a few statements is to push something on a stack.
+  - For logic, is a signal registered/expected to be registered.
+  - When doing something unusual, describe why (e.g. optimizations, working around a tool bug)
+  - Describe the gist of what a block of statements is doing. This can encourage grouping logic with a more thoughtful structure. For example, if the intent of a few statements is to push something on a stack.
 
 - Eliminate tautologies and comments that add no information. Use comments to provide background on *why* a piece of code exists.
 
@@ -422,7 +421,7 @@ Comments are as important as code. While excessive or complex comments can be si
 
 - Avoid boilerplate comments. While consistency is a good thing to strive for, there is usually not enough in common between things to warrant it, so most of it ends up being blank. It also encourages laziness. Think about what a reader would want or need to know.
 
-- For short inline comments, use imperative mood, as if you are telling the program what to do. This is more direct and concise. An exception is expository comments at the top of a module, which can have a more conversational tone.
+- For short inline comments, use imperative mood, as if you are telling the program what to do. This is more direct and concise. Expository comments at the top of a module can have a more conversational tone.
 
     No:
     ```SystemVerilog
@@ -434,7 +433,7 @@ Comments are as important as code. While excessive or complex comments can be si
     // Add the values together and write back result
     ```
 
-- Prefer present tense. Consistent tense is easier to understand, and present tense is more concise. It also avoids implying something hasn't been implemented yet (this more applicable to longer comments, as the rule for using imperative voice implies using present tense).
+- Prefer present tense. Consistent tense is easier to understand, and present tense is more concise. It also avoids ambiguity as to whether something hasn't been implemented yet. This more applicable to longer comments, as the rule for using imperative voice implies using present tense.
 
     No:
     ```SystemVerilog
@@ -446,7 +445,7 @@ Comments are as important as code. While excessive or complex comments can be si
     // This handles interrupts 
     ```
 
-- Prefer singular. When there are direct objects, this avoids ambiguity about the number. If the subject is plural, the object must be plural, which makes it is unclear whether there is a one-to-one or one-to-many relationship.
+- Prefer singular. When there are direct objects, this avoids ambiguity about the number (if the subject is plural, the object must be plural, which makes it is unclear whether there is a one-to-one or one-to-many relationship).
 
     No:
     ```SystemVerilog
