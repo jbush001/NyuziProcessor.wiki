@@ -28,7 +28,6 @@ When synthesized for ASIC using the [NanGate 45 nm cell library](http://www.nang
 * [ISPASS 2016 Paper](http://www.cs.binghamton.edu/~millerti/nyuziraster.pdf)
 * [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
 * [Nyuzi on Xilinx Ultrascale+ ZCU102](https://github.com/mkessler001/NyuziProcessor) 
-* SITCON 2015 project to port to SoCKit [source](https://github.com/ajblane/GPGPU) [slides] 
- (https://www.slideshare.net/aj0612/sitcon2015) (Mandarin)
+* SITCON 2015 project to port to SoCKit [source](https://github.com/ajblane/GPGPU) [slides](https://www.slideshare.net/aj0612/sitcon2015) (Mandarin)
 * [XV6 Operating System Port](https://github.com/jbush001/xv6-nyuzi)
 * [[Similar Projects]]
