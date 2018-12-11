@@ -474,7 +474,7 @@ Comments are as important as code. While excessive or complex comments can be si
 
     - Note that/It should be noted -> eliminate
     - It is possible for X to -> X may
-    - Actually/Technically -> eliminate (this is true for most adverbs). "If you see an adverb, kill it"<sup>21</sup>. Doing a search for 'ly' is a good way to find these.
+    - Actually/Technically -> eliminate (this is true for most adverbs). "When you catch an adverb, kill it"<sup>21</sup>. Doing a search for 'ly' is a good way to find these.
 
 # References
 1. [Cummings, Clifford E. "Nonblocking assignments in verilog synthesis, coding styles that kill!." SNUG (Synopsys Users Group) 2000 User Papers (2000).](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.115.4021&rep=rep1&type=pdf)
