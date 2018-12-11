@@ -498,4 +498,4 @@ Comments are as important as code. While excessive or complex comments can be si
 19. [Sutherland HDL. "Getting Started with SystemVerilog Assertions." DesignCon 2006](http://www.sutherland-hdl.com/papers/2006-DesignCon_Getting_Started_with_SVA_presentation.pdf)
 20. [Sutherland, S., & Mills, D. (2014). Can my synthesis compiler do that? What ASIC and FPGA synthesis compilers support in the systemverilog-2012 standard. DVCon-2014, San Jose.
 Chicago	](http://www.lcdm-eng.com/papers/2014-DVCon_ASIC-FPGA_SV_Synthesis_paper.pdf)
-21. Mark Twain
+21. [Mark Twain](https://www.goodreads.com/quotes/495945-when-you-catch-an-adjective-kill-it-no-i-don-t)
