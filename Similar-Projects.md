@@ -8,7 +8,7 @@
 [Source Repository](https://github.com/t-crest/patmos)
 
 - Status: Active
-- Language: Chisel
+- Language: [Chisel](https://chisel.eecs.berkeley.edu/index.html)
 - Instruction Set: Custom (has an LLVM compiler port)
 - License: BSD 2-Clause
 - Synthesizable: Yes (FPGA proven)
@@ -21,7 +21,7 @@ RISC-V based manycore SoC, collaboration between several universities.
 
 - Status: Active
 - Language: Verilog
-- Instruction Set: RISC-V
+- Instruction Set: [RISC-V](https://riscv.org/specifications/)
 - License: [Solderpad Hardware License](http://solderpad.org/licenses/) (Apache based)
 - Synthesizable: Yes (ASIC proven)
 
@@ -36,7 +36,7 @@ Multithreaded SIMT processor written in CHDL, a C++ library by the same author t
 - Language: [CHDL](https://github.com/cdkersey/chdl)
 - Instruction Set: Custom
 - License: BSD
-- Synthesizable: probably (language compiles to Verilog, but no mention of running this on FPGA)
+- Synthesizable: probably? (language compiles to Verilog, but no mention of running this on FPGA)
 
 ### Miaow GPGPU 
 
@@ -47,7 +47,7 @@ GPGPU processor from team at University of Madison-Wisconsin.
 
 - Status: Low activity
 - Language: Verilog
-- Instruction Set: AMD Southern Islands
+- Instruction Set: [AMD Southern Islands](https://developer.amd.com/wordpress/media/2012/12/AMD_Southern_Islands_Instruction_Set_Architecture.pdf)
 - License: BSD
 - Synthesizable: Yes (FPGA proven)
 
@@ -73,7 +73,7 @@ Tiled multicore SoC component library from Munich Technical University ([Technis
 
 - Status: Active
 - Language: Verilog
-- Instruction Set: multiple, currently OpenRISC.
+- Instruction Set: multiple, currently [OpenRISC](https://openrisc.io/).
 - License: MIT
 - Synthesizable: Yes
 
