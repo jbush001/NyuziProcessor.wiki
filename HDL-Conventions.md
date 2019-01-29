@@ -1,8 +1,9 @@
-I've tried to use some conventions and rules through this HDL implementation.
-These both make the design easier to read and understand and try to avoid bugs
-and synthesis mismatches. I've documented them here with motivations. Some of these
-are relaxed for test bench code, as their main goal to ensure proper synthesis. 
-Endnotes reference sources that give more background and justification.
+I've tried to be consistent with some conventions and rules through this HDL 
+implementation. These both make the design easier to read and understand and 
+try to avoid bugs and synthesis mismatches. I've documented them here with 
+motivations. Some of these are relaxed for test bench code, as their main 
+goal to ensure proper synthesis. Endnotes reference sources that give more 
+background and justification.
 
 # General
 - Use `logic` to define nets and flops rather than `reg` and `wire`. This is cleaner, since reg and wire are somewhat inconsistent in their usage.<sup>11</sup> An implication of this is that you must use an explicit 'assign' statement for continuous assignment (unlike wire, which can combine it with the declaration):
@@ -18,7 +19,7 @@ Endnotes reference sources that give more background and justification.
     assign foo = a & b;
     ```
 
-- Do not perform initialization in net declarations. Initialize nets in an initial block (for simulation-only testbenches) or with a reset signal (for synthesizable modules) instead. Some simulators produce incorrect logic with the first form. This can also result in synthesis/simulation mismatches around reset. This is also more consistent: mixing both forms could result in unexpected behavior.
+- Do not perform initialization in net declarations. Initialize nets in an initial block (for simulation-only testbenches) or with a reset signal (for synthesizable modules) instead. Some simulators produce incorrect logic with the first form. This can also mask reset bugs during simulation. This is also more consistent: mixing both forms could result in unexpected behavior.
 
     No:
     ```SystemVerilog
@@ -161,7 +162,7 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
     ```
 - Name the main clock 'clk', and make all flops positive edge triggered. Mixing positive and negative edge triggered blocks is more complex and can reduce maximum clock speed.<sup>18</sup>
 - Keep the number of clock domains to a minimum.<sup>5</sup> There are a limited clock resources on FPGAs, and clock trees consume area on ASICs. Clock domain crossings are difficult to test and debug in simulation and can cause subtle bugs. Prefer to use flip flop enables where possible instead.
-- Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Same with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI clock) are treated as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops and are data signals from the synthesis perspective.
+- Do not use the same signal as a clock (i.e. in a @posedge/@negedge block) and as data (i.e. RHS of an expression). Same with resets. These complicate synthesis and timing analysis.<sup>5</sup> Note that some external signals named clocks (for example, the SPI clock) are treated strictly as enables, which is fine, as, despite the name, they are never routed into clock inputs of flops and are data signals from the synthesis perspective.
 - Use always_ff and always_comb to avoid inferred latches or sensitivity list bugs.<sup>6</sup> always_comb also triggers at time 0 to avoid subtle initialization bugs.<sup>13</sup>
 - Use nonblocking assignment for sequential logic (always_ff), blocking for combinational
   (always_comb).<sup>1</sup>
