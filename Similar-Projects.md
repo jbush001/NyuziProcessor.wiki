@@ -1,4 +1,4 @@
-[Open source](https://opensource.org/osd-annotated) processors or simulators that are focused on parallel processing.
+Here is a list of other [open source](https://opensource.org/osd-annotated) processors or simulators that are focused on parallel processing.
 
 ### Patmos
 
