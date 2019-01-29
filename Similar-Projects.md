@@ -2,7 +2,7 @@ Here is a list of other [open source](https://opensource.org/osd-annotated) proc
 
 ### Patmos
 
-"Time Predictible" VLIW, part of the T-Crest project, focused on safety critical, reliable systems.
+"Time Predictable" VLIW, part of the T-Crest project, focused on safety critical, reliable systems.
 
 [Website](http://patmos.compute.dtu.dk/)<br>
 [Source Repository](https://github.com/t-crest/patmos)
