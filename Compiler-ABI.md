@@ -1,4 +1,4 @@
-An [LLVM](http://llvm.org/) backend targets this architecture and supports scalar and vector operations. The LLVM infrastructure can be a backend for any language, but focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
+This architecture has a custom [LLVM](http://llvm.org/) backend, which supports scalar and vector operations. The LLVM infrastructure can be a backend for any language, but focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
 
 This backend does not support:
 * Exceptions (https://github.com/jbush001/NyuziToolchain/issues/78)
@@ -7,7 +7,7 @@ This backend does not support:
 
 There is not a C++ standard library port yet.
 
-The compiler defines the preprocessor macro \_\_NYUZI\_\_ .
+While compiling, the preprocessor macro \_\_NYUZI\_\_ is defined.
 
 The toolchain is installed by default in /usr/local/llvm-nyuzi. The tools are in the bin/ directory:
 
@@ -27,7 +27,7 @@ asm("store_v %0, (%1)" : : "v" (value), "r" (address));
 
 ## Vector Support
 
-The compiler supports vector types using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html). The 'ext_vector_type' attribute indicates vector types:
+The compiler supports vector types using GCC syntax [http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html](http://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html). A vector value can be defined using the 'ext_vector_type' attribute:
 
 ```c++
 typedef int veci16_t __attribute__((ext_vector_type(16)));
@@ -37,7 +37,7 @@ typedef float vecf16_t __attribute__((ext_vector_type(16)));
 
 Vectors are first class types that can be local variables, global variables, parameters, or struct/class members. The compiler uses registers to store these wherever possible.
 
-**If a vector is a member of the structure, you must align that structure on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure, stack allocated local variables, and global variables. However, if a structure is heap allocated, the heap implementation must align it (this is not the default behavior of most implementations).
+**If a vector is a member of the structure, you must align that structure on a 64 byte multiple.**  The compiler automatically aligns vector members within the structure, stack allocated local variables, and global variables. However, if a structure is heap allocated, this is the responsibility of the programmer (malloc usually aligns in on a smaller boundary).
 
 Standard arithmetic operators are available for vector operations. For example, to add two vectors:
 
@@ -121,12 +121,14 @@ The GCC syntax supports vector comparisons that result in another vector type. F
     a = b > c;
 ```
 
-The instruction set does not natively support this. Comparisons set bitmasks in scalar registers. The compiler emulates the former behavior using masked move instructions. Builtins support native bitmask comparisons (f is for floats, i is for ints), for example:
+The instruction set does not natively support this. Comparisons set bitmasks in scalar registers. The compiler emulates the former behavior using masked move instructions. To perform native bitmask comparisons, use comparison builtins, for example:
 
 ```c++
     veci16_t b, c;
     uint32_t a = __builtin_nyuzi_mask_cmpi_sgt(b, c);  // Signed greater than
 ```
+
+(f is for floats, i is for ints)
 
 Two flexible compiler builtins support predicated instructions: __builtin_nyuzi_vector_mixf and __builtin_nyuzi_vector_mixi functions. Each one takes a mask and two vectors. Each of the low 16 bits in the mask selects whether the vector lane value comes from the first parameter or the second. A one bit pulls from the first, a zero from the second. These builtins don't necessarily emit instructions; they compiler inserts predicated instructions where possible. For example:
 
@@ -140,8 +142,6 @@ Generates a single instruction:
    add_f_mask v0, s0, v0, v1
 ```
 __builtin_nyuzi_shuffle instruction rearranges vector lanes and maps to the shuffle instruction. It takes two vector parameters. The first is a source vector and the second is a set of indices (0-15) into the first. For shuffles where the indices are hardcoded, the standard [__builtin_shufflevector](https://clang.llvm.org/docs/LanguageExtensions.html#langext-builtin-shufflevector) can be used. This provides more flexibility to mix and shuffle two vectors. The backend will emit optimized code depending on the indices.
-
-While the LLVM toolchain supports auto-vectorization, the backend for this processor doesn't. The focus is on explicit vectorization in code.
 
 ## Built-in functions
 
