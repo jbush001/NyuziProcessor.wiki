@@ -25,6 +25,19 @@ RISC-V based manycore SoC, collaboration between several universities.
 - License: [Solderpad Hardware License](http://solderpad.org/licenses/) (Apache based)
 - Synthesizable: Yes (ASIC proven)
 
+### Basejump Manycore
+
+This appears to be a subproject/based on OpenCelerity. From University of Washington.
+
+[Website](http://bjump.org/manycore/)<br>
+[Source Repository](https://bitbucket.org/taylor-bsg/bsg_manycore)
+
+- Status: Active
+- Language: Verilog
+- Instruction Set: RISC-V
+- License: [Solderpad Hardware License](http://solderpad.org/licenses/) (Apache based)
+- Synthesizable: Yes (ASIC proven)
+
 ### Harmonica 2 SIMT processor
 
 Multithreaded SIMT processor written in CHDL, a C++ library by the same author that outputs Verilog. Designed for use with 3D stacked DRAM.
