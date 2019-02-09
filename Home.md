@@ -21,14 +21,19 @@ When synthesized for ASIC using the [NanGate 45 nm cell library](http://www.nang
 * [[JTAG On Chip Debugging Support]]
 * [[DE2 115 Setup]]
 
+# Related Projects and Research
+
+* Bush, Jeff, et al. ["Nyami: a synthesizable GPU architectural model for general-purpose and graphics-specific workloads."](http://www.cs.binghamton.edu/~millerti/nyami-ispass2015.pdf) Performance Analysis of Systems and Software (ISPASS), 2015 IEEE International Symposium on. IEEE, 2015. (Microarchitectural details are for older v1 architecture)
+* Blane, AJ. ["Do it Yourself Heterogeneous Multicore Platform"](https://www.slideshare.net/aj0612/sitcon2015) SITCON, 2015 [source](https://github.com/ajblane/GPGPU) (Port to SocKit)
+* Bush, Jeff, et al. ["NyuziRaster: Optimizing rasterizer performance and energy in the Nyuzi open source GPU."](http://www.cs.binghamton.edu/~millerti/nyuziraster.pdf)Performance Analysis of Systems and Software (ISPASS), 2016 IEEE International Symposium on. IEEE, 2016.
+* Pang, Yalong, et al. ["Instruction set extension and hardware acceleration for SVM application toward a vector processor."](https://ieeexplore.ieee.org/document/8368818) SoC Design Conference (ISOCC), 2017 International. IEEE, 2017.
+* Bauer, Wolfgang, et al. ["Programmable HSA Accelerators for Zynq UltraScale+ MPSoC Systems."](https://link.springer.com/chapter/10.1007/978-3-030-10549-5_57) European Conference on Parallel Processing. Springer, Cham, 2018.
+* [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
+* [Nyuzi on Xilinx Ultrascale+ ZCU102](https://github.com/mkessler001/NyuziProcessor) Institute of Computer Technology (ICT) at TU Wien, Vienna, Austria
+* Jinchuan, Zhang (2017) [Research and Implementation of Heterogeneous Multiprocessor Embedded Platform](http://cdmd.cnki.com.cn/Article/CDMD-10614-1017077693.htm) (Master's Thesis) University of Electronic Science and Technology of China
+ 
 # Misc
 
 * [[Gallery]]
-* [ISPASS 2015 Paper](http://www.cs.binghamton.edu/~millerti/nyami-ispass2015.pdf) (Microarchitectural details are for older v1 architecture)
-* [ISPASS 2016 Paper](http://www.cs.binghamton.edu/~millerti/nyuziraster.pdf)
-* [ISOCC 2017: Instruction set extension and hardware acceleration for SVM application toward a vector processor](https://ieeexplore.ieee.org/document/8368818)
-* [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
-* [Nyuzi on Xilinx Ultrascale+ ZCU102](https://github.com/mkessler001/NyuziProcessor) 
-* [SITCON 2015 project to port to SoCKit](https://www.slideshare.net/aj0612/sitcon2015) (Mandarin) [source](https://github.com/ajblane/GPGPU)
 * [XV6 Operating System Port](https://github.com/jbush001/xv6-nyuzi)
 * [[Similar Projects]]
