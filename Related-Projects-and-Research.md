@@ -10,5 +10,4 @@ Papers and projects based on this design.
 * [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize)
 * [Nyuzi on Xilinx Ultrascale+ ZCU102](https://github.com/mkessler001/NyuziProcessor) Institute of Computer Technology (ICT) at TU Wien, Vienna, Austria
 * [Nyuzi Stack Tracer](https://github.com/s117/Nyuzi_StackTracer)
-* Jinchuan, Zhang (2017) [Research and Implementation of Heterogeneous Multiprocessor Embedded Platform](http://cdmd.cnki.com.cn/Article/CDMD-10614-1017077693.htm) (Master's Thesis) University of Electronic Science and Technology, China
-* [Integration of Nyuzi with ZC706 board](https://github.com/chuan573906361/arm_nyuzi)
+* Jinchuan, Zhang (2017) [Research and Implementation of Heterogeneous Multiprocessor Embedded Platform](http://cdmd.cnki.com.cn/Article/CDMD-10614-1017077693.htm) (Master's Thesis) University of Electronic Science and Technology, China [source code](https://github.com/chuan573906361/arm_nyuzi) (Integration of Nyuzi with ZC706 board)
