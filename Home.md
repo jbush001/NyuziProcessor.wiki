@@ -23,6 +23,8 @@ When synthesized for ASIC using the [NanGate 45 nm cell library](http://www.nang
 
 # Related Projects and Research
 
+Papers and projects based on this design.
+
 * Bush, Jeff, et al. ["Nyami: a synthesizable GPU architectural model for general-purpose and graphics-specific workloads."](http://www.cs.binghamton.edu/~millerti/nyami-ispass2015.pdf) Performance Analysis of Systems and Software (ISPASS), 2015 IEEE International Symposium on. IEEE, 2015. (Microarchitectural details are for older v1 architecture)
 * Blane, AJ. ["Do it Yourself Heterogeneous Multicore Platform"](https://www.slideshare.net/aj0612/sitcon2015) SITCON, 2015 [source](https://github.com/ajblane/GPGPU) (Port to SocKit)
 * [Integration of Nyuzi with Cyclone V Hard Processor System](https://github.com/ChenZewei/NyuziHPS)
