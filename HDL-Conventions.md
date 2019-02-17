@@ -152,6 +152,18 @@ that can cause simulation/synthesis mismatches,<sup>2</sup> but also Verilator i
 - Avoid generating logic with functions. These are harder to reason about and can infer latches<sup>16</sup>
 - Avoid internal tri-state/bidirectional (inout) signals. FPGA synthesis tools emulate these with multiplexers, but they may affect the ability of tools to optimize across hierarchical boundaries.<sup>7</sup> These are okay for external pins (which have I/O cells that can actually float).
 - When computing address widths, use $clog2 rather than hardcoding.<sup>20</sup> Use $bits where needed to determine the size of a signal.
+- Use explicit $signed() or signed when performing signed operations. This makes intent explicit and avoids subtle bugs.:
+    Yes:
+    ```SystemVerilog
+    OP_SEXT8: lane_result = 32'($signed(lane_operand2[7:0]));
+
+    logic signed[7:0] addend;
+    ````
+
+    No
+    ```SystemVerilog
+    OP_SEXT8: lane_result = {{24{ifd_instruction[22]}}, ifd_instruction[22:15]};
+    ````
 
 # Clocks and Reset
 - Do not use behavioral delays. These are not supported in Verilator, nor by
