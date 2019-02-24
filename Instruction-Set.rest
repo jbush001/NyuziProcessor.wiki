@@ -411,8 +411,8 @@ Accessing an index not in this list has undefined behavior.
 Index  Read/Write  Shared/Per-Thread  Description
 =====  ==========  =================  ===========
 0      r           thread             Global Thread ID :sup:`1`
-1      rw          shared             Exception Handler Address:sup:`2`
-2      rw          thread             Trap PC:sup:`2`
+1      rw          shared             Exception Handler Address :sup:`2`
+2      rw          thread             Trap PC :sup:`2`
 3      r           thread             Trap Cause :sup:`2`
 4      rw          thread             Processor flags :sup:`4`
 5      r           thread             Access address of last memory trap :sup:`2`
