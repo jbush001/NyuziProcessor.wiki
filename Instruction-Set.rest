@@ -430,6 +430,14 @@ Index  Read/Write  Shared/Per-Thread  Description
 17     rw          shared             Interrupt Trigger mode :sup:`2`
 18     rw          shared             Bi-directional JTAG data transfer
 19     r           thread             Index of last syscall instruction.
+20     w           shared             Suspend thread :sup:`7`
+21     w           shared             Resume thread :sup:`7`
+22     w           shared             Performance counter 0 event select :sup:`8`
+23     w           shared             Performance counter 1 event select
+24     w           shared             Performance counter 0 low 32 bits
+25     w           shared             Performance counter 0 high 32 bits
+26     w           shared             Performance counter 1 low 32 bits
+27     w           shared             Performance counter 1 high 32 bits
 =====  ==========  =================  ===========
 
 1. Bits 31-2 are the core index, bits 1-0 are the thread ID (assuming four threads per core).
@@ -447,6 +455,28 @@ Index  Read/Write  Shared/Per-Thread  Description
 
 5. Available to stash general purpose register values temporarily during the interrupt service routine.
 6. Since TLB misses are handled by software, this is just a convenient way to pass the page directory pointer to the TLB miss handler routine. However, if a hardware page walker were implemented, it would read from this register.
+7. These registers are shared by all cores. Each bit corresponds to a thread, all cores are represented in order. When writing to the resume register, any bits that are 1 will wake the corresponding thread. Bits with zeroes are unaffected. The suspend register works similarly. 
+8. The following performance events are available
+
+   =====   =====
+   Index   Event  
+   =====   =====
+   1       Interrupt
+   2       Store rollback
+   3       Store
+   4       Instruction retired
+   5       Instruction issued
+   6       L1 instruction cache miss
+   7       L1 instruction cache hit
+   8       Instruction TLB miss
+   9       L1 data cache miss
+   10      L1 data cache hit
+   11      Data TLB miss
+   12      Unconditional branch
+   13      Conditional branch, taken
+   14      Conditional branch, not taken
+   =====   =====
+
 
 Branch
 ------
