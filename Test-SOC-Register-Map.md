@@ -157,15 +157,6 @@ SD GPIO pins map to the following direction/value register bits:
 |  4 | cmd      |
 |  5 | clk      |
 
-## Thread Control
-
-These registers can be used to start and stop hardware threads (these registers are built into the core).
-
-| Address  |r/w |Environment|Description|
-|----------|----|-----|-----------------|
-| ffff0100 |  w | FEV | Thread resume mask. A 1 bit starts a thread. (bit 0 = thread 0) |
-| ffff0104 |  w | FEV | Thread halt mask. A 1 bit halts a thread. (bit 0 = thread 0) |
-
 ## Loopback UART
 
 The loopback UART has its transmit and receive signals connected. It's used
@@ -218,46 +209,6 @@ The processor can load the microprogram into the VGA controller with the followi
 3. Re-enable the sequencer by writing a 1 to the sequencer enable register.
 
 In the emulator environment, the timing generator program is ignored. The frame buffer size is configured using command line parameters. The VGA frame buffer base address/length registers are still used to configure what gets displayed to the frame buffer window.
-
-## Performance Counters
-
-Performance counters measure the number of discrete events of a certain
-type that occur (these registers are built into the core).
-
-| Address  |r/w |Environment|Description|
-|----------|----|-----|-----------------|
-| ffff0200 |  w | F V | Performance counter 0 event select |
-| ffff0204 |  w | F V | Performance counter 1 event select |
-| ffff0208 |  w | F V | Performance counter 2 event select |
-| ffff020c |  w | F V | Performance counter 3 event select |
-| ffff0210 | r  | F V | Performance counter 0 count |
-| ffff0214 | r  | F V | Performance counter 1 count |
-| ffff0218 | r  | F V | Performance counter 2 count |
-| ffff021c | r  | F V | Performance counter 3 count |
-
-The following performance events are available
-
-| Index | Event |
-|-------|-------|
-| 0     | L2 writeback |
-| 1     | L2 cache miss |
-| 2     | L2 cache hit |
-| 3     | Interrupt |
-| 4     | Store rollback (core 0) |
-| 5     | Store |
-| 6     | Instruction retired |
-| 7     | Instruction issued |
-| 8     | L1 instruction cache miss |
-| 9     | L1 instruction cache hit |
-| 10     | Instruction TLB miss |
-| 11    | L1 data cache miss |
-| 12    | L1 data cache hit |
-| 13    | Data TLB miss |
-| 14    | Unconditional branch |
-| 15    | Conditional branch, taken |
-| 16    | Conditional branch, not taken |
-
-Events 3-16 are duplicated for each core, starting at index 17
 
 ## Programmable Interrupt Timer
 
