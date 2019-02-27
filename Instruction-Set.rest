@@ -461,20 +461,20 @@ Index  Read/Write  Shared/Per-Thread  Description
    =====   =====
    Index   Event  
    =====   =====
-   1       Interrupt
-   2       Store rollback
-   3       Store
-   4       Instruction retired
-   5       Instruction issued
-   6       L1 instruction cache miss
-   7       L1 instruction cache hit
-   8       Instruction TLB miss
-   9       L1 data cache miss
-   10      L1 data cache hit
-   11      Data TLB miss
-   12      Unconditional branch
-   13      Conditional branch, taken
-   14      Conditional branch, not taken
+   0       Interrupt
+   1       Store rollback
+   2       Store
+   3       Instruction retired
+   4       Instruction issued
+   5       L1 instruction cache miss
+   6       L1 instruction cache hit
+   7       Instruction TLB miss
+   8       L1 data cache miss
+   9       L1 data cache hit
+   10      Data TLB miss
+   11      Unconditional branch
+   12      Conditional branch, taken
+   13      Conditional branch, not taken
    =====   =====
 
 
