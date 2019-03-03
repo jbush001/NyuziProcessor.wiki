@@ -11,3 +11,4 @@ Papers and projects based on this design.
 * [Nyuzi on Xilinx Ultrascale+ ZCU102](https://github.com/mkessler001/NyuziProcessor) Institute of Computer Technology (ICT) at TU Wien, Vienna, Austria
 * [Nyuzi Stack Tracer](https://github.com/s117/Nyuzi_StackTracer)
 * Jinchuan, Zhang (2017) [Research and Implementation of Heterogeneous Multiprocessor Embedded Platform](http://cdmd.cnki.com.cn/Article/CDMD-10614-1017077693.htm) (Master's Thesis) University of Electronic Science and Technology, China [source code](https://github.com/chuan573906361/arm_nyuzi) (Integration of Nyuzi with ZC706 board)
+* Kruppe, Robin, et al. "[Extending LLVM for lightweight SPMD vectorization: using SIMD and vector instructions easily from any language.](https://dl.acm.org/citation.cfm?id=3314912)" Proceedings of the 2019 IEEE/ACM International Symposium on Code Generation and Optimization. IEEE Press, 2019.
