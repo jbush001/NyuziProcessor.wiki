@@ -143,7 +143,7 @@ Register/Register Encoding
 1. Only uses the low 5 bits of the shift amount, ignoring high bits
 2. If the the parameter is zero, this returns 32.
 3. Floating point operations always use round toward nearest, tie to even. If either operand is NaN, the result is always encoded as 0x7fffffff. IEEE 754 recommends (but does not require) propagating the NaN operand (the significand can be any non-zero value), but it is simpler to use a consistent value.
-4. Floating point comparisons return false if either operand is NaN.
+4. Floating point comparisons are always false if either operand is NaN (all comparison instructions will return 0, except cmpne_f, which will return 1)
 5. System calls must use the immediate encoding, format 0. The immediate operand represents a syscall number, which is copied into the 'syscall index' control register when the instruction executes.
 6. Unary Operation
 
