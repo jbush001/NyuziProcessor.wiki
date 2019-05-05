@@ -20,6 +20,7 @@ When synthesized for ASIC using the [NanGate 45 nm cell library](http://www.nang
 * [[HDL Conventions]]
 * [[JTAG On Chip Debugging Support]]
 * [[DE2 115 Setup]]
+* [[Performance Analysis Blog Posts]]
  
 # Misc
 
