@@ -540,8 +540,7 @@ Encoding
 .. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/fmtc.png
 
 - **ptr** – Base address, scalar register. For TLB insertion, this is the virtual address.
-- **tlb entry** - Index of register that contains 32 bit TLB contents (described in the the
-`Virtual Memory`_ section) for dtlb/itlbinsert
+- **tlb entry** - Index of register that contains 32 bit TLB contents (described in the `Virtual Memory`_ section) for dtlb/itlbinsert
 - **op** - cache operation. **mode** in the table below indicates when it is legal to use this instruction. S is supervisor only, U/S is user or supervisor mode. If the program attempts to use a supervisor only instruction in user mode, it raises a privileged operation fault.
 
 
@@ -562,13 +561,10 @@ Encoding
 2. A TLB instruction only updates entries on the core it is issued on. An invalidate instruction only affects the entry for the current ASID, unless the page at the address is global, in which case it invalidates it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar does not wait for the update to complete. The `Virtual Memory`_ section describes this in more detail.
 
 Other notes
-- If a program dynamically generates code (for example, `JIT <https://en.wikipedia.org/wiki/Just-in-time_compilation>`_ compilation), it must execute the iinvalidate instruction to
-reload instruction cache lines, as the processor does not do this automatically as a side
-effect of memory stores.
-- A program should execute dinvalidate to reload data that an external device or processor
-DMAed into system memory.
-- If a processor must execute code DMAed or loaded into memory by an external device or host processor,
-it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to reload the icache).
+
+- If a program dynamically generates code (for example, `JIT <https://en.wikipedia.org/wiki/Just-in-time_compilation>`_ compilation), it must execute the iinvalidate instruction to reload instruction cache lines, as the processor does not do this automatically as a side effect of memory stores.
+- A program should execute dinvalidate to reload data that an external device or processor DMAed into system memory.
+- If a processor must execute code DMAed or loaded into memory by an external device or host processor, it must execute dinvalidate (to reload the L2 cache) followed by iinvalidate (to reload the icache).
 
 Trap/Interrupt Handling
 -----------------------
