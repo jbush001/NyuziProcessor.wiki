@@ -41,7 +41,7 @@ Each bit in the low 16 bits of the mask corresponds to one lane in the vector re
 
 For example:
 
-.. image:: instruction-set/predication.png
+.. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/predication.png
 
 A vector comparison sets each bit in the low 16 bits of the destination corresponding to result of the comparison of the associated lanes, with the same format as a masked instruction.  For example:
 
@@ -74,7 +74,7 @@ A scalar comparison sets the destination register to 0xffff if the comparison ma
 Register/Register Encoding
 ``````````````````````````
 
-.. image:: instruction-set/fmtr.png
+.. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/fmtr.png
 - **fmt** - Describes operand types and mask usage.  Using a format not in this list raises an invalid instruction fault.
 
   ===== ====== ====== ====== ======
@@ -157,7 +157,7 @@ This format encodes a small constant integer in the instruction as the second pa
     add_i s1, s2, 27
     add_i v1, v2, 13
 
-.. image:: instruction-set/fmti.png
+.. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/fmti.png
 
 - **fmt** - describes operand types.
 
@@ -275,7 +275,7 @@ Encoding
 
 There are two formats of memory access instructions: one with a mask, one without. The op field encodes whether the mask field (which is only used for vector operations) is present. An instructions that has a mask field has the _masked suffix on its mnemonic.
 
-.. image:: instruction-set/fmtm.png
+.. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/fmtm.png
 
 - **L** - If this is one, load from memory to a register, otherwise store from a register to memory. For control register accesses, a load indicates a transfer from a control register to a general purpose register, and vice versa.
 - **dest/src** – For loads, write the fetched value into this register. For stores, store this value from this register to memory. A synchronized store also updates this register to indicate success.
@@ -498,11 +498,11 @@ whether to take the branch.
 Encoding
 ````````
 
-.. image:: instruction-set/fmtb.png
+.. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/fmtb.png
 
- - **src** – Source register, described below
- - **offset** - Signed offset to destination address, divided by four bytes, from the branching instruction (dest_pc - source_pc) / 4. For example, if an instruction at address 0x1000 branchs to address 0x1234, the offset field contains 0x8d. For a 20-bit offset, the maximum range is &plusmn;4MB. For a 25-bit offset, the maximum range is &plusmn;128MB.
- - **op** – Operation:
+- **src** – Source register, described below
+- **offset** - Signed offset to destination address, divided by four bytes, from the branching instruction (dest_pc - source_pc) / 4. For example, if an instruction at address 0x1000 branchs to address 0x1234, the offset field contains 0x8d. For a 20-bit offset, the maximum range is &plusmn;4MB. For a 25-bit offset, the maximum range is &plusmn;128MB.
+- **op** – Operation:
 
   =====  ===  ========  ===========
   Value  Enc  Mnemonic  Description
@@ -537,7 +537,7 @@ Cache Control
 Encoding
 ````````
 
-.. image:: instruction-set/fmtc.png
+.. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/fmtc.png
 
 - **ptr** – Base address, scalar register. For TLB insertion, this is the virtual address.
 - **tlb entry** - Index of register that contains 32 bit TLB contents (described in the the
@@ -595,7 +595,7 @@ The processor handles a TLB miss exception a bit differently, described in the `
 
 The trap cause control register has the following format:
 
-.. image:: instruction-set/trap-cause.png
+.. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/trap-cause.png
 
 - **C** Cache type. Only valid for memory access traps (IDs 5-10 below)
 
@@ -675,7 +675,7 @@ Flag bits include:
 
 TLBs are managed by software. If a thread has enabled the MMU and accesses an address that doesn't have a valid TLB entry, it raises a TLB miss trap. An interrupt service routine reads the page table and inserts an entry into the TLB using the itlbinsert and dtlbinsert instructions, which use the following format for TLB contents:
 
-.. image:: instruction-set/tlb-format.png
+.. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/tlb-format.png
 
 A TLB miss behaves like a normal trap, except:
 
