@@ -106,7 +106,7 @@ In the NyuziProcessor tree, tests/core/isa/branch.S:
 If we run this now, it should fail because the instruction is not implemented in hardware yet:
 
 ```
-$ ./runtest.py setbit
+$ ./runtest.py branch.S
 FAIL
 ```
 
