@@ -75,6 +75,7 @@ Register/Register Encoding
 ``````````````````````````
 
 .. image:: https://raw.githubusercontent.com/wiki/jbush001/NyuziProcessor/instruction-set/fmtr.png
+
 - **fmt** - Describes operand types and mask usage.  Using a format not in this list raises an invalid instruction fault.
 
   ===== ====== ====== ====== ======
@@ -284,9 +285,9 @@ There are two formats of memory access instructions: one with a mask, one withou
 - **offset** – Offset in bytes to add to pointer (in a manner dependent on addressing mode). The processor sign extends this before addition, allowing negative and positive offsets.
 - **op** – Encodes the access type. Using an op not in this list raises an invalid instruction fault.
 
-  ====  ======      ===  ==============================  ===========
-  Value  Size       Enc  Mnemonic                        Description
-  ====  ======      ===  ==============================  ===========
+  ===== ==========  ===  ==============================  ==================================
+  Value Size        Enc  Mnemonic                        Description
+  ===== ==========  ===  ==============================  ==================================
   0000  8 bit       B    load_u8/store_8                 Loads zero extend to 32-bit
   0001  8 bit ext   B    load_s8                         Loads sign extend to 32-bit
   0010  16 bit      B    load_u16/store_16               Loads zero extend to 32-bit
@@ -298,7 +299,7 @@ There are two formats of memory access instructions: one with a mask, one withou
   1000  32 bit      A    load_v_mask/store_v_mask        Masked block vector transfer
   1101  32 bit      B    load_gath/store_scat            Scatter/gather transfer
   1110  32 bit      A    load_gath_mask/store_scat_mask  Masked scatter/gather transfer
-  ====  ======      ===  ==============================  ===========
+  ===== ==========  ===  ==============================  ==================================
 
 
 Atomic Memory Operations
@@ -351,7 +352,7 @@ For example, given the following code:
 
 At first glance, it might not seem possible for this to output “a = 0 b = 0,” because at least one assignment must occur before either of the prints. But this can happen because this design can reorder stores after loads.
 
-Reordering only occurs *between* hardware threads. We guarantee that threads always see *their own- stores in order. For example, the following program would never print “a = 0.”
+Reordering only occurs *between* hardware threads. We guarantee that threads always see *their own* stores in order. For example, the following program would never print “a = 0.”
 
 .. code-block:: c
 
@@ -455,11 +456,11 @@ Index  Read/Write  Shared/Per-Thread  Description
 
 5. Available to stash general purpose register values temporarily during the interrupt service routine.
 6. Since TLB misses are handled by software, this is just a convenient way to pass the page directory pointer to the TLB miss handler routine. However, if a hardware page walker were implemented, it would read from this register.
-7. These registers are shared by all cores. Each bit corresponds to a thread, all cores are represented in order. When writing to the resume register, any bits that are 1 will wake the corresponding thread. Bits with zeroes are unaffected. The suspend register works similarly. 
+7. These registers are shared by all cores. Each bit corresponds to a thread, all cores are represented in order. When writing to the resume register, any bits that are 1 will wake the corresponding thread. Bits with zeroes are unaffected. The suspend register works similarly.
 8. The following performance events are available
 
    =====   =====
-   Index   Event  
+   Index   Event
    =====   =====
    0       Interrupt
    1       Store rollback
@@ -548,13 +549,13 @@ Encoding
   Opcode  Instruction  Mode  Description
   ======  ===========  ====  ===========
   000     dltbinsert   S     Insert a new TLB entry from register **tlb entry** for virtual address **ptr**. If an entry for the virtual address is already in the TLB, update it. If necessary, evict other entries from the TLB to make room for this one. :sup:`2`
-  001     dinvalidate  S     The register address represents a virtual address. The processor will perform a virtual to physical translation for the current address space and remove lines matching that physical address from L1 data caches of *all- cores and the L2 cache. If there is dirty data in the L2 cache, it will discard it without writing it back, losing updates. :sup:`1`
+  001     dinvalidate  S     The register address represents a virtual address. The processor will perform a virtual to physical translation for the current address space and remove lines matching that physical address from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, it will discard it without writing it back, losing updates. :sup:`1`
   010     dflush       U/S   Similar to dinvalidate, but instead of evicting lines, it will write them back to memory if they are resident and dirty. :sup:`1`
   011     iinvalidate  U/S   Remove cache lines that match the virtual address from the instruction cache. Does not invalidate the line in the data cache or the L2 cache. :sup:`1`
-  100      membar      U/S   Memory barrier. As described in the section on load/store instruction, this processor uses a relaxed memory consistency model. The membar instruction allows forcing write-to-read ordering by waiting for the current thread to commit outstanding stores (or cache control commands) to the L2 cache. When this instruction completes, all L1 caches of all cores see the results of any stores executed previously by the current thread.
-  101      tlbinval    S     Invalidate instruction and data TLB entries for address. :sup:`2`
-  110      tlbinvalall S     Invalidate all entries in instruction and data TLBs for all ASIDs. :sup:`2`
-  111      itlbinsert  S     Insert a new entry into the instruction TLB, same behavior as dtlbinsert. :sup:`2`
+  100     membar       U/S   Memory barrier. As described in the section on load/store instruction, this processor uses a relaxed memory consistency model. The membar instruction allows forcing write-to-read ordering by waiting for the current thread to commit outstanding stores (or cache control commands) to the L2 cache. When this instruction completes, all L1 caches of all cores see the results of any stores executed previously by the current thread.
+  101     tlbinval     S     Invalidate instruction and data TLB entries for address. :sup:`2`
+  110     tlbinvalall  S     Invalidate all entries in instruction and data TLBs for all ASIDs. :sup:`2`
+  111     itlbinsert   S     Insert a new entry into the instruction TLB, same behavior as dtlbinsert. :sup:`2`
   ======  ===========  ====  ===========
 
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after one of these instructions does.
