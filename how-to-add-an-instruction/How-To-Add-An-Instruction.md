@@ -1,4 +1,6 @@
-This tutorial will walk through the process of adding a new instruction to the instruction set, implementing it in hardware and the emulator, and exposing it through the compiler/assembler. Although adding an instruction isn't a common task, walking through the process is a good way to get an overview of the various components of this project. Much of this work involves changes to the LLVM target backend.  Having a good understanding of LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot by copying how other instructions are implemented. 
+This tutorial will walk through the process of adding a new instruction to the instruction set, implementing it in hardware and the emulator, and exposing it through the compiler/assembler. Although adding an instruction isn't a common task, walking through the process is a good way to get an overview of the various components of this project. Much of this work involves changes to the LLVM target backend.  Having a good understanding of LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot by copying how other instructions are implemented.
+
+**Because the instruction set and implementation is still in flux, this is probably stale and not completely correct. It should be interpreted as a general guide.**
 
 For this tutorial, we will add an instruction to branch if the number of set bits in a word is odd 
 (odd parity).
@@ -15,10 +17,9 @@ The steps are as follows:
   <li><a href="#pick-instruction-encoding">Pick Instruction Encoding</a></li>
   <li><a href="#add-instruction-encoding-test">Add Instruction Encoding Test</a></li>
   <li><a href="#add-instruction-to-compiler-backend">Add Instruction to Compiler Backend</a></li>
+  <li><a href="#add-functional-tests">Add Functional Tests</a></li>
   <li><a href="#implement-instruction-in-emulator">Implement Instruction in Emulator</a></li>
-  <li><a href="#add-directed-test-to-cosimulation-framework">Add Directed Test to Cosimulation Framework</a></li>
   <li><a href="#implement-rtl">Implement RTL</a></li>
-  <li><a href="#update-random-test-generator-to-emit-instruction">Update Random Test Generator to Emit Instruction</a></li>
 </ol>
 
 ## Pick Instruction Encoding 
@@ -27,7 +28,7 @@ There are three bits that define type for branch instructions.
 
 https://github.com/jbush001/NyuziProcessor/wiki/Instruction-Set#branch
 
-We'll use an unused code '000':
+We'll use an unused code '101':
 
 ## Add Instruction Encoding Test
 
@@ -81,6 +82,42 @@ PASS: LLVM :: MC/Nyuzi/branch.s
 ...
 ```
 
+## Add Functional Tests
+
+In the NyuziProcessor tree, tests/core/isa/branch.S:
+
+```gas
+                        move s3, 3
+                        move s4, 2
+...
+
+ # bodd, taken
+ 			boddp s3, 1f
+                        should_not_get_here
+1:
+
+ # bodd, not taken
+ 			boddp s2, 1f
+                        b 2f
+1:			should_not_get_here
+2:
+```
+
+If we run this now, it should fail because the instruction is not implemented in hardware yet:
+
+```
+$ ./runtest.py setbit
+FAIL
+```
+
+We can also add a randomized test. In generate_random.py:
+
+```python
+BRANCH_TYPES = [
+    ('boddp', True)
+...
+```
+
 ## Implement Instruction in Emulator
 
 We need the emulator to support this instruction for testing and verification.  In the NyuziProcessor tree, tools/emulator/core.c:
@@ -93,35 +130,10 @@ void executeBranchInstruction(Thread *thread, unsigned int instr)
 
 	switch (bitField(instr, 25, 3))
 	{
-        case 0: // boddp
+...
+        case 5: // boddp
             branchTaken = __builtin_popcount(getThreadScalarReg(thread, srcReg)) & 1;
             break;
-```
-
-## Add Directed Test to Cosimulation Framework
-
-In the NyuziProcessor tree, tests/cosimulation/branch.s:
-
-```gas
- # bodd, taken
- 2:			boddp s1, 1f
- 			move s10, 1
- 			b 2f
- 1:			move s10, 2
-
- # bodd, not taken
- 2:			boddp s0, 1f
- 			move s10, 1
- 			b 2f
- 1:			move s10, 2
-```
-
-_s0 and s1 are initialized earlier in the file_.
-If we run this now, it should fail because the instruction is not implemented in hardware yet:
-
-```
-$ ./runtest.py setbit
-FAIL
 ```
 
 ## Implement RTL 
@@ -130,7 +142,7 @@ In rtl/core/defines.v, add a new enumeration for this branch encoding:
 ```verilog
 // Instruction format E operation types
 typedef enum logic[2:0] {
-    BRANCH_ODDP           = 3'b000,
+    BRANCH_ODDP           = 3'b101,
 ...
 ```
 
@@ -147,22 +159,9 @@ Here's the meat of the implementation.  In rtl/core/int_cycle_execute_stage.v:
             end
 ```
 
-Rebuild the verilog model by typing 'make' in the rtl/ directory.  Re-run the test from tests/cosimulation:
+Rebuild the verilog model by typing 'make' in the hardware/ directory. Then run the test from the core directory
 
 ```
-$./runtest branch.s
-running setbit PASS
-Ran 1 tests total. All tests passed.
+$./runtest branch.S
+PASS
 ```
-
-##  Update Random Test Generator to Emit Instruction
-
-In generate_random.py:
-
-```python
-BRANCH_TYPES = [
-    ('boddp', True)
-...
-```
-
-
