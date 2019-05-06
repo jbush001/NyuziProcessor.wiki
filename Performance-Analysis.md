@@ -1,3 +1,5 @@
+Blog posts related to performance analysis:
+
 * [Measure Twice Cut Once](https://jbush001.github.io/2016/11/30/measure-twice-cut-once.html)
 * [Lost in Translation](https://jbush001.github.io/2015/11/03/lost-in-translation.html)
 * [Quake Lightmaps](https://jbush001.github.io/2015/06/11/quake-lightmaps.html)
