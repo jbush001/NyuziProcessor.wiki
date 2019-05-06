@@ -1,6 +1,6 @@
 This tutorial will walk through the process of adding a new instruction to the instruction set, implementing it in hardware and the emulator, and exposing it through the compiler/assembler. Although adding an instruction isn't a common task, walking through the process is a good way to get an overview of the various components of this project. Much of this work involves changes to the LLVM target backend.  Having a good understanding of LLVM is useful, but it has a pretty steep learning curve. However, you can do a lot by copying how other instructions are implemented.
 
-**Because the instruction set and implementation is still in flux, this is probably stale and not completely correct. It should be interpreted as a general guide.**
+*Because the instruction set and implementation is still in flux, this is probably stale and not completely correct. It should be interpreted as a general guide.*
 
 For this tutorial, we will add an instruction to branch if the number of set bits in a word is odd 
 (odd parity).
