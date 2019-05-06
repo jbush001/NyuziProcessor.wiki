@@ -351,7 +351,7 @@ For example, given the following code:
 
 At first glance, it might not seem possible for this to output “a = 0 b = 0,” because at least one assignment must occur before either of the prints. But this can happen because this design can reorder stores after loads.
 
-Reordering only occurs *between- hardware threads. We guarantee that threads always see *their own- stores in order. For example, the following program would never print “a = 0.”
+Reordering only occurs *between* hardware threads. We guarantee that threads always see *their own- stores in order. For example, the following program would never print “a = 0.”
 
 .. code-block:: c
 
@@ -363,7 +363,7 @@ Reordering only occurs *between- hardware threads. We guarantee that threads alw
         printf("a = %d", a);
     }
 
-When needed, software can force write-to-read ordering using the **membar** instruction, which the section on cache control below describes. The **sync_synchronize intrinsic emits this from C. For example, the following code always prints at least one of the variables as 1:
+When needed, software can force write-to-read ordering using the **membar** instruction, which the section on cache control below describes. The **sync_synchronize** intrinsic emits this from C. For example, the following code always prints at least one of the variables as 1:
 
 .. code-block:: c
 
@@ -373,14 +373,14 @@ When needed, software can force write-to-read ordering using the **membar** inst
     void core1()
     {
         a = 1;
-        **sync_synchronize();
+        sync_synchronize();
         printf("b = %d", b);
     }
 
     int core2()
     {
         b = 1;
-        **sync_synchronize();
+        sync_synchronize();
         printf("a = %d", a);
     }
 
