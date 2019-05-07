@@ -1,5 +1,3 @@
-# Compiler ABI
-
 This architecture has a custom [LLVM](<http://llvm.org/>) backend, which supports scalar and vector operations. The LLVM infrastructure can be a backend for any language, but focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (<http://clang.llvm.org/cxx_status.html>)
 
 This backend does not support:
