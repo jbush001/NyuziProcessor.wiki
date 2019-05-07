@@ -51,7 +51,7 @@ Multithreaded SIMT processor written in CHDL, a C++ library by the same author t
 - License: BSD
 - Synthesizable: probably? (language compiles to Verilog, but no mention of running this on FPGA)
 
-### Miaow GPGPU 
+### Miaow GPGPU
 
 GPGPU processor from team at University of Madison-Wisconsin.
 
@@ -91,6 +91,7 @@ Tiled multicore SoC component library from Munich Technical University ([Technis
 - Synthesizable: Yes
 
 ### GPGPU Sim
+
 Cycle-accurate compute core simulator based on NVidia architecture by team at University of British Columbia. Executes NVidia PTX intermediate code.
 
 [Home Page](http://www.gpgpu-sim.org/)<br>

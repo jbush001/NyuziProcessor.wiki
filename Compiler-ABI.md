@@ -1,9 +1,12 @@
-This architecture has a custom [LLVM](http://llvm.org/) backend, which supports scalar and vector operations. The LLVM infrastructure can be a backend for any language, but focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (http://clang.llvm.org/cxx_status.html)
+# Compiler ABI
+
+This architecture has a custom [LLVM](<http://llvm.org/>) backend, which supports scalar and vector operations. The LLVM infrastructure can be a backend for any language, but focus is currently on the clang C/C++ compiler. The port is based on LLVM trunk and supports many recent features up to  C++1z (<http://clang.llvm.org/cxx_status.html>)
 
 This backend does not support:
-* Exceptions (https://github.com/jbush001/NyuziToolchain/issues/78)
-* Thread local storage (__thread variable attribute) (https://github.com/jbush001/NyuziToolchain/issues/70)
-* PIC (Position independent code ) Programs can only be statically linked and do not support GOT/PLT for dynamic relocation. This is in progress. (https://github.com/jbush001/NyuziToolchain/issues/69)
+
+* Exceptions (<https://github.com/jbush001/NyuziToolchain/issues/78>)
+* Thread local storage (__thread variable attribute) (<https://github.com/jbush001/NyuziToolchain/issues/70>)
+* PIC (Position independent code ) Programs can only be statically linked and do not support GOT/PLT for dynamic relocation. This is in progress. (<https://github.com/jbush001/NyuziToolchain/issues/69>)
 
 There is not a C++ standard library port yet.
 
@@ -11,16 +14,17 @@ While compiling, the preprocessor macro \_\_NYUZI\_\_ is defined.
 
 The toolchain is installed by default in /usr/local/llvm-nyuzi. The tools are in the bin/ directory:
 
-- **clang/clang++**: C/C++ compiler with integrated assembler
-- **ld.lld**: LLD linker (this symlink invokes the 'ld' flavor of LLD)
-- **lldb**: Symbolic debugger http://lldb.llvm.org/
-- **elf2hex**: Converts ELF executables into a format that can be run in simulator/emulator/FPGA
-- **llvm-ar**: LLVM version of [ar](https://en.wikipedia.org/wiki/Ar_(Unix)) for creating static libraries
-- **llvm-objdump**: Object dump utility. Useful for seeing assembly listing of generated file.
+* **clang/clang++**: C/C++ compiler with integrated assembler
+* **ld.lld**: LLD linker (this symlink invokes the 'ld' flavor of LLD)
+* **lldb**: Symbolic debugger <http://lldb.llvm.org/>
+* **elf2hex**: Converts ELF executables into a format that can be run in simulator/emulator/FPGA
+* **llvm-ar**: LLVM version of [ar](https://en.wikipedia.org/wiki/Ar_(Unix)) for creating static libraries
+* **llvm-objdump**: Object dump utility. Useful for seeing assembly listing of generated file.
 
 ## Inline assembly
 
-Inline assembler statements are available using GCC's extended assembler syntax (http://www.ibiblio.org/gferg/ldp/GCC-Inline-Assembly-HOWTO.html). The 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
+Inline assembler statements are available using GCC's extended assembler syntax (<http://www.ibiblio.org/gferg/ldp/GCC-Inline-Assembly-HOWTO.html>). The 'v' constraint used for vector operands and 'r' is for scalar operands, for example:
+
 ```c++
 asm("store_v %0, (%1)" : : "v" (value), "r" (address));
 ```
@@ -60,6 +64,7 @@ Individual elements of a vector are set/read using the array operator. These com
         foo[i] += i;
     }
 ```
+
 Vectors can be initialized using curly bracket syntax. If the members are constant, this is loaded from the constant pool.
 
 ```c++
@@ -68,7 +73,7 @@ Vectors can be initialized using curly bracket syntax. If the members are consta
 
 You can also use non-constant members, in which case the compiler will generate a series of masked moves to load the vector.
 
-```
+```c++
   int a, b, c, d;
 ...
   veci16_t values = { a, b, c, d, a, b, c, d, a, b, c, d, a, b, c, d };
@@ -141,6 +146,7 @@ Generates a single instruction:
 ```asm
    add_f_mask v0, s0, v0, v1
 ```
+
 __builtin_nyuzi_shuffle instruction rearranges vector lanes and maps to the shuffle instruction. It takes two vector parameters. The first is a source vector and the second is a set of indices (0-15) into the first. For shuffles where the indices are hardcoded, the standard [__builtin_shufflevector](https://clang.llvm.org/docs/LanguageExtensions.html#langext-builtin-shufflevector) can be used. This provides more flexibility to mix and shuffle two vectors. The backend will emit optimized code depending on the indices.
 
 ## Built-in functions
@@ -190,12 +196,13 @@ void __builtin_nyuzi_block_storef_masked(vecf16_t *dest, vecf16_t values, unsign
 ```
 
 Vector unsigned integer comparisons. Each bit in the return value corresponds to a lane.
-- gt Greater than
-- ge Greater than or equal
-- lt Less than
-- le Less than or equal
-- eq Equal
-- ne Not equal
+
+* gt Greater than
+* ge Greater than or equal
+* lt Less than
+* le Less than or equal
+* eq Equal
+* ne Not equal
 
 ```c++
 unsigned short __builtin_nyuzi_mask_cmpi_ugt(vecu16_t a, vecu16_t b);
@@ -230,18 +237,18 @@ unsigned short __builtin_nyuzi_mask_cmpf_ne(vecf16_t a, vecf16_t b);
 
 It is often useful to see a disassembled listing of the executable to debug issues. The llvm-objdump command disassembles ELF output files from the compiler.
 
-<pre>
+```bash
 /usr/local/llvm-nyuzi/bin/llvm-objdump --disassemble program.elf
 ...
 
 vsnprintf:
-    95b8:	bd 03 ff 02 	add_i sp, sp, -64
-    95bc:	1d f3 00 88 	store_32 s24, 60(sp)
-    95c0:	3d e3 00 88 	store_32 s25, 56(sp)
-    95c4:	5d d3 00 88 	store_32 s26, 52(sp)
-    95c8:	dd c3 00 88 	store_32 ra, 48(sp)
-    95cc:	1d 60 00 88 	store_32 s0, 24(sp)
-</pre>
+    95b8:    bd 03 ff 02     add_i sp, sp, -64
+    95bc:    1d f3 00 88     store_32 s24, 60(sp)
+    95c0:    3d e3 00 88     store_32 s25, 56(sp)
+    95c4:    5d d3 00 88     store_32 s26, 52(sp)
+    95c8:    dd c3 00 88     store_32 ra, 48(sp)
+    95cc:    1d 60 00 88     store_32 s0, 24(sp)
+```
 
 The -S flag can also be used with objdump to annotate the disassembly with the original source code. This uses line number debug information, so the original program must be compiled with debugging enabled (-g flag). However, because of the way instruction scheduling works, the assembly instructions may be reordered quite a bit and may not be easy to correlate with the original source code.
 
@@ -287,6 +294,7 @@ The ELF machine ID for Nyuzi is currently set to 9999, as it doesn't have an off
 ## Other tools
 
 The elf2hex tool builds memory images that tools load:
-- It uses the format that the Verilog $readmemh system function understands. Each line is 8 characters hexadecimal ASCII, which encodes four bytes. The processor is little endian, so, if a line is "002600f6", the processor will read the instruction as 0xf6002600.
-- It unpacks the ELF file into a flat memory representation with the segments at their proper addresses, BSS regions cleared, etc.
-- It clobbers the first word of the unused ELF header with a jump instruction to the start address.
+
+* It uses the format that the Verilog $readmemh system function understands. Each line is 8 characters hexadecimal ASCII, which encodes four bytes. The processor is little endian, so, if a line is "002600f6", the processor will read the instruction as 0xf6002600.
+* It unpacks the ELF file into a flat memory representation with the segments at their proper addresses, BSS regions cleared, etc.
+* It clobbers the first word of the unused ELF header with a jump instruction to the start address.

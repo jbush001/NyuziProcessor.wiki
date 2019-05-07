@@ -1,3 +1,5 @@
+# JTAG On-Chip Debugging Support
+
 This is currently experimental and a work in progress. The external [JTAG (IEEE 1149)](https://en.wikipedia.org/wiki/JTAG) interface allows limited software debugging support. It supports a few JTAG instruction types:
 
 ## Instructions
@@ -30,8 +32,9 @@ The status register can have the following values:
 | 00 | READY - This will be the state if an instruction has completed successfully |
 | 01 | ISSUED - An instruction has been issued, but has not completed yet |
 | 10 | ROLLED_BACK - The instruction did not complete, but was rolled back. This is normal for a branch instruction (which can be used to change the program counter), but for a memory instruction, indicates a cache miss occurred, and that the debugger should reissue the instruction |
- 
+
 ## Examples
+
 These instructions are sufficient to inspect processor state. Here are a few examples of how they can be used:
 
 ### Read Register
@@ -78,8 +81,9 @@ INJECT_INST  store_32 s1, (s0)
 ```
 
 ### Read program counter
+
 The program counter is not directly accessible as a register, but can be read
-by using a call instruction. This will clobber the ra register, so that must 
+by using a call instruction. This will clobber the ra register, so that must
 have already been saved on the host:
 
 ```
@@ -100,11 +104,10 @@ INJECT_INST b s0
 
 Information about limitations is documented in the file [hardware/core/on_chip_debugger.sv](https://github.com/jbush001/NyuziProcessor/blob/master/hardware/core/on_chip_debugger.sv#L23)
 
-See https://github.com/jbush001/NyuziProcessor/issues/149
+See <https://github.com/jbush001/NyuziProcessor/issues/149>
 
 ## Alternative Approaches
 
- - Instrumenting register file and caches with bypasses that allow direct
-   manipulation.
- - Creating a small RAM that can be selectively enabled and loaded by JTAG,
-   and adding special interrupts to jump to it.
+* Instrumenting register file and caches with bypasses that allow direct manipulation.
+* Creating a small RAM that can be selectively enabled and loaded by JTAG,
+  and adding special interrupts to jump to it.
