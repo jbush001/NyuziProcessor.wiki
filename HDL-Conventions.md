@@ -1,5 +1,3 @@
-# HDL Conventions
-
 I've tried to be consistent with some conventions and rules through this HDL
 implementation. These both make the design easier to read and understand and
 try to avoid bugs and synthesis mismatches. I've documented them here with
