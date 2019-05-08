@@ -67,6 +67,7 @@ The scatter/gather vector memory operations perform a separate cache access for 
 The operand fetch stage contain vector and scalar registers for all threads. The register memories have one cycle of latency. Each register file has two read ports and one write port. The writeback stage controls the write port.
 
 ## Floating Point Arithmetic Pipeline
+
 This five stage pipeline performs floating point operations and integer multiplication.
 
 | Stage | Addition | Multiplication |
@@ -78,15 +79,18 @@ This five stage pipeline performs floating point operations and integer multipli
 | 5 | Normalize shift left. Post normalization rounding (only necessary for overflows). | Normalize/Round |
 
 For addition/subtraction, stage 3 adds the significands and performs rounding simultaneously by using the rounding result to determine the carry-in bit for the adder. This is described in more detail the following papers:
+
 * [Beaumont-Smith, Andrew, et al. "Reduced latency IEEE floating-point standard adder architectures." Computer Arithmetic, 1999. Proceedings. 14th IEEE Symposium on. IEEE, 1999.](http://www.acsel-lab.com/arithmetic/arith14/papers/ARITH14_Beaumont_Smith.pdf)
 * [PARK, Woo-Chan, et al. "Floating point adder/subtractor performing ieee rounding and addition/subtraction in parallel." IEICE transactions on information and systems 79.4 (1996): 297-305.](https://pdfs.semanticscholar.org/c1ae/f2d65b53ec878e526631acfe593c14946e61.pdf)
 
 _The current implementation performs multiplications in a single stage (stage 2), and passes the result through stages 3 & 4. This could use something more sophisticated like a Booth encoder/Wallace tree to reduce delay and improve clock speed (This is not critical path on FPGA, but is for ASIC synthesis). See [issue #73](https://github.com/jbush001/NyuziProcessor/issues/73)_
 
 ## Integer Arithmetic
+
 A single stage executes simple integer instructions like integer addition and bitwise logical operations. Despite its name, it also performs some simple floating point operations like reciprocal estimate. This stage also checks for branches.
 
 ## Data Cache Tag
+
 The data cache is similar to the instruction cache. Like the instruction cache, it contains multiple tag memory banks, a least recently used list, and translation lookaside buffer. Tag memory in this stage has an extra read port to allow cache snoop operations to occur without interfering with load instructions in the execution pipeline. The <a href="#cache-coherence">cache coherence</a> section below describes this in more detail. The translation lookaside buffer, in addition to translating read addresses, also translates store and cache control addresses that are sent to the L2 cache in the next stage.
 
 ## Data Cache Data
@@ -108,13 +112,15 @@ Non-cached device registers are in the highest range of the physical address spa
 This stage generates signals to update the register file. For vector register updates, it sets a mask signal with one bit for each lane to indicates which lanes to update. It extracts and aligns cache line data for memory loads and combines pending store buffer data retrieved from preceding stage.
 
 This stage asserts the rollback control signals, which may be caused by branches or traps. These may be detected by preceding pipeline stages, which propagate it down the pipeline. Traps are *precise* in this architecture. The processor guarantees it will update the register file for all instructions before the instruction that caused the exception and none after. Although the processor issues instructions in-order, it may retire them out of order because the execution pipelines have different lengths. There a few reasons exceptions are handled only by this stage:
-- It ensures instructions issued before the one that trapped are retired.
-- It means only one rollback will be active during a cycle, since this stage only dispatches one instruction per cycle.
-- If an trap occurs for a speculatively issued instruction that is subsequently rolled back (for example, instruction after a conditional branch), it will never reach this stage.
+
+* It ensures instructions issued before the one that trapped are retired.
+* It means only one rollback will be active during a cycle, since this stage only dispatches one instruction per cycle.
+* If an trap occurs for a speculatively issued instruction that is subsequently rolled back (for example, instruction after a conditional branch), it will never reach this stage.
 
 A consequence of this design is that only the memory and integer pipelines raise traps. The floating point pipeline cannot raise a precise trap because it is longer than the other pipelines by several stages. It is possible for a later instruction to retire before the trapping instruction arrived at the writeback stage. This is not a problem between the memory and integer pipeline, because the former is only one stage longer than the latter and thus instructions between them can't be retired out-of-order.
 
 Asynchronous interrupts are handled similarly by setting a flag in the instruction fetch stage and dispatching them at the writeback stage. Although it might seem like the instruction fetch stage could simply change the PC directly, this design avoids the following scenario:
+
 1. Processor issues branch instruction
 2. Interrupt occurs, changes PC to new code path
 3. Branch instruction arrives at writeback stage and resets PC to target of branch on old code path.
@@ -151,6 +157,7 @@ The L2 cache uses the [AMBA AXI](http://www.arm.com/products/system-ip/amba-spec
 The L2 cache is not *inclusive* or *exclusive*: A cache line may only be in the L1 cache, only in the L2 cache, or in both.
 
 ## Cache Coherence
+
 To simplify software, this processor supports a coherent address space, shared across all threads and cores. A [coherent cache](https://en.wikipedia.org/wiki/Cache_coherence) obeys three rules:
 
 1. If a thread writes to a memory location and later reads back from it, with no other thread writes to the location between, it must get the same value back.
@@ -162,9 +169,10 @@ The L1 data cache uses a snooping write-update protocol. Because the cache is wr
 Bypass logic in the store queue enforces rule 1 by making a pending store visible to the thread that issued it. The write update mechanism enforces rule 2. All writes go first to the L2 cache without updating the L1D cache, which serializes the results. This enforces rule 3. The store bypass logic does not make writes visible to other threads on the same core for the same reason.
 
 Each core snoops L2 responses for store updates. A three stage pipeline in each core processes messages from the L2 cache. This logic handles store updates and L1 load miss fills:
-- The first stage sends the address from the response to L1D tag memory to determine if it cached. L1D tag memory has a dedicated read port for snoops so this can occur in the same cycle as a load from the instruction pipeline.
-- The second stage checks the result from tag RAM a cycle later. If the data is not already cached, the pipeline asserts signals to update tag RAM.
-- The third stage updates data memory a cycle after tag memory. This must be done here rather than in the second stage to avoid a race condition, because the execution pipeline reads data memory a cycle after checking the tag.
+
+* The first stage sends the address from the response to L1D tag memory to determine if it cached. L1D tag memory has a dedicated read port for snoops so this can occur in the same cycle as a load from the instruction pipeline.
+* The second stage checks the result from tag RAM a cycle later. If the data is not already cached, the pipeline asserts signals to update tag RAM.
+* The third stage updates data memory a cycle after tag memory. This must be done here rather than in the second stage to avoid a race condition, because the execution pipeline reads data memory a cycle after checking the tag.
 
 *The snoop address from the L2 cache is a physical address, but the L1 tags are indexed by virtual address. It is not necessary to translate the address if the number of sets (which is a configurable synthesis option) is 64 or fewer. In this case, the set index is the same for virtual and physical addresses, because the set index wraps on a page boundary (4k) or smaller. Additionally, if the number of sets were greater than 64, there would be a problem with cache aliasing, because the same physical address mapped at two virtual addresses (a [cache synonym](https://en.wikipedia.org/wiki/CPU_cache#Homonym_and_synonym_problems)). So, to simplify the hardware, the number of sets is restricted to 64 on a MMU enabled configuration. With four sets, this allows a 16k L1 cache. For a larger cache, higher associativity can be configured: a 8-way set associative data cache will be 32k.*
 

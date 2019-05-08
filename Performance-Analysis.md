@@ -15,4 +15,4 @@ Blog posts related to performance analysis:
 * [Messy Details](https://jbush001.github.io/2014/07/04/messy-details.html)
 * [Faster Than Light](https://jbush001.github.io/2014/06/06/faster-than-light.html)
 * [Keeping Score](https://jbush001.github.io/2014/05/28/keeping-score.html)
-* [Evaluating Instruction Set Tradeoffs Quantatively](https://jbush001.github.io/2013/12/01/evaluating-instruction-set-tradeoffs.html)
+* [Evaluating Instruction Set Tradeoffs Quantitatively](https://jbush001.github.io/2013/12/01/evaluating-instruction-set-tradeoffs.html)

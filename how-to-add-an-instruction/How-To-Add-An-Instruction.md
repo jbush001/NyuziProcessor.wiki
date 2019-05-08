@@ -2,7 +2,7 @@ This tutorial will walk through the process of adding a new instruction to the i
 
 *Because the instruction set and implementation is still in flux, this is probably stale and not completely correct. It should be interpreted as a general guide.*
 
-For this tutorial, we will add an instruction to branch if the number of set bits in a word is odd 
+For this tutorial, we will add an instruction to branch if the number of set bits in a word is odd
 (odd parity).
 
 Example:
@@ -22,7 +22,7 @@ The steps are as follows:
   <li><a href="#implement-rtl">Implement RTL</a></li>
 </ol>
 
-## Pick Instruction Encoding 
+## Pick Instruction Encoding
 
 There are three bits that define type for branch instructions.
 
@@ -41,7 +41,7 @@ This test will ensure the proper binary code is generated for this instruction. 
 
 Run the test (in a separate shell, because we need to modify the environment) and ensure it fails, since the instruction has not been implemented yet.
 
-```
+```bash
 $ export PATH=<source dir>;/build/bin/:$PATH
 $ llvm-lit . -- Testing: 1 tests, 1 threads --
 FAIL: LLVM :: MC/Nyuzi/branch.s (1 of 1)
@@ -51,7 +51,7 @@ Failing Tests (1):
     LLVM :: MC/Nyuzi/branch.s
 
   Unexpected Failures: 1
-  ```
+```
 
 ## Add Instruction to Compiler Backend
 
@@ -64,18 +64,18 @@ We will add the new instruction to the section that specifies branches:
 ```c
 let isTerminator = 1 in {
 ...
-	def BODDP: ConditionalBranchInst<
-		(outs),
-		(ins GPR32:$test, brtarget:$dest),
-		"boddp $test, $dest",
-		[],	// Assembler only
-		BT_All>;
+    def BODDP: ConditionalBranchInst<
+        (outs),
+        (ins GPR32:$test, brtarget:$dest),
+        "boddp $test, $dest",
+        [],    // Assembler only
+        BT_All>;
 ```
 
 If you run the test now, it should pass:
 
-```
-$ llvm-lit . 
+```bash
+$ llvm-lit .
 -- Testing: 7 tests, 4 threads --
 ...
 PASS: LLVM :: MC/Nyuzi/branch.s
@@ -92,20 +92,20 @@ In the NyuziProcessor tree, tests/core/isa/branch.S:
 ...
 
  # bodd, taken
- 			boddp s3, 1f
+             boddp s3, 1f
                         should_not_get_here
 1:
 
  # bodd, not taken
- 			boddp s2, 1f
+             boddp s2, 1f
                         b 2f
-1:			should_not_get_here
+1:            should_not_get_here
 2:
 ```
 
 If we run this now, it should fail because the instruction is not implemented in hardware yet:
 
-```
+```bash
 $ ./runtest.py branch.S
 FAIL
 ```
@@ -125,18 +125,19 @@ We need the emulator to support this instruction for testing and verification.  
 ```c
 void executeBranchInstruction(Thread *thread, unsigned int instr)
 {
-	int branchTaken;
-	int srcReg = bitField(instr, 0, 5);
+    int branchTaken;
+    int srcReg = bitField(instr, 0, 5);
 
-	switch (bitField(instr, 25, 3))
-	{
+    switch (bitField(instr, 25, 3))
+    {
 ...
         case 5: // boddp
             branchTaken = __builtin_popcount(getThreadScalarReg(thread, srcReg)) & 1;
             break;
 ```
 
-## Implement RTL 
+## Implement RTL
+
 In rtl/core/defines.v, add a new enumeration for this branch encoding:
 
 ```verilog
@@ -152,7 +153,7 @@ Here's the meat of the implementation.  In rtl/core/int_cycle_execute_stage.v:
     if (of_instruction.is_branch)
     begin
         case (of_instruction.branch_type)
-            BRANCH_ODDP: 
+            BRANCH_ODDP:
             begin
                 branch_taken = ^of_operand1;
                 is_conditional_branch = 1;
@@ -161,7 +162,7 @@ Here's the meat of the implementation.  In rtl/core/int_cycle_execute_stage.v:
 
 Rebuild the verilog model by typing 'make' in the hardware/ directory. Then run the test from the core directory
 
-```
+```bash
 $./runtest branch.S
 PASS
 ```
