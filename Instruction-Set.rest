@@ -37,7 +37,7 @@ A vector instruction may specify a mask register, which controls which lanes in 
 
     add_i_mask v1, s2, v2, v3
 
-Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. The least significant bit corresponds to lane 0. A one bit in the mask writes the value to the lane.  A zero bit does not: the lane retains the old value.
+Each bit in the low 16 bits of the mask corresponds to one lane in the vector register. The least significant bit corresponds to lane 0. A one bit in the mask writes the value to the lane.  A zero bit does not: the lane retains the old value. Lanes with a zero bit will also not generate any exceptions.
 
 For example:
 
