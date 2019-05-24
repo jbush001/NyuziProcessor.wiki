@@ -30,4 +30,4 @@ When synthesized for ASIC using the [NanGate 45 nm cell library](http://www.nang
 * [XV6 Operating System Port](https://github.com/jbush001/xv6-nyuzi)
 * [[Related Projects and Research]]
 * [[Similar Projects]]
-* [Latchup 2019 Presentation](https://www.youtube.com/watch?v=ZP8rmAZUIa4)
+* [Latchup 2019 Presentation](https://youtu.be/ZP8rmAZUIa4)
