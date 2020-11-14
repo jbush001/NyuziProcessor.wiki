@@ -13,3 +13,4 @@ Papers and projects based on this design.
 * Kruppe, Robin, et al. "[Extending LLVM for lightweight SPMD vectorization: using SIMD and vector instructions easily from any language.](https://dl.acm.org/citation.cfm?id=3314912)" Proceedings of the 2019 IEEE/ACM International Symposium on Code Generation and Optimization. IEEE Press, 2019.
 * [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize) (source code for above)
 * Cheng, TaiYu, et al. "[Logarithm-approximate floating-point multiplier is applicable to power-efficient neural network training.](http://hasimo.to/pman3/pman3.cgi?DOWNLOAD=283)" Integration (2020).
+* Lim, Hyunyul, Tae Hyun Kim, and Sungho Kang. "[Prediction-Based Error Correction for GPU Reliability with Low Overhead.](https://www.mdpi.com/2079-9292/9/11/1849/pdf)" Electronics 9.11 (2020): 1849.
