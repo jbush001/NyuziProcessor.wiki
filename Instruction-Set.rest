@@ -548,18 +548,19 @@ Encoding
   ======  ===========  ====  ===========
   Opcode  Instruction  Mode  Description
   ======  ===========  ====  ===========
-  000     dltbinsert   S     Insert a new TLB entry from register **tlb entry** for virtual address **ptr**. If an entry for the virtual address is already in the TLB, update it. If necessary, evict other entries from the TLB to make room for this one. :sup:`2`
+  000     dltbinsert   S     Insert a new TLB entry from register **tlb entry** for virtual address **ptr**. If an entry for the virtual address is already in the TLB, update it. If necessary, evict other entries from the TLB to make room for this one. :sup:`2` :sup:`3`
   001     dinvalidate  S     The register address represents a virtual address. The processor will perform a virtual to physical translation for the current address space and remove lines matching that physical address from L1 data caches of *all* cores and the L2 cache. If there is dirty data in the L2 cache, it will discard it without writing it back, losing updates. :sup:`1`
   010     dflush       U/S   Similar to dinvalidate, but instead of evicting lines, it will write them back to memory if they are resident and dirty. :sup:`1`
   011     iinvalidate  U/S   Remove cache lines that match the virtual address from the instruction cache. Does not invalidate the line in the data cache or the L2 cache. :sup:`1`
   100     membar       U/S   Memory barrier. As described in the section on load/store instruction, this processor uses a relaxed memory consistency model. The membar instruction allows forcing write-to-read ordering by waiting for the current thread to commit outstanding stores (or cache control commands) to the L2 cache. When this instruction completes, all L1 caches of all cores see the results of any stores executed previously by the current thread.
   101     tlbinval     S     Invalidate instruction and data TLB entries for address. :sup:`2`
   110     tlbinvalall  S     Invalidate all entries in instruction and data TLBs for all ASIDs. :sup:`2`
-  111     itlbinsert   S     Insert a new entry into the instruction TLB, same behavior as dtlbinsert. :sup:`2`
+  111     itlbinsert   S     Insert a new entry into the instruction TLB, same behavior as dtlbinsert. :sup:`2` :sup:`3`
   ======  ===========  ====  ===========
 
 1. dflush, dinvalidate, and iinvalidate do not wait for the operation to complete, but a membar instruction issued after one of these instructions does.
 2. A TLB instruction only updates entries on the core it is issued on. An invalidate instruction only affects the entry for the current ASID, unless the page at the address is global, in which case it invalidates it for all ASIDs. It can take a few cycles for the new translation to take effect because of pipeline delay, but the updates are not queued and membar does not wait for the update to complete. The `Virtual Memory`_ section describes this in more detail.
+3. The ASID for the new TLB entry will be copied from the current ASID control register.
 
 Other notes
 
@@ -693,6 +694,8 @@ The ASID has two purposes:
 
 1. Allow threads on the same core to run in different address spaces. Since all threads share the TLB, the same virtual address may have different physical mappings for each thread.
 2. As an optimization to allow context switches without having to flush the entire TLB.
+
+When the processor writes a new TLB entry (using the itlbinsert or dtlbinsert instruction), the ASID will be copied from the current ASID control register.
 
 The ASID is 8 bits, which allows up to 256 virtual address spaces. If there
 are more than that, an operating system may dynamically reassign them, but must
