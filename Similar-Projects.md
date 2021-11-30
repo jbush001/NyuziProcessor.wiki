@@ -1,5 +1,16 @@
 Here is a list of other [open source](https://opensource.org/osd-annotated) processors or simulators that are focused on parallel processing.
 
+### Vortex GPGPU
+
+[Website](https://vortex.cc.gatech.edu/)<br>
+[Source Repository](https://github.com/vortexgpgpu/vortex)
+
+- Status: Active
+- Language: System Verilog
+- Instruction Set: RISC-V
+- License: BSD 3-Clause
+- Synthesizable: Yes (FPGA proven)
+
 ### Patmos
 
 "Time Predictable" VLIW, part of the T-Crest project, focused on safety critical, reliable systems.
