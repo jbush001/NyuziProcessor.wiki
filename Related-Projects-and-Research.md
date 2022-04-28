@@ -14,3 +14,8 @@ Papers and projects based on this design.
 * [Compiling Parallel Kernels in Rust](https://github.com/rkruppe/spmd-vectorize) (source code for above)
 * Cheng, TaiYu, et al. "[Logarithm-approximate floating-point multiplier is applicable to power-efficient neural network training.](http://hasimo.to/pman3/pman3.cgi?DOWNLOAD=283)" Integration (2020).
 * Lim, Hyunyul, Tae Hyun Kim, and Sungho Kang. "[Prediction-Based Error Correction for GPU Reliability with Low Overhead.](https://www.mdpi.com/2079-9292/9/11/1849/pdf)" Electronics 9.11 (2020): 1849.
+* Masuda, Yutaka, et al. "[Critical path isolation and bit-width scaling are highly compatible for voltage over-scalable design.](https://ieeexplore.ieee.org/abstract/document/9473946)" 2021 Design, Automation & Test in Europe Conference & Exhibition (DATE). IEEE, 2021.
+* Masuda, Yutaka, et al. "[Low-Power Design Methodology of Voltage Over-Scalable Circuit with Critical Path Isolation and Bit-Width Scaling.](https://search.ieice.org/bin/pdf_advpub.php?category=A&lang=E&fname=2021VLP0002&abst=)" IEICE Transactions on Fundamentals of Electronics, Communications and Computer Sciences (2021).
+
+
+
